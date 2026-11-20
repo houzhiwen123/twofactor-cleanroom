@@ -8,6 +8,10 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 ///         exact pre-state of the historical PairRouter transaction.
 contract PairRouterTargetProbe is Test {
     bytes4 private constant DEPOSIT_SELECTOR = 0x0176cb45;
+    bytes4 private constant INVALID_PARAM_DEFN_SELECTOR = 0xd126d255;
+    bytes4 private constant OP_UNAVAILABLE_SELECTOR = 0xf0b62b3b;
+    bytes4 private constant ROUTER_UNHEALTHY_SELECTOR = 0xc9f488c6;
+    bytes4 private constant ERROR_STRING_SELECTOR = 0x08c379a0;
 
     bytes32 private constant TX_HASH = 0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7;
     address private constant USER = 0xd7dAAA0648d72AFd2470e5B68B3Cf1c9Fd88c92b;
@@ -82,17 +86,18 @@ contract PairRouterTargetProbe is Test {
         _assertRouterEmpty();
     }
 
-    function testMinUsdTradeOutExactSucceeds() public {
+    /// @notice In this locked natural vector, minUsdFromTrade is a reserved
+    /// parameter rather than an executable trade floor. It must remain zero.
+    function testMinUsdTradeOutNonzeroRevertsInvalidParamAtomically() public {
         DepositArgs memory args = _historicalArgs();
         args.minUsdFromTrade = 4_060;
-        (bool ok,) = _call(args);
-        assertTrue(ok);
+        _assertRevertSelectorAtomic(args, INVALID_PARAM_DEFN_SELECTOR);
     }
 
-    function testMinUsdTradeOutPlusOneRevertsAtomically() public {
+    function testMinUsdTradeOutOneAlsoRevertsInvalidParamAtomically() public {
         DepositArgs memory args = _historicalArgs();
-        args.minUsdFromTrade = 4_061;
-        _assertRevertAtomic(args);
+        args.minUsdFromTrade = 1;
+        _assertRevertSelectorAtomic(args, INVALID_PARAM_DEFN_SELECTOR);
     }
 
     function testMinUsdNotesExactSucceeds() public {
@@ -168,30 +173,36 @@ contract PairRouterTargetProbe is Test {
         assertEq(IERC20(JR_VAULT).balanceOf(ROUTER), 0);
     }
 
-    function testExplicitRecipientReceivesNotesAndRefunds() public {
+    /// @notice This is intentionally a bounded negative result, not evidence
+    /// about recipient semantics: changing only recipient invalidates the
+    /// natural payer's original USDC allowance before Router settlement.
+    function testExplicitRecipientMutationIsInconclusiveWithoutNaturalAllowance() public {
         address recipient = address(0xBEEF);
         DepositArgs memory args = _historicalArgs();
         args.recipient = recipient;
-
-        (bool ok,) = _call(args);
-        assertTrue(ok);
-        assertEq(IERC20(USD_VAULT).balanceOf(recipient), USD_NOTES_OUT);
-        assertEq(IERC20(JR_VAULT).balanceOf(recipient), JR_NOTES_OUT);
-        assertEq(IERC20(CBBTC).balanceOf(recipient), 1);
-        assertEq(IERC20(USDC).balanceOf(recipient), 388);
+        uint256[6] memory beforeBalances = _trackedBalances();
+        (bool ok, bytes memory ret) = _call(args);
+        assertFalse(ok);
+        assertEq(_selector(ret), ERROR_STRING_SELECTOR);
+        emit log_named_bytes("explicit-recipient mutated-call reason", ret);
+        uint256[6] memory afterBalances = _trackedBalances();
+        for (uint256 i; i < beforeBalances.length; ++i) {
+            assertEq(afterBalances[i], beforeBalances[i]);
+        }
     }
 
-    function testHealthCheckFalseSkipsStrategyHealthCall() public {
-        vm.mockCallRevert(STRATEGY, abi.encodeWithSignature("isHealthy()"), bytes("forced health failure"));
+    /// @notice false bypasses the Router-level check only. The downstream
+    /// target USD Vault still checks strategy health and rolls back atomically.
+    function testHealthCheckFalseStillHitsDownstreamUsdVaultHealthCheck() public {
+        vm.mockCall(STRATEGY, abi.encodeWithSignature("isHealthy()"), abi.encode(false));
         DepositArgs memory args = _historicalArgs();
         args.healthCheck = false;
-        (bool ok,) = _call(args);
-        assertTrue(ok);
+        _assertRevertSelectorAtomic(args, OP_UNAVAILABLE_SELECTOR);
     }
 
     function testHealthCheckTruePropagatesStrategyHealthFailure() public {
-        vm.mockCallRevert(STRATEGY, abi.encodeWithSignature("isHealthy()"), bytes("forced health failure"));
-        _assertRevertAtomic(_historicalArgs());
+        vm.mockCall(STRATEGY, abi.encodeWithSignature("isHealthy()"), abi.encode(false));
+        _assertRevertSelectorAtomic(_historicalArgs(), ROUTER_UNHEALTHY_SELECTOR);
     }
 
     function testPostDeviationsMatchHistoricalBoundsVector() public {
@@ -235,6 +246,18 @@ contract PairRouterTargetProbe is Test {
         (bool ok, bytes memory ret) = _call(args);
         assertFalse(ok);
         assertGe(ret.length, 4);
+        uint256[6] memory afterBalances = _trackedBalances();
+        for (uint256 i; i < beforeBalances.length; ++i) {
+            assertEq(afterBalances[i], beforeBalances[i]);
+        }
+    }
+
+    function _assertRevertSelectorAtomic(DepositArgs memory args, bytes4 expectedSelector) private {
+        uint256[6] memory beforeBalances = _trackedBalances();
+        (bool ok, bytes memory ret) = _call(args);
+        assertFalse(ok);
+        assertGe(ret.length, 4);
+        assertEq(_selector(ret), expectedSelector);
         uint256[6] memory afterBalances = _trackedBalances();
         for (uint256 i; i < beforeBalances.length; ++i) {
             assertEq(afterBalances[i], beforeBalances[i]);

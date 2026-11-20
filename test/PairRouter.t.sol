@@ -361,7 +361,6 @@ contract PairRouterTest is Test {
 
     function testInclusiveOutputAndDeviationBounds() public {
         IPairRouter.DepositParams memory params = _params();
-        params.minUsdFromTrade = 6_000;
         params.minSubDr = 1_040_088_606_506_973_317;
         params.maxSubDr = params.minSubDr;
         params.minVmDr = 1_002_894_667_332_216_205;
@@ -372,14 +371,14 @@ contract PairRouterTest is Test {
         assertGt(jrNotes, 0);
     }
 
-    function testMinOutputPlusOneRollsBackAllAssets() public {
+    function testNonzeroMinUsdFromTradeUsesTargetErrorAndRollsBackAllAssets() public {
         IPairRouter.DepositParams memory params = _params();
-        params.minUsdFromTrade = 6_001;
+        params.minUsdFromTrade = 1;
         uint256 beforeUnderlying = underlying.balanceOf(USER);
         uint256 beforeUsdNotes = usdVault.balanceOf(USER);
         uint256 beforeJrNotes = jrVault.balanceOf(USER);
         vm.prank(USER);
-        vm.expectRevert(IPairRouter.SlippageTooHigh.selector);
+        vm.expectRevert(IPairRouter.InvalidParamDefn.selector);
         router.deposit(params);
         assertEq(underlying.balanceOf(USER), beforeUnderlying);
         assertEq(usdVault.balanceOf(USER), beforeUsdNotes);
@@ -388,7 +387,7 @@ contract PairRouterTest is Test {
         assertEq(usd.balanceOf(address(router)), 0);
     }
 
-    function testHealthCheckFalseBypassesUnhealthyStrategy() public {
+    function testHealthCheckFalseSkipsRouterLevelHealthCheckWithMockVault() public {
         strategy.setHealthy(false);
         IPairRouter.DepositParams memory params = _params();
         params.healthCheck = false;

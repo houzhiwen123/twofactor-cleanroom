@@ -8,6 +8,15 @@ import {MockERC20} from "./mocks/MockERC20.sol";
 import {MockPriceOracle} from "./mocks/MockPriceOracle.sol";
 import {MockUsdVaultController} from "./mocks/MockUsdVaultController.sol";
 
+/// @dev initExecution requires a live strategy dependency. This fixture does
+/// not exercise trading, but a post-genesis user deposit must use the same
+/// healthy-strategy precondition as a configured deployment.
+contract GenesisHealthyStrategy {
+    function isHealthy() external pure returns (bool) {
+        return true;
+    }
+}
+
 contract UsdVaultGenesisTest is Test {
     bytes32 private constant TRANSFER_TOPIC = keccak256("Transfer(address,address,uint256)");
     bytes32 private constant DEPOSIT_TOPIC = keccak256("Deposit(uint256,uint256,uint256)");
@@ -131,6 +140,7 @@ contract UsdVaultGenesisTest is Test {
         env.oracle = new MockPriceOracle(80_000e18);
         env.controller = new MockUsdVaultController(address(env.oracle));
         env.controller.setPerpSrState(1e8, 1e8, 1e18);
+        GenesisHealthyStrategy strategy = new GenesisHealthyStrategy();
         UsdVault implementation = new UsdVault();
         env.vault = UsdVault(
             address(
@@ -146,7 +156,7 @@ contract UsdVaultGenesisTest is Test {
                             address(env.perp),
                             address(env.underlying),
                             address(env.controller),
-                            address(0xD3E),
+                            address(strategy),
                             address(env.oracle),
                             address(this)
                         )

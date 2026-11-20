@@ -1,0 +1,39 @@
+{
+  "phase": "PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE",
+  "version": {
+    "chainId": 8453,
+    "transactionHash": "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
+    "blockNumber": 52951098,
+    "transactionIndex": 93,
+    "pairRouter": "0x97c521D21468022E205d8A57b2fcaeE33d6714d6",
+    "usdVault": "0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3",
+    "usdVaultImplementation": "0xF85EE52a320F2B8CF4E670cd40D8218519FDaACF"
+  },
+  "targetConfirmed": {
+    "minUsdFromTrade": {
+      "success": [0],
+      "atomicInvalidParamDefn": [1, 5, 6, 3671, 3672, 4059, 4060, "type(uint256).max"],
+      "tradeAmountsChecked": [0, 1, 6],
+      "selector": "0xd126d255"
+    },
+    "healthPriority": {
+      "routerHealthCheckTrueWhenFalse": "0xc9f488c6",
+      "routerHealthCheckFalseDownstreamVaultWhenFalse": "0xf0b62b3b",
+      "downstreamError": "OpUnavailable(\"strategy\")"
+    }
+  },
+  "syntheticFork": {
+    "targetUsdVaultDirectDepositWithUnhealthyStrategy": {
+      "inputs": [[0, 0], [1, 1]],
+      "selector": "0xf0b62b3b",
+      "error": "OpUnavailable(\"strategy\")"
+    }
+  },
+  "unknown": {
+    "explicitRecipient": "No archived original successful PairRouter deposit with recipient != payer was available. Mutating the single natural vector caused Error(\"ERC20: transfer amount exceeds allowance\") before settlement, so recipient behavior remains unproven."
+  },
+  "localCleanroom": {
+    "pairRouterNonzeroMinUsdFromTrade": "InvalidParamDefn before asset pull",
+    "usdVaultConfiguredStrategyHealth": "OpUnavailable(\"strategy\") before quote or transfer"
+  }
+}

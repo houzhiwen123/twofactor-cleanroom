@@ -710,6 +710,15 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     }
 
     function deposit(uint256 usdMax, uint256 perpSrMax) external nonReentrant returns (uint256 notesMinted) {
+        // TARGET-CONFIRMED for a positive and zero-input direct deposit on a
+        // synthetic local proxy of the public target implementation: the
+        // configured strategy is checked before quote calculation or token
+        // movement. The legacy `init` path deliberately leaves this optional
+        // only for older LOCAL-CLEANROOM unit fixtures; production deployment
+        // uses initExecution, which always configures a strategy.
+        if (_dexStrategy != address(0) && !IUsdVaultDexStrategy(_dexStrategy).isHealthy()) {
+            revert OpUnavailable("strategy");
+        }
         uint256 usdAmtIn;
         uint256 perpSrAmtIn;
         (notesMinted, usdAmtIn, perpSrAmtIn) = computeMintAmt(usdMax, perpSrMax);

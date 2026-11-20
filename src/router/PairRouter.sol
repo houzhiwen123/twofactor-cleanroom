@@ -121,6 +121,13 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         if (params.underlyingToTrade + params.srUnderlyingIn + params.jrUnderlyingIn > params.underlyingIn) {
             revert InvalidInput();
         }
+        // TARGET-CONFIRMED for the locked natural deposit vector across a
+        // bounded positive-value and trade-amount matrix: tested non-zero
+        // minUsdFromTrade values revert before asset movement with
+        // InvalidParamDefn(). The all-nonzero guard is the compatible local
+        // implementation of that observed field-level validation; its full
+        // uint256 domain remains an inference, not a source-derived claim.
+        if (params.minUsdFromTrade != 0) revert InvalidParamDefn();
 
         address recipient = params.recipient == address(0) ? msg.sender : params.recipient;
         IPairUsdVault usdVault = IPairUsdVault(params.usdVault);
@@ -150,9 +157,6 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         if (params.underlyingToTrade != 0) {
             _approveIfNeeded(underlyingToken, params.strategy, params.underlyingToTrade);
             usdOut = strategy.trade(address(underlyingToken), address(usdToken), params.underlyingToTrade);
-            if (usdOut < params.minUsdFromTrade) revert SlippageTooHigh();
-        } else if (params.minUsdFromTrade != 0) {
-            revert SlippageTooHigh();
         }
 
         uint256 srOut;

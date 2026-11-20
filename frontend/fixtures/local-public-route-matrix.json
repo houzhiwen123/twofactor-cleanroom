@@ -26,7 +26,7 @@
           "id": "markets",
           "path": "/",
           "title": "Markets · Factor Research",
-          "url": "http://127.0.0.1:59735/",
+          "url": "http://127.0.0.1:57051/",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -63,7 +63,7 @@
           "id": "junior",
           "path": "/junior",
           "title": "junior · Factor Research",
-          "url": "http://127.0.0.1:59735/junior",
+          "url": "http://127.0.0.1:57051/junior",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -112,7 +112,7 @@
           "id": "senior",
           "path": "/senior",
           "title": "senior · Factor Research",
-          "url": "http://127.0.0.1:59735/senior",
+          "url": "http://127.0.0.1:57051/senior",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -161,7 +161,7 @@
           "id": "portfolio-disconnected",
           "path": "/portfolio",
           "title": "portfolio · Factor Research",
-          "url": "http://127.0.0.1:59735/portfolio",
+          "url": "http://127.0.0.1:57051/portfolio",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -194,7 +194,7 @@
           "id": "dashboard",
           "path": "/dash",
           "title": "dash · Factor Research",
-          "url": "http://127.0.0.1:59735/dash",
+          "url": "http://127.0.0.1:57051/dash",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -231,7 +231,7 @@
           "id": "keepers-get-started",
           "path": "/keepers",
           "title": "keepers · Factor Research",
-          "url": "http://127.0.0.1:59735/keepers",
+          "url": "http://127.0.0.1:57051/keepers",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -297,7 +297,7 @@
           "id": "keepers-manage-vaults",
           "path": "/keepers/advanced",
           "title": "keepers/advanced · Factor Research",
-          "url": "http://127.0.0.1:59735/keepers/advanced",
+          "url": "http://127.0.0.1:57051/keepers/advanced",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -351,7 +351,7 @@
           "id": "keepers-activity",
           "path": "/keepers/activity",
           "title": "keepers/activity · Factor Research",
-          "url": "http://127.0.0.1:59735/keepers/activity",
+          "url": "http://127.0.0.1:57051/keepers/activity",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -423,7 +423,7 @@
           "id": "markets",
           "path": "/",
           "title": "Markets · Factor Research",
-          "url": "http://127.0.0.1:59735/",
+          "url": "http://127.0.0.1:57051/",
           "viewport": {
             "width": 390,
             "height": 844
@@ -460,7 +460,7 @@
           "id": "junior",
           "path": "/junior",
           "title": "junior · Factor Research",
-          "url": "http://127.0.0.1:59735/junior",
+          "url": "http://127.0.0.1:57051/junior",
           "viewport": {
             "width": 390,
             "height": 844
@@ -509,7 +509,7 @@
           "id": "senior",
           "path": "/senior",
           "title": "senior · Factor Research",
-          "url": "http://127.0.0.1:59735/senior",
+          "url": "http://127.0.0.1:57051/senior",
           "viewport": {
             "width": 390,
             "height": 844
@@ -558,7 +558,7 @@
           "id": "portfolio-disconnected",
           "path": "/portfolio",
           "title": "portfolio · Factor Research",
-          "url": "http://127.0.0.1:59735/portfolio",
+          "url": "http://127.0.0.1:57051/portfolio",
           "viewport": {
             "width": 390,
             "height": 844
@@ -591,7 +591,7 @@
           "id": "dashboard",
           "path": "/dash",
           "title": "dash · Factor Research",
-          "url": "http://127.0.0.1:59735/dash",
+          "url": "http://127.0.0.1:57051/dash",
           "viewport": {
             "width": 390,
             "height": 844
@@ -628,7 +628,7 @@
           "id": "keepers-get-started",
           "path": "/keepers",
           "title": "keepers · Factor Research",
-          "url": "http://127.0.0.1:59735/keepers",
+          "url": "http://127.0.0.1:57051/keepers",
           "viewport": {
             "width": 390,
             "height": 844
@@ -694,7 +694,7 @@
           "id": "keepers-manage-vaults",
           "path": "/keepers/advanced",
           "title": "keepers/advanced · Factor Research",
-          "url": "http://127.0.0.1:59735/keepers/advanced",
+          "url": "http://127.0.0.1:57051/keepers/advanced",
           "viewport": {
             "width": 390,
             "height": 844
@@ -748,7 +748,7 @@
           "id": "keepers-activity",
           "path": "/keepers/activity",
           "title": "keepers/activity · Factor Research",
-          "url": "http://127.0.0.1:59735/keepers/activity",
+          "url": "http://127.0.0.1:57051/keepers/activity",
           "viewport": {
             "width": 390,
             "height": 844

@@ -65,19 +65,36 @@ Observed values were:
 | SR refund | `0` |
 | JR refund | `0` |
 
-The existing `evidence/probe-tests/PairRouterTargetProbe.t.sol` records the following target
-boundaries: exact minimum outputs succeed; minimum output plus one reverts atomically; DR bounds
-are inclusive; a bound shifted by one wei reverts atomically; `recipient=0` means the caller;
-an explicit recipient receives notes and refunds; `healthCheck=false` bypasses the health call;
-and a health-call failure propagates. These records are target-fork evidence, not local mock
-results.
+The original Phase 1 wording is superseded by
+`PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md`. The corrected target observations are:
+
+- `minUsdFromTrade=0` succeeds on the locked natural vector. Each tested positive value
+  (`1`, `5`, `6`, `3,671`, `3,672`, `4,059`, `4,060`) reverts atomically with
+  `InvalidParamDefn()` before asset movement. It is therefore not a proved executable
+  post-trade floor on this entry point.
+- DR bounds and final-note minima remain inclusive in the observed ranges; a one-unit tighter
+  bound reverts atomically.
+- `recipient=0` means the caller.
+- `healthCheck=true` fails at the Router-level health boundary (`0xc9f488c6`) when health is
+  false. `healthCheck=false` skips that Router-level check, but a positive route later reaches
+  USD Vault, which independently rejects the unhealthy strategy with
+  `OpUnavailable("strategy")` (`0xf0b62b3b`).
+- A synthetic, local proxy of the public target USD Vault implementation also rejects both
+  `deposit(0,0)` and `deposit(1,1)` with that exact `OpUnavailable("strategy")` result when
+  its configured strategy reports false. This proves the direct-Vault guard, but is not a
+  natural user-balance vector.
+
+Changing the historical call's recipient to a nonzero address is **inconclusive**: the natural
+payer's USDC allowance no longer covers that modified call, so it reverts before recipient
+settlement. There is no claim that an explicit recipient receives notes or refunds.
 
 ## Local clean-room implementation
 
 `src/router/PairRouter.sol` implements only the proven deposit flow:
 
 1. Pull the caller's underlying amount and snapshot all four router token balances before the pull.
-2. Optionally check `strategy.isHealthy()` and trade `underlyingToTrade` for USD.
+2. Reject nonzero `minUsdFromTrade` with `InvalidParamDefn()`, then optionally check the
+   Router-level `strategy.isHealthy()` and trade `underlyingToTrade` for USD.
 3. Flash-mint SR/JR from the controller for the two requested underlying amounts.
 4. Deposit USD + SR into the USD Vault and JR into the underlying/JR Vault.
 5. Enforce minimum note outputs and inclusive post-operation `subDR`/`vmDR` bounds.
@@ -94,9 +111,10 @@ does not add a redeem route, an admin role, a persistent session, or a new stora
 `test/PairRouter.t.sol` is a local-clean-room suite with recording mocks. It covers:
 
 - six-word selector return and zero router dust;
-- inclusive minimum output and DR-bound success;
+- inclusive final-note minimum and DR-bound success;
 - minimum-output plus one atomic rollback;
-- `healthCheck=false` bypass and target health selector propagation; and
+- nonzero `minUsdFromTrade` uses target `InvalidParamDefn()` and rolls back;
+- Router-level health selector propagation; and
 - invalid allocation rollback.
 
 Run:
@@ -112,12 +130,13 @@ fork replay. That is an execution-environment limitation, not a new compatibilit
 ## Explicit unknowns and next probe
 
 - exact target Solidity signature behind `0x0176cb45`;
+- natural successful explicit-recipient vector with the payer's original allowance;
 - target call order inside the router (public trace filters did not expose it);
 - target redeem path and its return tuple;
 - zero-supply/zero-reserve behavior;
 - unsupported vault/strategy/token combinations;
 - exact fee and session accounting outside the observed deposit vector.
 
-The next PairRouter phase should first obtain one additional natural target deposit vector with a
-nonzero minimum output and a partial strategy fill, then implement/compare redeem. No production
-behavior should be inferred from the local mocks alone.
+The next bounded PairRouter evidence task is a natural successful explicit-recipient vector whose
+original calldata and payer allowance both survive replay. Until one is available, recipient
+semantics stay **UNKNOWN** rather than being filled in from a modified transaction.

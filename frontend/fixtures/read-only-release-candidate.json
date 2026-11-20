@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "classification": "LOCAL-CLEANROOM/READ-ONLY-RC",
   "release": "frontend-read-only-rc1",
-  "repositoryHead": "01a9ea00252ad0726f10c27c3088ff4df46eab6d",
+  "repositoryHead": "c11e725a73ed5de54443c2d7d2434b7e5ce2b57d",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -94,7 +94,7 @@
     "abi/read-only-abi.lock.json": "a8c5cb5bc102c9fd3e7518194f6139c9db06c3317a7bf0b8b415ae53bc34101a",
     "fixtures/local-browser-layout.json": "5afdc9cfcab63f1634b8203044a68301320a2e48d780af9e041716163ff6031d",
     "fixtures/local-failure-state-matrix.json": "cd6b91de7b20a2ea84f48bb5fd6aea59c9030592f0e3aec8e2bb9573e5734c02",
-    "fixtures/local-public-route-matrix.json": "965750c2af828fc5d9af9b8439ae906fdf19a08cf6628d51025d8c8bd4d8f900",
+    "fixtures/local-public-route-matrix.json": "b9f30be6f8ad9209375e7d5bbbd2f078e1c1ad21a05a9c9b7621ae74c9f5b635",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
     "fixtures/target-public-route-observations.json": "ee53036a2f2d4301ea621347d070adb81394b44d26b87bc120a38b751acbbef5",
     "src/app.js": "12398f1ab45f7a1381c793220806b8d4528378fc7d40c3646fedde6869bd1bc4",
