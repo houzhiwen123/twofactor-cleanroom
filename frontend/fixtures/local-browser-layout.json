@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
+  "evidenceClass": "SYNTHETIC-LOCAL",
+  "purpose": "Repeatable real-browser read-only Vault quote and responsive-layout regression",
+  "browser": "Chrome/158.0.8127.36",
+  "abiLockSha256": "a8c5cb5bc102c9fd3e7518194f6139c9db06c3317a7bf0b8b415ae53bc34101a",
+  "quoteFixtureSha256": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "screenshot": "browser-desktop.png",
+      "screenshotSha256": "a17573d4148b5bb640137de4c96bb330e618a48eeeceaafffdee680f1d9e5922",
+      "scenarios": [
+        {
+          "id": "junior-underlying-limited",
+          "product": "junior",
+          "expectedLeg": "UNDERLYING",
+          "title": "junior · Factor Research",
+          "output": "0.001",
+          "note": "实际使用 0.001 cbBTC，并需要 0.001 Perp；Perp 上限 0.002；限制腿 UNDERLYING；余额 SUFFICIENT。",
+          "calldata": "0x33bce7f700000000000000000000000000000000000000000000000000000000000186a00000000000000000000000000000000000000000000000000000000000030d40",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "card": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "top": 192,
+            "bottom": 950,
+            "width": 350,
+            "height": 758
+          },
+          "amountInput": {
+            "left": 1034.40625,
+            "right": 1215.46875,
+            "top": 357,
+            "bottom": 404,
+            "width": 181.0625,
+            "height": 47
+          },
+          "perpInput": {
+            "left": 1034.40625,
+            "right": 1193.484375,
+            "top": 474,
+            "bottom": 521,
+            "width": 159.078125,
+            "height": 47
+          },
+          "controlsInsideViewport": true,
+          "safetyLabels": true,
+          "stableDomIds": true
+        },
+        {
+          "id": "senior-perp-limited",
+          "product": "senior",
+          "expectedLeg": "PERP",
+          "title": "senior · Factor Research",
+          "output": "0.001",
+          "note": "实际使用 0.001 cbBTC，并需要 0.001 Perp；Perp 上限 0.001；限制腿 PERP；余额 SUFFICIENT。",
+          "calldata": "0x33bce7f70000000000000000000000000000000000000000000000000000000000030d4000000000000000000000000000000000000000000000000000000000000186a0",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "card": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "top": 192,
+            "bottom": 950,
+            "width": 350,
+            "height": 758
+          },
+          "amountInput": {
+            "left": 1034.40625,
+            "right": 1215.46875,
+            "top": 357,
+            "bottom": 404,
+            "width": 181.0625,
+            "height": 47
+          },
+          "perpInput": {
+            "left": 1034.40625,
+            "right": 1192.25,
+            "top": 474,
+            "bottom": 521,
+            "width": 157.84375,
+            "height": 47
+          },
+          "controlsInsideViewport": true,
+          "safetyLabels": true,
+          "stableDomIds": true
+        },
+        {
+          "id": "junior-zero-boundary",
+          "product": "junior",
+          "expectedLeg": "ZERO",
+          "title": "junior · Factor Research",
+          "output": "0",
+          "note": "实际使用 0 cbBTC，并需要 0 Perp；Perp 上限 0.001；限制腿 ZERO；余额 SUFFICIENT。",
+          "calldata": "0x33bce7f7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000186a0",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "card": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "top": 192,
+            "bottom": 950,
+            "width": 350,
+            "height": 758
+          },
+          "amountInput": {
+            "left": 1034.40625,
+            "right": 1215.46875,
+            "top": 357,
+            "bottom": 404,
+            "width": 181.0625,
+            "height": 47
+          },
+          "perpInput": {
+            "left": 1034.40625,
+            "right": 1193.484375,
+            "top": 474,
+            "bottom": 521,
+            "width": 159.078125,
+            "height": 47
+          },
+          "controlsInsideViewport": true,
+          "safetyLabels": true,
+          "stableDomIds": true
+        }
+      ]
+    },
+    {
+      "name": "narrow",
+      "width": 390,
+      "height": 844,
+      "screenshot": "browser-narrow.png",
+      "screenshotSha256": "f0bcd28c4f4671bef938fb8bd61aba9c8d4133d964dec71a12aa349303aec0ca",
+      "scenarios": [
+        {
+          "id": "junior-underlying-limited",
+          "product": "junior",
+          "expectedLeg": "UNDERLYING",
+          "title": "junior · Factor Research",
+          "output": "0.001",
+          "note": "实际使用 0.001 cbBTC，并需要 0.001 Perp；Perp 上限 0.002；限制腿 UNDERLYING；余额 SUFFICIENT。",
+          "calldata": "0x33bce7f700000000000000000000000000000000000000000000000000000000000186a00000000000000000000000000000000000000000000000000000000000030d40",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "card": {
+            "left": 15,
+            "right": 375,
+            "top": 1641.015625,
+            "bottom": 2397.015625,
+            "width": 360,
+            "height": 756
+          },
+          "amountInput": {
+            "left": 51,
+            "right": 242.0625,
+            "top": 1813.015625,
+            "bottom": 1853.015625,
+            "width": 191.0625,
+            "height": 40
+          },
+          "perpInput": {
+            "left": 51,
+            "right": 220.078125,
+            "top": 1928.015625,
+            "bottom": 1968.015625,
+            "width": 169.078125,
+            "height": 40
+          },
+          "controlsInsideViewport": true,
+          "safetyLabels": true,
+          "stableDomIds": true
+        },
+        {
+          "id": "senior-perp-limited",
+          "product": "senior",
+          "expectedLeg": "PERP",
+          "title": "senior · Factor Research",
+          "output": "0.001",
+          "note": "实际使用 0.001 cbBTC，并需要 0.001 Perp；Perp 上限 0.001；限制腿 PERP；余额 SUFFICIENT。",
+          "calldata": "0x33bce7f70000000000000000000000000000000000000000000000000000000000030d4000000000000000000000000000000000000000000000000000000000000186a0",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "card": {
+            "left": 15,
+            "right": 375,
+            "top": 1517.109375,
+            "bottom": 2273.109375,
+            "width": 360,
+            "height": 756
+          },
+          "amountInput": {
+            "left": 51,
+            "right": 242.0625,
+            "top": 1689.109375,
+            "bottom": 1729.109375,
+            "width": 191.0625,
+            "height": 40
+          },
+          "perpInput": {
+            "left": 51,
+            "right": 218.84375,
+            "top": 1804.109375,
+            "bottom": 1844.109375,
+            "width": 167.84375,
+            "height": 40
+          },
+          "controlsInsideViewport": true,
+          "safetyLabels": true,
+          "stableDomIds": true
+        },
+        {
+          "id": "junior-zero-boundary",
+          "product": "junior",
+          "expectedLeg": "ZERO",
+          "title": "junior · Factor Research",
+          "output": "0",
+          "note": "实际使用 0 cbBTC，并需要 0 Perp；Perp 上限 0.001；限制腿 ZERO；余额 SUFFICIENT。",
+          "calldata": "0x33bce7f7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000186a0",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "card": {
+            "left": 15,
+            "right": 375,
+            "top": 1641.015625,
+            "bottom": 2397.015625,
+            "width": 360,
+            "height": 756
+          },
+          "amountInput": {
+            "left": 51,
+            "right": 242.0625,
+            "top": 1813.015625,
+            "bottom": 1853.015625,
+            "width": 191.0625,
+            "height": 40
+          },
+          "perpInput": {
+            "left": 51,
+            "right": 220.078125,
+            "top": 1928.015625,
+            "bottom": 1968.015625,
+            "width": 169.078125,
+            "height": 40
+          },
+          "controlsInsideViewport": true,
+          "safetyLabels": true,
+          "stableDomIds": true
+        }
+      ]
+    }
+  ]
+}

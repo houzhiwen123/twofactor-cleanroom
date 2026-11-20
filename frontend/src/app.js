@@ -1,0 +1,436 @@
+import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
+
+const app = document.querySelector("#app");
+let state = {
+  route: normalizeRoute(location.pathname),
+  chartRange: "ALL",
+  panel: "overview",
+  tradeDirection: "mint",
+  tradePath: "vault",
+  quoteAmount: "",
+  quotePerpAmount: "",
+  quote: null,
+  quoteError: null,
+  quoteLoading: false,
+  quoteNonce: 0,
+  runtime: { connected: false, loading: true, reason: "LOADING" }
+};
+
+const esc = (value) => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
+
+function evidenceBadge(label = "TARGET-CONFIRMED") {
+  const tone = label.includes("UNKNOWN") ? "unknown" : label.includes("LOCAL") ? "local" : "confirmed";
+  return `<span class="evidence evidence--${tone}">${esc(label)}</span>`;
+}
+
+function sparkline(points, tone = "violet") {
+  const width = 680;
+  const height = 260;
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const span = max - min || 1;
+  const coords = points.map((point, index) => {
+    const x = 24 + (index * (width - 48)) / (points.length - 1);
+    const y = height - 28 - ((point - min) / span) * (height - 70);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return `<svg class="chart chart--${tone}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Historical research chart">
+    <defs><linearGradient id="fill-${tone}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>
+    <g class="grid"><path d="M24 54H656M24 118H656M24 182H656M24 232H656"/></g>
+    <polygon class="area" points="24,232 ${coords} 656,232" fill="url(#fill-${tone})"/>
+    <polyline class="line" points="${coords}"/>
+    <circle class="last" cx="${coords.split(" ").at(-1).split(",")[0]}" cy="${coords.split(" ").at(-1).split(",")[1]}" r="6"/>
+  </svg>`;
+}
+
+function shell(content) {
+  const nav = ROUTES.map((item) => {
+    const active = state.route === item.path || (item.path === "/keepers" && state.route.startsWith("/keepers/"));
+    return `<a class="nav-link ${active ? "is-active" : ""}" href="${item.path}" data-route="${item.path}" aria-label="${item.label}" title="${item.label}"><span>${item.icon}</span><em>${item.label}</em></a>`;
+  }).join("");
+  return `<div class="app-shell">
+    <div class="network-bar"><span class="live-dot"></span><strong>Live on BASE Network</strong><span class="rocket">♧</span><span class="telegram">（ ↗ Join the Telegram group）</span><span class="network-meta">Public read-only reconstruction</span></div>
+    <aside class="sidebar">
+      <a class="side-mark" href="/" data-route="/" aria-label="Markets"><span>◇</span></a>
+      <nav>${nav}</nav>
+    </aside>
+    <header class="topbar">
+      <a class="brand" href="/" data-route="/"><b>2</b><i>·</i><span>factor</span><small>⌄</small></a>
+      <div class="topbar-actions"><span class="safety-scope">不连接真实钱包 · 不广播交易</span><span class="research-status">${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}</span><a class="claude-link" href="https://chat.2factor.finance/" rel="noreferrer">✣ Ask Claude</a><span class="connect-display" aria-disabled="true">CONNECT</span></div>
+    </header>
+    <main class="content">${content}</main>
+  </div>`;
+}
+
+function marketsPage() {
+  const card = (asset) => `<article class="market-card market-card--${asset.tone}">
+    <header class="market-card-head">
+      <div class="asset-ident"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><div class="market-copy"><div class="title-row"><h2>${asset.title}</h2><span class="tag">${asset.badge}</span></div><p>${asset.description}</p></div></div>
+      <a class="primary-button" href="/${asset.slug}" data-route="/${asset.slug}">VIEW ASSET</a>
+    </header>
+    <div class="market-card-body">
+      <div class="market-stats"><div class="market-metric"><small>${asset.metricLabel}</small><strong>${asset.metricValue}</strong></div><div class="market-metric"><small>7D ${asset.metricLabel === "APY" ? "ANNUALIZED YIELD" : "EXPOSURE"}</small><strong>${asset.sevenDayValue}</strong></div></div>
+      <div class="market-chart"><div class="chart-label"><strong>${asset.chartTitle}</strong><span>${asset.chartTarget || asset.metricValue}</span></div>${sparkline(asset.points, asset.tone)}</div>
+    </div>
+  </article>`;
+  return shell(`<section class="page-head page-head--plain" data-testid="markets-page"><h1>Markets</h1></section><section class="market-list">${card(TARGET_SNAPSHOT.junior)}${card(TARGET_SNAPSHOT.senior)}</section>`);
+}
+
+function tradeContext(asset) {
+  const isMint = state.tradeDirection === "mint";
+  if (state.tradePath === "direct") {
+    return {
+      inputSymbol: isMint ? "cbBTC" : asset.symbol,
+      outputSymbol: isMint ? asset.symbol : "cbBTC",
+      inputDecimals: 8
+    };
+  }
+  if (state.tradePath === "vault") {
+    return {
+      inputSymbol: isMint ? "cbBTC MAX" : `${asset.symbol} NOTES`,
+      outputSymbol: isMint ? "VAULT NOTES" : "cbBTC + PERP",
+      inputDecimals: isMint ? 8 : 18
+    };
+  }
+  return {
+    inputSymbol: isMint ? "cbBTC" : `${asset.symbol} NOTES`,
+    outputSymbol: isMint ? "VAULT NOTES" : "cbBTC",
+    inputDecimals: isMint ? 8 : 18
+  };
+}
+
+function hasQuoteInput() {
+  const pairMint = state.tradePath === "vault" && state.tradeDirection === "mint";
+  return state.quoteAmount !== "" || (pairMint && state.quotePerpAmount !== "");
+}
+
+function quotePrimary(asset) {
+  if (state.quoteLoading) return "…";
+  if (!state.quote?.fields) return "—";
+  const fields = state.quote.fields;
+  if (state.tradePath === "direct") {
+    if (state.tradeDirection === "mint") return formatUnits(asset.slug === "senior" ? fields.srOut : fields.jrOut, 8);
+    return formatUnits(fields.underlyingOut, 8);
+  }
+  if (state.tradeDirection === "mint") return formatUnits(fields.notesOut, 18);
+  if (state.tradePath === "vault") return `${formatUnits(fields.underlyingOut, 8)} + ${formatUnits(fields.perpOut, 8)}`;
+  return formatUnits(fields.underlyingOut, 8);
+}
+
+function quoteExplanation() {
+  if (!state.runtime.connected) {
+    return `本地运行时不可用（${esc(state.runtime.reason || "UNKNOWN")}）；不会连接目标合约。`;
+  }
+  if (state.quoteLoading) return "正在对本地部署执行只读 eth_call…";
+  if (state.quoteError) return `报价失败：${esc(state.quoteError)}`;
+  if (!state.quote) return "输入金额后生成真实 calldata，并只读模拟本地合约。";
+  if (state.quote.simulation.status === "REVERT") {
+    return `模拟回滚 ${state.quote.simulation.selector}；通常表示研究地址缺少余额、授权或当前状态不允许。`;
+  }
+  if (state.tradePath === "vault" && state.tradeDirection === "mint") {
+    const limitMode = state.quote.limits?.perpUnlimited ? "Perp 上限留空（MAX）" : `Perp 上限 ${formatUnits(state.quote.limits?.perpMax || 0, 8)}`;
+    const leg = state.quote.limits?.limitingLeg || "UNKNOWN";
+    const availability = state.quote.availability?.status || "UNKNOWN";
+    return `实际使用 ${formatUnits(state.quote.fields.underlyingIn, 8)} cbBTC，并需要 ${formatUnits(state.quote.fields.perpIn, 8)} Perp；${limitMode}；限制腿 ${leg}；余额 ${availability}。`;
+  }
+  if (state.tradePath === "vault" && state.tradeDirection === "redeem") {
+    return `篮子输出：${formatUnits(state.quote.fields.underlyingOut, 8)} cbBTC + ${formatUnits(state.quote.fields.perpOut, 8)} Perp。`;
+  }
+  if (state.tradePath === "direct") {
+    const side = state.route === "/senior" ? "sr" : "jr";
+    return `模拟成功；总费率 ${formatPercentWad(state.quote.fields[`${side}TotalFee`])}，minOut + 1 边界 ${state.quote.boundary?.plusOne.status || "UNKNOWN"}。`;
+  }
+  return "模拟成功；结果由本地合约 eth_call 返回，未提交交易。";
+}
+
+function pauseNotice(asset) {
+  if (!state.runtime.connected) return "";
+  const flags = [];
+  if (state.runtime.state?.userOpsPaused) flags.push("USER_OPS_PAUSED");
+  if (state.runtime.state?.systemOpsPaused) flags.push("SYSTEM_OPS_PAUSED");
+  if (state.runtime.vaults?.[asset.slug]?.paused) flags.push("VAULT_PAUSED");
+  if (flags.length === 0) return "";
+  return `<div class="trade-pause" data-testid="pause-warning"><strong>LOCAL PAUSE STATE</strong><span>${flags.join(" · ")}</span></div>`;
+}
+
+function quoteTrace() {
+  if (!state.quote) return "";
+  const boundary = state.quote.boundary
+    ? `<div><dt>minOut</dt><dd>${esc(state.quote.boundary.minOut)}</dd></div><div><dt>minOut exact</dt><dd>${esc(state.quote.boundary.exact.status)}</dd></div><div><dt>minOut + 1</dt><dd>${esc(state.quote.boundary.plusOne.status)}${state.quote.boundary.plusOne.selector ? ` · ${esc(state.quote.boundary.plusOne.selector)}` : ""}</dd></div>`
+    : "";
+  const limits = state.quote.limits
+    ? `<div><dt>Underlying max</dt><dd>${esc(state.quote.limits.underlyingMax)}</dd></div><div><dt>Perp max</dt><dd>${state.quote.limits.perpUnlimited ? "MAX UINT256" : esc(state.quote.limits.perpMax)}</dd></div><div><dt>Limiting leg</dt><dd>${esc(state.quote.limits.limitingLeg || "UNKNOWN")}</dd></div>`
+    : "";
+  const availability = state.quote.availability
+    ? `<div><dt>Balance evidence</dt><dd>${esc(state.quote.availability.classification)}</dd></div><div><dt>Availability</dt><dd>${esc(state.quote.availability.status)}</dd></div><div><dt>Underlying balance / required</dt><dd>${esc(state.quote.availability.underlyingBalance)} / ${esc(state.quote.availability.underlyingRequired)}</dd></div><div><dt>Perp balance / required</dt><dd>${esc(state.quote.availability.perpBalance)} / ${esc(state.quote.availability.perpRequired)}</dd></div>`
+    : "";
+  return `<details class="quote-trace" data-testid="quote-trace"><summary>CALLDATA / REVERT PREVIEW</summary><dl><div><dt>Evidence</dt><dd>${esc(state.quote.classification)}</dd></div><div><dt>Path</dt><dd>${esc(state.quote.path.toUpperCase())}</dd></div><div><dt>Target</dt><dd>${shortAddress(state.quote.target)}</dd></div><div><dt>Status</dt><dd>${esc(state.quote.simulation.status)}</dd></div><div><dt>Selector</dt><dd>${esc(state.quote.simulation.selector || state.quote.calldata.slice(0, 10))}</dd></div>${limits}${availability}${boundary}</dl><code>${esc(state.quote.calldata)}</code></details>`;
+}
+
+function tradeCard(asset) {
+  const isMint = state.tradeDirection === "mint";
+  const context = tradeContext(asset);
+  const showPairLimit = state.tradePath === "vault" && isMint;
+  return `<aside class="trade-card" aria-label="Read-only transaction form" data-testid="trade-card">
+    ${pauseNotice(asset)}
+    <div class="trade-tabs"><button class="${isMint ? "is-active" : ""}" data-action="direction" data-value="mint">MINT</button><button class="${!isMint ? "is-active" : ""}" data-action="direction" data-value="redeem">REDEEM</button></div>
+    <div class="path-tabs">${[["direct","DIRECT"],["vault","VAULT"],["router","ROUTER"]].map(([value,label]) => `<button class="${state.tradePath === value ? "is-active" : ""}" data-action="path" data-value="${value}">${label}</button>`).join("")}</div>
+    <label><span>SEND</span><input inputmode="decimal" placeholder="0.0" value="${esc(state.quoteAmount)}" data-amount data-testid="amount-input" /><b>${context.inputSymbol}</b></label>
+    ${showPairLimit ? `<label class="pair-limit"><span>PAIR LIMIT · BLANK = MAX</span><input inputmode="decimal" placeholder="MAX" value="${esc(state.quotePerpAmount)}" data-perp-amount data-testid="perp-input" /><b>${asset.symbol} MAX</b></label>` : ""}
+    <div class="trade-arrow">↓</div>
+    <label><span>RECEIVE</span><output data-quote data-testid="quote-output">${quotePrimary(asset)}</output><b>${context.outputSymbol}</b></label>
+    <div class="quote-note" data-quote-note data-testid="quote-note">${quoteExplanation()}</div>
+    <button class="primary-button ${hasQuoteInput() ? "" : "is-disabled"}" type="button" data-action="simulate" data-testid="preview-button">${state.quoteLoading ? "SIMULATING…" : "PREVIEW READ-ONLY"}</button>
+    ${quoteTrace()}
+    <dl class="trade-details"><div><dt>Execution</dt><dd>LOCAL ETH_CALL</dd></div><div><dt>Wallet</dt><dd>NOT CONNECTED</dd></div><div><dt>Broadcast</dt><dd>DISABLED</dd></div></dl>
+  </aside>`;
+}
+
+function assetPage() {
+  const asset = assetForRoute(state.route);
+  const detail = asset.detail.map(([heading, text]) => `<div class="detail-item"><h3>${heading}</h3><p>${text}</p></div>`).join("");
+  return shell(`<section class="asset-layout" data-testid="asset-page" data-product="${asset.slug}">
+    <div class="asset-main">
+      <div class="asset-heading asset-heading--${asset.tone}"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><h1>${asset.title}</h1></div>
+      <div class="asset-callout asset-callout--${asset.tone}"><span>👉</span><p>${asset.description}</p></div>
+      <div class="metric-grid ${asset.slug === "senior" ? "metric-grid--two" : ""}"><article><small>${asset.metricLabel}</small><strong>${asset.metricValue}</strong></article><article><small>7D ${asset.metricLabel === "APY" ? "ANNUALIZED YIELD" : "EXPOSURE"}</small><strong>${asset.sevenDayValue}</strong></article>${asset.slug === "junior" ? `<article><small>CURRENT PRICE</small><strong>—</strong></article>` : ""}</div>
+      <article class="chart-card"><div class="chart-head"><div><h2>${asset.chartTitle}</h2><span class="chart-legend">— Actual&nbsp;&nbsp;&nbsp;– – Target</span></div><div class="range-buttons">${["1M","3M","6M","1Y","ALL"].map((range) => `<button class="${state.chartRange === range ? "is-active" : ""}" data-action="range" data-value="${range}">${range}</button>`).join("")}</div></div>${sparkline(asset.points, asset.tone)}</article>
+      <div class="panel-tabs"><button class="${state.panel === "overview" ? "is-active" : ""}" data-action="panel" data-value="overview">OVERVIEW</button><button class="${state.panel === "trade" ? "is-active" : ""}" data-action="panel" data-value="trade">TRADE SPEC</button></div>
+      <section class="details">${state.panel === "overview" ? detail : `<div class="detail-item"><h3>已确认交易表面</h3><p>公开页面的输入为 cbBTC，输出为 ${asset.symbol}；反向为赎回。精确报价、费用、minOut 和错误选择器由本地合约适配层提供，不能用视觉页面猜测。</p>${evidenceBadge("TARGET-CONFIRMED UI / LOCAL-PENDING QUOTE")}</div>`}</section>
+    </div>${tradeCard(asset)}
+  </section>`);
+}
+
+function portfolioPage() {
+  return shell(`<section class="portfolio-page" data-testid="portfolio-disconnected"><h1>Portfolio</h1><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p></div><small class="research-caption">TARGET-CONFIRMED DISCONNECTED STATE · connected balances remain unknown</small></section>`);
+}
+
+function metric(label, value, wide = false) {
+  return `<article class="dashboard-metric ${wide ? "dashboard-metric--wide" : ""}"><small>${label}</small><strong>${value}</strong></article>`;
+}
+
+function reserveTable(title, rows) {
+  return `<article class="table-card"><h2>${title}</h2><table><thead><tr><th>TRANCHE</th><th>EXPIRATION</th><th>CDR</th><th>VALUE (cbBTC)</th></tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></article>`;
+}
+
+function shortAddress(value) {
+  return `${value.slice(0, 6)}…${value.slice(-4)}`;
+}
+
+function runtimeReserveRows(reserve, label) {
+  const tranches = reserve.tranches.map((item) => [
+    `${label} ${shortAddress(item.token)}`,
+    "LOCAL",
+    "—",
+    formatUnits(item.balance, 8)
+  ]);
+  return [...tranches, ["cbBTC", "—", "—", formatUnits(reserve.underlyingBal, 8)]];
+}
+
+function dashboardPage() {
+  const d = TARGET_SNAPSHOT.dashboard;
+  const runtime = state.runtime.connected ? state.runtime : null;
+  const multiplierDr = runtime ? formatWad(runtime.state.vmDrWad) : d.multiplierDr;
+  const systemDr = runtime ? formatWad(runtime.state.subDrWad) : d.systemDr;
+  const runtimeStrip = runtime
+    ? `<section class="runtime-strip"><div><small>LOCAL BLOCK</small><strong>${runtime.blockNumber}</strong></div><div><small>SR SUPPLY</small><strong>${formatUnits(runtime.state.srTotalSupply, 8)}</strong></div><div><small>JR SUPPLY</small><strong>${formatUnits(runtime.state.jrTotalSupply, 8)}</strong></div><div><small>USER OPS</small><strong>${runtime.state.userOpsPaused ? "PAUSED" : "ACTIVE"}</strong></div><div><small>SYSTEM OPS</small><strong>${runtime.state.systemOpsPaused ? "PAUSED" : "ACTIVE"}</strong></div></section>`
+    : `<div class="warning-card">${evidenceBadge("LOCAL RUNTIME DISCONNECTED")}<p>${esc(state.runtime.reason || "部署本地 Anvil 后自动读取真实 clean-room 状态；当前继续展示固定目标快照。")} </p></div>`;
+  const vaultStrip = runtime
+    ? `<section class="runtime-strip runtime-strip--vaults"><div><small>JUNIOR VAULT TVL</small><strong>${formatUnits(runtime.vaults.junior.tvl, 8)} cbBTC</strong></div><div><small>SENIOR VAULT TVL</small><strong>${formatUnits(runtime.vaults.senior.tvl, 8)} cbBTC</strong></div><div><small>USD VAULT TVL</small><strong>${formatUnits(runtime.vaults.usd.tvl, 18)} USD</strong></div><div><small>VAULT STATUS</small><strong>${Object.values(runtime.vaults).some((vault) => vault.paused) ? "PAUSED" : "ACTIVE"}</strong></div></section>`
+    : "";
+  const juniorRows = runtime ? runtimeReserveRows(runtime.reserves.junior, "JR") : TARGET_SNAPSHOT.reserves.junior;
+  const seniorRows = runtime ? runtimeReserveRows(runtime.reserves.senior, "SR") : TARGET_SNAPSHOT.reserves.senior;
+  return shell(`<section class="page-head page-head--plain" data-testid="dashboard-page"><h1>Dashboard</h1></section>
+    <details class="research-diagnostics"><summary>LOCAL RESEARCH DIAGNOSTICS</summary>${runtimeStrip}${vaultStrip}</details>
+    <section class="dashboard-grid">${metric("PLATFORM AUM", d.aum, true)}${metric("JUNIOR RATE", d.juniorRate)}${metric("SENIOR RATE", d.seniorRate)}${metric("CURRENT EXPOSURE", d.currentExposure)}${metric("7D EXPOSURE", d.sevenDayExposure)}${metric("MULTIPLIER DR", multiplierDr)}${metric("SYSTEM DR", systemDr)}</section>
+    <section class="chart-pair"><article class="chart-card"><div class="chart-head"><h2>Multiplier</h2><span>Actual / Target</span></div>${sparkline(TARGET_SNAPSHOT.junior.points, "violet")}</article><article class="deviation-card"><div><span>Multiplier DR</span><strong>${multiplierDr}</strong></div><div class="crosshair"><i></i></div><div><span>System DR</span><strong>${systemDr}</strong></div></article></section>
+    <section class="rollover-strip">${metric("NEXT ROLLOVER", d.nextRollover)}${metric("ROLLOVER AMOUNT", d.rolloverAmount)}${metric("ROLLOVER CAPITAL", d.rolloverCapital)}</section>
+    <section class="tables">${reserveTable(runtime ? "Junior reserves · LOCAL" : "Junior liquidity", juniorRows)}${reserveTable(runtime ? "Senior reserves · LOCAL" : "Senior liquidity", seniorRows)}</section>`);
+}
+
+function keeperTabs() {
+  const tabs = [["/keepers", "Get Started"], ["/keepers/advanced", "Manage Vaults"], ["/keepers/activity", "Activity"]];
+  return `<nav class="keeper-tabs" aria-label="Keeper views" data-testid="keeper-route-tabs">${tabs.map(([path, label]) => `<a class="${state.route === path ? "is-active" : ""}" href="${path}" data-route="${path}">${label}</a>`).join("")}</nav>`;
+}
+
+function keeperPublicCard(card) {
+  return `<article class="keeper-public-card" data-testid="keeper-public-card" data-keeper="${card.id}">
+    <div class="keeper-public-top"><div class="keeper-coin"><span>₿</span>${card.id === "both" ? "<b>2</b>" : ""}</div><div><div class="keeper-public-heading"><h2>${card.title}</h2>${card.suggested ? `<span class="tag">SUGGESTED</span>` : ""}</div><p class="keeper-audience">${card.audience}</p></div><span class="keeper-details">DETAILS</span></div>
+    <dl><div><dt>YOU BRING</dt><dd>${card.bring}</dd></div><div><dt>${card.metricLabel}</dt><dd>${card.metric}</dd></div><div><dt>CAPACITY</dt><dd>—</dd></div></dl>
+    <p>${card.description}</p>
+  </article>`;
+}
+
+function localKeeperTasks() {
+  const runtimeTasks = state.runtime.connected ? state.runtime.keeperTasks : null;
+  const cards = runtimeTasks
+    ? runtimeTasks.map((task) => `<article><span class="status-dot status-dot--${task.status.toLowerCase()}"></span><h2>${task.name.replaceAll("_", " ")}</h2><p>${task.status === "EXECUTABLE" ? "当前本地状态可执行；这里只做 eth_call 模拟。" : task.status === "IDLE" ? "当前无需执行，返回目标兼容的空操作边界。" : "模拟被非空操作错误阻断，需要检查依赖状态。"}</p><dl><div><dt>Priority</dt><dd>${task.priority}</dd></div><div><dt>Status</dt><dd>${task.status}</dd></div><div><dt>Selector</dt><dd>${task.selector || "SUCCESS"}</dd></div></dl></article>`).join("")
+    : [["UPKEEP","发行、到期结算与协议维护"],["REBALANCE","SR/JR Funding 与储备迁移"],["ROLLOVER","过期 tranche 滚入新 Bond"],["VAULT","Vault session 与库存维护"]].map(([title, text]) => `<article><span class="status-dot"></span><h2>${title}</h2><p>${text}</p><dl><div><dt>Mode</dt><dd>READ → SIMULATE</dd></div><div><dt>Submit</dt><dd>DISABLED</dd></div></dl></article>`).join("");
+  return `<details class="keeper-local research-diagnostics" data-testid="keeper-local-tasks"><summary>LOCAL MAINTENANCE SIMULATIONS · RESEARCH DIAGNOSTICS</summary><div class="keeper-section-head"><div><p class="eyebrow">LOCAL MAINTENANCE SIMULATIONS</p><h2>Protocol task probes</h2></div>${evidenceBadge(runtimeTasks ? "LOCAL-CLEANROOM ETH_CALL" : "LOCAL RUNTIME DISCONNECTED")}</div><p class="keeper-separation">These are clean-room automation tasks, not the target's user-facing Keeper vaults. They only read and simulate local contracts.</p><section class="keeper-grid">${cards}</section></details>`;
+}
+
+function keepersPage() {
+  const publicCards = KEEPER_PUBLIC_SURFACE.cards.map(keeperPublicCard).join("");
+  return shell(`<section class="page-head keeper-page-head page-head--plain"><h1>Keepers</h1>${keeperTabs()}<p>${KEEPER_PUBLIC_SURFACE.intro}</p></section>
+    <section class="keeper-public-grid">${publicCards}</section>
+    ${localKeeperTasks()}`);
+}
+
+function keeperPositionState() {
+  return `<div class="keeper-wallet-state" data-testid="keeper-wallet-state"><strong>LIVE</strong><span>YOUR POSITION — Wallet not connected</span></div>`;
+}
+
+function keeperAdvancedCard(card) {
+  const vault = state.runtime.connected && card.id !== "both" ? state.runtime.vaults[card.id] : null;
+  const localTvl = vault ? `${formatUnits(vault.tvl, 8)} cbBTC` : "UNKNOWN";
+  return `<article class="keeper-advanced-card" data-testid="keeper-advanced-card" data-keeper="${card.id}"><h2>${card.title}</h2><p>${card.description}</p>${keeperPositionState()}<div class="target-control-surface"><span>DEPOSIT · NOT IMPLEMENTED</span><span>WITHDRAW · DISABLED</span></div><dl><div><dt>TVL</dt><dd>${localTvl}</dd></div><div><dt>${card.metricLabel === "YIELD" ? "CURRENT RATE" : "EFFECTIVE MULTIPLIER"}</dt><dd>${card.metric}</dd></div><div><dt>DEPLOYED</dt><dd>UNKNOWN</dd></div></dl>${vault ? evidenceBadge("LOCAL-CLEANROOM TVL") : evidenceBadge("TARGET STATE UNKNOWN")}</article>`;
+}
+
+function keepersAdvancedPage() {
+  const [both, junior, senior] = KEEPER_PUBLIC_SURFACE.cards;
+  return shell(`<section class="page-head keeper-page-head"><p class="eyebrow">TARGET-CONFIRMED STRUCTURE / LOCAL READ-ONLY VALUES</p><h1>Keepers</h1>${keeperTabs()}</section><section class="keeper-advanced-grid">${keeperAdvancedCard(junior)}${keeperAdvancedCard(senior)}<article class="keeper-advanced-card keeper-advanced-card--both" data-testid="keeper-advanced-card" data-keeper="both"><h2>Both keepers</h2><p>Deposit into both keepers in one transaction. When you hold both, you can also withdraw from both in one transaction.</p>${keeperPositionState()}<div class="target-control-surface"><span>DUAL DEPOSIT · NOT IMPLEMENTED</span><span>DUAL WITHDRAW · DISABLED</span></div>${evidenceBadge("CONNECTED FLOW UNKNOWN")}</article></section><div class="warning-card">${evidenceBadge("READ-ONLY RESEARCH UI")}<p>The target exposes transaction controls here. This clean-room page deliberately renders no wallet, signing, approval, or broadcast control.</p></div>`);
+}
+
+function keepersActivityPage() {
+  return shell(`<section class="page-head keeper-page-head"><p class="eyebrow">TARGET-CONFIRMED PUBLIC TABLE SHAPE</p><h1>Keepers</h1>${keeperTabs()}<p>Public target activity exists, but target wallet addresses, transaction hashes, and live amounts are intentionally not mirrored.</p></section><article class="table-card keeper-activity"><table data-testid="keeper-activity-table"><thead><tr><th>ALL ACTIVITY</th><th>KEEPER</th><th>AMOUNT</th><th>WALLET</th></tr></thead><tbody><tr><td colspan="4"><div class="activity-empty"><strong>NO LOCAL ACTIVITY</strong><span>Read-only simulations do not create transactions.</span>${evidenceBadge("LOCAL-CLEANROOM EMPTY STATE")}</div></td></tr></tbody></table></article>`);
+}
+
+function render() {
+  state.route = normalizeRoute(location.pathname);
+  const page = state.route === "/" ? marketsPage() : state.route === "/portfolio" ? portfolioPage() : state.route === "/dash" ? dashboardPage() : state.route === "/keepers" ? keepersPage() : state.route === "/keepers/advanced" ? keepersAdvancedPage() : state.route === "/keepers/activity" ? keepersActivityPage() : assetPage();
+  app.innerHTML = page;
+  document.title = `${state.route === "/" ? "Markets" : state.route.slice(1)} · Factor Research`;
+}
+
+function formatWad(value) {
+  const wad = BigInt(value);
+  const whole = wad / 10n ** 18n;
+  const fraction = ((wad % 10n ** 18n) / 10n ** 14n).toString().padStart(4, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
+function formatPercentWad(value) {
+  const amount = BigInt(value || 0);
+  const basisPoints = amount * 1_000_000n / 10n ** 18n;
+  return `${basisPoints / 10_000n}.${(basisPoints % 10_000n).toString().padStart(4, "0")}%`;
+}
+
+function formatUnits(value, decimals) {
+  const amount = BigInt(value);
+  const scale = 10n ** BigInt(decimals);
+  const fraction = ((amount % scale) * 10_000n / scale).toString().padStart(4, "0").replace(/0+$/, "");
+  return fraction ? `${amount / scale}.${fraction}` : (amount / scale).toString();
+}
+
+function parseDecimalToUnits(value, decimals) {
+  const normalized = String(value).trim();
+  if (!/^(?:\d+)(?:\.\d*)?$/.test(normalized)) throw new Error("请输入有效的非负十进制金额");
+  const [whole, fraction = ""] = normalized.split(".");
+  if (fraction.length > decimals) throw new Error(`最多支持 ${decimals} 位小数`);
+  return (BigInt(whole) * 10n ** BigInt(decimals) + BigInt((fraction || "").padEnd(decimals, "0") || "0")).toString();
+}
+
+async function requestQuote() {
+  const asset = assetForRoute(state.route);
+  if (!asset || !hasQuoteInput()) return;
+  const nonce = ++state.quoteNonce;
+  state.quote = null;
+  state.quoteError = null;
+  state.quoteLoading = true;
+  render();
+  try {
+    const context = tradeContext(asset);
+    const pairMint = state.tradePath === "vault" && state.tradeDirection === "mint";
+    const amount = parseDecimalToUnits(state.quoteAmount || "0", context.inputDecimals);
+    if (!pairMint && BigInt(amount) === 0n) throw new Error("金额必须大于 0");
+    const response = await fetch("/api/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        product: asset.slug,
+        path: state.tradePath,
+        operation: state.tradeDirection,
+        amount,
+        ...(state.tradePath === "vault" && state.tradeDirection === "mint" && state.quotePerpAmount !== ""
+          ? { perpAmount: parseDecimalToUnits(state.quotePerpAmount, 8) }
+          : {})
+      })
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+    if (nonce !== state.quoteNonce) return;
+    state.quote = payload;
+  } catch (error) {
+    if (nonce !== state.quoteNonce) return;
+    state.quoteError = error instanceof Error ? error.message : String(error);
+  } finally {
+    if (nonce === state.quoteNonce) {
+      state.quoteLoading = false;
+      render();
+    }
+  }
+}
+
+async function hydrateRuntime() {
+  try {
+    const response = await fetch("/api/runtime", { headers: { accept: "application/json" } });
+    const payload = await response.json();
+    state.runtime = { ...payload, loading: false };
+  } catch (error) {
+    state.runtime = { connected: false, loading: false, reason: "RUNTIME_ENDPOINT_UNAVAILABLE", error: String(error) };
+  }
+  render();
+}
+
+function navigate(path) {
+  history.pushState({}, "", path);
+  state.route = normalizeRoute(path);
+  state.panel = "overview";
+  state.quoteAmount = "";
+  state.quotePerpAmount = "";
+  state.quote = null;
+  state.quoteError = null;
+  render();
+  scrollTo({ top: 0, behavior: "instant" });
+}
+
+document.addEventListener("click", (event) => {
+  const routeLink = event.target.closest("[data-route]");
+  if (routeLink) {
+    event.preventDefault();
+    navigate(routeLink.dataset.route);
+    return;
+  }
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  if (button.dataset.action === "range") state.chartRange = button.dataset.value;
+  if (button.dataset.action === "panel") state.panel = button.dataset.value;
+  if (button.dataset.action === "direction") {
+    state.tradeDirection = button.dataset.value;
+    state.quote = null;
+    state.quoteError = null;
+  }
+  if (button.dataset.action === "path") {
+    state.tradePath = button.dataset.value;
+    state.quote = null;
+    state.quoteError = null;
+  }
+  if (button.dataset.action === "simulate" && hasQuoteInput()) requestQuote();
+  if (button.dataset.action === "research-mode") alert("研究模式不会连接钱包、签名或广播交易。下一阶段将连接本地 Anvil 部署。");
+  if (button.dataset.action !== "research-mode" && button.dataset.action !== "simulate") {
+    render();
+    if ((button.dataset.action === "direction" || button.dataset.action === "path") && hasQuoteInput()) requestQuote();
+  }
+});
+
+document.addEventListener("input", (event) => {
+  if (event.target.matches("[data-amount]")) state.quoteAmount = event.target.value;
+  else if (event.target.matches("[data-perp-amount]")) state.quotePerpAmount = event.target.value;
+  else return;
+  state.quote = null;
+  state.quoteError = null;
+});
+
+addEventListener("popstate", render);
+render();
+hydrateRuntime();

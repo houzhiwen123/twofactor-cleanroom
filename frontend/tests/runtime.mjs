@@ -1,0 +1,248 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { decodeReserveTokens, decodeWords, previewLocalQuote, readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
+
+const word = (value) => BigInt(value).toString(16).padStart(64, "0");
+const temp = await mkdtemp(join(tmpdir(), "twofactor-frontend-runtime-"));
+const manifestPath = join(temp, "deployment.json");
+const contracts = {
+  controller: "0x0000000000000000000000000000000000000001",
+  perpSr: "0x0000000000000000000000000000000000000002",
+  perpJr: "0x0000000000000000000000000000000000000003",
+  jrVault: "0x0000000000000000000000000000000000000004",
+  srVault: "0x0000000000000000000000000000000000000005",
+  usdVault: "0x0000000000000000000000000000000000000006",
+  underlyingRouter: "0x0000000000000000000000000000000000000007",
+  underlying: "0x0000000000000000000000000000000000000008"
+};
+const keeper = "0x00000000000000000000000000000000000000a1";
+const reserveResult = `0x${word(32)}${word(100_000_000)}${word(64)}${word(1)}${word(BigInt(contracts.srVault))}${word(50_000_000)}`;
+const calldataWord = (data, index) => BigInt(`0x${data.slice(10 + index * 64, 10 + (index + 1) * 64)}`);
+const revert = (selector) => ({ code: 3, message: "execution reverted", data: selector });
+
+await writeFile(manifestPath, JSON.stringify({
+  schemaVersion: 2,
+  classification: "LOCAL-CLEANROOM/BNB-DESIGN",
+  chainId: 8453,
+  rpcUrl: "http://127.0.0.1:8545",
+  roles: { admin: keeper, keeper },
+  preview: { classification: "SYNTHETIC-LOCAL", quoteActor: keeper, persistentTransactionsDisabled: true },
+  contracts
+}));
+
+const fetchImpl = async (_url, options) => {
+  const request = JSON.parse(options.body);
+  let result;
+  let error;
+  if (request.method === "eth_chainId") result = "0x2105";
+  if (request.method === "eth_blockNumber") result = "0x7b";
+  if (request.method === "eth_call") {
+    const { to, data } = request.params[0];
+    if (to === contracts.controller && data === "0xf44cd123") result = `0x${word(1_053_565_000_000_000_000n)}${word(1_000_000_000_000_000_000n)}`;
+    if (to === contracts.controller && data === "0x917b7b42") result = `0x${word(0)}`;
+    if (to === contracts.controller && data === "0x282e21b1") result = `0x${word(0)}`;
+    if (to === contracts.perpSr && data === "0x18160ddd") result = `0x${word(123_000_000n)}`;
+    if (to === contracts.perpJr && data === "0x18160ddd") result = `0x${word(456_000_000n)}`;
+    if ((to === contracts.perpSr || to === contracts.perpJr) && data === "0x75172a8b") result = reserveResult;
+    if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0x97b3fcaa") result = `0x${word(800_000_000n)}`;
+    if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0x18160ddd") result = `0x${word(700_000_000n)}`;
+    if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0x5c975abb") result = `0x${word(0)}`;
+    if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0xaced1661") result = `0x${word(BigInt(keeper))}`;
+    if ([contracts.jrVault, contracts.srVault].includes(to) && data.startsWith("0x33bce7f7")) {
+      const underlyingMax = calldataWord(data, 0);
+      const perpMax = calldataWord(data, 1);
+      const used = underlyingMax < perpMax ? underlyingMax : perpMax;
+      result = `0x${word(used * 9n)}${word(used)}${word(used)}`;
+    }
+    if ([contracts.jrVault, contracts.srVault].includes(to) && data.startsWith("0xef98f884")) {
+      result = `0x${word(300n)}${word(400n)}`;
+    }
+    if (to === contracts.controller && data.startsWith("0x00a9fae0")) {
+      const senior = calldataWord(data, 0) > 0n;
+      const selectedOutput = senior ? 500n : 600n;
+      const minOut = calldataWord(data, senior ? 2 : 3);
+      if (minOut > selectedOutput) error = revert("0xbc3944e7");
+      else result = `0x${word(500n)}${word(600n)}${word(1n)}${word(2n)}${word(3n)}${word(4n)}`;
+    }
+    if (to === contracts.controller && data.startsWith("0x6366884c")) {
+      if (calldataWord(data, 2) > 700n) error = revert("0xbc3944e7");
+      else result = `0x${word(700n)}${word(1n)}${word(2n)}${word(3n)}${word(4n)}`;
+    }
+    if (to === contracts.underlyingRouter && (data.startsWith("0x13297e55") || data.startsWith("0x62c73c62"))) {
+      if (calldataWord(data, 2) > 800n) error = revert("0x850c6f76");
+      else result = `0x${word(800n)}`;
+    }
+    if ([contracts.underlying, contracts.perpSr, contracts.perpJr].includes(to) && data.startsWith("0x70a08231")) {
+      result = `0x${word(150n)}`;
+    }
+  }
+  return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, ...(error ? { error } : { result }) }) };
+};
+
+try {
+  assert.deepEqual(decodeWords(`0x${word(1)}${word(2)}`), [1n, 2n]);
+  assert.deepEqual(decodeReserveTokens(reserveResult), {
+    underlyingBal: "100000000",
+    tranches: [{ token: contracts.srVault, balance: "50000000" }]
+  });
+  assert.throws(() => requireLoopbackRpc("https://mainnet.base.org"), /loopback/);
+
+  const snapshot = await readRuntimeSnapshot({ manifestPath, fetchImpl });
+  assert.equal(snapshot.connected, true);
+  assert.equal(snapshot.chainId, 8453);
+  assert.equal(snapshot.blockNumber, 123);
+  assert.equal(snapshot.state.subDrWad, "1053565000000000000");
+  assert.equal(snapshot.state.vmDrWad, "1000000000000000000");
+  assert.equal(snapshot.state.userOpsPaused, false);
+  assert.equal(snapshot.state.systemOpsPaused, false);
+  assert.equal(snapshot.state.srTotalSupply, "123000000");
+  assert.equal(snapshot.state.jrTotalSupply, "456000000");
+  assert.equal(snapshot.reserves.senior.underlyingBal, "100000000");
+  assert.equal(snapshot.vaults.junior.tvl, "800000000");
+  assert.equal(snapshot.vaults.usd.keeper, null);
+  assert.equal(snapshot.vaults.usd.paused, null);
+  assert.equal(snapshot.keeperTasks.length, 7);
+  assert.equal(snapshot.keeperTasks[0].status, "EXECUTABLE");
+
+  const vaultMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "junior", path: "vault", operation: "mint", amount: "100" }
+  });
+  assert.equal(vaultMint.fields.notesOut, "900");
+  assert.equal(vaultMint.fields.perpIn, "100");
+  assert.equal(vaultMint.calldata.slice(0, 10), "0x33bce7f7");
+  assert.equal(vaultMint.simulation.status, "VIEW");
+  assert.equal(vaultMint.limits.perpUnlimited, true);
+  assert.equal(vaultMint.limits.limitingLeg, "UNDERLYING");
+  assert.equal(vaultMint.availability.status, "SUFFICIENT");
+
+  const seniorVaultPairMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "vault", operation: "mint", amount: "100", perpAmount: "250" }
+  });
+  assert.equal(seniorVaultPairMint.target, contracts.srVault);
+  assert.equal(seniorVaultPairMint.fields.notesOut, "900");
+  assert.equal(seniorVaultPairMint.limits.underlyingMax, "100");
+  assert.equal(seniorVaultPairMint.limits.perpMax, "250");
+  assert.equal(seniorVaultPairMint.limits.perpUnlimited, false);
+  assert.equal(seniorVaultPairMint.limits.limitingLeg, "UNDERLYING");
+  assert.equal(seniorVaultPairMint.calldata, `0x33bce7f7${word(100n)}${word(250n)}`);
+
+  const seniorVaultExactMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "vault", operation: "mint", amount: "100", perpAmount: "100" }
+  });
+  assert.equal(seniorVaultExactMint.limits.limitingLeg, "BOTH");
+  assert.equal(seniorVaultExactMint.fields.notesOut, "900");
+
+  const juniorVaultPerpLimitedMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "junior", path: "vault", operation: "mint", amount: "250", perpAmount: "100" }
+  });
+  assert.equal(juniorVaultPerpLimitedMint.limits.limitingLeg, "PERP");
+  assert.equal(juniorVaultPerpLimitedMint.fields.underlyingIn, "100");
+  assert.equal(juniorVaultPerpLimitedMint.fields.perpIn, "100");
+
+  for (const request of [
+    { product: "junior", path: "vault", operation: "mint", amount: "0", perpAmount: "0" },
+    { product: "junior", path: "vault", operation: "mint", amount: "0", perpAmount: "100" },
+    { product: "senior", path: "vault", operation: "mint", amount: "100", perpAmount: "0" }
+  ]) {
+    const zeroQuote = await previewLocalQuote({ manifestPath, fetchImpl, request });
+    assert.equal(zeroQuote.limits.limitingLeg, "ZERO");
+    assert.deepEqual(zeroQuote.fields, { notesOut: "0", underlyingIn: "0", perpIn: "0" });
+  }
+
+  const insufficientPair = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "vault", operation: "mint", amount: "200", perpAmount: "200" }
+  });
+  assert.equal(insufficientPair.availability.status, "INSUFFICIENT_BOTH");
+  assert.equal(insufficientPair.availability.classification, "SYNTHETIC-LOCAL");
+
+  await assert.rejects(
+    previewLocalQuote({
+      manifestPath,
+      fetchImpl,
+      request: { product: "senior", path: "direct", operation: "mint", amount: "0" }
+    }),
+    /must be positive/
+  );
+
+  const seniorVaultRedeem = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "vault", operation: "redeem", amount: "100" }
+  });
+  assert.equal(seniorVaultRedeem.fields.underlyingOut, "300");
+  assert.equal(seniorVaultRedeem.fields.perpOut, "400");
+  assert.equal(seniorVaultRedeem.target, contracts.srVault);
+
+  const seniorDirectMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "direct", operation: "mint", amount: "100" }
+  });
+  assert.equal(seniorDirectMint.fields.srOut, "500");
+  assert.equal(seniorDirectMint.boundary.exact.status, "SUCCESS");
+  assert.equal(seniorDirectMint.boundary.plusOne.status, "REVERT");
+  assert.equal(seniorDirectMint.boundary.plusOne.selector, "0xbc3944e7");
+
+  const directRedeem = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "direct", operation: "redeem", amount: "100" }
+  });
+  assert.equal(directRedeem.fields.underlyingOut, "700");
+  assert.equal(directRedeem.calldata.slice(0, 10), "0x6366884c");
+  assert.equal(directRedeem.simulation.status, "SUCCESS");
+  assert.equal(directRedeem.classification, "SYNTHETIC-LOCAL ETH_CALL");
+  assert.equal(directRedeem.boundary.minOut, "700");
+  assert.equal(directRedeem.boundary.exact.status, "SUCCESS");
+  assert.equal(directRedeem.boundary.plusOne.status, "REVERT");
+
+  const routerMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "junior", path: "router", operation: "mint", amount: "100" }
+  });
+  assert.equal(routerMint.fields.notesOut, "800");
+  assert.equal(routerMint.target, contracts.underlyingRouter);
+  assert.equal(routerMint.calldata.slice(0, 10), "0x13297e55");
+  assert.equal(routerMint.boundary.minOut, "800");
+  assert.equal(routerMint.boundary.plusOne.status, "REVERT");
+
+  const seniorRouterMint = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "router", operation: "mint", amount: "100" }
+  });
+  assert.equal(seniorRouterMint.fields.notesOut, "800");
+  assert.equal(`0x${seniorRouterMint.calldata.slice(10, 74).slice(-40)}`.toLowerCase(), contracts.srVault.toLowerCase());
+  assert.equal(seniorRouterMint.boundary.plusOne.selector, "0x850c6f76");
+
+  const seniorRouterRedeem = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "senior", path: "router", operation: "redeem", amount: "100" }
+  });
+  assert.equal(seniorRouterRedeem.fields.underlyingOut, "800");
+  assert.equal(seniorRouterRedeem.calldata.slice(0, 10), "0x62c73c62");
+  assert.equal(seniorRouterRedeem.boundary.exact.status, "SUCCESS");
+  assert.equal(seniorRouterRedeem.boundary.plusOne.status, "REVERT");
+
+  const missing = await readRuntimeSnapshot({ manifestPath: join(temp, "missing.json"), fetchImpl });
+  assert.equal(missing.connected, false);
+  assert.equal(missing.reason, "DEPLOYMENT_MANIFEST_NOT_FOUND");
+} finally {
+  await rm(temp, { recursive: true, force: true });
+}
+
+console.log("frontend runtime checks: ok");

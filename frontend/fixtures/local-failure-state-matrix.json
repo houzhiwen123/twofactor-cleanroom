@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
+  "evidenceClass": "MIXED LOCAL-CLEANROOM / SYNTHETIC-LOCAL",
+  "purpose": "Read-only frontend failure-state and pause-presentation regression",
+  "browser": "Chrome/158.0.8127.36",
+  "naturalLocalRevert": {
+    "operation": "junior direct mint",
+    "amountRaw": "20000000000000",
+    "status": "REVERT",
+    "selector": "0xe450d38c",
+    "evidenceClass": "SYNTHETIC-LOCAL ETH_CALL"
+  },
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "screenshot": "failure-desktop.png",
+      "screenshotSha256": "3bc47998803d6d32bbb1914702b35350b5837e8401525f9556aec9d9263a6cf8",
+      "states": [
+        {
+          "id": "rpc-outage",
+          "evidenceClass": "LOCAL-CLEANROOM CONFIGURATION",
+          "reason": "RUNTIME_READ_FAILED",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "width": 350
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "manifest-incompatible",
+          "evidenceClass": "LOCAL-CLEANROOM CONFIGURATION",
+          "reason": "DEPLOYMENT_MANIFEST_INCOMPATIBLE",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "width": 350
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "insufficient-both",
+          "evidenceClass": "SYNTHETIC-LOCAL VIEW",
+          "availability": "INSUFFICIENT_BOTH",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "width": 350
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "natural-local-revert",
+          "evidenceClass": "SYNTHETIC-LOCAL ETH_CALL",
+          "status": "REVERT",
+          "selector": "0xe450d38c",
+          "calldataSelector": "0x00a9fae0",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "width": 350
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "paused-state",
+          "evidenceClass": "SYNTHETIC-LOCAL PAUSE FIXTURE",
+          "userOpsPaused": true,
+          "systemOpsPaused": true,
+          "vaultPaused": true,
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 998.40625,
+            "right": 1348.40625,
+            "width": 350
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        }
+      ]
+    },
+    {
+      "name": "narrow",
+      "width": 390,
+      "height": 844,
+      "screenshot": "failure-narrow.png",
+      "screenshotSha256": "f30fdf4a338d640f38c9aadeef2591c81ce3ddb7d26a8a41400341b0c347d0db",
+      "states": [
+        {
+          "id": "rpc-outage",
+          "evidenceClass": "LOCAL-CLEANROOM CONFIGURATION",
+          "reason": "RUNTIME_READ_FAILED",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 15,
+            "right": 375,
+            "width": 360
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "manifest-incompatible",
+          "evidenceClass": "LOCAL-CLEANROOM CONFIGURATION",
+          "reason": "DEPLOYMENT_MANIFEST_INCOMPATIBLE",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 15,
+            "right": 375,
+            "width": 360
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "insufficient-both",
+          "evidenceClass": "SYNTHETIC-LOCAL VIEW",
+          "availability": "INSUFFICIENT_BOTH",
+          "selector": "0x33bce7f7",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 15,
+            "right": 375,
+            "width": 360
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "natural-local-revert",
+          "evidenceClass": "SYNTHETIC-LOCAL ETH_CALL",
+          "status": "REVERT",
+          "selector": "0xe450d38c",
+          "calldataSelector": "0x00a9fae0",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 15,
+            "right": 375,
+            "width": 360
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        },
+        {
+          "id": "paused-state",
+          "evidenceClass": "SYNTHETIC-LOCAL PAUSE FIXTURE",
+          "userOpsPaused": true,
+          "systemOpsPaused": true,
+          "vaultPaused": true,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "tradeCard": {
+            "left": 15,
+            "right": 375,
+            "width": 360
+          },
+          "cardInsideHorizontalViewport": true,
+          "safetyLabels": true
+        }
+      ]
+    }
+  ]
+}

@@ -67,10 +67,13 @@ contract DeployGenesisLocal is Script {
     uint256 private constant MAX_JR_IDLE_TOP_UP = INITIAL_UNDERLYING + 1_000;
     uint256 private constant INITIAL_PRICE = 80_000e18;
     uint256 private constant UNDERLYING_VAULT_SEED = 1_000_000;
+    uint256 private constant LOCAL_VAULT_PERP_PAIR_SEED = 1_000_000;
     uint256 private constant USD_VAULT_SEED = 10_001;
     uint256 private constant LOCAL_POOL_USD_LIQUIDITY = 20_000_000e6;
     uint256 private constant LOCAL_POOL_UNDERLYING_LIQUIDITY = 100e8;
     uint256 private constant LOCAL_INVENTORY_WORKING_USD = 500_000e6;
+    uint256 private constant LOCAL_QUOTE_UNDERLYING = 10e8;
+    uint256 private constant LOCAL_QUOTE_USD = 100_000e6;
     uint96 private constant TARGET_DR = 1_053_564_994_000_000_000;
     uint96 private constant JR_EQ_DR_LOWER = TARGET_DR;
     uint96 private constant JR_EQ_DR_UPPER = 1_230_000_000_000_000_000;
@@ -249,6 +252,19 @@ contract DeployGenesisLocal is Script {
         d.usd.mint(address(d.inventory), LOCAL_INVENTORY_WORKING_USD);
         d.pool.setExecutionEnabled(true);
 
+        // SYNTHETIC-LOCAL: fund and approve the deterministic local admin only so
+        // frontend eth_call previews can exercise successful Controller/Router
+        // paths. These balances and approvals are deployment-fixture state; no
+        // production contract depends on them and no private key is used.
+        core.underlying.mint(LOCAL_ADMIN, LOCAL_QUOTE_UNDERLYING);
+        d.usd.mint(LOCAL_ADMIN, LOCAL_QUOTE_USD);
+        IERC20(address(core.underlying)).forceApprove(address(core.controller), type(uint256).max);
+        IERC20(address(core.underlying)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+        IERC20(address(core.perpSr)).forceApprove(address(core.controller), type(uint256).max);
+        IERC20(address(core.perpJr)).forceApprove(address(core.controller), type(uint256).max);
+        IERC20(address(d.srVault)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+        IERC20(address(d.jrVault)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+
         require(d.jrVault.perp() == address(core.perpJr), "JR Vault Perp mismatch");
         require(d.srVault.perp() == address(core.perpSr), "SR Vault Perp mismatch");
         require(d.jrVault.keeper() == LOCAL_ADMIN && d.srVault.keeper() == LOCAL_ADMIN, "keeper mismatch");
@@ -296,6 +312,11 @@ contract DeployGenesisLocal is Script {
         core.underlying.approve(address(vault), UNDERLYING_VAULT_SEED);
         uint256 notesMinted = vault.initDeposit(UNDERLYING_VAULT_SEED);
         require(notesMinted != 0, "Vault seed failed");
+
+        // Local research fixture only: give the Vault a deterministic second leg so
+        // computeMintAmt can exercise both underlying-limited and Perp-limited quotes.
+        IERC20(senior ? address(core.perpSr) : address(core.perpJr))
+            .safeTransfer(address(vault), LOCAL_VAULT_PERP_PAIR_SEED);
     }
 
     function _logDeployment(CoreDeployment memory core, PeripheryDeployment memory periphery) private view {
@@ -325,6 +346,7 @@ contract DeployGenesisLocal is Script {
         console2.log("dexPool", address(periphery.pool));
         console2.log("dexStrategy", address(periphery.dexStrategy));
         console2.log("inventory", address(periphery.inventory));
+        console2.log("syntheticQuoteActor", LOCAL_ADMIN);
         console2.log("localDexExecutionEnabled", periphery.pool.executionEnabled());
         console2.log("usdVaultActivationPending", false);
         console2.log("lockedSharesPerSide", core.seeder.MIN_LOCKED_SHARES());

@@ -1,0 +1,812 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
+  "evidenceClass": "LOCAL-CLEANROOM RENDERED UI",
+  "purpose": "Full route-level regression for every implemented public/read-only surface",
+  "browser": "Chrome/158.0.8127.36",
+  "httpBoundary": {
+    "bind": "127.0.0.1",
+    "contentSecurityPolicy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+    "permissionsPolicy": "camera=(), geolocation=(), microphone=()",
+    "referrerPolicy": "no-referrer",
+    "xContentTypeOptions": "nosniff",
+    "xFrameOptions": "DENY",
+    "runtimePostStatus": 405,
+    "quoteGetStatus": 405
+  },
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "screenshot": "routes-desktop.png",
+      "screenshotSha256": "74a83016dd83a8ab81755c374819c0788c6130e1806bb952315046847d1fc2f5",
+      "routes": [
+        {
+          "id": "markets",
+          "path": "/",
+          "title": "Markets · Factor Research",
+          "url": "http://127.0.0.1:59735/",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Markets",
+              "present": true
+            },
+            {
+              "value": "cbBTC Junior",
+              "present": true
+            },
+            {
+              "value": "cbBTC Senior",
+              "present": true
+            },
+            {
+              "value": "VIEW ASSET",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "junior",
+          "path": "/junior",
+          "title": "junior · Factor Research",
+          "url": "http://127.0.0.1:59735/junior",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "cbBTC Junior",
+              "present": true
+            },
+            {
+              "value": "CURRENT EXPOSURE",
+              "present": true
+            },
+            {
+              "value": "PREVIEW READ-ONLY",
+              "present": true
+            },
+            {
+              "value": "Wallet",
+              "present": true
+            },
+            {
+              "value": "NOT CONNECTED",
+              "present": true
+            },
+            {
+              "value": "Broadcast",
+              "present": true
+            },
+            {
+              "value": "DISABLED",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "senior",
+          "path": "/senior",
+          "title": "senior · Factor Research",
+          "url": "http://127.0.0.1:59735/senior",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "cbBTC Senior",
+              "present": true
+            },
+            {
+              "value": "APY",
+              "present": true
+            },
+            {
+              "value": "PREVIEW READ-ONLY",
+              "present": true
+            },
+            {
+              "value": "Wallet",
+              "present": true
+            },
+            {
+              "value": "NOT CONNECTED",
+              "present": true
+            },
+            {
+              "value": "Broadcast",
+              "present": true
+            },
+            {
+              "value": "DISABLED",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "portfolio-disconnected",
+          "path": "/portfolio",
+          "title": "portfolio · Factor Research",
+          "url": "http://127.0.0.1:59735/portfolio",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Portfolio",
+              "present": true
+            },
+            {
+              "value": "Connect your wallet to view your portfolio.",
+              "present": true
+            },
+            {
+              "value": "TARGET-CONFIRMED DISCONNECTED STATE",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "dashboard",
+          "path": "/dash",
+          "title": "dash · Factor Research",
+          "url": "http://127.0.0.1:59735/dash",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Dashboard",
+              "present": true
+            },
+            {
+              "value": "PLATFORM AUM",
+              "present": true
+            },
+            {
+              "value": "MULTIPLIER DR",
+              "present": true
+            },
+            {
+              "value": "SYSTEM DR",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "keepers-get-started",
+          "path": "/keepers",
+          "title": "keepers · Factor Research",
+          "url": "http://127.0.0.1:59735/keepers",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Keepers",
+              "present": true
+            },
+            {
+              "value": "Get Started",
+              "present": true
+            },
+            {
+              "value": "Manage Vaults",
+              "present": true
+            },
+            {
+              "value": "Activity",
+              "present": true
+            },
+            {
+              "value": "Both Keepers",
+              "present": true
+            },
+            {
+              "value": "cbBTC-Jr Keeper",
+              "present": true
+            },
+            {
+              "value": "cbBTC-Sr Keeper",
+              "present": true
+            },
+            {
+              "value": "LOCAL MAINTENANCE SIMULATIONS",
+              "present": true
+            }
+          ],
+          "testIdCount": 3,
+          "publicKeeperCardCount": 3,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [
+            {
+              "label": "Get Started",
+              "active": true
+            },
+            {
+              "label": "Manage Vaults",
+              "active": false
+            },
+            {
+              "label": "Activity",
+              "active": false
+            }
+          ],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "keepers-manage-vaults",
+          "path": "/keepers/advanced",
+          "title": "keepers/advanced · Factor Research",
+          "url": "http://127.0.0.1:59735/keepers/advanced",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Manage Vaults",
+              "present": true
+            },
+            {
+              "value": "YOUR POSITION — Wallet not connected",
+              "present": true
+            },
+            {
+              "value": "DEPOSIT · NOT IMPLEMENTED",
+              "present": true
+            },
+            {
+              "value": "WITHDRAW · DISABLED",
+              "present": true
+            },
+            {
+              "value": "READ-ONLY RESEARCH UI",
+              "present": true
+            }
+          ],
+          "testIdCount": 3,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 3,
+          "activityHeaders": [],
+          "routeTabs": [
+            {
+              "label": "Get Started",
+              "active": false
+            },
+            {
+              "label": "Manage Vaults",
+              "active": true
+            },
+            {
+              "label": "Activity",
+              "active": false
+            }
+          ],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        },
+        {
+          "id": "keepers-activity",
+          "path": "/keepers/activity",
+          "title": "keepers/activity · Factor Research",
+          "url": "http://127.0.0.1:59735/keepers/activity",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "documentWidth": 1440,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Activity",
+              "present": true
+            },
+            {
+              "value": "ALL ACTIVITY",
+              "present": true
+            },
+            {
+              "value": "KEEPER",
+              "present": true
+            },
+            {
+              "value": "AMOUNT",
+              "present": true
+            },
+            {
+              "value": "NO LOCAL ACTIVITY",
+              "present": true
+            },
+            {
+              "value": "LOCAL-CLEANROOM EMPTY STATE",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [
+            "ALL ACTIVITY",
+            "KEEPER",
+            "AMOUNT",
+            "WALLET"
+          ],
+          "routeTabs": [
+            {
+              "label": "Get Started",
+              "active": false
+            },
+            {
+              "label": "Manage Vaults",
+              "active": false
+            },
+            {
+              "label": "Activity",
+              "active": true
+            }
+          ],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": true
+        }
+      ]
+    },
+    {
+      "name": "narrow",
+      "width": 390,
+      "height": 844,
+      "screenshot": "routes-narrow.png",
+      "screenshotSha256": "b002f1abe1b7d5d362a32ccbb2bf4fdf1c1bf958903876da49d530b52a156254",
+      "routes": [
+        {
+          "id": "markets",
+          "path": "/",
+          "title": "Markets · Factor Research",
+          "url": "http://127.0.0.1:59735/",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Markets",
+              "present": true
+            },
+            {
+              "value": "cbBTC Junior",
+              "present": true
+            },
+            {
+              "value": "cbBTC Senior",
+              "present": true
+            },
+            {
+              "value": "VIEW ASSET",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "junior",
+          "path": "/junior",
+          "title": "junior · Factor Research",
+          "url": "http://127.0.0.1:59735/junior",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "cbBTC Junior",
+              "present": true
+            },
+            {
+              "value": "CURRENT EXPOSURE",
+              "present": true
+            },
+            {
+              "value": "PREVIEW READ-ONLY",
+              "present": true
+            },
+            {
+              "value": "Wallet",
+              "present": true
+            },
+            {
+              "value": "NOT CONNECTED",
+              "present": true
+            },
+            {
+              "value": "Broadcast",
+              "present": true
+            },
+            {
+              "value": "DISABLED",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "senior",
+          "path": "/senior",
+          "title": "senior · Factor Research",
+          "url": "http://127.0.0.1:59735/senior",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "cbBTC Senior",
+              "present": true
+            },
+            {
+              "value": "APY",
+              "present": true
+            },
+            {
+              "value": "PREVIEW READ-ONLY",
+              "present": true
+            },
+            {
+              "value": "Wallet",
+              "present": true
+            },
+            {
+              "value": "NOT CONNECTED",
+              "present": true
+            },
+            {
+              "value": "Broadcast",
+              "present": true
+            },
+            {
+              "value": "DISABLED",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "portfolio-disconnected",
+          "path": "/portfolio",
+          "title": "portfolio · Factor Research",
+          "url": "http://127.0.0.1:59735/portfolio",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Portfolio",
+              "present": true
+            },
+            {
+              "value": "Connect your wallet to view your portfolio.",
+              "present": true
+            },
+            {
+              "value": "TARGET-CONFIRMED DISCONNECTED STATE",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "dashboard",
+          "path": "/dash",
+          "title": "dash · Factor Research",
+          "url": "http://127.0.0.1:59735/dash",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Dashboard",
+              "present": true
+            },
+            {
+              "value": "PLATFORM AUM",
+              "present": true
+            },
+            {
+              "value": "MULTIPLIER DR",
+              "present": true
+            },
+            {
+              "value": "SYSTEM DR",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "keepers-get-started",
+          "path": "/keepers",
+          "title": "keepers · Factor Research",
+          "url": "http://127.0.0.1:59735/keepers",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Keepers",
+              "present": true
+            },
+            {
+              "value": "Get Started",
+              "present": true
+            },
+            {
+              "value": "Manage Vaults",
+              "present": true
+            },
+            {
+              "value": "Activity",
+              "present": true
+            },
+            {
+              "value": "Both Keepers",
+              "present": true
+            },
+            {
+              "value": "cbBTC-Jr Keeper",
+              "present": true
+            },
+            {
+              "value": "cbBTC-Sr Keeper",
+              "present": true
+            },
+            {
+              "value": "LOCAL MAINTENANCE SIMULATIONS",
+              "present": true
+            }
+          ],
+          "testIdCount": 3,
+          "publicKeeperCardCount": 3,
+          "advancedCardCount": 0,
+          "activityHeaders": [],
+          "routeTabs": [
+            {
+              "label": "Get Started",
+              "active": true
+            },
+            {
+              "label": "Manage Vaults",
+              "active": false
+            },
+            {
+              "label": "Activity",
+              "active": false
+            }
+          ],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "keepers-manage-vaults",
+          "path": "/keepers/advanced",
+          "title": "keepers/advanced · Factor Research",
+          "url": "http://127.0.0.1:59735/keepers/advanced",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Manage Vaults",
+              "present": true
+            },
+            {
+              "value": "YOUR POSITION — Wallet not connected",
+              "present": true
+            },
+            {
+              "value": "DEPOSIT · NOT IMPLEMENTED",
+              "present": true
+            },
+            {
+              "value": "WITHDRAW · DISABLED",
+              "present": true
+            },
+            {
+              "value": "READ-ONLY RESEARCH UI",
+              "present": true
+            }
+          ],
+          "testIdCount": 3,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 3,
+          "activityHeaders": [],
+          "routeTabs": [
+            {
+              "label": "Get Started",
+              "active": false
+            },
+            {
+              "label": "Manage Vaults",
+              "active": true
+            },
+            {
+              "label": "Activity",
+              "active": false
+            }
+          ],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        },
+        {
+          "id": "keepers-activity",
+          "path": "/keepers/activity",
+          "title": "keepers/activity · Factor Research",
+          "url": "http://127.0.0.1:59735/keepers/activity",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "documentWidth": 390,
+          "horizontalOverflow": false,
+          "expectedText": [
+            {
+              "value": "Activity",
+              "present": true
+            },
+            {
+              "value": "ALL ACTIVITY",
+              "present": true
+            },
+            {
+              "value": "KEEPER",
+              "present": true
+            },
+            {
+              "value": "AMOUNT",
+              "present": true
+            },
+            {
+              "value": "NO LOCAL ACTIVITY",
+              "present": true
+            },
+            {
+              "value": "LOCAL-CLEANROOM EMPTY STATE",
+              "present": true
+            }
+          ],
+          "testIdCount": 1,
+          "publicKeeperCardCount": 0,
+          "advancedCardCount": 0,
+          "activityHeaders": [
+            "ALL ACTIVITY",
+            "KEEPER",
+            "AMOUNT"
+          ],
+          "routeTabs": [
+            {
+              "label": "Get Started",
+              "active": false
+            },
+            {
+              "label": "Manage Vaults",
+              "active": false
+            },
+            {
+              "label": "Activity",
+              "active": true
+            }
+          ],
+          "forbiddenInteractiveLabels": [],
+          "localSafetyScope": false
+        }
+      ]
+    }
+  ]
+}

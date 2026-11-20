@@ -1,0 +1,207 @@
+# Clean-room research frontend
+
+This is an independently written research interface for the local clean-room protocol. It mirrors
+only publicly observable product structure and behavior. It does **not** copy the target frontend
+source, bundles, logos, fonts, charts, or other proprietary assets.
+
+## Current evidence boundary
+
+- `TARGET-CONFIRMED`: public route, label, disconnected state, or metric observed in the rendered UI.
+- `TARGET-SNAPSHOT`: a versioned public value observed on 2026-11-18; not a live claim.
+- `LOCAL SIMULATION`: behavior provided by this repository's own contracts or fixtures.
+- `SYNTHETIC-LOCAL`: a deliberately constructed local-only state used to expose a boundary that
+  the default Genesis state does not exercise. It is never represented as target-chain evidence.
+- `UNKNOWN`: not yet established by public black-box evidence and intentionally not guessed.
+
+The current phase is read-only. It never requests a wallet signature and cannot broadcast a
+transaction. With a local deployment manifest connected, the quote card can call Vault view
+functions and simulate Controller/Router calldata through `eth_call`. A revert is displayed as a
+selector instead of being hidden or replaced by an invented output.
+
+## Run
+
+```sh
+cd frontend
+npm run check
+npm run dev
+```
+
+Open <http://127.0.0.1:4173>.
+
+## Connect a local clean-room deployment
+
+By default the server reads `.keeper/anvil-e2e/deployment.json`. You can also select an explicit
+manifest and loopback RPC:
+
+```sh
+FRONTEND_DEPLOYMENT_MANIFEST=/absolute/path/deployment.json \
+FRONTEND_RPC_URL=http://127.0.0.1:8545 \
+npm run dev
+```
+
+For an interactive research session, start the persistent local deployment from the repository
+root in one terminal:
+
+```sh
+python3 -m keeper.research_devnet
+```
+
+Then start the frontend in another terminal:
+
+```sh
+cd frontend
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json \
+FRONTEND_RPC_URL=http://127.0.0.1:8545 \
+npm run dev
+```
+
+The adapter accepts loopback RPC only and uses `eth_chainId`, `eth_blockNumber`, and `eth_call`.
+It cannot request a wallet signature or send a transaction. Once connected, the Dashboard replaces
+the matching research values with local Controller `subDR`, `vmDR`, pause state, and SR/JR supply.
+Target AUM, rates, and historical charts remain clearly classified fixed public snapshots.
+
+## Implemented routes
+
+| Route | Status |
+|---|---|
+| `/` | Markets, Junior/Senior cards |
+| `/junior` | Junior detail, research chart, mint/redeem shell |
+| `/senior` | Senior detail, research chart, mint/redeem shell |
+| `/portfolio` | Target-confirmed disconnected state |
+| `/dash` | Target-confirmed dashboard field set and reserve tables |
+| `/keepers` | Target-confirmed public Keeper vault cards; local maintenance probes are separated below |
+| `/keepers/advanced` | Target-confirmed disconnected structure with LOCAL/UNKNOWN values and no transaction controls |
+| `/keepers/activity` | Target-confirmed table shape; real target wallet/transaction rows are intentionally not mirrored |
+
+## Read-only quote paths
+
+- `DIRECT`: builds Controller `flashMint2` or `flashRedeem2` calldata and simulates it with
+  `eth_call`. Research-devnet manifests expose an explicitly labelled `SYNTHETIC-LOCAL` preview
+  actor funded and approved only by the local deployment fixture. Successful previews display the
+  exact local fee, output, and `minOut` boundary; no transaction is signed or submitted.
+- `VAULT`: calls `computeMintAmt` or `computeRedemptionAmts` directly and displays the exact local
+  view result. Mint exposes both contract inputs: maximum underlying and an optional maximum Perp
+  amount. Leaving the Perp limit blank passes `uint256.max`; entering it produces an exact pair-limit
+  quote. The local research deployment donates equal raw-unit underlying and Perp seed balances to
+  each Vault after Genesis so both limiting legs are observable; this pair seed is explicitly tagged
+  `SYNTHETIC-LOCAL` in the manifest. Redeem displays both underlying and Perp basket outputs.
+- `ROUTER`: builds the local UnderlyingSingleAssetRouter calldata and simulates it through
+  `eth_call`, again without signing or submission. The preview repeats the call with
+  `minOut == output` and `minOut == output + 1` to expose the exact success/revert boundary.
+
+## Version-locked Vault pair fixtures
+
+With `keeper.research_devnet` running, regenerate the read-only JR/SR pair-limit transcript:
+
+```sh
+cd frontend
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json npm run fixtures
+npm run check
+```
+
+The generated `fixtures/local-vault-pair-quotes.json` contains 18 vectors: nine each for the
+Junior and Senior Vaults. They cover both-zero, either-side-zero, exact-both, underlying-limited,
+Perp-limited, a one-unit Perp boundary, unlimited Perp, and insufficient synthetic balances. The
+file locks the local manifest hash, block, contract addresses, calldata, view outputs, limiting leg,
+and balance sufficiency. It contains no wallet, private key, signature, or broadcast transaction.
+
+## Frozen read-only ABI
+
+`abi/read-only-abi.lock.json` freezes the runtime exports, 15 selectors, two local API endpoints,
+three permitted JSON-RPC methods, request/response field order, evidence classifications, quote
+states, and stable DOM test identifiers. `npm run check` compares the implementation and locked
+quote fixtures with this manifest and also rejects transaction-signing or broadcast method names in
+the runtime, server, and UI source.
+
+Changing this file is an explicit compatibility decision. A routine refactor should not rewrite it.
+
+## Real-browser responsive regression
+
+Keep `keeper.research_devnet` running, then execute:
+
+```sh
+cd frontend
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json npm run browser-check
+npm run check
+```
+
+The browser check uses the installed Chrome DevTools protocol directly; it adds no npm dependency.
+It starts an isolated loopback frontend server and temporary headless Chrome profile, exercises
+UNDERLYING, PERP, and ZERO quote states at `1440×1000` and `390×844`, and asserts that the quote card
+and both inputs remain inside the viewport with no horizontal overflow. It writes a machine-readable
+report plus desktop/narrow screenshots under `fixtures/`. Every call remains read-only.
+
+## Read-only failure-state matrix
+
+With the local research devnet still running:
+
+```sh
+cd frontend
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json npm run failure-check
+npm run check
+```
+
+This second real-browser matrix covers five states at desktop and narrow widths: unreachable RPC,
+incompatible manifest schema, insufficient synthetic balances, a naturally occurring local eth_call
+revert, and a synthetic paused-state presentation. The first four exercise production runtime/server
+paths; the pause fixture is deliberately isolated and labelled because the test never mutates Anvil.
+The observed large Junior Direct mint revert selector is `0xe450d38c`. Reports and paused-state
+screenshots are written under `fixtures/`; no failure path enables a wallet, signing, or broadcast.
+
+## Portfolio and Keepers public-route evidence
+
+`fixtures/target-public-route-observations.json` freezes only text and structure observed in the
+publicly rendered target routes. The observation used a visible browser plus a fresh-profile
+headless browser at `1440×1000` and `390×844`. No target bundle, source map, page source, network
+payload, or asset was read or copied. No wallet was connected. Live activity rows, addresses,
+transaction hashes, amounts, and connected-wallet states are deliberately excluded.
+
+The clean-room UI now separates two concepts that had previously been mixed together:
+
+- public Keeper vaults: Both, cbBTC-Jr, and cbBTC-Sr;
+- local protocol maintenance simulations: upkeep, rebalance, rollover, and Vault maintenance.
+
+Run the local route matrix with:
+
+```sh
+cd frontend
+npm run route-check
+npm run check
+```
+
+The route regression covers `/portfolio`, `/keepers`, `/keepers/advanced`, and
+`/keepers/activity`, plus Markets, Junior, Senior, and Dashboard, at desktop and narrow widths. It
+asserts exact route identity, evidence labels, no horizontal overflow, and the absence of
+interactive connect/deposit/withdraw/approve/sign/broadcast controls.
+It writes `fixtures/local-public-route-matrix.json` plus local-only desktop/narrow screenshots.
+
+`npm run target-observe` is intentionally separate from the offline check. It revisits the four
+public target routes with a fresh Chrome profile and records only allow-listed rendered labels;
+the target's live activity rows are never serialized.
+
+## Read-only release candidate
+
+With the local research devnet running, one command regenerates every browser matrix, builds the
+content-hash manifest, and runs the complete offline validation suite:
+
+```sh
+cd frontend
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json npm run rc-check
+```
+
+The resulting `fixtures/read-only-release-candidate.json` binds the Git baseline, all eight
+implemented routes, allowed endpoints and RPC methods, security response headers, browser evidence
+counts, unresolved connected-wallet states, and SHA-256 hashes for the ABI, evidence reports, and
+production frontend sources. This is an uncommitted research candidate, not a deployment artifact.
+
+The server binds only to `127.0.0.1`, rejects non-GET requests to `/api/runtime`, rejects non-POST
+requests to `/api/quote`, limits quote request bodies, and supplies a self-only Content Security
+Policy plus `nosniff`, `DENY` framing, no-referrer, and disabled camera/geolocation/microphone
+headers. The release check rejects signing, broadcast, wallet-provider, and send-transaction
+capabilities in production frontend sources.
+
+## Next clean-room phase
+
+1. Review the frozen ABI, responsive evidence, and failure-state matrix before designing any transaction-control surface.
+2. Keep target-confirmed observations, local-cleanroom views, and synthetic-local simulations
+   visually distinct; wallet and transaction controls remain intentionally disabled.

@@ -1,0 +1,595 @@
+import { readFile } from "node:fs/promises";
+
+export const READ_SELECTORS = Object.freeze({
+  balanceOf: "0x70a08231",
+  computeMintAmt: "0x33bce7f7",
+  computeRedemptionAmts: "0xef98f884",
+  controllerFlashMint: "0x00a9fae0",
+  controllerFlashRedeem: "0x6366884c",
+  routerDepositUnderlying: "0x13297e55",
+  routerRedeemUnderlying: "0x62c73c62",
+  getTvl: "0x97b3fcaa",
+  keeper: "0xaced1661",
+  paused: "0x5c975abb",
+  reserves: "0x75172a8b",
+  systemOpsPaused: "0x282e21b1",
+  systemDeviations: "0xf44cd123",
+  totalSupply: "0x18160ddd",
+  userOpsPaused: "0x917b7b42"
+});
+
+export const READ_ONLY_ABI = Object.freeze({
+  schemaVersion: 1,
+  classification: "LOCAL-CLEANROOM/BNB-DESIGN",
+  transport: Object.freeze({
+    endpoints: Object.freeze([
+      Object.freeze({ method: "GET", path: "/api/runtime" }),
+      Object.freeze({ method: "POST", path: "/api/quote" })
+    ]),
+    rpcMethods: Object.freeze(["eth_chainId", "eth_blockNumber", "eth_call"]),
+    loopbackOnly: true,
+    signing: false,
+    broadcast: false
+  }),
+  quote: Object.freeze({
+    products: Object.freeze(["junior", "senior"]),
+    paths: Object.freeze(["direct", "vault", "router"]),
+    operations: Object.freeze(["mint", "redeem"]),
+    requestFields: Object.freeze(["product", "path", "operation", "amount", "perpAmount"]),
+    responseFields: Object.freeze([
+      "classification",
+      "chainId",
+      "product",
+      "path",
+      "operation",
+      "amount",
+      "target",
+      "calldata",
+      "fields",
+      "limits",
+      "availability",
+      "boundary",
+      "simulation"
+    ]),
+    classifications: Object.freeze(["LOCAL-CLEANROOM VIEW", "SYNTHETIC-LOCAL ETH_CALL"]),
+    limitingLegs: Object.freeze(["ZERO", "BOTH", "UNDERLYING", "PERP", "ROUNDING"]),
+    availability: Object.freeze([
+      "SUFFICIENT",
+      "INSUFFICIENT_UNDERLYING",
+      "INSUFFICIENT_PERP",
+      "INSUFFICIENT_BOTH"
+    ])
+  }),
+  snapshot: Object.freeze({
+    connectedFields: Object.freeze([
+      "connected",
+      "classification",
+      "chainId",
+      "blockNumber",
+      "blockHash",
+      "rpc",
+      "controller",
+      "perpSr",
+      "perpJr",
+      "state",
+      "reserves",
+      "vaults",
+      "keeperTasks"
+    ]),
+    disconnectedFields: Object.freeze(["connected", "classification", "reason"])
+  }),
+  dom: Object.freeze({
+    tradeCard: "trade-card",
+    amountInput: "amount-input",
+    perpInput: "perp-input",
+    quoteOutput: "quote-output",
+    quoteNote: "quote-note",
+    previewButton: "preview-button",
+    quoteTrace: "quote-trace"
+  })
+});
+
+const KEEPER_TASKS = Object.freeze([
+  ["controller_upkeep", "controller", "0x2cf4704a", 10, ["0x00219cf1"]],
+  ["controller_rollover", "controller", "0xb056b49a", 20, ["0xbbb27b39"]],
+  ["controller_rebalance", "controller", "0x7d7c2a1c", 30, ["0xb4675acc", "0xa3b3f090"]],
+  ["junior_vault_rebalance", "jrVault", "0x7d7c2a1c", 40, ["0x00219cf1", "0xa3b3f090", "0xf0b62b3b"]],
+  ["senior_vault_rebalance", "srVault", "0x7d7c2a1c", 41, ["0x00219cf1", "0xa3b3f090", "0xf0b62b3b"]],
+  ["usd_vault_upkeep", "usdVault", "0x2cf4704a", 50, ["0x00219cf1"]],
+  ["usd_vault_rebalance", "usdVault", "0x7d7c2a1c", 60, ["0x00219cf1", "0xa3b3f090", "0xf0b62b3b"]]
+]);
+
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+const MAX_UINT256 = (1n << 256n) - 1n;
+
+export function requireLoopbackRpc(value) {
+  const url = new URL(value);
+  if (!LOCAL_HOSTS.has(url.hostname)) {
+    throw new Error("frontend runtime only accepts a loopback RPC URL");
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("frontend runtime RPC must use HTTP(S)");
+  }
+  return url.toString();
+}
+
+export function decodeWords(value) {
+  if (typeof value !== "string" || !/^0x[0-9a-fA-F]*$/.test(value)) {
+    throw new Error("invalid eth_call result");
+  }
+  const body = value.slice(2);
+  if (body.length === 0 || body.length % 64 !== 0) {
+    throw new Error("eth_call result is not word aligned");
+  }
+  return Array.from(
+    { length: body.length / 64 },
+    (_, index) => BigInt(`0x${body.slice(index * 64, (index + 1) * 64)}`)
+  );
+}
+
+function wordAddress(value) {
+  return `0x${value.toString(16).padStart(64, "0").slice(-40)}`;
+}
+
+function encodeUint(value) {
+  const amount = BigInt(value);
+  if (amount < 0n || amount > MAX_UINT256) throw new Error("quote amount is outside uint256");
+  return amount.toString(16).padStart(64, "0");
+}
+
+function encodeAddress(value) {
+  if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) {
+    throw new Error("invalid quote address");
+  }
+  return value.slice(2).toLowerCase().padStart(64, "0");
+}
+
+function calldata(selector, words) {
+  return `${selector}${words.join("")}`;
+}
+
+export function decodeReserveTokens(value) {
+  const words = decodeWords(value);
+  const tupleStart = Number(words[0] / 32n);
+  const underlyingBal = words[tupleStart];
+  const arrayStart = tupleStart + Number(words[tupleStart + 1] / 32n);
+  const length = Number(words[arrayStart]);
+  if (!Number.isSafeInteger(length) || arrayStart + 1 + length * 2 > words.length) {
+    throw new Error("invalid reserve tuple array");
+  }
+  const tranches = Array.from({ length }, (_, index) => ({
+    token: wordAddress(words[arrayStart + 1 + index * 2]),
+    balance: words[arrayStart + 2 + index * 2].toString()
+  }));
+  return { underlyingBal: underlyingBal.toString(), tranches };
+}
+
+async function rpcRequest(rpcUrl, method, params, fetchImpl) {
+  const response = await fetchImpl(rpcUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+  });
+  if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+  const payload = await response.json();
+  if (payload.error) throw new Error(`RPC ${payload.error.code}: ${payload.error.message}`);
+  if (payload.result === undefined) throw new Error(`RPC ${method} returned no result`);
+  return payload.result;
+}
+
+async function ethCall(rpcUrl, to, data, fetchImpl) {
+  return rpcRequest(rpcUrl, "eth_call", [{ to, data }, "latest"], fetchImpl);
+}
+
+function revertData(error) {
+  const value = error?.data;
+  if (typeof value === "string") return value;
+  if (typeof value?.data === "string") return value.data;
+  if (typeof value?.result === "string") return value.result;
+  return "0x";
+}
+
+async function simulateCall(rpcUrl, from, to, data, benignSelectors, fetchImpl) {
+  const response = await fetchImpl(rpcUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ from, to, data }, "latest"] })
+  });
+  if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+  const payload = await response.json();
+  if (!payload.error) return { status: "EXECUTABLE", selector: null };
+  const selector = revertData(payload.error).slice(0, 10).toLowerCase();
+  return { status: benignSelectors.includes(selector) ? "IDLE" : "BLOCKED", selector };
+}
+
+async function previewCall(rpcUrl, from, to, data, fetchImpl) {
+  const response = await fetchImpl(rpcUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ from, to, data }, "latest"] })
+  });
+  if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+  const payload = await response.json();
+  if (!payload.error) return { status: "SUCCESS", output: payload.result, selector: null };
+  const dataValue = revertData(payload.error);
+  return {
+    status: "REVERT",
+    output: null,
+    selector: dataValue.length >= 10 ? dataValue.slice(0, 10).toLowerCase() : "0x",
+    revertData: dataValue
+  };
+}
+
+function requireAddress(contracts, key) {
+  const value = contracts?.[key];
+  if (typeof value !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(value)) {
+    throw new Error(`deployment manifest is missing ${key}`);
+  }
+  return value;
+}
+
+async function loadLocalDeployment({ manifestPath, rpcUrl }) {
+  if (!manifestPath) throw new Error("NO_DEPLOYMENT_MANIFEST");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  if (!String(manifest.classification || "").includes("LOCAL-CLEANROOM")) {
+    throw new Error("refusing a deployment manifest not classified LOCAL-CLEANROOM");
+  }
+  if (manifest.schemaVersion !== 2) throw new Error("DEPLOYMENT_MANIFEST_INCOMPATIBLE");
+  const safeRpcUrl = requireLoopbackRpc(rpcUrl || manifest.rpcUrl || "");
+  return { manifest, safeRpcUrl };
+}
+
+function quoteProduct(manifest, product) {
+  if (product === "junior") {
+    return {
+      vault: requireAddress(manifest.contracts, "jrVault"),
+      perp: requireAddress(manifest.contracts, "perpJr"),
+      side: "junior"
+    };
+  }
+  if (product === "senior") {
+    return {
+      vault: requireAddress(manifest.contracts, "srVault"),
+      perp: requireAddress(manifest.contracts, "perpSr"),
+      side: "senior"
+    };
+  }
+  throw new Error("quote product must be junior or senior");
+}
+
+function classifyVaultLimit(amount, perpMax, perpUnlimited, fields) {
+  const notesOut = BigInt(fields.notesOut);
+  const underlyingIn = BigInt(fields.underlyingIn);
+  const perpIn = BigInt(fields.perpIn);
+  if (notesOut === 0n) return "ZERO";
+  if (perpUnlimited) return "UNDERLYING";
+
+  const underlyingUnused = amount - underlyingIn;
+  const perpUnused = perpMax - perpIn;
+  if (underlyingUnused === 0n && perpUnused === 0n) return "BOTH";
+  if (underlyingUnused === 0n && perpUnused > 0n) return "UNDERLYING";
+  if (perpUnused === 0n && underlyingUnused > 0n) return "PERP";
+  return "ROUNDING";
+}
+
+async function readTokenBalance(rpcUrl, token, account, fetchImpl) {
+  const output = await ethCall(
+    rpcUrl,
+    token,
+    calldata(READ_SELECTORS.balanceOf, [encodeAddress(account)]),
+    fetchImpl
+  );
+  const values = decodeQuoteOutput(output, 1);
+  return values[0];
+}
+
+function decodeQuoteOutput(result, expectedWords) {
+  const words = decodeWords(result);
+  if (words.length < expectedWords) throw new Error("unexpected quote result shape");
+  return words.slice(0, expectedWords).map((value) => value.toString());
+}
+
+function directCalldata(product, operation, amount, minOut) {
+  if (operation === "mint") {
+    return calldata(READ_SELECTORS.controllerFlashMint, product.side === "senior"
+      ? [encodeUint(amount), encodeUint(0), encodeUint(minOut), encodeUint(0)]
+      : [encodeUint(0), encodeUint(amount), encodeUint(0), encodeUint(minOut)]);
+  }
+  if (operation === "redeem") {
+    return calldata(READ_SELECTORS.controllerFlashRedeem, product.side === "senior"
+      ? [encodeUint(amount), encodeUint(0), encodeUint(minOut)]
+      : [encodeUint(0), encodeUint(amount), encodeUint(minOut)]);
+  }
+  return null;
+}
+
+function routerCalldata(product, operation, amount, minOut) {
+  if (operation === "mint") {
+    return calldata(READ_SELECTORS.routerDepositUnderlying, [
+      encodeAddress(product.vault), encodeUint(amount), encodeUint(minOut), encodeUint(1)
+    ]);
+  }
+  if (operation === "redeem") {
+    return calldata(READ_SELECTORS.routerRedeemUnderlying, [
+      encodeAddress(product.vault), encodeUint(amount), encodeUint(minOut)
+    ]);
+  }
+  return null;
+}
+
+async function previewMinOutBoundary(rpcUrl, from, target, buildData, output, fetchImpl) {
+  const exactData = buildData(output);
+  const plusOneData = buildData(BigInt(output) + 1n);
+  const [exact, plusOne] = await Promise.all([
+    previewCall(rpcUrl, from, target, exactData, fetchImpl),
+    previewCall(rpcUrl, from, target, plusOneData, fetchImpl)
+  ]);
+  return {
+    minOut: output,
+    exact: { status: exact.status, selector: exact.selector, calldata: exactData },
+    plusOne: { status: plusOne.status, selector: plusOne.selector, calldata: plusOneData }
+  };
+}
+
+export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchImpl = fetch } = {}) {
+  const { manifest, safeRpcUrl } = await loadLocalDeployment({ manifestPath, rpcUrl });
+  const product = quoteProduct(manifest, request?.product);
+  const operation = request?.operation;
+  const path = request?.path;
+  const amount = BigInt(request?.amount ?? "0");
+  if (amount < 0n) throw new Error("quote amount must be non-negative");
+  if (amount === 0n && !(path === "vault" && operation === "mint")) {
+    throw new Error("quote amount must be positive");
+  }
+
+  let target;
+  let data;
+  let fields;
+  let simulation;
+  let boundary;
+  let limits;
+  let availability;
+
+  if (path === "vault") {
+    target = product.vault;
+    if (operation === "mint") {
+      const perpUnlimited = request?.perpAmount === undefined || request?.perpAmount === null || request?.perpAmount === "";
+      const perpMax = perpUnlimited ? MAX_UINT256 : BigInt(request.perpAmount);
+      if (perpMax < 0n) throw new Error("vault perp max must be non-negative");
+      data = calldata(READ_SELECTORS.computeMintAmt, [encodeUint(amount), encodeUint(perpMax)]);
+      const output = await ethCall(safeRpcUrl, target, data, fetchImpl);
+      fields = Object.fromEntries(["notesOut", "underlyingIn", "perpIn"].map((key, index) => [key, decodeQuoteOutput(output, 3)[index]]));
+      const limitingLeg = classifyVaultLimit(amount, perpMax, perpUnlimited, fields);
+      limits = {
+        underlyingMax: amount.toString(),
+        perpMax: perpMax.toString(),
+        perpUnlimited,
+        limitingLeg
+      };
+
+      const quoteActor = manifest.preview?.quoteActor;
+      if (typeof quoteActor === "string" && /^0x[0-9a-fA-F]{40}$/.test(quoteActor)) {
+        const [underlyingBalance, perpBalance] = await Promise.all([
+          readTokenBalance(safeRpcUrl, requireAddress(manifest.contracts, "underlying"), quoteActor, fetchImpl),
+          readTokenBalance(safeRpcUrl, product.perp, quoteActor, fetchImpl)
+        ]);
+        const insufficientUnderlying = underlyingBalance < BigInt(fields.underlyingIn);
+        const insufficientPerp = perpBalance < BigInt(fields.perpIn);
+        availability = {
+          classification: "SYNTHETIC-LOCAL",
+          actor: quoteActor,
+          underlyingBalance: underlyingBalance.toString(),
+          perpBalance: perpBalance.toString(),
+          underlyingRequired: fields.underlyingIn,
+          perpRequired: fields.perpIn,
+          status: insufficientUnderlying && insufficientPerp
+            ? "INSUFFICIENT_BOTH"
+            : insufficientUnderlying
+              ? "INSUFFICIENT_UNDERLYING"
+              : insufficientPerp
+                ? "INSUFFICIENT_PERP"
+                : "SUFFICIENT"
+        };
+      }
+    } else if (operation === "redeem") {
+      data = calldata(READ_SELECTORS.computeRedemptionAmts, [encodeUint(amount)]);
+      const output = await ethCall(safeRpcUrl, target, data, fetchImpl);
+      fields = Object.fromEntries(["underlyingOut", "perpOut"].map((key, index) => [key, decodeQuoteOutput(output, 2)[index]]));
+    }
+  } else if (path === "direct") {
+    target = requireAddress(manifest.contracts, "controller");
+    data = directCalldata(product, operation, amount, 0n);
+    if (data) {
+      const from = manifest.preview?.quoteActor;
+      if (typeof from !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(from)) throw new Error("missing local quote caller");
+      simulation = await previewCall(safeRpcUrl, from, target, data, fetchImpl);
+      if (simulation.status === "SUCCESS") {
+        const values = decodeQuoteOutput(simulation.output, operation === "mint" ? 6 : 5);
+        fields = operation === "mint"
+          ? { srOut: values[0], jrOut: values[1], srTotalFee: values[2], srProtocolFee: values[3], jrTotalFee: values[4], jrProtocolFee: values[5] }
+          : { underlyingOut: values[0], srTotalFee: values[1], srProtocolFee: values[2], jrTotalFee: values[3], jrProtocolFee: values[4] };
+        const selectedOutput = operation === "mint"
+          ? (product.side === "senior" ? fields.srOut : fields.jrOut)
+          : fields.underlyingOut;
+        boundary = await previewMinOutBoundary(
+          safeRpcUrl,
+          from,
+          target,
+          (minOut) => directCalldata(product, operation, amount, minOut),
+          selectedOutput,
+          fetchImpl
+        );
+      }
+    }
+  } else if (path === "router") {
+    target = requireAddress(manifest.contracts, "underlyingRouter");
+    data = routerCalldata(product, operation, amount, 0n);
+    if (data) {
+      const from = manifest.preview?.quoteActor;
+      if (typeof from !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(from)) throw new Error("missing local quote caller");
+      simulation = await previewCall(safeRpcUrl, from, target, data, fetchImpl);
+      if (simulation.status === "SUCCESS") {
+        const values = decodeQuoteOutput(simulation.output, 1);
+        fields = operation === "mint" ? { notesOut: values[0] } : { underlyingOut: values[0] };
+        const selectedOutput = operation === "mint" ? fields.notesOut : fields.underlyingOut;
+        boundary = await previewMinOutBoundary(
+          safeRpcUrl,
+          from,
+          target,
+          (minOut) => routerCalldata(product, operation, amount, minOut),
+          selectedOutput,
+          fetchImpl
+        );
+      }
+    }
+  }
+
+  if (!data || !target || !["mint", "redeem"].includes(operation)) throw new Error("unsupported local quote request");
+  return {
+    classification: path === "vault" ? "LOCAL-CLEANROOM VIEW" : "SYNTHETIC-LOCAL ETH_CALL",
+    chainId: 8453,
+    product: request.product,
+    path,
+    operation,
+    amount: amount.toString(),
+    target,
+    calldata: data,
+    fields: fields || null,
+    limits: limits || null,
+    availability: availability || null,
+    boundary: boundary || null,
+    simulation: simulation || { status: "VIEW", output: null, selector: null }
+  };
+}
+
+export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fetch } = {}) {
+  if (!manifestPath) {
+    return { connected: false, classification: "LOCAL-CLEANROOM", reason: "NO_DEPLOYMENT_MANIFEST" };
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      return { connected: false, classification: "LOCAL-CLEANROOM", reason: "DEPLOYMENT_MANIFEST_NOT_FOUND" };
+    }
+    throw error;
+  }
+
+  if (!String(manifest.classification || "").includes("LOCAL-CLEANROOM")) {
+    throw new Error("refusing a deployment manifest not classified LOCAL-CLEANROOM");
+  }
+  if (manifest.schemaVersion !== 2) {
+    return { connected: false, classification: "LOCAL-CLEANROOM", reason: "DEPLOYMENT_MANIFEST_INCOMPATIBLE" };
+  }
+
+  const safeRpcUrl = requireLoopbackRpc(rpcUrl || manifest.rpcUrl || "");
+  const controller = requireAddress(manifest.contracts, "controller");
+  const perpSr = requireAddress(manifest.contracts, "perpSr");
+  const perpJr = requireAddress(manifest.contracts, "perpJr");
+  const vaultAddresses = {
+    junior: requireAddress(manifest.contracts, "jrVault"),
+    senior: requireAddress(manifest.contracts, "srVault"),
+    usd: requireAddress(manifest.contracts, "usdVault")
+  };
+
+  const [
+    chainIdHex,
+    blockHex,
+    deviationHex,
+    userPausedHex,
+    systemPausedHex,
+    srSupplyHex,
+    jrSupplyHex,
+    srReservesHex,
+    jrReservesHex
+  ] = await Promise.all([
+    rpcRequest(safeRpcUrl, "eth_chainId", [], fetchImpl),
+    rpcRequest(safeRpcUrl, "eth_blockNumber", [], fetchImpl),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemDeviations, fetchImpl),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.userOpsPaused, fetchImpl),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemOpsPaused, fetchImpl),
+    ethCall(safeRpcUrl, perpSr, READ_SELECTORS.totalSupply, fetchImpl),
+    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.totalSupply, fetchImpl),
+    ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl),
+    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl)
+  ]);
+
+  const chainId = Number(BigInt(chainIdHex));
+  if (chainId !== 8453 || (manifest.chainId !== undefined && Number(manifest.chainId) !== chainId)) {
+    throw new Error(`unexpected local chain id ${chainId}`);
+  }
+
+  const deviations = decodeWords(deviationHex);
+  const userPaused = decodeWords(userPausedHex);
+  const systemPaused = decodeWords(systemPausedHex);
+  const srSupply = decodeWords(srSupplyHex);
+  const jrSupply = decodeWords(jrSupplyHex);
+  if (
+    deviations.length !== 2 ||
+    userPaused.length !== 1 ||
+    systemPaused.length !== 1 ||
+    srSupply.length !== 1 ||
+    jrSupply.length !== 1
+  ) {
+    throw new Error("unexpected clean-room ABI result shape");
+  }
+
+  const vaults = Object.fromEntries(await Promise.all(Object.entries(vaultAddresses).map(async ([name, address]) => {
+    const [tvlHex, supplyHex] = await Promise.all([
+      ethCall(safeRpcUrl, address, READ_SELECTORS.getTvl, fetchImpl),
+      ethCall(safeRpcUrl, address, READ_SELECTORS.totalSupply, fetchImpl)
+    ]);
+    const [pausedHex, keeperHex] = name === "usd"
+      ? [null, null]
+      : await Promise.all([
+        ethCall(safeRpcUrl, address, READ_SELECTORS.paused, fetchImpl),
+        ethCall(safeRpcUrl, address, READ_SELECTORS.keeper, fetchImpl)
+      ]);
+    return [name, {
+      address,
+      tvl: decodeWords(tvlHex)[0].toString(),
+      totalSupply: decodeWords(supplyHex)[0].toString(),
+      paused: pausedHex === null ? null : decodeWords(pausedHex)[0] !== 0n,
+      keeper: keeperHex === null ? null : wordAddress(decodeWords(keeperHex)[0])
+    }];
+  })));
+
+  const taskFrom = manifest.roles?.keeper || manifest.roles?.admin;
+  if (typeof taskFrom !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(taskFrom)) {
+    throw new Error("deployment manifest is missing a keeper simulation address");
+  }
+  const keeperTasks = await Promise.all(KEEPER_TASKS.map(async ([name, targetKey, calldata, priority, benign]) => ({
+    name,
+    priority,
+    target: requireAddress(manifest.contracts, targetKey),
+    ...(await simulateCall(safeRpcUrl, taskFrom, requireAddress(manifest.contracts, targetKey), calldata, benign, fetchImpl))
+  })));
+
+  return {
+    connected: true,
+    classification: String(manifest.classification),
+    chainId,
+    blockNumber: Number(BigInt(blockHex)),
+    blockHash: manifest.blockHash || null,
+    rpc: "LOOPBACK",
+    controller,
+    perpSr,
+    perpJr,
+    state: {
+      subDrWad: deviations[0].toString(),
+      vmDrWad: deviations[1].toString(),
+      userOpsPaused: userPaused[0] !== 0n,
+      systemOpsPaused: systemPaused[0] !== 0n,
+      srTotalSupply: srSupply[0].toString(),
+      jrTotalSupply: jrSupply[0].toString()
+    },
+    reserves: {
+      senior: decodeReserveTokens(srReservesHex),
+      junior: decodeReserveTokens(jrReservesHex)
+    },
+    vaults,
+    keeperTasks
+  };
+}

@@ -70,6 +70,12 @@ interface ITargetControllerReplay {
 
     function collectedFeeBal(address token) external view returns (uint256);
     function systemDeviations() external view returns (uint256 subDR, uint256 vmDR);
+    function targetSystemRatio() external view returns (uint256);
+    function targetPerpJrVM() external view returns (uint256);
+    function computeDRs(SystemState memory state, uint256 targetSystemRatio_, uint256 targetPerpJrVM_)
+        external
+        pure
+        returns (uint256 subDR, uint256 vmDR);
     function systemReserveState()
         external
         view
@@ -255,6 +261,23 @@ contract TargetRealHolderExitReplayTest is Test {
         uint256 cleanroomSrTotal,
         uint256 cleanroomSrProtocol,
         bool exactMatch
+    );
+    event TargetSingleSideSrBasketCurve(
+        uint16 exitBps,
+        uint256 srInput,
+        uint256 reserveValueDecrease,
+        uint256 preSubDR,
+        uint256 postSubDR,
+        uint256 preVmDR,
+        uint256 postVmDR,
+        uint256 feeInputPostSubDR,
+        uint256 feeInputPostVmDR,
+        uint256 targetTotalFee,
+        uint256 targetProtocolFee,
+        uint256 trancheCount
+    );
+    event TargetSingleSideSrExactBoundary(
+        uint256 srInput, uint256 exactMinValue, bytes4 minPlusOneSelector, bool stateUnchanged
     );
     event SrReserveTransferredToJr(address indexed tranche, uint256 amountMoved);
     event ControllerEventResult(
@@ -599,6 +622,142 @@ contract TargetRealHolderExitReplayTest is Test {
         emit log_named_uint("basket post vmDR", post.vmDR);
     }
 
+    /// @notice Reuses a historical Vault holder's natural notes balance to obtain a materially larger
+    ///         SR balance, then independently replays single-sided basket exits from one fixed snapshot.
+    /// @dev The Controller calls are synthetic fork calls over natural balances, not historical transactions.
+    ///      No deal/store target mutation is used.
+    function testTargetNaturalLargeSrBasketExitCurveAndExactBoundary() public {
+        _selectStrictFork(USD_VAULT_REDEEM_TX, USD_VAULT_REDEEM_BLOCK);
+        emit ReplayVector(6, USD_VAULT_REDEEM_TX, block.number, USD_VAULT_REDEEM_TX_INDEX, REAL_HOLDER);
+        _assertAndEmitVersion(
+            6, 0, CONTROLLER, CONTROLLER_IMPLEMENTATION, CONTROLLER_PROXY_CODEHASH, CONTROLLER_IMPLEMENTATION_CODEHASH
+        );
+        _assertAndEmitVersion(
+            6, 1, FEE_POLICY, FEE_POLICY_IMPLEMENTATION, FEE_POLICY_PROXY_CODEHASH, FEE_POLICY_IMPLEMENTATION_CODEHASH
+        );
+        _assertAndEmitVersion(
+            6,
+            2,
+            USD_VAULT,
+            USD_VAULT_OLD_IMPLEMENTATION,
+            USD_VAULT_PROXY_CODEHASH,
+            USD_VAULT_OLD_IMPLEMENTATION_CODEHASH
+        );
+
+        assertGe(IERC20Replay(USD_VAULT).balanceOf(REAL_HOLDER), VAULT_NOTES_IN, "natural vault notes");
+        vm.prank(REAL_HOLDER);
+        (, uint256 naturalSrOut) = IUsdVaultReplay(USD_VAULT).redeem(VAULT_NOTES_IN);
+        assertEq(naturalSrOut, VAULT_PERP_SR_OUT, "natural Vault Perp SR output");
+        vm.prank(REAL_HOLDER);
+        assertTrue(IERC20Replay(PERP_SR).approve(CONTROLLER, naturalSrOut), "Controller approval");
+
+        uint16[10] memory exitBps = [
+            uint16(100),
+            uint16(500),
+            uint16(1_000),
+            uint16(2_500),
+            uint16(5_000),
+            uint16(7_500),
+            uint16(9_000),
+            uint16(9_500),
+            uint16(9_900),
+            uint16(10_000)
+        ];
+        for (uint256 i; i < exitBps.length; ++i) {
+            uint256 rowSnapshot = vm.snapshotState();
+            _runNaturalSrBasketCurveRow(exitBps[i], naturalSrOut);
+            assertTrue(vm.revertToState(rowSnapshot), "restore SR curve row");
+        }
+
+        _assertNaturalSrBasketExactBoundary(naturalSrOut);
+    }
+
+    function _runNaturalSrBasketCurveRow(uint16 exitBps, uint256 naturalSrOut) private {
+        ITargetControllerReplay controller = ITargetControllerReplay(CONTROLLER);
+        uint256 srInput = naturalSrOut * exitBps / 10_000;
+        SystemSnapshot memory pre = _systemSnapshot();
+        (ITargetControllerReplay.SystemState memory preState,,) = controller.systemReserveState();
+        vm.prank(REAL_HOLDER);
+        (
+            ITargetControllerReplay.ReserveAmounts memory srOut,
+            ITargetControllerReplay.ReserveAmounts memory jrOut,
+            ITargetControllerReplay.FeePerc memory srFee,
+            ITargetControllerReplay.FeePerc memory jrFee
+        ) = controller.redeem2(srInput, 0, 0);
+        SystemSnapshot memory post = _systemSnapshot();
+
+        assertEq(jrOut.underlyingAmt, 0, "inactive JR underlying");
+        assertEq(jrOut.trancheAmts.length, 0, "inactive JR tranches");
+        assertEq(jrFee.totalFeePerc, 0, "inactive JR total fee");
+        assertEq(jrFee.protocolFeePerc, 0, "inactive JR protocol fee");
+        assertEq(post.jrSupply, pre.jrSupply, "inactive JR supply");
+        assertEq(post.jrReserveHash, pre.jrReserveHash, "inactive JR reserve");
+        assertLe(post.srReserveValue, pre.srReserveValue, "SR reserve value increased during redeem");
+        (uint256 feeInputPostSubDR, uint256 feeInputPostVmDR) =
+            _assertSrBasketGrossFeeCompatibility(pre, preState, srInput, srFee);
+
+        emit TargetSingleSideSrBasketCurve(
+            exitBps,
+            srInput,
+            pre.srReserveValue - post.srReserveValue,
+            pre.subDR,
+            post.subDR,
+            pre.vmDR,
+            post.vmDR,
+            feeInputPostSubDR,
+            feeInputPostVmDR,
+            srFee.totalFeePerc,
+            srFee.protocolFeePerc,
+            srOut.trancheAmts.length
+        );
+    }
+
+    function _assertNaturalSrBasketExactBoundary(uint256 naturalSrOut) private {
+        ITargetControllerReplay controller = ITargetControllerReplay(CONTROLLER);
+        uint256 discoverySnapshot = vm.snapshotState();
+        (, ITargetControllerReplay.ReserveData memory preSrData,) = controller.systemReserveState();
+        vm.prank(REAL_HOLDER);
+        (ITargetControllerReplay.ReserveAmounts memory srOut,,,) = controller.redeem2(naturalSrOut, 0, 0);
+        uint256 exactMinValue = _reserveAmountsValue(srOut, preSrData);
+        assertGt(exactMinValue, 0, "SR exact min value");
+        assertTrue(vm.revertToState(discoverySnapshot), "restore SR boundary discovery");
+
+        uint256 exactSnapshot = vm.snapshotState();
+        vm.prank(REAL_HOLDER);
+        controller.redeem2(naturalSrOut, 0, exactMinValue);
+        assertTrue(vm.revertToState(exactSnapshot), "restore SR exact-min success");
+
+        bytes32 beforeFingerprint = _srControllerFingerprint(REAL_HOLDER);
+        vm.prank(REAL_HOLDER);
+        (bool ok, bytes memory reason) = CONTROLLER.call(
+            abi.encodeCall(ITargetControllerReplay.redeem2, (naturalSrOut, uint256(0), exactMinValue + 1))
+        );
+        assertFalse(ok, "SR min value + 1 unexpectedly succeeded");
+        bytes4 selector = _selector(reason);
+        assertEq(selector, SLIPPAGE_EXCEEDED_LIMIT, "SR min value + 1 selector");
+        bool unchanged = _srControllerFingerprint(REAL_HOLDER) == beforeFingerprint;
+        assertTrue(unchanged, "SR min value + 1 was not atomic");
+        emit TargetSingleSideSrExactBoundary(naturalSrOut, exactMinValue, selector, unchanged);
+    }
+
+    function _reserveAmountsValue(
+        ITargetControllerReplay.ReserveAmounts memory returned,
+        ITargetControllerReplay.ReserveData memory preReserve
+    ) private pure returns (uint256 value) {
+        value = returned.underlyingAmt;
+        for (uint256 i; i < returned.trancheAmts.length; ++i) {
+            bool found;
+            for (uint256 j; j < preReserve.trancheData.length; ++j) {
+                if (returned.trancheAmts[i].token != preReserve.trancheData[j].data.tranche) continue;
+                value += returned.trancheAmts[i].amount * preReserve.trancheData[j].data.trancheClaim
+                / preReserve.trancheData[j].data.trancheSupply;
+                found = true;
+                break;
+            }
+            require(found, "returned unknown SR tranche");
+        }
+    }
+
     /// @notice Separates the target FeePolicy curve from the local Controller state construction.
     /// @dev The input DR pair is SYNTHETIC: it comes from the local multi-epoch diagnostic and is
     ///      evaluated by the target's public view function. No target state or balance is altered.
@@ -656,6 +815,53 @@ contract TargetRealHolderExitReplayTest is Test {
             post.subDR,
             pre.vmDR,
             post.vmDR,
+            returnedSr.totalFeePerc,
+            returnedSr.protocolFeePerc,
+            targetSr.totalFeePerc,
+            targetSr.protocolFeePerc,
+            localSr.totalFeePerc,
+            localSr.protocolFeePerc,
+            true
+        );
+    }
+
+    function _assertSrBasketGrossFeeCompatibility(
+        SystemSnapshot memory pre,
+        ITargetControllerReplay.SystemState memory preState,
+        uint256 srInput,
+        ITargetControllerReplay.FeePerc memory returnedSr
+    ) private returns (uint256 feeInputPostSubDR, uint256 feeInputPostVmDR) {
+        ITargetControllerReplay controller = ITargetControllerReplay(CONTROLLER);
+        uint256 grossValueNumerator = preState.perpSr.reserveValue * srInput;
+        uint256 grossReserveValueOut = grossValueNumerator / preState.perpSr.totalSupply;
+        if (grossValueNumerator % preState.perpSr.totalSupply != 0) ++grossReserveValueOut;
+        ITargetControllerReplay.SystemState memory grossPostState = preState;
+        grossPostState.perpSr.reserveValue -= grossReserveValueOut;
+        grossPostState.perpSr.totalSupply -= srInput;
+        (feeInputPostSubDR, feeInputPostVmDR) =
+            controller.computeDRs(grossPostState, controller.targetSystemRatio(), controller.targetPerpJrVM());
+
+        FeePolicy target = FeePolicy(FEE_POLICY);
+        FeePolicy cleanroom = _deployConfiguredCleanroomPolicy(target);
+        FeePolicy.OpSystemChange memory change = FeePolicy.OpSystemChange({
+            subDRPre: pre.subDR, subDRPost: feeInputPostSubDR, vmDRPre: pre.vmDR, vmDRPost: feeInputPostVmDR
+        });
+        FeePolicy.OpFeeInput memory input =
+            FeePolicy.OpFeeInput({isPerpSrOp: true, isFlashOp: false, systemDeviation: change});
+        FeePolicy.OpFees memory targetSr = target.computeOpFees(input);
+        FeePolicy.OpFees memory localSr = cleanroom.computeOpFees(input);
+
+        assertEq(returnedSr.totalFeePerc, targetSr.totalFeePerc, "returned SR gross-state total fee");
+        assertEq(returnedSr.protocolFeePerc, targetSr.protocolFeePerc, "returned SR gross-state protocol fee");
+        assertEq(targetSr.totalFeePerc, localSr.totalFeePerc, "SR gross-state total fee differential");
+        assertEq(targetSr.protocolFeePerc, localSr.protocolFeePerc, "SR gross-state protocol fee differential");
+
+        emit SrExitFeeCompatibility(
+            false,
+            pre.subDR,
+            feeInputPostSubDR,
+            pre.vmDR,
+            feeInputPostVmDR,
             returnedSr.totalFeePerc,
             returnedSr.protocolFeePerc,
             targetSr.totalFeePerc,
@@ -879,6 +1085,30 @@ contract TargetRealHolderExitReplayTest is Test {
                 IERC20Replay(PERP_JR).balanceOf(holder),
                 IERC20Replay(CBBTC).balanceOf(holder),
                 ITargetControllerReplay(CONTROLLER).collectedFeeBal(PERP_JR)
+            )
+        );
+    }
+
+    function _srControllerFingerprint(address holder) private view returns (bytes32) {
+        (, ITargetControllerReplay.ReserveData memory srData,) =
+            ITargetControllerReplay(CONTROLLER).systemReserveState();
+        bytes32 holderTrancheHash;
+        for (uint256 i; i < srData.trancheData.length; ++i) {
+            holderTrancheHash = keccak256(
+                abi.encode(
+                    holderTrancheHash,
+                    srData.trancheData[i].data.tranche,
+                    IERC20Replay(srData.trancheData[i].data.tranche).balanceOf(holder)
+                )
+            );
+        }
+        return keccak256(
+            abi.encode(
+                _systemSnapshot(),
+                IERC20Replay(PERP_SR).balanceOf(holder),
+                IERC20Replay(CBBTC).balanceOf(holder),
+                ITargetControllerReplay(CONTROLLER).collectedFeeBal(PERP_SR),
+                holderTrancheHash
             )
         );
     }

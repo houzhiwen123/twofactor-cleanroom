@@ -95,7 +95,21 @@ contract GenesisDeploymentTest is Test {
         uint256 baselineSnapshot;
     }
 
+    struct ExitPathAcceptance {
+        bool success;
+        uint256 actualValue;
+        uint256 srFeePerc;
+        uint256 jrFeePerc;
+        bytes4 failureSelector;
+        bool exactMinSuccess;
+        bytes4 plusOneSelector;
+        bool plusOneAtomic;
+    }
+
     event CleanroomExitObservation(ExitObservation observation);
+    event SingleSideExitCapSurvey(
+        bool srSide, uint256 maxFeePerc, bool completed, uint256 steps, uint256 remainingShares
+    );
 
     function setUp() public {
         vm.warp(1_800_000_000);
@@ -624,6 +638,109 @@ contract GenesisDeploymentTest is Test {
         }
     }
 
+    /// @dev LOCAL CLEANROOM / BNB-DESIGN diagnostic. This freezes the reserve composition and
+    /// weighted JR VM at every step of the synthetic multi-epoch path that later produces the
+    /// high flash-exit fee. It does not assert that TARGET 2Factor reached the same states.
+    function testGenesisLocalDrStateConstructionDifferential() public {
+        LocalSystem memory s = _deployPausedSystem(INITIAL_UNDERLYING);
+        _assertAndLogLocalDrCheckpoint(s, "deployed");
+
+        _bootstrap(s, RECEIVER);
+        _assertAndLogLocalDrCheckpoint(s, "bootstrap_80k");
+        s.controller.updateKeeper(address(this));
+        s.controller.pauseUserOps(false);
+
+        address epochOneSrTranche = _advanceExitEpoch(s, 82_000e18, 10_000_000);
+        _assertAndLogLocalDrCheckpoint(s, "mint_epoch_82k");
+        _advanceExitEpoch(s, 79_000e18, 10_000_000);
+        _assertAndLogLocalDrCheckpoint(s, "mint_epoch_79k");
+        _advanceExitEpoch(s, 84_000e18, 10_000_000);
+        _assertAndLogLocalDrCheckpoint(s, "mint_epoch_84k");
+
+        s.controller.rollover();
+        assertEq(IERC20(s.srTranche).balanceOf(address(s.perpSr)), 0);
+        _assertAndLogLocalDrCheckpoint(s, "rollover_after_84k");
+
+        _advanceExitEpoch(s, 80_000e18, 10_000_000);
+        _assertAndLogLocalDrCheckpoint(s, "mint_epoch_80k");
+        s.controller.rollover();
+        assertEq(IERC20(epochOneSrTranche).balanceOf(address(s.perpSr)), 0);
+        _assertAndLogLocalDrCheckpoint(s, "rollover_after_80k");
+        _assertUnderlyingAccounted(s);
+    }
+
+    /// @dev LOCAL CLEANROOM / BNB-DESIGN audit gate. The reserve-basket path is the mandatory
+    /// safety fallback; the cbBTC flash path may be economically unattractive or unavailable.
+    /// Every boundary is executed from the same snapshot and the `+1` failure must be atomic.
+    function testExitSafetyAcceptance() public {
+        LocalSystem memory s = _deployPausedSystem(INITIAL_UNDERLYING);
+        _prepareModerateMultiEpochExitState(s);
+        uint256 userSr = s.perpSr.balanceOf(RECEIVER);
+        uint256 userJr = s.perpJr.balanceOf(RECEIVER);
+
+        vm.startPrank(RECEIVER);
+        s.perpSr.approve(address(s.controller), type(uint256).max);
+        s.perpJr.approve(address(s.controller), type(uint256).max);
+        vm.stopPrank();
+
+        uint16[10] memory exitBps = [uint16(100), 500, 1_000, 2_500, 5_000, 7_500, 9_000, 9_500, 9_900, 10_000];
+        uint256 baselineSnapshot = vm.snapshotState();
+
+        for (uint256 i; i < exitBps.length; ++i) {
+            _assertExitSafety(s, exitBps[i], userSr, userJr, baselineSnapshot);
+        }
+    }
+
+    /// @dev Diagnostic gates for users who own only one Perp side. These deliberately record a
+    /// bounded halving strategy rather than claiming an optimal exit schedule. Every test builds
+    /// the same multi-epoch state independently so long searches do not share EVM memory.
+    function testExitSafetySingleSideSrFivePercentFeeCeilingSurvey() public {
+        (bool completed, uint256 steps, uint256 remainingShares) = _runSingleSideFeeCeilingSurvey(true, 5e16, 64);
+        assertFalse(completed, "SR-only 5% survey unexpectedly completed");
+        assertEq(steps, 64);
+        assertEq(remainingShares, 1_967_676_352_179);
+    }
+
+    function testExitSafetySingleSideSrTenPercentFeeCeilingSurvey() public {
+        (bool completed, uint256 steps, uint256 remainingShares) = _runSingleSideFeeCeilingSurvey(true, 1e17, 64);
+        assertFalse(completed, "SR-only 10% survey unexpectedly completed");
+        assertEq(steps, 64);
+        assertEq(remainingShares, 661_053_017_002);
+    }
+
+    function testExitSafetySingleSideSrTwentyFivePercentFeeCeilingSurvey() public {
+        (bool completed, uint256 steps, uint256 remainingShares) = _runSingleSideFeeCeilingSurvey(true, 25e16, 64);
+        assertTrue(completed);
+        assertEq(steps, 1);
+        assertEq(remainingShares, 0);
+    }
+
+    function testExitSafetySingleSideJrFivePercentFeeCeilingSurvey() public {
+        (bool completed, uint256 steps, uint256 remainingShares) = _runSingleSideFeeCeilingSurvey(false, 5e16, 64);
+        assertTrue(completed);
+        assertEq(steps, 1);
+        assertEq(remainingShares, 0);
+    }
+
+    function _runSingleSideFeeCeilingSurvey(bool srSide, uint256 maxFeePerc, uint256 maxSteps)
+        private
+        returns (bool completed, uint256 steps, uint256 remainingShares)
+    {
+        LocalSystem memory s = _deployPausedSystem(INITIAL_UNDERLYING);
+        _prepareModerateMultiEpochExitState(s);
+        vm.startPrank(RECEIVER);
+        s.perpSr.approve(address(s.controller), type(uint256).max);
+        s.perpJr.approve(address(s.controller), type(uint256).max);
+        vm.stopPrank();
+
+        uint256 startingShares = srSide ? s.perpSr.balanceOf(RECEIVER) : s.perpJr.balanceOf(RECEIVER);
+        (completed, steps, remainingShares) = _attemptSingleSideBasketDrain(s, srSide, maxFeePerc, maxSteps);
+        assertLe(remainingShares, startingShares);
+        assertLe(steps, maxSteps);
+        assertEq(_accountedUnderlying(s), s.underlying.totalSupply());
+        emit SingleSideExitCapSurvey(srSide, maxFeePerc, completed, steps, remainingShares);
+    }
+
     function _runExitMode(LocalSystem memory s, uint8 mode, ExitCurveContext memory context)
         private
         returns (bytes32 rollingHash)
@@ -637,6 +754,138 @@ contract GenesisDeploymentTest is Test {
             rollingHash = keccak256(abi.encode(rollingHash, observation));
             _logExitObservation(observation);
         }
+    }
+
+    function _assertExitSafety(
+        LocalSystem memory s,
+        uint16 exitBps,
+        uint256 userSr,
+        uint256 userJr,
+        uint256 baselineSnapshot
+    ) private {
+        uint256 srInput = Math.mulDiv(userSr, exitBps, 10_000);
+        uint256 jrInput = Math.mulDiv(userJr, exitBps, 10_000);
+        ExitQuote memory quote = _quoteExit(s, srInput, jrInput);
+        ExitPathAcceptance memory basket = _checkBasketExitAcceptance(s, srInput, jrInput, baselineSnapshot);
+        assertTrue(basket.success);
+        uint256 basketEffectiveFee =
+            Math.mulDiv(quote.theoreticalValue - basket.actualValue, 1e18, quote.theoreticalValue);
+        assertTrue(basket.exactMinSuccess);
+        assertEq(basket.plusOneSelector, PerpController.SlippageExceededLimit.selector);
+        assertTrue(basket.plusOneAtomic);
+        assertLe(basketEffectiveFee, 5e16, "basket fallback fee exceeds 5%");
+
+        ExitPathAcceptance memory flash = _checkFlashExitAcceptance(s, srInput, jrInput, baselineSnapshot);
+        if (flash.success) {
+            assertTrue(flash.exactMinSuccess);
+            assertEq(flash.plusOneSelector, PerpController.SlippageExceededLimit.selector);
+            assertTrue(flash.plusOneAtomic);
+        } else {
+            assertTrue(flash.plusOneAtomic);
+        }
+
+        assertEq(_accountedUnderlying(s), s.underlying.totalSupply());
+        assertTrue(vm.revertToState(baselineSnapshot));
+    }
+
+    function _checkBasketExitAcceptance(
+        LocalSystem memory s,
+        uint256 srInput,
+        uint256 jrInput,
+        uint256 baselineSnapshot
+    ) private returns (ExitPathAcceptance memory result) {
+        bytes32 baselineHash = _exitStateHash(s);
+        vm.prank(RECEIVER);
+        (PerpBalancer.ReserveAmounts memory srOut, PerpBalancer.ReserveAmounts memory jrOut,,) =
+            s.controller.redeem2(srInput, jrInput, 0);
+        result.success = true;
+        result.actualValue = _returnedBasketValue(srOut) + _returnedBasketValue(jrOut);
+        assertTrue(vm.revertToState(baselineSnapshot));
+
+        vm.prank(RECEIVER);
+        (srOut, jrOut,,) = s.controller.redeem2(srInput, jrInput, result.actualValue);
+        result.exactMinSuccess = _returnedBasketValue(srOut) + _returnedBasketValue(jrOut) == result.actualValue;
+        assertTrue(vm.revertToState(baselineSnapshot));
+
+        vm.prank(RECEIVER);
+        (bool success, bytes memory revertData) = address(s.controller)
+            .call(abi.encodeCall(PerpController.redeem2, (srInput, jrInput, result.actualValue + 1)));
+        assertFalse(success);
+        result.plusOneSelector = _selector(revertData);
+        result.plusOneAtomic = _exitStateHash(s) == baselineHash;
+        assertTrue(vm.revertToState(baselineSnapshot));
+    }
+
+    function _checkFlashExitAcceptance(LocalSystem memory s, uint256 srInput, uint256 jrInput, uint256 baselineSnapshot)
+        private
+        returns (ExitPathAcceptance memory result)
+    {
+        bytes32 baselineHash = _exitStateHash(s);
+        vm.prank(RECEIVER);
+        (bool success, bytes memory callResult) =
+            address(s.controller).call(abi.encodeCall(PerpController.flashRedeem2, (srInput, jrInput, 0)));
+        result.success = success;
+        if (!success) {
+            result.failureSelector = _selector(callResult);
+            result.plusOneAtomic = _exitStateHash(s) == baselineHash;
+            assertTrue(vm.revertToState(baselineSnapshot));
+            return result;
+        }
+
+        PerpController.FeePerc memory srFee;
+        PerpController.FeePerc memory jrFee;
+        (result.actualValue, srFee, jrFee) =
+            abi.decode(callResult, (uint256, PerpController.FeePerc, PerpController.FeePerc));
+        result.srFeePerc = srFee.totalFeePerc;
+        result.jrFeePerc = jrFee.totalFeePerc;
+        assertTrue(vm.revertToState(baselineSnapshot));
+
+        vm.prank(RECEIVER);
+        (success, callResult) = address(s.controller)
+            .call(abi.encodeCall(PerpController.flashRedeem2, (srInput, jrInput, result.actualValue)));
+        if (success) {
+            (uint256 exactValue,,) = abi.decode(callResult, (uint256, PerpController.FeePerc, PerpController.FeePerc));
+            result.exactMinSuccess = exactValue == result.actualValue;
+        }
+        assertTrue(vm.revertToState(baselineSnapshot));
+
+        vm.prank(RECEIVER);
+        (success, callResult) = address(s.controller)
+            .call(abi.encodeCall(PerpController.flashRedeem2, (srInput, jrInput, result.actualValue + 1)));
+        assertFalse(success);
+        result.plusOneSelector = _selector(callResult);
+        result.plusOneAtomic = _exitStateHash(s) == baselineHash;
+        assertTrue(vm.revertToState(baselineSnapshot));
+    }
+
+    function _attemptSingleSideBasketDrain(LocalSystem memory s, bool srSide, uint256 maxFeePerc, uint256 maxSteps)
+        private
+        returns (bool completed, uint256 steps, uint256 remainingShares)
+    {
+        remainingShares = srSide ? s.perpSr.balanceOf(RECEIVER) : s.perpJr.balanceOf(RECEIVER);
+        while (remainingShares != 0 && steps < maxSteps) {
+            uint256 amount = remainingShares;
+            bool success;
+            uint256 fee;
+            while (amount != 0) {
+                (success, fee,) = _probeExit(s, false, srSide, amount);
+                if (success && fee <= maxFeePerc) break;
+                amount /= 2;
+            }
+            if (amount == 0) break;
+
+            vm.prank(RECEIVER);
+            (,, PerpController.FeePerc memory srFee, PerpController.FeePerc memory jrFee) =
+                s.controller.redeem2(srSide ? amount : 0, srSide ? 0 : amount, 0);
+            if (srSide) {
+                assertLe(srFee.totalFeePerc, maxFeePerc);
+            } else {
+                assertLe(jrFee.totalFeePerc, maxFeePerc);
+            }
+            remainingShares = srSide ? s.perpSr.balanceOf(RECEIVER) : s.perpJr.balanceOf(RECEIVER);
+            steps += 1;
+        }
+        completed = remainingShares == 0;
     }
 
     function _prepareModerateMultiEpochExitState(LocalSystem memory s) private {
@@ -654,6 +903,62 @@ contract GenesisDeploymentTest is Test {
         s.controller.rollover();
         assertEq(IERC20(epochOneSrTranche).balanceOf(address(s.perpSr)), 0);
         _assertUnderlyingAccounted(s);
+    }
+
+    function _assertAndLogLocalDrCheckpoint(LocalSystem memory s, string memory label) private {
+        (
+            PerpController.SystemState memory state,
+            PerpBalancer.ReserveData memory srRd,
+            PerpBalancer.ReserveData memory jrRd
+        ) = s.controller.systemReserveState();
+        (uint256 subDr, uint256 vmDr) = s.controller.systemDeviations();
+
+        uint256 derivedSrValue = srRd.underlyingBal;
+        for (uint256 i; i < srRd.trancheData.length; ++i) {
+            derivedSrValue += srRd.trancheData[i].value;
+        }
+
+        uint256 derivedJrValue = jrRd.underlyingBal;
+        uint256 jrWeightedVmNumerator = jrRd.underlyingBal * 1e18;
+        emit log_string(string.concat("LOCAL_DR_CHECKPOINT ", label));
+        emit log_named_uint("subDR", subDr);
+        emit log_named_uint("vmDR", vmDr);
+        emit log_named_uint("SR reserve value", state.perpSr.reserveValue);
+        emit log_named_uint("SR VM", state.perpSr.vm);
+        emit log_named_uint("JR reserve value", state.perpJr.reserveValue);
+        emit log_named_uint("JR VM", state.perpJr.vm);
+        emit log_named_uint("JR idle underlying", jrRd.underlyingBal);
+        emit log_named_uint("JR tranche count", jrRd.trancheData.length);
+
+        for (uint256 i; i < jrRd.trancheData.length; ++i) {
+            PerpBalancer.ReserveTrancheData memory item = jrRd.trancheData[i];
+            uint256 weightedContribution = item.value * item.data.volatilityMultiplier;
+            derivedJrValue += item.value;
+            jrWeightedVmNumerator += weightedContribution;
+
+            string memory prefix = string.concat("JR tranche ", vm.toString(i), " ");
+            emit log_named_address(string.concat(prefix, "token"), item.data.tranche);
+            emit log_named_uint(string.concat(prefix, "balance"), item.balance);
+            emit log_named_uint(string.concat(prefix, "value"), item.value);
+            emit log_named_uint(string.concat(prefix, "value ratio"), item.data.valueRatio);
+            emit log_named_uint(string.concat(prefix, "VM"), item.data.volatilityMultiplier);
+            emit log_named_uint(string.concat(prefix, "weighted contribution"), weightedContribution);
+            emit log_named_uint(string.concat(prefix, "open price"), item.data.underlyingOpenPrice);
+            emit log_named_uint(string.concat(prefix, "seconds to maturity"), item.data.secondsToMaturity);
+        }
+
+        uint256 derivedJrVm = derivedJrValue == 0 ? 0 : jrWeightedVmNumerator / derivedJrValue;
+        (uint256 derivedSubDr, uint256 derivedVmDr) =
+            s.controller.computeDRs(state, s.controller.targetSystemRatio(), s.controller.targetPerpJrVM());
+
+        emit log_named_uint("JR weighted VM numerator", jrWeightedVmNumerator);
+        emit log_named_uint("target system ratio", s.controller.targetSystemRatio());
+        emit log_named_uint("target JR VM", s.controller.targetPerpJrVM());
+        assertEq(derivedSrValue, state.perpSr.reserveValue, "SR reserve value formula drift");
+        assertEq(derivedJrValue, state.perpJr.reserveValue, "JR reserve value formula drift");
+        assertEq(derivedJrVm, state.perpJr.vm, "JR weighted VM formula drift");
+        assertEq(derivedSubDr, subDr, "subDR formula drift");
+        assertEq(derivedVmDr, vmDr, "vmDR formula drift");
     }
 
     function _advanceExitEpoch(LocalSystem memory s, uint256 price, uint256 underlyingAmount)
@@ -804,6 +1109,61 @@ contract GenesisDeploymentTest is Test {
             if (item.amount == 0) continue;
             IBondsManager.TrancheData memory data = Tranche(item.token).data();
             value += Math.mulDiv(item.amount, data.trancheClaim, data.trancheSupply);
+        }
+    }
+
+    function _exitStateHash(LocalSystem memory s) private view returns (bytes32) {
+        (
+            PerpController.SystemState memory state,
+            PerpBalancer.ReserveData memory srRd,
+            PerpBalancer.ReserveData memory jrRd
+        ) = s.controller.systemReserveState();
+        bytes32 reserveStateHash = keccak256(abi.encode(state, srRd, jrRd));
+        bytes32 perpBalanceHash = keccak256(
+            abi.encode(
+                s.perpSr.balanceOf(RECEIVER),
+                s.perpJr.balanceOf(RECEIVER),
+                s.perpSr.balanceOf(address(s.controller)),
+                s.perpJr.balanceOf(address(s.controller)),
+                s.perpSr.totalSupply(),
+                s.perpJr.totalSupply()
+            )
+        );
+        bytes32 underlyingBalanceHash = keccak256(
+            abi.encode(
+                s.underlying.balanceOf(RECEIVER),
+                s.underlying.balanceOf(address(s.manager)),
+                s.underlying.balanceOf(address(s.perpSr)),
+                s.underlying.balanceOf(address(s.perpJr)),
+                s.underlying.balanceOf(address(s.controller))
+            )
+        );
+        bytes32 controllerFeeHash = keccak256(
+            abi.encode(
+                s.controller.collectedFeeBal(address(s.perpSr)),
+                s.controller.collectedFeeBal(address(s.perpJr)),
+                s.controller.protocolFeeBals(address(s.perpSr)),
+                s.controller.protocolFeeBals(address(s.perpJr))
+            )
+        );
+        bytes32 receiverTrancheHash = _receiverTrancheHash(srRd, jrRd);
+        return keccak256(
+            abi.encode(reserveStateHash, perpBalanceHash, underlyingBalanceHash, controllerFeeHash, receiverTrancheHash)
+        );
+    }
+
+    function _receiverTrancheHash(PerpBalancer.ReserveData memory srRd, PerpBalancer.ReserveData memory jrRd)
+        private
+        view
+        returns (bytes32 hash)
+    {
+        for (uint256 i; i < srRd.trancheData.length; ++i) {
+            address token = srRd.trancheData[i].data.tranche;
+            hash = keccak256(abi.encode(hash, token, IERC20(token).balanceOf(RECEIVER)));
+        }
+        for (uint256 i; i < jrRd.trancheData.length; ++i) {
+            address token = jrRd.trancheData[i].data.tranche;
+            hash = keccak256(abi.encode(hash, token, IERC20(token).balanceOf(RECEIVER)));
         }
     }
 

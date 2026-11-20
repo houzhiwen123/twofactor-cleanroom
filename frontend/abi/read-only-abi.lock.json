@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
+  "runtimeExports": [
+    "READ_ONLY_ABI",
+    "READ_SELECTORS",
+    "decodeReserveTokens",
+    "decodeWords",
+    "previewLocalQuote",
+    "readRuntimeSnapshot",
+    "requireLoopbackRpc"
+  ],
+  "selectors": {
+    "balanceOf": "0x70a08231",
+    "computeMintAmt": "0x33bce7f7",
+    "computeRedemptionAmts": "0xef98f884",
+    "controllerFlashMint": "0x00a9fae0",
+    "controllerFlashRedeem": "0x6366884c",
+    "getTvl": "0x97b3fcaa",
+    "keeper": "0xaced1661",
+    "paused": "0x5c975abb",
+    "reserves": "0x75172a8b",
+    "routerDepositUnderlying": "0x13297e55",
+    "routerRedeemUnderlying": "0x62c73c62",
+    "systemDeviations": "0xf44cd123",
+    "systemOpsPaused": "0x282e21b1",
+    "totalSupply": "0x18160ddd",
+    "userOpsPaused": "0x917b7b42"
+  },
+  "surface": {
+    "schemaVersion": 1,
+    "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
+    "transport": {
+      "endpoints": [
+        { "method": "GET", "path": "/api/runtime" },
+        { "method": "POST", "path": "/api/quote" }
+      ],
+      "rpcMethods": ["eth_chainId", "eth_blockNumber", "eth_call"],
+      "loopbackOnly": true,
+      "signing": false,
+      "broadcast": false
+    },
+    "quote": {
+      "products": ["junior", "senior"],
+      "paths": ["direct", "vault", "router"],
+      "operations": ["mint", "redeem"],
+      "requestFields": ["product", "path", "operation", "amount", "perpAmount"],
+      "responseFields": [
+        "classification",
+        "chainId",
+        "product",
+        "path",
+        "operation",
+        "amount",
+        "target",
+        "calldata",
+        "fields",
+        "limits",
+        "availability",
+        "boundary",
+        "simulation"
+      ],
+      "classifications": ["LOCAL-CLEANROOM VIEW", "SYNTHETIC-LOCAL ETH_CALL"],
+      "limitingLegs": ["ZERO", "BOTH", "UNDERLYING", "PERP", "ROUNDING"],
+      "availability": [
+        "SUFFICIENT",
+        "INSUFFICIENT_UNDERLYING",
+        "INSUFFICIENT_PERP",
+        "INSUFFICIENT_BOTH"
+      ]
+    },
+    "snapshot": {
+      "connectedFields": [
+        "connected",
+        "classification",
+        "chainId",
+        "blockNumber",
+        "blockHash",
+        "rpc",
+        "controller",
+        "perpSr",
+        "perpJr",
+        "state",
+        "reserves",
+        "vaults",
+        "keeperTasks"
+      ],
+      "disconnectedFields": ["connected", "classification", "reason"]
+    },
+    "dom": {
+      "tradeCard": "trade-card",
+      "amountInput": "amount-input",
+      "perpInput": "perp-input",
+      "quoteOutput": "quote-output",
+      "quoteNote": "quote-note",
+      "previewButton": "preview-button",
+      "quoteTrace": "quote-trace"
+    }
+  }
+}
