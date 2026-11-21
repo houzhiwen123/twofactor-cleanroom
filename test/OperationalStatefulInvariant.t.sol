@@ -695,6 +695,7 @@ contract OperationalEconomicAttackTest is OperationalRealFixture {
 contract OperationalEconomicHardeningPhase2Test is OperationalRealFixture {
     uint256 private constant WAD = 1e18;
     address private constant ACTOR = address(0xA71AC);
+    address private constant SECOND_ACTOR = address(0xB0B);
 
     function setUp() public {
         _deployOperationalSystem(address(this));
@@ -776,6 +777,54 @@ contract OperationalEconomicHardeningPhase2Test is OperationalRealFixture {
         _assertGlobalAccounting();
     }
 
+    /// @dev LOCAL-CLEANROOM only: direct Vault basket exits must honor each holder's
+    /// current quote even when holders exit in different orders after bounded system stress.
+    function testTwoUsersMixedOrderBasketExitHonorsExactQuotesAfterStress() public {
+        uint256 seniorBaselineNotes = seniorVault.totalSupply();
+        uint256 juniorBaselineNotes = juniorVault.totalSupply();
+        uint256 seniorNotesA = _routerDepositFor(ACTOR, seniorVault, 2_000_000);
+        uint256 juniorNotesA = _routerDepositFor(ACTOR, juniorVault, 2_000_000);
+        uint256 seniorNotesB = _routerDepositFor(SECOND_ACTOR, seniorVault, 3_000_000);
+        uint256 juniorNotesB = _routerDepositFor(SECOND_ACTOR, juniorVault, 3_000_000);
+        uint256 upkeepSuccesses;
+        uint256 rolloverSuccesses;
+        uint256 rebalanceSuccesses;
+
+        uint256[8] memory prices =
+            [uint256(82_000e18), 79_000e18, 84_000e18, 8_000e18, 800_000e18, 40_000e18, 160_000e18, 80_000e18];
+        for (uint256 i; i < prices.length; ++i) {
+            vm.warp(block.timestamp + 604_800);
+            system.oracle.setPrice(prices[i]);
+            (bool upkeepOk,) = address(system.controller).call(abi.encodeCall(PerpController.upkeep, ()));
+            if (upkeepOk) upkeepSuccesses += 1;
+            if (i < 3) _balancedControllerMint(1_000_000);
+            if (_configureAndTryRebalance(seniorVault, i % 2 == 0)) rebalanceSuccesses += 1;
+            if (_configureAndTryRebalance(juniorVault, i % 2 != 0)) rebalanceSuccesses += 1;
+            (bool rolloverOk,) = address(system.controller).call(abi.encodeCall(PerpController.rollover, ()));
+            if (rolloverOk) rolloverSuccesses += 1;
+        }
+
+        assertGt(upkeepSuccesses, 0);
+        assertGt(rolloverSuccesses, 0);
+        assertGt(rebalanceSuccesses, 0);
+
+        system.oracle.setPrice(INITIAL_PRICE);
+        _assertQuotedBasketRedeem(ACTOR, seniorVault, seniorNotesA / 3);
+        _assertQuotedBasketRedeem(SECOND_ACTOR, juniorVault, juniorNotesB);
+        _assertQuotedBasketRedeem(SECOND_ACTOR, seniorVault, seniorNotesB);
+        _assertQuotedBasketRedeem(ACTOR, juniorVault, juniorNotesA / 2);
+        _assertQuotedBasketRedeem(ACTOR, seniorVault, seniorVault.balanceOf(ACTOR));
+        _assertQuotedBasketRedeem(ACTOR, juniorVault, juniorVault.balanceOf(ACTOR));
+
+        assertEq(seniorVault.balanceOf(ACTOR), 0);
+        assertEq(juniorVault.balanceOf(ACTOR), 0);
+        assertEq(seniorVault.balanceOf(SECOND_ACTOR), 0);
+        assertEq(juniorVault.balanceOf(SECOND_ACTOR), 0);
+        assertEq(seniorVault.totalSupply(), seniorBaselineNotes);
+        assertEq(juniorVault.totalSupply(), juniorBaselineNotes);
+        _assertGlobalAccounting();
+    }
+
     function testAlternatingSingleSidePriceShockFlowsRemainExitAvailable() public {
         for (uint256 i; i < 8; ++i) {
             system.oracle.setPrice(INITIAL_PRICE);
@@ -813,11 +862,34 @@ contract OperationalEconomicHardeningPhase2Test is OperationalRealFixture {
     }
 
     function _routerDeposit(UnderlyingPerpVault vault, uint256 amount) private returns (uint256 notes) {
-        system.underlying.mint(ACTOR, amount);
-        vm.startPrank(ACTOR);
+        return _routerDepositFor(ACTOR, vault, amount);
+    }
+
+    function _routerDepositFor(address actor, UnderlyingPerpVault vault, uint256 amount)
+        private
+        returns (uint256 notes)
+    {
+        system.underlying.mint(actor, amount);
+        vm.startPrank(actor);
         system.underlying.approve(address(router), type(uint256).max);
         notes = router.depositUnderlying(address(vault), amount, 0, 2);
         vm.stopPrank();
+    }
+
+    function _assertQuotedBasketRedeem(address actor, UnderlyingPerpVault vault, uint256 notes) private {
+        assertGt(notes, 0);
+        (uint256 expectedUnderlying, uint256 expectedPerp) = vault.computeRedemptionAmts(notes);
+        PerpToken selectedPerp = vault.isPerpSrVault() ? system.perpSr : system.perpJr;
+        uint256 underlyingBefore = system.underlying.balanceOf(actor);
+        uint256 perpBefore = selectedPerp.balanceOf(actor);
+
+        vm.prank(actor);
+        (uint256 underlyingOut, uint256 perpOut) = vault.redeem(notes);
+
+        assertEq(underlyingOut, expectedUnderlying);
+        assertEq(perpOut, expectedPerp);
+        assertEq(system.underlying.balanceOf(actor) - underlyingBefore, expectedUnderlying);
+        assertEq(selectedPerp.balanceOf(actor) - perpBefore, expectedPerp);
     }
 
     function _balancedControllerMint(uint256 amount) private {
@@ -873,7 +945,7 @@ contract OperationalEconomicHardeningPhase2Test is OperationalRealFixture {
     }
 
     function _assertGlobalAccounting() private view {
-        address[3] memory actors = [ACTOR, address(0), address(0)];
+        address[3] memory actors = [ACTOR, SECOND_ACTOR, address(0)];
         assertEq(_trackedUnderlying(address(0), actors), system.underlying.totalSupply());
         assertEq(_trackedPerpWithActor(system.perpSr), system.perpSr.totalSupply());
         assertEq(_trackedPerpWithActor(system.perpJr), system.perpJr.totalSupply());
@@ -883,10 +955,11 @@ contract OperationalEconomicHardeningPhase2Test is OperationalRealFixture {
     }
 
     function _trackedPerpWithActor(PerpToken perp) private view returns (uint256) {
-        return perp.balanceOf(address(this)) + perp.balanceOf(ACTOR) + perp.balanceOf(address(router))
-            + perp.balanceOf(address(seniorVault)) + perp.balanceOf(address(juniorVault))
-            + perp.balanceOf(address(system.controller)) + perp.balanceOf(address(system.manager))
-            + perp.balanceOf(address(system.issuer)) + perp.balanceOf(address(system.seeder))
-            + perp.balanceOf(address(system.perpSr)) + perp.balanceOf(address(system.perpJr)) + perp.balanceOf(DEAD);
+        return perp.balanceOf(address(this)) + perp.balanceOf(ACTOR) + perp.balanceOf(SECOND_ACTOR)
+            + perp.balanceOf(address(router)) + perp.balanceOf(address(seniorVault))
+            + perp.balanceOf(address(juniorVault)) + perp.balanceOf(address(system.controller))
+            + perp.balanceOf(address(system.manager)) + perp.balanceOf(address(system.issuer))
+            + perp.balanceOf(address(system.seeder)) + perp.balanceOf(address(system.perpSr))
+            + perp.balanceOf(address(system.perpJr)) + perp.balanceOf(DEAD);
     }
 }
