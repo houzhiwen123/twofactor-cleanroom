@@ -58,6 +58,14 @@ public target FeePolicy returns the same 73.8808066073795619% fee as the clean-r
 given the local high-VM DR input. Therefore the curve is compatible, but the bounded evidence does
 not show whether a real target lifecycle reaches this local reserve composition.
 
+The target-alignment decision is now explicit: retain the observed distinction between basket
+exits and single-asset exits. The target does not turn a basket redemption into a guaranteed
+low-fee cbBTC withdrawal. The bounded replayed Router paths instead compose Vault redemption with
+Controller flash redemption (and, for the USD route, a DEX leg) and enforce the caller's exact
+minimum output. See `TARGET_EXIT_PATH_PARITY_CLOSURE.md` for the reproducible target/local
+vectors. No queue, inventory backstop, subsidy, or FeePolicy rewrite is part of the compatibility
+implementation.
+
 ## Remaining product decision
 
 The following are not code defects that can be safely "fixed" by changing a target-compatible
