@@ -694,6 +694,36 @@ contract GenesisDeploymentTest is Test {
     /// @dev Diagnostic gates for users who own only one Perp side. These deliberately record a
     /// bounded halving strategy rather than claiming an optimal exit schedule. Every test builds
     /// the same multi-epoch state independently so long searches do not share EVM memory.
+    /// @dev LOCAL-CLEANROOM only. This is a one-shot quote/minimum-output matrix, not a claim that
+    /// a returned tranche basket has an external market or that the TARGET reaches this reserve mix.
+    function testExitSafetySingleSideSrBasketExactMinMatrix() public {
+        LocalSystem memory s = _deployPausedSystem(INITIAL_UNDERLYING);
+        _prepareModerateMultiEpochExitState(s);
+        uint256 userSr = s.perpSr.balanceOf(RECEIVER);
+
+        vm.prank(RECEIVER);
+        s.perpSr.approve(address(s.controller), type(uint256).max);
+
+        uint16[4] memory exitBps = [uint16(100), 1_000, 5_000, 10_000];
+        uint256 baselineSnapshot = vm.snapshotState();
+        for (uint256 i; i < exitBps.length; ++i) {
+            uint256 srInput = Math.mulDiv(userSr, exitBps[i], 10_000);
+            ExitQuote memory quote = _quoteExit(s, srInput, 0);
+            ExitPathAcceptance memory basket = _checkBasketExitAcceptance(s, srInput, 0, baselineSnapshot);
+
+            assertTrue(basket.success, "single-sided basket quote unavailable");
+            assertTrue(basket.exactMinSuccess, "exact basket min must succeed");
+            assertEq(basket.plusOneSelector, PerpController.SlippageExceededLimit.selector);
+            assertTrue(basket.plusOneAtomic, "basket +1 min must be atomic");
+
+            emit log_named_uint("single-side SR exit bps", exitBps[i]);
+            emit log_named_uint("single-side SR total fee WAD", quote.srFeePerc);
+            emit log_named_uint("single-side SR theoretical value", quote.theoreticalValue);
+            emit log_named_uint("single-side SR exact basket value", basket.actualValue);
+            assertTrue(vm.revertToState(baselineSnapshot));
+        }
+    }
+
     function testExitSafetySingleSideSrFivePercentFeeCeilingSurvey() public {
         (bool completed, uint256 steps, uint256 remainingShares) = _runSingleSideFeeCeilingSurvey(true, 5e16, 64);
         assertFalse(completed, "SR-only 5% survey unexpectedly completed");
