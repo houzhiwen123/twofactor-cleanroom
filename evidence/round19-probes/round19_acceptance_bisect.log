@@ -1,0 +1,118 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 43.84s
+Compiler run successful!
+
+Ran 1 test for evidence/round19-probes/Round19InventoryProbe.t.sol:Round19InventoryProbe
+[PASS] testProbeIsAcceptableBisect() (gas: 8489219)
+Logs:
+  OBS_R19 bisect label=redeem_min_input input=365925783 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=548888675 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=640370121 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=686110844 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=708981205 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=720416386 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=726133976 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=728992771 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=730422169 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731136868 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731494217 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731672892 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731762229 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731806898 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731829232 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731840399 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731845983 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731848775 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731850171 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731850869 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851218 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851392 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851479 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851523 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851545 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851556 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851561 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851564 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851565 accepted=false
+  OBS_R19 bisect label=redeem_min_input input=731851566 accepted=false
+  OBS_R19 boundary label=redeem_min_input minimum=731851567
+  OBS_R19 bisect label=redeem_max_output output=1433230 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=1194358 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=1074922 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=1015204 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=985345 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=970416 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=962951 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=959219 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=957353 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=956420 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955953 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955720 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955603 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955545 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955516 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955501 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955494 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955490 accepted=false
+  OBS_R19 bisect label=redeem_max_output output=955488 accepted=false
+  OBS_R19 boundary label=redeem_max_output maximum=955487
+  OBS_R19 bisect label=mint_min_input input=2158294 accepted=false
+  OBS_R19 bisect label=mint_min_input input=3237441 accepted=false
+  OBS_R19 bisect label=mint_min_input input=3777015 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4046802 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4181695 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4249142 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4282865 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4299727 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4308158 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4312373 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4314481 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4315535 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316062 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316325 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316457 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316523 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316556 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316572 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316580 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316584 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316586 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316587 accepted=false
+  OBS_R19 bisect label=mint_min_input input=4316588 accepted=false
+  OBS_R19 boundary label=mint_min_input minimum=4316589
+  OBS_R19 bisect label=mint_max_output output=5085166777 accepted=false
+  OBS_R19 bisect label=mint_max_output output=4237638981 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3813875083 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3601993134 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3496052159 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3443081672 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3416596428 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3403353806 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3396732495 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3393421840 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3391766512 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390938848 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390525016 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390318100 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390214642 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390162913 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390137049 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390124117 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390117651 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390114418 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390112801 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111993 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111589 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111387 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111286 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111235 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111210 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111197 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111191 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111188 accepted=false
+  OBS_R19 bisect label=mint_max_output output=3390111186 accepted=false
+  OBS_R19 boundary label=mint_max_output maximum=3390111185
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 901.72ms (901.35ms CPU time)
+
+Ran 1 test suite in 903.56ms (901.72ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
