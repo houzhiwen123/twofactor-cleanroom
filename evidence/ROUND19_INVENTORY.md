@@ -19,13 +19,15 @@ Raw outputs are in:
 - `evidence/round19-probes/round19_signature_probe.log` — corrected EIP-712 signature probes.
 - `evidence/round19-probes/round19_getTradeable_probe.log` — full `getTradeableOrder` matrix.
 - `evidence/round19-probes/round19_acceptance_bisect.log` — acceptance boundary bisections.
+- `evidence/round19-probes/round19_extended_bisect.log` — multi-input quote curves and the
+  `validTo` upper-bound probe.
 - `evidence/round19-probes/round19_vault_state.log` — public Vault deviation, session, and capacity
   getters used to contextualize the acceptance results.
 
-All five current probe methods passed across the scoped runs: input boundaries, bisection,
-`getTradeableOrder`, signature mutations, and `settleToVault`. The first four-method run had three
-passes and the probe-only type-hash failure described below; the corrected signature and expanded
-order-input tests then each passed. The only later code edit was formatting.
+All seven current probe methods passed across the scoped runs: input boundaries, bisection,
+multi-input quote curves, `getTradeableOrder`, signature mutations, `validTo` upper bound, and
+`settleToVault`. The first four-method run had three passes and the probe-only type-hash failure
+described below; the corrected signature and expanded order-input tests then each passed.
 
 The corrected signature test uses the published CoW GPv2Order type hash (`kind` and token-balance
 markers are EIP-712 `string` fields) and verifies the reconstructed digest equals the historical
@@ -54,12 +56,47 @@ Public state from `round19_vault_state.log`: `maxUnderlyingDeviationPerc = 5e16`
 | 53,491,334 | 4,316,589 | 77,759.21517277 USD/BTC | true | false |
 | 54,990,962 | 0 | 74,829.40645796 USD/BTC | false | false |
 
+Direct oracle getters report the same underlying prices and USD oracle prices of
+`0.99962829 / 0.99962829 / 0.99976765` at those respective blocks. Additional tokenOut bisections
+used three tokenIn values in each applicable state:
+
+| State / pair | tokenIn amount | Maximum tokenOut | First rejected tokenOut |
+|---|---:|---:|---:|
+| Redeem pre-state, USDC→cbBTC | 365,925,783 | 477,743 | 477,744 |
+| Redeem pre-state, USDC→cbBTC | 731,851,567 | 955,487 | 955,488 |
+| Redeem pre-state, USDC→cbBTC | 1,097,777,350 | 1,433,230 | 1,433,231 |
+| Mint pre-state, cbBTC→USDC | 2,158,294 | 1,695,055,199 | 1,695,055,200 |
+| Mint pre-state, cbBTC→USDC | 4,316,589 | 3,390,111,185 | 3,390,111,186 |
+| Mint pre-state, cbBTC→USDC | 6,474,883 | 5,085,166,386 | 5,085,166,387 |
+| Pinned, USDC→cbBTC | 365,925,783 | 493,952 | 493,953 |
+| Pinned, USDC→cbBTC | 731,851,567 | 987,905 | 987,906 |
+| Pinned, USDC→cbBTC | 1,097,777,350 | 1,481,858 | 1,481,859 |
+| Pinned, cbBTC→USDC | 2,158,294 | 1,631,188,974 | 1,631,188,975 |
+| Pinned, cbBTC→USDC | 4,316,589 | 3,262,378,706 | 3,262,378,707 |
+| Pinned, cbBTC→USDC | 6,474,883 | 4,893,567,682 | 4,893,567,683 |
+
 **Inference, limited to these inputs:** both amount boundaries are consistent with a quote/price
 predicate, but the exact formula was not identified. The observed predicate is not a reliable
 preflight for local `UsdVault.swap`: it returns true for zero output and for the reverse token order,
 and the pinned redeem quote is true while reported rebalance capacity is zero. Those cases would
 not establish that a swap succeeds in the current session. Do not infer capacity, active-direction,
 or minimum-size checks from `isAcceptable` alone.
+
+**Best-fit quote rule for Step 2:** the curves track a one-sided 1% quote margin around the
+underlying oracle price, not the public `maxUnderlyingDeviationPerc` (5%) or
+`maxUsdDeviationPerc` (0.5%). A simple model is:
+
+- underlying→USD: oracle USD value, plus 1%, rounded down to USDC raw units;
+- USD→underlying: use the oracle price reduced by 1%, then divide the USD input by that price,
+  rounded down to cbBTC raw units.
+
+This model matches 8/12 bisection boundaries. Its four one-unit differences are: redeem pre-state
+`731,851,567 USDC` predicts `955,486` cbBTC (target `955,487`); mint pre-state `2,158,294 cbBTC`
+predicts `1,695,055,200 USDC` (target `1,695,055,199`); pinned mint `2,158,294 cbBTC` predicts
+`1,631,188,975 USDC` (target `1,631,188,974`); pinned mint `4,316,589 cbBTC` predicts
+`3,262,378,707 USDC` (target `3,262,378,706`). The USD oracle prices do not explain these
+one-unit differences under the direct conversion formulas. Exact internal rounding/discount source
+is **UNKNOWN**; Step 2 should use the best-fit formula and preserve this mismatch list.
 
 Local `IUsdVault` currently has no `isAcceptable`. `UsdVault.swap(address,address,uint256,uint256)`
 first checks swapper authorization, supported token pair, and the active session direction. Its
@@ -103,13 +140,13 @@ Settlement domain, so the result is not simply a stale-hash failure:
 All `InvalidOrder` results use selector `0x0a329394`; raw revert payloads are in
 `round19_signature_probe.log`. Direct pre-state and transaction-block calls succeed without
 replaying a loan or settlement transaction; this order did not require an in-flight loan in these
-read-only calls.
+read-only calls. Further probes at block `61,362,193` show `validTo=0` and `now-1` both revert
+`InvalidOrder("expired")`, while `validTo=now`, `now+1,801`, and `type(uint32).max` all return
+EIP-1271 magic. No upper bound exists within the uint32 range tested.
 
-**Spec conflict for Step 2:** the evidence contradicts a mandatory ERC-20-balance requirement and
-the stated strict `validTo <= block.timestamp + 1,800` rule: zero balances pass, and `now + 1,801`
-passes. The maximum accepted future `validTo` was not searched beyond +1,801, so its upper bound is
-still unknown. `appData` and buy amount also are not constrained to the historical values in these
-probes.
+The spec's “ERC20 balances” requirement refers to the GPv2 ERC-20 balance-mode markers, not actual
+Inventory balances. The probes support the marker check and show no actual-balance precondition.
+The spec's guessed `validTo` upper bound is not target behavior: enforce only `validTo >= now`.
 
 ## 3. `getTradeableOrder`
 
@@ -157,7 +194,5 @@ to a new etch-replay in Step 1. Existing caller/state evidence is summarized in
 `/home/ubuntu/notes/INVENTORY_RECON2.md:108-120`; loan-flow invariants beyond those probes remain
 **UNKNOWN** until the replay harness.
 
-Before Step 2, resolve the behavior conflicts above: should implementation follow the target
-observations (including balance-independent signature acceptance, +1,801 `validTo`, and a
-price-oriented `isAcceptable` distinct from swap success), or the stricter requirements written in
-`INVENTORY_SPEC.md`? No production source was changed in Step 1.
+Lead clarification: target observations win over conflicting spec guesses. No production source
+was changed in Step 1.

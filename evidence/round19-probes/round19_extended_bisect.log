@@ -1,0 +1,32 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 42.86s
+Compiler run successful!
+
+Ran 2 tests for evidence/round19-probes/Round19InventoryProbe.t.sol:Round19InventoryProbe
+[PASS] testProbeQuoteBoundariesAcrossInputsAndStates() (gas: 23454702)
+Logs:
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_half tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=365925783 maximumOut=477743 firstRejected=477744
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_exact tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=731851567 maximumOut=955487 firstRejected=955488
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_1_5x tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=1097777350 maximumOut=1433230 firstRejected=1433231
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_half tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=2158294 maximumOut=1695055199 firstRejected=1695055200
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_exact tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=4316589 maximumOut=3390111185 firstRejected=3390111186
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_1_5x tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=6474883 maximumOut=5085166386 firstRejected=5085166387
+  OBS_R19 quote_boundary block=54990962 label=pinned_redeem_half tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=365925783 maximumOut=493952 firstRejected=493953
+  OBS_R19 quote_boundary block=54990962 label=pinned_redeem_exact tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=731851567 maximumOut=987905 firstRejected=987906
+  OBS_R19 quote_boundary block=54990962 label=pinned_redeem_1_5x tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=1097777350 maximumOut=1481858 firstRejected=1481859
+  OBS_R19 quote_boundary block=54990962 label=pinned_mint_half tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=2158294 maximumOut=1631188974 firstRejected=1631188975
+  OBS_R19 quote_boundary block=54990962 label=pinned_mint_exact tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=4316589 maximumOut=3262378706 firstRejected=3262378707
+  OBS_R19 quote_boundary block=54990962 label=pinned_mint_1_5x tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=6474883 maximumOut=4893567682 firstRejected=4893567683
+
+[PASS] testProbeValidToUpperBound() (gas: 356739)
+Logs:
+  OBS_R19 block=61362193 timestamp=1795462814 label=isValidSignature_past_one success=false returndata=0x0a329394000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076578706972656400000000000000000000000000000000000000000000000000
+  OBS_R19 block=61362193 timestamp=1795462814 label=isValidSignature_zero success=false returndata=0x0a329394000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076578706972656400000000000000000000000000000000000000000000000000
+  OBS_R19 block=61362193 timestamp=1795462814 label=isValidSignature_now success=true returndata=0x1626ba7e00000000000000000000000000000000000000000000000000000000
+  OBS_R19 block=61362193 timestamp=1795462814 label=isValidSignature_now_plus_1801 success=true returndata=0x1626ba7e00000000000000000000000000000000000000000000000000000000
+  OBS_R19 block=61362193 timestamp=1795462814 label=isValidSignature_uint32_max success=true returndata=0x1626ba7e00000000000000000000000000000000000000000000000000000000
+  OBS_R19 validTo_upper_bound=none_within_uint32
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.71s (1.71s CPU time)
+
+Ran 1 test suite in 1.71s (1.71s CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

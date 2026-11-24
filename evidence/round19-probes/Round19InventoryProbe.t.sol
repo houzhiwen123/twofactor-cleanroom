@@ -92,6 +92,26 @@ contract Round19InventoryProbe is Test {
         _bisectMaximumOutput("mint_max_output", CBBTC, USDC, 4_316_589, 3_390_111_185);
     }
 
+    function testProbeQuoteBoundariesAcrossInputsAndStates() public {
+        _fork(REDEEM_PRE_BLOCK);
+        _probeQuoteCurve("redeem_pre_half", USDC, CBBTC, uint256(731_851_567) / 2, 731_851_567, 955_487);
+        _probeQuoteCurve("redeem_pre_exact", USDC, CBBTC, 731_851_567, 731_851_567, 955_487);
+        _probeQuoteCurve("redeem_pre_1_5x", USDC, CBBTC, uint256(731_851_567) * 3 / 2, 731_851_567, 955_487);
+
+        _fork(MINT_PRE_BLOCK);
+        _probeQuoteCurve("mint_pre_half", CBBTC, USDC, uint256(4_316_589) / 2, 4_316_589, 3_390_111_185);
+        _probeQuoteCurve("mint_pre_exact", CBBTC, USDC, 4_316_589, 4_316_589, 3_390_111_185);
+        _probeQuoteCurve("mint_pre_1_5x", CBBTC, USDC, uint256(4_316_589) * 3 / 2, 4_316_589, 3_390_111_185);
+
+        _fork(PINNED_BLOCK);
+        _probeQuoteCurve("pinned_redeem_half", USDC, CBBTC, uint256(731_851_567) / 2, 731_851_567, 955_487);
+        _probeQuoteCurve("pinned_redeem_exact", USDC, CBBTC, 731_851_567, 731_851_567, 955_487);
+        _probeQuoteCurve("pinned_redeem_1_5x", USDC, CBBTC, uint256(731_851_567) * 3 / 2, 731_851_567, 955_487);
+        _probeQuoteCurve("pinned_mint_half", CBBTC, USDC, uint256(4_316_589) / 2, 4_316_589, 3_390_111_185);
+        _probeQuoteCurve("pinned_mint_exact", CBBTC, USDC, 4_316_589, 4_316_589, 3_390_111_185);
+        _probeQuoteCurve("pinned_mint_1_5x", CBBTC, USDC, uint256(4_316_589) * 3 / 2, 4_316_589, 3_390_111_185);
+    }
+
     function testProbeGetTradeableOrderStaticInputs() public {
         bytes32[3] memory contexts = [bytes32(0), SALT_USD_IN, SALT_UNDERLYING_IN];
         bytes[] memory staticInputs = new bytes[](8);
@@ -205,6 +225,34 @@ contract Round19InventoryProbe is Test {
         _signature("exact_tx_block_state", ORDER_HASH, order);
     }
 
+    function testProbeValidToUpperBound() public {
+        Order memory order = _order();
+        _fork(ROUTER_TX_PRE_BLOCK);
+        uint32 nowTs = uint32(block.timestamp);
+        _probeValidTo("past_one", nowTs - 1, order);
+        _probeValidTo("zero", 0, order);
+        _probeValidTo("now", nowTs, order);
+        assertTrue(_probeValidTo("now_plus_1801", nowTs + 1_801, order));
+        bool maxAccepted = _probeValidTo("uint32_max", type(uint32).max, order);
+        if (maxAccepted) {
+            emit log_string("OBS_R19 validTo_upper_bound=none_within_uint32");
+            return;
+        }
+
+        uint256 low = uint256(nowTs) + 1_801;
+        uint256 high = type(uint32).max;
+        assertTrue(_probeValidTo("upper_lower_seed", uint32(low), order));
+        assertFalse(_probeValidTo("upper_upper_seed", uint32(high), order));
+        while (high - low > 1) {
+            uint32 mid = uint32(low + (high - low) / 2);
+            if (_probeValidTo("upper_mid", mid, order)) low = mid;
+            else high = mid;
+        }
+        emit log_string(string.concat(
+                "OBS_R19 validTo_upper_boundary accepted=", vm.toString(low), " first_rejected=", vm.toString(high)
+            ));
+    }
+
     function testProbeSettleToVaultWithInventoryBalances() public {
         address[5] memory destinations = [VAULT, USDC, CBBTC, MORPHO, address(0)];
         for (uint256 balanceCase; balanceCase < 4; ++balanceCase) {
@@ -303,9 +351,19 @@ contract Round19InventoryProbe is Test {
         _signature(label, _hashOrder(order, _domainSeparator()), order);
     }
 
-    function _signature(string memory label, bytes32 hash, Order memory order) private {
+    function _probeValidTo(string memory label, uint32 validTo, Order memory order) private returns (bool) {
+        order.validTo = validTo;
+        bytes32 hash = _hashOrder(order, _domainSeparator());
+        (bool success, bytes memory result) = _signature(label, hash, order);
+        return success && result.length >= 4 && abi.decode(result, (bytes4)) == 0x1626ba7e;
+    }
+
+    function _signature(string memory label, bytes32 hash, Order memory order)
+        private
+        returns (bool success, bytes memory result)
+    {
         vm.prank(SETTLEMENT);
-        _probe(
+        return _probe(
             INVENTORY,
             abi.encodeWithSelector(bytes4(0x1626ba7e), hash, abi.encode(order)),
             string.concat("isValidSignature_", label)
@@ -367,6 +425,44 @@ contract Round19InventoryProbe is Test {
         emit log_string(string.concat("OBS_R19 boundary label=", label, " maximum=", vm.toString(lo)));
     }
 
+    function _probeQuoteCurve(
+        string memory label,
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn,
+        uint256 referenceInput,
+        uint256 referenceOutput
+    ) private {
+        assertTrue(_isAcceptable(tokenIn, tokenOut, amountIn, 0));
+        uint256 low;
+        uint256 high = referenceOutput * amountIn / referenceInput;
+        if (high == 0) high = 1;
+        while (_isAcceptable(tokenIn, tokenOut, amountIn, high)) {
+            low = high;
+            assertLt(high, type(uint256).max / 2);
+            high *= 2;
+        }
+        while (high - low > 1) {
+            uint256 mid = low + (high - low) / 2;
+            if (_isAcceptable(tokenIn, tokenOut, amountIn, mid)) low = mid;
+            else high = mid;
+        }
+        emit log_string(string.concat(
+                "OBS_R19 quote_boundary block=",
+                vm.toString(block.number),
+                " label=",
+                label,
+                " tokenIn=",
+                vm.toString(tokenIn),
+                " amountIn=",
+                vm.toString(amountIn),
+                " maximumOut=",
+                vm.toString(low),
+                " firstRejected=",
+                vm.toString(high)
+            ));
+    }
+
     function _isAcceptable(address tokenIn, address tokenOut, uint256 amountIn, uint256 amountOut)
         private
         view
@@ -378,8 +474,11 @@ contract Round19InventoryProbe is Test {
         return abi.decode(result, (bool));
     }
 
-    function _probe(address target, bytes memory input, string memory label) private {
-        (bool success, bytes memory result) = target.staticcall(input);
+    function _probe(address target, bytes memory input, string memory label)
+        private
+        returns (bool success, bytes memory result)
+    {
+        (success, result) = target.staticcall(input);
         emit log_string(string.concat(
                 "OBS_R19 block=",
                 vm.toString(block.number),
