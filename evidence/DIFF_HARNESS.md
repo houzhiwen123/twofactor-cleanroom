@@ -96,7 +96,7 @@ Every operation is recorded before the test fails once with its aggregate mismat
 Each non-allowlisted mismatch is written to `out/diff/controller_*.json`. Event mismatches log
 the first differing sequence index and the complete normalized event sequences, including
 emitter role, topic0, known event name, topics, and data. The captured matrix log is
-`evidence/diff_controller_matrix.log`.
+`evidence/diff_controller_matrix_triage.log`.
 
 | Function or case | Match | Mismatch | Allowlisted |
 |---|---:|---:|---:|
@@ -108,7 +108,7 @@ emitter role, topic0, known event name, topics, and data. The captured matrix lo
 | `computePerpSrRolloverPlan` | 237 | 13 | 6 |
 | FeePolicy `computeOpFees` | 241 | 15 | 0 |
 | FeePolicy `computeRebalanceVal` | 256 | 0 | 0 |
-| Controller operation matrix | 3 | 10 | 0 |
+| Controller operation matrix | 4 | 9 | 0 |
 | Round 14/18 matching deterministic vectors | 4 | 0 | 0 |
 | Round 18 unpaired stale-row vector | 0 | 0 | 2 |
 
@@ -126,28 +126,48 @@ All target-revert/local-ok survey cases above returned panic selector `0x4e487b7
 three seeds per category are logged in `evidence/diff_survey_256.log`; the survey JSON artifacts
 preserve the full generated calldata and target/local returndata.
 
-Controller operation results for the shrunk fuzz input `(amountSeed, shareSeed) = (300, 3)`:
+### Decoded Layer A examples
 
-| Case | Result | First event difference (target/local normalized event counts) | Exact minimal calldata (`diff_controller_matrix.log`) |
+The survey's two nonzero mismatch categories are represented below. The inputs and outputs were
+decoded from the generated ABI calldata/returndata; no target source was consulted.
+
+| Category | Example and decoded result | Black-box mechanism |
+|---|---|---|
+| target-revert/local-ok | `computeBackupRolloverPolicy`, survey seed `0x036b6384…4bb3db0`: input state has `staleSrTrs.length=1`, `freshSrTrs.length=0`, `totalStaleVal=907228726315831`, available `798071267781539`; target returns Panic `0x32`, local succeeds. The same state in `computeRolloverPolicy` with `unpaired=[0]` returns target Panic `0x12`, local succeeds. (`diff_survey_256.log:28,69`; raw vectors `out/diff/computeBackupRolloverPolicy-1.json`, `out/diff/computeRolloverPolicy-1.json`.) | Both target failures occur with no fresh candidate; the local returns an empty/no-deployment result instead. The observed panics are consistent with target array access (`0x32`) and division by zero (`0x12`) on that empty-candidate state. |
+| both-ok-different-return | `computePerpJrLiquidity`, survey seed `0x290decd9…0ef3e563`: target `(free, unlocked, unpaired)=(0, 333455618425801, [176587282145719, 301450747503405])`; local `(0, 1061873492157633, [0, 0])`. The decoded input has two stale SR rows (bond IDs 1 and 4) and corresponding JR rows. (`diff_survey_256.log:39`; raw vector `out/diff/computePerpJrLiquidity-1.json`.) | Target leaves both stale SR balances unpaired and leaves unlocked liquidity equal to `staleUnderlyingBal`; local pairs the rows and includes JR-derived liquidity. This describes the observed outputs, not an asserted target implementation detail. |
+
+No `local-revert/target-ok` or `both-revert-different-data` category was observed in the 256-run
+surveys.
+
+### Controller matrix triage
+
+The matrix used shrunk input `(amountSeed, shareSeed) = (300, 3)`. The updated fixture locates
+`lastRebalanceTimestampSec` by recording the getter's storage reads and seeds the target and mirror
+through that field; a hard-coded slot had left target state unchanged. The pinned timestamp
+`54,990,962` is already in the configured rebalance window `[54,928,800, 55,015,200)`, and the
+seeded timestamp is `54,904,562`. After this harness correction, rebalance matches. The matrix
+recorded all cases and ended with `match=4 mismatch=9 allowlisted=0`
+(`diff_controller_matrix_triage.log:175-180`); the final aggregate assertion is expected to fail
+while real mismatches remain.
+
+| Case | Class | Mechanism / differing field and raw values | Evidence |
 |---|---|---|---|
-| `flashMint2_sr` | mismatch | index 3 (5 / 5) | `:19` |
-| `flashMint2_jr` | mismatch | index 3 (5 / 5) | `:33` |
-| `flashMint2_both` | mismatch | index 2 (10 / 10) | `:47` |
-| `flashRedeem2_sr` | mismatch | index 10 (14 / 15) | `:71` |
-| `flashRedeem2_jr` | mismatch | index 0 (5 / 6) | `:104` |
-| `flashRedeem2_both` | match | — | `:120` |
-| `redeem2` | mismatch | index 0 (20 / 0) | `:121` |
-| `mint2_latest_pair` | mismatch | index 2 (10 / 6) | `:144` |
-| `value_cap_at` | mismatch | no event-sequence difference | `:164` |
-| `value_cap_over` | mismatch | no event-sequence difference | `:165` |
-| `rebalance` | mismatch | index 0 (0 / 4) | `:166` |
-| `paused_flashMint2` | match | — | `:174` |
-| `paused_rebalance` | match | — | `:175` |
+| `flashMint2_sr` | R | Target transfers minted perp SR to `USER` before emitting `OpFees`; local emits `OpFees` before that transfer. Success, return values and state match; event order differs at index 3 (5 events each). | `diff_controller_matrix_triage.log:18-31` |
+| `flashMint2_jr` | R | Same order difference for perp JR: target's user `Transfer` precedes `OpFees`; local's `OpFees` precedes the user `Transfer`, first differing at index 3 (5 each). | `diff_controller_matrix_triage.log:32-45` |
+| `flashMint2_both` | R | Target orders SR user `Transfer`, SR `OpFees`, JR user `Transfer`, JR `OpFees`; local emits both `OpFees` before either user `Transfer`. First difference index 2; 10 events each. | `diff_controller_matrix_triage.log:46-69` |
+| `flashRedeem2_sr` | R | Local emits one extra `Transfer(USER, address(0), 0)` for the zero JR leg at index 10; target skips this zero burn. Other return/state fields match. | `diff_controller_matrix_triage.log:70-102` |
+| `flashRedeem2_jr` | R | Local begins with an extra `Transfer(USER, address(0), 0)` for the zero SR leg; target begins with the nonzero JR burn. Target/local counts 5/6. | `diff_controller_matrix_triage.log:103-117` |
+| `redeem2` | R | Target succeeds with the fixture's unapproved perp-token balance; local reverts `ERC20InsufficientAllowance(0xe18a1763a2db2606775515c5398725067a5ac37c, 0, 3832524789)` (`0xfb8f41b2`). This is a behavior difference, not a fixture approval omitted on both sides. | `diff_controller_matrix_triage.log:119-121` |
+| `mint2_latest_pair` | R | Both latest tranche addresses match and user/supply/reserve fields match. Target emits zero-value mint `Transfer`s and zero `OpFees` for SR/JR (10 total events); local omits those and instead records additional `ReserveSynced` events (6 total). | `diff_controller_matrix_triage.log:144-162` |
+| `value_cap_at` | R | Only `returnData` differs: target `InsufficientRollover()` (`0xbbb27b39`), local `OpDisabled()` (`0x07380a2e`). Both revert with zero state deltas; pre-values are SR `129298889`, JR `386465739` on both, configured cap `1000000000`, input `1000000000`. This is not evidence of the actual cap boundary: the call fails before that condition is observed. | `diff_controller_matrix_triage.log:163-172` |
+| `value_cap_over` | R | Same selector difference as `_at`: target `0xbbb27b39`, local `0x07380a2e`; no state change. Input is `1000000001`; pre-values/cap are unchanged. | `diff_controller_matrix_triage.log:163-174` |
+| `rebalance` | H (fixed) | Earlier mismatch was harness seeding: a hard-coded packed slot did not set the target getter. Target and mirror timestamps are now verified equal; both rebalance successfully and match. | `diff_controller_matrix_triage.log:175` |
 
-The rebalance comparison seeds both Controller timestamps as due without warping the fork time,
-so the oracle remains at the pinned block's current timestamp. The final summary was
-`match=3 mismatch=10 allowlisted=0`. The Round 18 allowlist remained narrow: its deterministic
-unpaired-stale-row case still counted as 2 allowlisted mismatches, not matches.
+The raw minimized calldata, full normalized event payloads and raw revert bytes are emitted in
+`evidence/diff_controller_matrix_triage.log`; non-allowlisted observations are also written to
+`out/diff/controller_*.json` (Foundry-ignored artifacts regenerated by the fork run). The paused
+`flashMint2` and `rebalance` checks match with identical revert selectors `0xb3d197c4` and
+`0x237af6f0`, respectively (`diff_controller_matrix_triage.log:176-179`).
 
 ### Non-allowlisted mismatches
 
@@ -162,7 +182,7 @@ and observed differences are:
 | `computePerpSrRolloverPlan` | seed `0xca0b7d0ea6c79007baa688decba0576a6f7067b5085d7fb0c3df627e3242895f`; `out/diff/computePerpSrRolloverPlan-1.json` | Both succeed; encoded returns are 704 bytes (target) vs 448 bytes (local). |
 | `computeRolloverPolicy` | seed `0x…3f1c`; `out/diff/computeRolloverPolicy-1.json` | Target reverts with Panic `0x12` (division by zero); local succeeds (352 return bytes). |
 | FeePolicy `computeOpFees` | `(false, false, 4, 5832391729492099823, 453, 1989)`; `out/diff/computeOpFees-1.json` | Both succeed, protocol fee is 0; target total fee `29945044050910280`, local `29945044050910279` (one-unit difference). |
-| Controller `flashMint2_sr` | `flashMint2(301, 0, 0, 0)`; `evidence/diff_controller_matrix.log:19`; `out/diff/controller_flashMint2_sr-1.json` | Normalized event sequences first differ at index 3 (5 events each); the log prints both full sequences. |
+| Controller matrix | Shrunk input `(amountSeed, shareSeed) = (300, 3)`; `evidence/diff_controller_matrix_triage.log:18-180` | Nine remaining Controller mismatches are classified R in the triage table above; the rebalance harness artifact is fixed. |
 
 For planner mismatches, the artifact contains the full nested target calldata; the short seed above
 is the minimized `testFuzz_*` argument used by the harness generator. These generated artifacts

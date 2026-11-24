@@ -261,6 +261,8 @@ contract ControllerDiffTest is DiffBase {
             vm.prank(USER);
             local.mint2(PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0);
         }
+        assertEq(local.latestBondInfo().srTranche, latest.srTranche, "local latest SR tranche");
+        assertEq(local.latestBondInfo().jrTranche, latest.jrTranche, "local latest JR tranche");
 
         uint256 trAmount = amount % 100 + 1;
         if (local.userOpsPaused()) {
@@ -296,24 +298,45 @@ contract ControllerDiffTest is DiffBase {
     function _runValueCapBoundary() private {
         uint256 amount = target.valueCap() + 1;
         _prepareUnderlying(amount);
+        (PerpController.SystemState memory targetState,,) = target.systemReserveState();
+        (PerpController.SystemState memory localState,,) = local.systemReserveState();
+        emit log_named_uint("value_cap.configured", target.valueCap());
+        emit log_named_uint("value_cap.input_at", target.valueCap());
+        emit log_named_uint("value_cap.input_over", amount);
+        emit log_named_uint("value_cap.target_pre_sr_value", targetState.perpSr.reserveValue);
+        emit log_named_uint("value_cap.target_pre_jr_value", targetState.perpJr.reserveValue);
+        emit log_named_uint("value_cap.local_pre_sr_value", localState.perpSr.reserveValue);
+        emit log_named_uint("value_cap.local_pre_jr_value", localState.perpJr.reserveValue);
         _run("value_cap_at", abi.encodeCall(PerpController.flashMint2, (target.valueCap(), 0, 0, 0)));
         _run("value_cap_over", abi.encodeCall(PerpController.flashMint2, (amount, 0, 0, 0)));
     }
 
     function _runRebalance() private {
         _assertSeeded();
+        (uint64 windowStart, uint64 windowEnd) = target.rebalanceWindow(block.timestamp);
+        if (block.timestamp < windowStart || block.timestamp >= windowEnd) vm.warp(uint256(windowStart) + 1);
         uint64 lastRebalance = uint64(block.timestamp - target.rebalanceFreqSec());
         _setLastRebalance(address(target), lastRebalance);
         _setLastRebalance(address(local), lastRebalance);
+        assertEq(target.lastRebalanceTimestampSec(), lastRebalance, "target rebalance seed");
+        assertEq(local.lastRebalanceTimestampSec(), lastRebalance, "local rebalance seed");
         _run("rebalance", abi.encodeCall(PerpController.rebalance, ()));
     }
 
     function _setLastRebalance(address controller, uint64 timestamp) private {
-        bytes32 slot = bytes32(uint256(13));
-        uint256 packed = uint256(vm.load(controller, slot));
-        uint256 timestampMask = uint256(type(uint64).max) << 192;
-        uint256 updated = (packed & ~timestampMask) | (uint256(timestamp) << 192);
-        vm.store(controller, slot, bytes32(updated));
+        vm.record();
+        uint64 current = PerpController(controller).lastRebalanceTimestampSec();
+        (bytes32[] memory reads,) = vm.accesses(controller);
+        for (uint256 i; i < reads.length; ++i) {
+            uint256 packed = uint256(vm.load(controller, reads[i]));
+            for (uint256 offset; offset <= 192; offset += 8) {
+                if (uint64(packed >> offset) != current) continue;
+                uint256 mask = uint256(type(uint64).max) << offset;
+                vm.store(controller, reads[i], bytes32((packed & ~mask) | (uint256(timestamp) << offset)));
+                return;
+            }
+        }
+        revert("last rebalance storage field not found");
     }
 
     function _runPausedOperations() private {
@@ -377,6 +400,16 @@ contract ControllerDiffTest is DiffBase {
                 " calldata=",
                 _toHex(input)
             ));
+        if (!targetObs.success || !localObs.success) {
+            emit log_string(string.concat(
+                    "DIFF_REVERT case=",
+                    caseName,
+                    " target=",
+                    targetObs.success ? "success" : _toHex(targetObs.returnData),
+                    " local=",
+                    localObs.success ? "success" : _toHex(localObs.returnData)
+                ));
+        }
         if (!_sameEvents(targetObs.events, localObs.events)) {
             _logEventDifference(caseName, targetObs.events, localObs.events);
         }
