@@ -80,6 +80,7 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     error OpUnavailable(string reason);
     error SlippageTooHigh();
     error UnauthorizedCall();
+    error UnrecognizedAsset();
     error VaultInitialized();
 
     event SwapperUpdated(address indexed account, bool authorized);
@@ -87,6 +88,7 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     uint256 private constant WAD = 1e18;
     uint256 private constant USD_UNIT = 1e6;
     uint256 private constant UNDERLYING_UNIT = 1e8;
+    uint256 private constant INVENTORY_QUOTE_MARGIN_PERC = 1e16;
     uint256 private constant MIN_BUY_BPS = 9_985;
     uint256 private constant BPS = 10_000;
     uint32 private constant DEFAULT_REBALANCE_FREQ_SEC = 28_800;
@@ -483,6 +485,32 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         } else {
             _executeInventoryRedeem(context, tokenInAmt, tokenOutAmt);
         }
+    }
+
+    function isAcceptable(IUsdVault.SwapParams calldata swapParams) external view override returns (bool) {
+        bool isMintingPerp =
+            swapParams.tokenIn == address(_underlyingToken) && swapParams.tokenOut == address(_usdToken);
+        bool isRedeemingPerp =
+            swapParams.tokenIn == address(_usdToken) && swapParams.tokenOut == address(_underlyingToken);
+        if (!isMintingPerp && !isRedeemingPerp) revert UnrecognizedAsset();
+        if (swapParams.tokenInAmt == 0) return false;
+        if (swapParams.tokenOutAmt == 0) return true;
+
+        address oracle = IUsdVaultController(_perpController).underlyingOracle();
+        uint256 price = IUsdVaultPriceOracle(oracle).getValidPrice();
+        if (price == 0) return false;
+
+        if (isMintingPerp) {
+            uint256 oracleUsdValue = Math.mulDiv(swapParams.tokenInAmt, price, UNDERLYING_UNIT);
+            uint256 maxUsdValue = Math.mulDiv(oracleUsdValue, WAD + INVENTORY_QUOTE_MARGIN_PERC, WAD);
+            return swapParams.tokenOutAmt <= maxUsdValue / (WAD / USD_UNIT);
+        }
+
+        uint256 discountedPrice = Math.mulDiv(price, WAD - INVENTORY_QUOTE_MARGIN_PERC, WAD);
+        if (discountedPrice == 0) return false;
+        uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+        uint256 maxUnderlyingOut = Math.mulDiv(usdValue, UNDERLYING_UNIT, discountedPrice);
+        return swapParams.tokenOutAmt <= maxUnderlyingOut;
     }
 
     function _executeInventoryMint(ExecutionContext memory context, uint256 underlyingIn, uint256 usdOut) private {

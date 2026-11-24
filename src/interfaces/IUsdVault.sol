@@ -22,6 +22,13 @@ interface IUsdVault is IERC20 {
         uint96 upper;
     }
 
+    struct SwapParams {
+        address tokenIn;
+        address tokenOut;
+        uint256 tokenInAmt;
+        uint256 tokenOutAmt;
+    }
+
     event Deposit(uint256 usdAmtIn, uint256 perpSrAmtIn, uint256 notesMinted);
     event Redeem(uint256 notesAmt, uint256 usdAmtOut, uint256 perpSrAmtOut);
     event Rebalance(uint256 drBefore, uint256 underlyingPrice, uint256 rebalanceUsdVal, bool isMintingPerp);
@@ -108,6 +115,8 @@ interface IUsdVault is IERC20 {
     function upkeep() external;
 
     function swap(address tokenIn, address tokenOut, uint256 tokenInAmt, uint256 tokenOutAmt) external;
+
+    function isAcceptable(SwapParams calldata swapParams) external view returns (bool);
 
     function rebalanceCapacity()
         external
