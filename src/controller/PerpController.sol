@@ -337,6 +337,8 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         returns (uint256 perpSrAmt, uint256 perpJrAmt, FeePerc memory perpSrFeePerc, FeePerc memory perpJrFeePerc)
     {
         if (userOpsPaused) revert UserOpsPaused();
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
+        _cacheOraclePrice();
         MintQuote memory quote = _quoteUnderlyingMint(underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
         _receiveUnderlying(perpSr, underlyingAmtIntoPerpSr);
         _receiveUnderlying(perpJr, underlyingAmtIntoPerpJr);
@@ -360,6 +362,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         (perpSrAmt, perpJrAmt) = _recordMintFees(quote, minPerpSrAmtOut, minPerpJrAmtOut);
         if (perpSrAmt != 0) IERC20(perpSr).safeTransfer(msg.sender, perpSrAmt);
         if (perpJrAmt != 0) IERC20(perpJr).safeTransfer(msg.sender, perpJrAmt);
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _resetOracleCache();
     }
 
@@ -463,6 +466,8 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
 
     function rebalance() external nonReentrant {
         if (systemOpsPaused) revert SystemOpsPaused();
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
+        _cacheOraclePrice();
         (uint64 windowStart, uint64 windowEnd) = rebalanceWindow(block.timestamp);
         if (block.timestamp < windowStart || block.timestamp >= windowEnd) revert OutOfRebalanceWindow();
         if (lastRebalanceTimestampSec != 0 && block.timestamp < uint256(lastRebalanceTimestampSec) + rebalanceFreqSec) {
@@ -488,16 +493,19 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         _mintAumFee(perpSr, IFeePolicyController(feePolicy).perpSrAUMFeePerc());
         _mintAumFee(perpJr, IFeePolicyController(feePolicy).perpJrAUMFeePerc());
         lastRebalanceTimestampSec = windowStart;
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
+        _resetOracleCache();
     }
 
     function upkeep() external nonReentrant {
         if (systemOpsPaused) revert SystemOpsPaused();
-        address oracle = underlyingOracle;
-        if (oracle != address(0)) IUnderlyingOracleController(oracle).cachePrice();
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
+        _cacheOraclePrice();
         bool srRecovered = IPerpToken(perpSr).recover();
         bool jrRecovered = IPerpToken(perpJr).recover();
         bool issued = issuer != address(0) && _issueAndRegister();
         if (!srRecovered && !jrRecovered && !issued) revert NoOp();
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _resetOracleCache();
     }
 
@@ -505,10 +513,13 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
     function rollover() external nonReentrant {
         if (systemOpsPaused) revert SystemOpsPaused();
 
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
+        _cacheOraclePrice();
         IPerpToken(perpSr).recover();
         IPerpToken(perpJr).recover();
         if (issuer != address(0)) _issueAndRegister();
         if (!_executeRollover()) revert InsufficientRollover();
+        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _resetOracleCache();
     }
 
@@ -562,6 +573,11 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
     function _resetOracleCache() private {
         address oracle = underlyingOracle;
         if (oracle != address(0)) IUnderlyingOracleController(oracle).resetCache();
+    }
+
+    function _cacheOraclePrice() private {
+        address oracle = underlyingOracle;
+        if (oracle != address(0)) IUnderlyingOracleController(oracle).cachePrice();
     }
 
     function _receiveUnderlying(address perp, uint256 amount) private {
