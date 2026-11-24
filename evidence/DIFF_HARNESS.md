@@ -50,7 +50,9 @@ The sole v1 allowlist gap is `UNPAIRED_STALE_ROWS`, evidenced by
 row with that bond ID. `computeRolloverPolicy` does not include the JR reserve in its ABI, so the
 harness carries the exact predicate result from the same generated SR/JR input pair and also
 requires a nonzero decoded unpaired stale amount. No other policy or planner mismatch is
-allowlisted. Every allowed mismatch emits `DIFF_ALLOWED UNPAIRED_STALE_ROWS <calldata hex>`.
+allowlisted. Outside survey mode, each allowed mismatch emits
+`DIFF_ALLOWED UNPAIRED_STALE_ROWS <calldata hex>`; survey mode aggregates those cases in its
+summary count.
 Non-allowlisted mismatches write `out/diff/<case>-<n>.json` and fail with the minimal failing
 calldata in the assertion message.
 
@@ -69,38 +71,83 @@ additional public configuration getter absent from the target interface used her
 
 ## Results
 
-Fork command: `BASE_RPC_URL=https://mainnet.base.org DIFF_FUZZ_RUNS=256 forge test
---match-path 'test/differential/*.t.sol' --fuzz-runs 256 --threads 1 -vv`. The three Layer A
-fuzz tests that completed without a counterexample ran 256 inputs each. Foundry stops a fuzz test
-at the first non-allowlisted counterexample, then shrinks it; the reported `runs: 0` is the
-shrunk counterexample, not a count of successful inputs before it. Accordingly, match counts for
-those failed fuzz tests are unavailable and are not represented as zero.
+The deterministic Layer A surveys run with:
+
+```sh
+BASE_RPC_URL=https://mainnet.base.org DIFF_SURVEY=1 DIFF_SURVEY_N=256 \
+  forge test --match-path 'test/differential/*.t.sol' --match-test 'testSurvey_.*' --threads 1 -vv
+```
+
+Each survey uses `keccak256(abi.encode(i))` for `i = 0..255` and the same per-function input
+builder as the corresponding fuzz test. It continues through all samples, writes every
+non-allowlisted mismatch to `out/diff/`, and logs only the first three seeds in each mismatch
+category. Full output is in `evidence/diff_survey_256.log`.
+
+The Controller matrix was run on the fork with one fuzz input so all named operation cases could
+complete before the final assertion:
+
+```sh
+BASE_RPC_URL=https://mainnet.base.org FOUNDRY_FUZZ_RUNS=1 \
+  forge test --match-path test/differential/ControllerDiff.t.sol \
+  --match-test testFuzz_ControllerOperations --threads 1 -vv
+```
+
+Every operation is recorded before the test fails once with its aggregate mismatch summary.
+Each non-allowlisted mismatch is written to `out/diff/controller_*.json`. Event mismatches log
+the first differing sequence index and the complete normalized event sequences, including
+emitter role, topic0, known event name, topics, and data. The captured matrix log is
+`evidence/diff_controller_matrix.log`.
 
 | Function or case | Match | Mismatch | Allowlisted |
 |---|---:|---:|---:|
 | `computeSystemRebalancePlan` | 256 | 0 | 0 |
 | `computePerpSrRolloverState` | 256 | 0 | 0 |
-| `computePerpJrLiquidity` | unavailable (stopped at first counterexample) | 1 | 0 |
-| `computeRolloverPolicy` | unavailable (stopped at first counterexample) | 1 | 0 |
-| `computeBackupRolloverPolicy` | unavailable (stopped at first counterexample) | 1 | 0 |
-| `computePerpSrRolloverPlan` | unavailable (stopped at first counterexample) | 1 | 2 |
-| FeePolicy `computeOpFees` | unavailable (stopped at first counterexample) | 1 | 0 |
+| `computePerpJrLiquidity` | 123 | 127 | 6 |
+| `computeRolloverPolicy` | 179 | 47 | 30 |
+| `computeBackupRolloverPolicy` | 213 | 43 | 0 |
+| `computePerpSrRolloverPlan` | 237 | 13 | 6 |
+| FeePolicy `computeOpFees` | 241 | 15 | 0 |
 | FeePolicy `computeRebalanceVal` | 256 | 0 | 0 |
-| Controller operation matrix | unavailable (stopped at first counterexample) | 1 | 0 |
+| Controller operation matrix | 3 | 10 | 0 |
 | Round 14/18 matching deterministic vectors | 4 | 0 | 0 |
 | Round 18 unpaired stale-row vector | 0 | 0 | 2 |
 
-Layer A ran 11 Planner tests (7 passed, 4 failed) and 2 FeePolicy tests (1 passed, 1 failed).
-The initial combined fork command therefore reported 8 passed, 6 failed, 0 skipped of 14 tests;
-its Controller test first failed during mirror setup. The mirror was corrected to derive tranche
-order from target `reserveData()` and to copy the packed `lastRebalanceTimestampSec` field without
-overwriting neighboring packed configuration. A subsequent 256-run Controller-only fork command
-completed setup and found the event mismatch below in the first operation. The Controller
-operation matrix did not proceed beyond that counterexample.
+Survey mismatch categories:
 
-The sole allowlist was exercised twice by the Round 18 stale-row deterministic case; both
-comparisons were logged as `DIFF_ALLOWED UNPAIRED_STALE_ROWS`. The allowed case is not counted
-as a match. No fuzz counterexample was allowlisted in the observed output.
+| Function | target-revert/local-ok | local-revert/target-ok | both-ok-different-return | both-revert-different-data |
+|---|---:|---:|---:|---:|
+| `computeBackupRolloverPolicy` | 43 | 0 | 0 | 0 |
+| `computePerpJrLiquidity` | 0 | 0 | 127 | 0 |
+| `computeRolloverPolicy` | 36 | 0 | 11 | 0 |
+| `computePerpSrRolloverPlan` | 0 | 0 | 13 | 0 |
+| `computeOpFees` | 0 | 0 | 15 | 0 |
+
+All target-revert/local-ok survey cases above returned panic selector `0x4e487b71`. The first
+three seeds per category are logged in `evidence/diff_survey_256.log`; the survey JSON artifacts
+preserve the full generated calldata and target/local returndata.
+
+Controller operation results for the shrunk fuzz input `(amountSeed, shareSeed) = (300, 3)`:
+
+| Case | Result | First event difference (target/local normalized event counts) | Exact minimal calldata (`diff_controller_matrix.log`) |
+|---|---|---|---|
+| `flashMint2_sr` | mismatch | index 3 (5 / 5) | `:19` |
+| `flashMint2_jr` | mismatch | index 3 (5 / 5) | `:33` |
+| `flashMint2_both` | mismatch | index 2 (10 / 10) | `:47` |
+| `flashRedeem2_sr` | mismatch | index 10 (14 / 15) | `:71` |
+| `flashRedeem2_jr` | mismatch | index 0 (5 / 6) | `:104` |
+| `flashRedeem2_both` | match | — | `:120` |
+| `redeem2` | mismatch | index 0 (20 / 0) | `:121` |
+| `mint2_latest_pair` | mismatch | index 2 (10 / 6) | `:144` |
+| `value_cap_at` | mismatch | no event-sequence difference | `:164` |
+| `value_cap_over` | mismatch | no event-sequence difference | `:165` |
+| `rebalance` | mismatch | index 0 (0 / 4) | `:166` |
+| `paused_flashMint2` | match | — | `:174` |
+| `paused_rebalance` | match | — | `:175` |
+
+The rebalance comparison seeds both Controller timestamps as due without warping the fork time,
+so the oracle remains at the pinned block's current timestamp. The final summary was
+`match=3 mismatch=10 allowlisted=0`. The Round 18 allowlist remained narrow: its deterministic
+unpaired-stale-row case still counted as 2 allowlisted mismatches, not matches.
 
 ### Non-allowlisted mismatches
 
@@ -115,21 +162,29 @@ and observed differences are:
 | `computePerpSrRolloverPlan` | seed `0xca0b7d0ea6c79007baa688decba0576a6f7067b5085d7fb0c3df627e3242895f`; `out/diff/computePerpSrRolloverPlan-1.json` | Both succeed; encoded returns are 704 bytes (target) vs 448 bytes (local). |
 | `computeRolloverPolicy` | seed `0x…3f1c`; `out/diff/computeRolloverPolicy-1.json` | Target reverts with Panic `0x12` (division by zero); local succeeds (352 return bytes). |
 | FeePolicy `computeOpFees` | `(false, false, 4, 5832391729492099823, 453, 1989)`; `out/diff/computeOpFees-1.json` | Both succeed, protocol fee is 0; target total fee `29945044050910280`, local `29945044050910279` (one-unit difference). |
-| Controller `flashMint2_sr` | `(300, 0, 0, 0)`; calldata is `0x00a9fae0` followed by those ABI words; `out/diff/controller_flashMint2_sr-1.json` | Call return bytes, user deltas, supply deltas, post-reserves, and fee balances match. Normalized event-sequence hashes differ: target `e0bf4fc439c16a8c762596e96da8db6fb91910ea3d6fda604a9d476399ff6676`, local `27af81d9a578221b5b131bac331ac4a1fe041b4c4b0c9610717a204a2d808171`. |
+| Controller `flashMint2_sr` | `flashMint2(301, 0, 0, 0)`; `evidence/diff_controller_matrix.log:19`; `out/diff/controller_flashMint2_sr-1.json` | Normalized event sequences first differ at index 3 (5 events each); the log prints both full sequences. |
 
 For planner mismatches, the artifact contains the full nested target calldata; the short seed above
 is the minimized `testFuzz_*` argument used by the harness generator. These generated artifacts
 are under Foundry's ignored `out/` directory and are regenerated by the documented command.
 
-Offline skip: with `BASE_RPC_URL` unset, the differential suites compiled and reported 14 skipped,
-0 passed, 0 failed. The Controller-only offline check after the reserve-seeding correction also
-reported 1 skipped, 0 passed, 0 failed.
+Offline skip: `env -u BASE_RPC_URL -u DIFF_SURVEY forge test --offline --match-path
+'test/differential/*.t.sol' --threads 1` compiled all differential files and reported 22 skipped,
+0 passed, 0 failed. The six Planner surveys and two Policy surveys skip unless
+`DIFF_SURVEY=1`; all fork differential cases skip when `BASE_RPC_URL` is unset.
+
+Genesis gas regression check: the exact survey test failed at both base commit `5add072` and the
+previous HEAD `8f2795e` with `EvmError: OutOfGas`, gas `1,073,720,760`. Neither root
+`foundry.toml` nor the test sets an explicit `gas_limit`. Since the test also fails at base, this
+does not establish the oracle-cache change as the cause; per-operation gas deltas were not
+measured.
 
 Full offline suite: the first `forge test --offline --threads 1` attempt was killed by
 `solc exited with signal: 9 (SIGKILL)`. An 8 GiB swapfile was then enabled and the retry compiled
 successfully. It ran 44 suites: 328 passed, 1 failed, and 14 skipped (343 total). The failure was
 `test/GenesisDeployment.t.sol:GenesisDeploymentTest.testExitSafetySingleSideSrFivePercentFeeCeilingSurvey`,
-which reverted with `EvmError: OutOfGas` at 1,073,720,760 gas. All 14 differential tests skipped
-without an RPC URL. This failure is in an unchanged existing test, not in the differential
+which reverted with `EvmError: OutOfGas` at 1,073,720,760 gas. At that time, all 14 pre-survey
+differential tests skipped without an RPC URL; the current scoped check above reports 22 skipped.
+This failure is in an unchanged existing test, not in the differential
 directories; it was not modified to suppress the failure. Running that exact test alone reproduced
 the same OutOfGas failure and gas figure.

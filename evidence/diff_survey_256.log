@@ -1,0 +1,91 @@
+No files changed, compilation skipped
+
+Ran 2 tests for test/differential/PolicyDiff.t.sol:PolicyDiffTest
+[PASS] testSurvey_computeOpFees() (gas: 43382842)
+Logs:
+  DIFF_SURVEY_MISMATCH function=computeOpFees seed=0x1b6847dc741a1b0cd08d278845f9d819d87b734759afb55fe2de5cb82a9ae672 category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computeOpFees seed=0xc97bfaf2f8ee708c303a06d134f5ecd8389ae0432af62dc132a24118292866bb category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computeOpFees seed=0xece66cfdbd22e3f37d348a3d8e19074452862cd65fd4b9a11f0336d1ac6d1dc3 category=both-ok-different-return 
+  DIFF_SURVEY computeOpFees match=241 mismatch=15 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=both-ok-different-return count=15
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=both-revert-different-data count=0
+
+[PASS] testSurvey_computeRebalanceVal() (gas: 10623248)
+Logs:
+  DIFF_SURVEY computeRebalanceVal match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=both-revert-different-data count=0
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 427.62ms (39.93ms CPU time)
+
+Ran 6 tests for test/differential/PlannerDiff.t.sol:PlannerDiffTest
+[PASS] testSurvey_computeBackupRolloverPolicy() (gas: 108284744)
+Logs:
+  DIFF_SURVEY_MISMATCH function=computeBackupRolloverPolicy seed=0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0 category=target-revert/local-ok target_selector=0x4e487b71
+  DIFF_SURVEY_MISMATCH function=computeBackupRolloverPolicy seed=0x31ecc21a745e3968a04e9570e4425bc18fa8019c68028196b546d1669c200c68 category=target-revert/local-ok target_selector=0x4e487b71
+  DIFF_SURVEY_MISMATCH function=computeBackupRolloverPolicy seed=0xbb8a6a4669ba250d26cd7a459eca9d215f8307e33aebe50379bc5a3617ec3444 category=target-revert/local-ok target_selector=0x4e487b71
+  DIFF_SURVEY computeBackupRolloverPolicy match=213 mismatch=43 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=target-revert/local-ok count=43
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=both-revert-different-data count=0
+
+[PASS] testSurvey_computePerpJrLiquidity() (gas: 1004263505)
+Logs:
+  DIFF_SURVEY_MISMATCH function=computePerpJrLiquidity seed=0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563 category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computePerpJrLiquidity seed=0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6 category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computePerpJrLiquidity seed=0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b category=both-ok-different-return 
+  DIFF_SURVEY computePerpJrLiquidity match=123 mismatch=127 allowlisted=6
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=both-ok-different-return count=127
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=both-revert-different-data count=0
+
+[PASS] testSurvey_computePerpSrRolloverPlan() (gas: 375344581)
+Logs:
+  DIFF_SURVEY_MISMATCH function=computePerpSrRolloverPlan seed=0x0e4562a10381dec21b205ed72637e6b1b523bdd0e4d4d50af5cd23dd4500a211 category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computePerpSrRolloverPlan seed=0x6ff97a59c90d62cc7236ba3a37cd85351bf564556780cf8c1157a220f31f0cbb category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computePerpSrRolloverPlan seed=0x59f3fb058c6bba7a4e76396639fc4dd21bd59163db798899cf56cef48b3c9ec9 category=both-ok-different-return 
+  DIFF_SURVEY computePerpSrRolloverPlan match=237 mismatch=13 allowlisted=6
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=both-ok-different-return count=13
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=both-revert-different-data count=0
+
+[PASS] testSurvey_computePerpSrRolloverState() (gas: 67856666)
+Logs:
+  DIFF_SURVEY computePerpSrRolloverState match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverState category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverState category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverState category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverState category=both-revert-different-data count=0
+
+[PASS] testSurvey_computeRolloverPolicy() (gas: 313446141)
+Logs:
+  DIFF_SURVEY_MISMATCH function=computeRolloverPolicy seed=0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0 category=target-revert/local-ok target_selector=0x4e487b71
+  DIFF_SURVEY_MISMATCH function=computeRolloverPolicy seed=0x31ecc21a745e3968a04e9570e4425bc18fa8019c68028196b546d1669c200c68 category=target-revert/local-ok target_selector=0x4e487b71
+  DIFF_SURVEY_MISMATCH function=computeRolloverPolicy seed=0x66de8ffda797e3de9c05e8fc57b3bf0ec28a930d40b0d285d93c06501cf6a090 category=target-revert/local-ok target_selector=0x4e487b71
+  DIFF_SURVEY_MISMATCH function=computeRolloverPolicy seed=0x11c44e4875b74d31ff9fd779bf2566af7bd15b87fc985d01f5094b89e3669e4f category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computeRolloverPolicy seed=0x9b22d3d61959b4d3528b1d8ba932c96fbe302b36a1aad1d95cab54f9e0a135ea category=both-ok-different-return 
+  DIFF_SURVEY_MISMATCH function=computeRolloverPolicy seed=0x15040156076f78057c0a886f6dbac29221fa3c2646adbc8effedab98152ff32b category=both-ok-different-return 
+  DIFF_SURVEY computeRolloverPolicy match=179 mismatch=47 allowlisted=30
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=target-revert/local-ok count=36
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=both-ok-different-return count=11
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=both-revert-different-data count=0
+
+[PASS] testSurvey_computeSystemRebalancePlan() (gas: 54014015)
+Logs:
+  DIFF_SURVEY computeSystemRebalancePlan match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeSystemRebalancePlan category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeSystemRebalancePlan category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeSystemRebalancePlan category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeSystemRebalancePlan category=both-revert-different-data count=0
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 3.02s (3.20s CPU time)
+
+Ran 2 test suites in 3.03s (3.45s CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)

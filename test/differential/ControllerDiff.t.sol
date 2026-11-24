@@ -20,6 +20,14 @@ contract ControllerDiffTest is DiffBase {
     address private constant MIRROR_HOLDER = address(0xA11CE);
     address private constant USER = address(0xBEEF);
 
+    struct NormalizedEvent {
+        string emitterRole;
+        address emitter;
+        string eventName;
+        bytes32[] topics;
+        bytes data;
+    }
+
     struct Observation {
         bool success;
         bytes returnData;
@@ -30,6 +38,7 @@ contract ControllerDiffTest is DiffBase {
         uint256[] collectedFees;
         uint256[] protocolFees;
         bytes32 logsHash;
+        NormalizedEvent[] events;
     }
 
     PerpController private target;
@@ -56,6 +65,7 @@ contract ControllerDiffTest is DiffBase {
 
     function testFuzz_ControllerOperations(uint32 amountSeed, uint16 shareSeed) public {
         _requireFork();
+        _resetDiffResults();
         uint256 amount = uint256(amountSeed) % 1_000_000 + 1;
         uint256 sharePart = uint256(shareSeed) % 1_000 + 1;
         _prepareUnderlying(amount * 8 + 2_000_000_000);
@@ -76,6 +86,7 @@ contract ControllerDiffTest is DiffBase {
         _runValueCapBoundary();
         _runRebalance();
         _runPausedOperations();
+        _assertNoDiffMismatches();
     }
 
     function _deployMirror() private {
@@ -290,12 +301,19 @@ contract ControllerDiffTest is DiffBase {
     }
 
     function _runRebalance() private {
-        (uint64 windowStart,) = target.rebalanceWindow(block.timestamp);
-        uint256 timestamp = uint256(windowStart) + 1;
-        uint256 earliest = uint256(target.lastRebalanceTimestampSec()) + target.rebalanceFreqSec();
-        while (timestamp < earliest) timestamp += target.rebalanceFreqSec();
-        vm.warp(timestamp);
+        _assertSeeded();
+        uint64 lastRebalance = uint64(block.timestamp - target.rebalanceFreqSec());
+        _setLastRebalance(address(target), lastRebalance);
+        _setLastRebalance(address(local), lastRebalance);
         _run("rebalance", abi.encodeCall(PerpController.rebalance, ()));
+    }
+
+    function _setLastRebalance(address controller, uint64 timestamp) private {
+        bytes32 slot = bytes32(uint256(13));
+        uint256 packed = uint256(vm.load(controller, slot));
+        uint256 timestampMask = uint256(type(uint64).max) << 192;
+        uint256 updated = (packed & ~timestampMask) | (uint256(timestamp) << 192);
+        vm.store(controller, slot, bytes32(updated));
     }
 
     function _runPausedOperations() private {
@@ -303,17 +321,21 @@ contract ControllerDiffTest is DiffBase {
         target.pauseUserOps(true);
         local.pauseUserOps(true);
         vm.stopPrank();
-        _run("paused_flashMint2", abi.encodeCall(PerpController.flashMint2, (1, 0, 0, 0)));
+        _runWithoutSeedCheck("paused_flashMint2", abi.encodeCall(PerpController.flashMint2, (1, 0, 0, 0)));
 
         vm.startPrank(targetKeeper);
         target.pauseSystemOps(true);
         local.pauseSystemOps(true);
         vm.stopPrank();
-        _run("paused_rebalance", abi.encodeCall(PerpController.rebalance, ()));
+        _runWithoutSeedCheck("paused_rebalance", abi.encodeCall(PerpController.rebalance, ()));
     }
 
     function _run(string memory caseName, bytes memory input) private {
         _assertSeeded();
+        _runWithoutSeedCheck(caseName, input);
+    }
+
+    function _runWithoutSeedCheck(string memory caseName, bytes memory input) private {
         uint256 snapshot = vm.snapshotState();
         Observation memory targetObs = _execute(address(target), targetSr, targetJr, true, input);
         require(vm.revertToState(snapshot), "target snapshot restore failed");
@@ -327,7 +349,8 @@ contract ControllerDiffTest is DiffBase {
             targetObs.reservesAfter,
             targetObs.collectedFees,
             targetObs.protocolFees,
-            targetObs.logsHash
+            targetObs.logsHash,
+            targetObs.events
         );
         bytes memory localReturn = abi.encode(
             localObs.userDeltas,
@@ -336,15 +359,27 @@ contract ControllerDiffTest is DiffBase {
             localObs.reservesAfter,
             localObs.collectedFees,
             localObs.protocolFees,
-            localObs.logsHash
+            localObs.logsHash,
+            localObs.events
         );
-        _compareResult(
+        (bool matched,) = _recordResult(
             string.concat("controller_", caseName),
             input,
             Obs(targetObs.success, abi.encode(targetObs.returnData, targetReturn)),
             Obs(localObs.success, abi.encode(localObs.returnData, localReturn)),
             false
         );
+        emit log_string(string.concat(
+                "DIFF_CONTROLLER_CASE case=",
+                caseName,
+                " result=",
+                matched ? "match" : "mismatch",
+                " calldata=",
+                _toHex(input)
+            ));
+        if (!_sameEvents(targetObs.events, localObs.events)) {
+            _logEventDifference(caseName, targetObs.events, localObs.events);
+        }
     }
 
     function _execute(address controller, address sr, address jr, bool targetSide, bytes memory input)
@@ -368,7 +403,8 @@ contract ControllerDiffTest is DiffBase {
         result.jrSupplyDelta = _delta(IPerpToken(jr).totalSupply(), jrSupplyBefore);
         result.reservesAfter = abi.encode(IPerpToken(sr).reserveData(), IPerpToken(jr).reserveData());
         (result.collectedFees, result.protocolFees) = _feeBalances(targetSide);
-        result.logsHash = _logsHash(logs);
+        result.events = _normalizeEvents(logs);
+        result.logsHash = keccak256(abi.encode(result.events));
     }
 
     function _userBalances(address sr, address jr) private view returns (uint256[] memory balances) {
@@ -401,16 +437,113 @@ contract ControllerDiffTest is DiffBase {
         }
     }
 
-    function _logsHash(Vm.Log[] memory logs) private view returns (bytes32) {
-        bytes[] memory normalized = new bytes[](logs.length);
+    function _normalizeEvents(Vm.Log[] memory logs) private view returns (NormalizedEvent[] memory normalized) {
+        normalized = new NormalizedEvent[](logs.length);
         for (uint256 i; i < logs.length; ++i) {
             bytes32[] memory topics = new bytes32[](logs[i].topics.length);
             for (uint256 j; j < topics.length; ++j) {
                 topics[j] = _normalizeWord(logs[i].topics[j]);
             }
-            normalized[i] = abi.encode(_normalizeAddress(logs[i].emitter), topics, _normalizeData(logs[i].data));
+            normalized[i] = NormalizedEvent({
+                emitterRole: _emitterRole(logs[i].emitter),
+                emitter: _normalizeAddress(logs[i].emitter),
+                eventName: _eventName(topics),
+                topics: topics,
+                data: _normalizeData(logs[i].data)
+            });
         }
-        return keccak256(abi.encode(normalized));
+    }
+
+    function _sameEvents(NormalizedEvent[] memory a, NormalizedEvent[] memory b) private pure returns (bool) {
+        return keccak256(abi.encode(a)) == keccak256(abi.encode(b));
+    }
+
+    function _logEventDifference(
+        string memory caseName,
+        NormalizedEvent[] memory targetEvents,
+        NormalizedEvent[] memory localEvents
+    ) private {
+        uint256 firstDifference;
+        uint256 minLength = targetEvents.length < localEvents.length ? targetEvents.length : localEvents.length;
+        while (
+            firstDifference < minLength
+                && keccak256(abi.encode(targetEvents[firstDifference]))
+                    == keccak256(abi.encode(localEvents[firstDifference]))
+        ) {
+            ++firstDifference;
+        }
+        emit log_string(string.concat(
+                "DIFF_EVENT_MISMATCH case=",
+                caseName,
+                " first_index=",
+                vm.toString(firstDifference),
+                " target_count=",
+                vm.toString(targetEvents.length),
+                " local_count=",
+                vm.toString(localEvents.length)
+            ));
+        _logEventSequence("target", targetEvents);
+        _logEventSequence("local", localEvents);
+    }
+
+    function _logEventSequence(string memory side, NormalizedEvent[] memory events_) private {
+        emit log_string(string.concat("DIFF_EVENT_SEQUENCE side=", side, " count=", vm.toString(events_.length)));
+        for (uint256 i; i < events_.length; ++i) {
+            NormalizedEvent memory item = events_[i];
+            string memory topic0 = item.topics.length == 0 ? "none" : _toHex(abi.encodePacked(item.topics[0]));
+            emit log_string(string.concat(
+                    "DIFF_EVENT side=",
+                    side,
+                    " index=",
+                    vm.toString(i),
+                    " emitter_role=",
+                    item.emitterRole,
+                    " emitter=",
+                    vm.toString(item.emitter),
+                    " topic0=",
+                    topic0,
+                    " name=",
+                    item.eventName,
+                    " topics=",
+                    _topicsHex(item.topics),
+                    " data=",
+                    _toHex(item.data)
+                ));
+        }
+    }
+
+    function _topicsHex(bytes32[] memory topics) private pure returns (string memory result) {
+        result = "[";
+        for (uint256 i; i < topics.length; ++i) {
+            if (i != 0) result = string.concat(result, ",");
+            result = string.concat(result, _toHex(abi.encodePacked(topics[i])));
+        }
+        result = string.concat(result, "]");
+    }
+
+    function _emitterRole(address emitter) private view returns (string memory) {
+        if (emitter == TARGET_CONTROLLER || emitter == address(local)) return "controller";
+        if (emitter == targetSr || emitter == address(localSr)) return "perp_sr";
+        if (emitter == targetJr || emitter == address(localJr)) return "perp_jr";
+        return "external";
+    }
+
+    function _eventName(bytes32[] memory topics) private pure returns (string memory) {
+        if (topics.length == 0) return "unknown";
+        bytes32 topic0 = topics[0];
+        if (topic0 == keccak256("Transfer(address,address,uint256)")) return "Transfer";
+        if (topic0 == keccak256("Approval(address,address,uint256)")) return "Approval";
+        if (topic0 == keccak256("AumFees(address,uint256)")) return "AumFees";
+        if (topic0 == keccak256("OpFees(address,uint256,uint256)")) return "OpFees";
+        if (topic0 == keccak256("Rebalance(uint256,bool)")) return "Rebalance";
+        if (topic0 == keccak256("ReserveSynced(address,uint256)")) return "ReserveSynced";
+        if (topic0 == keccak256("BondDeposit(bytes32,uint256,uint256,uint256)")) return "BondDeposit";
+        if (topic0 == keccak256("BondMature(bytes32,uint256,uint256,uint256)")) return "BondMature";
+        if (topic0 == keccak256("TranchesRedeemed(bytes32,uint256,uint256,uint256)")) return "TranchesRedeemed";
+        if (topic0 == keccak256("BondCreated(bytes32,address,uint64,uint64,address,address,uint256)")) {
+            return "BondCreated";
+        }
+        return "unknown";
     }
 
     function _normalizeData(bytes memory data) private view returns (bytes memory) {

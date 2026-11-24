@@ -13,6 +13,10 @@ abstract contract DiffBase is Test {
 
     bool internal forkReady;
     uint256 private _comparisonCount;
+    uint256 internal diffMatches;
+    uint256 internal diffMismatches;
+    uint256 internal diffAllowlisted;
+    string internal diffMismatchList;
 
     event DiffObservation(string caseName, bytes4 selector, bool matched, bool allowlisted);
 
@@ -51,6 +55,42 @@ abstract contract DiffBase is Test {
         Obs memory localObs,
         bool allowlisted
     ) internal returns (bool matched) {
+        bool wasAllowlisted;
+        (matched, wasAllowlisted) = _recordResult(caseName, input, targetObs, localObs, allowlisted);
+        if (!matched && !wasAllowlisted) {
+            assertTrue(false, string.concat("DIFF_MISMATCH ", caseName, " ", _toHex(input)));
+        }
+    }
+
+    function _recordResult(
+        string memory caseName,
+        bytes memory input,
+        Obs memory targetObs,
+        Obs memory localObs,
+        bool allowlisted
+    ) internal returns (bool matched, bool wasAllowlisted) {
+        return _recordResultWithLogging(caseName, input, targetObs, localObs, allowlisted, true, true);
+    }
+
+    function _recordSurveyResult(
+        string memory caseName,
+        bytes memory input,
+        Obs memory targetObs,
+        Obs memory localObs,
+        bool allowlisted
+    ) internal returns (bool matched, bool wasAllowlisted) {
+        return _recordResultWithLogging(caseName, input, targetObs, localObs, allowlisted, false, false);
+    }
+
+    function _recordResultWithLogging(
+        string memory caseName,
+        bytes memory input,
+        Obs memory targetObs,
+        Obs memory localObs,
+        bool allowlisted,
+        bool logAllowlisted,
+        bool appendSummary
+    ) private returns (bool matched, bool wasAllowlisted) {
         matched = targetObs.success == localObs.success
             && keccak256(targetObs.returndata) == keccak256(localObs.returndata);
         bytes4 selector;
@@ -60,16 +100,85 @@ abstract contract DiffBase is Test {
             }
         }
         emit DiffObservation(caseName, selector, matched, allowlisted && !matched);
-        if (matched) return true;
+        if (matched) {
+            ++diffMatches;
+            return (true, false);
+        }
 
         string memory calldataHex = _toHex(input);
         if (allowlisted) {
-            emit log_string(string.concat("DIFF_ALLOWED UNPAIRED_STALE_ROWS ", calldataHex));
-            return false;
+            ++diffAllowlisted;
+            if (logAllowlisted) emit log_string(string.concat("DIFF_ALLOWED UNPAIRED_STALE_ROWS ", calldataHex));
+            return (false, true);
         }
 
+        ++diffMismatches;
         _writeMismatch(caseName, calldataHex, targetObs, localObs);
-        assertTrue(false, string.concat("DIFF_MISMATCH ", caseName, " ", calldataHex));
+        if (appendSummary) diffMismatchList = string.concat(diffMismatchList, caseName, " ", calldataHex, "\n");
+        return (false, false);
+    }
+
+    function _resetDiffResults() internal {
+        _comparisonCount = 0;
+        diffMatches = 0;
+        diffMismatches = 0;
+        diffAllowlisted = 0;
+        diffMismatchList = "";
+    }
+
+    function _assertNoDiffMismatches() internal {
+        if (diffMismatches == 0) return;
+        string memory summary = string.concat(
+            "DIFF_SUMMARY match=",
+            _uintString(diffMatches),
+            " mismatch=",
+            _uintString(diffMismatches),
+            " allowlisted=",
+            _uintString(diffAllowlisted),
+            "\n",
+            diffMismatchList
+        );
+        emit log_string(summary);
+        assertTrue(false, summary);
+    }
+
+    function _surveyRuns() internal returns (uint256 runs) {
+        string memory enabled = vm.envOr("DIFF_SURVEY", string("0"));
+        if (keccak256(bytes(enabled)) != keccak256(bytes("1"))) vm.skip(true, "DIFF_SURVEY != 1");
+        _requireFork();
+        runs = vm.envOr("DIFF_SURVEY_N", uint256(256));
+    }
+
+    function _mismatchCategory(Obs memory targetObs, Obs memory localObs)
+        internal
+        pure
+        returns (string memory category, string memory details)
+    {
+        if (!targetObs.success && localObs.success) {
+            return ("target-revert/local-ok", string.concat("target_selector=", _revertSelector(targetObs.returndata)));
+        }
+        if (targetObs.success && !localObs.success) {
+            return ("local-revert/target-ok", string.concat("local_selector=", _revertSelector(localObs.returndata)));
+        }
+        if (targetObs.success) return ("both-ok-different-return", "");
+        return (
+            "both-revert-different-data",
+            string.concat(
+                "target_selector=",
+                _revertSelector(targetObs.returndata),
+                " local_selector=",
+                _revertSelector(localObs.returndata)
+            )
+        );
+    }
+
+    function _revertSelector(bytes memory data) private pure returns (string memory) {
+        if (data.length < 4) return "0x";
+        bytes4 selector;
+        assembly ("memory-safe") {
+            selector := mload(add(data, 0x20))
+        }
+        return _toHex(abi.encodePacked(selector));
     }
 
     function _writeMismatch(

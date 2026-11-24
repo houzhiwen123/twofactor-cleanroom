@@ -37,6 +37,115 @@ contract PolicyDiffTest is DiffBase {
         public
     {
         _requireFork();
+        _compareCall(
+            "computeOpFees",
+            TARGET_POLICY,
+            address(localPolicy),
+            _opFeesCall(isSr, isFlash, subPre, subPost, vmPre, vmPost),
+            false
+        );
+    }
+
+    function testFuzz_ComputeRebalanceVal(uint128 srTVL, uint128 jrTVL, uint64 ratioEntropy) public {
+        _requireFork();
+        _compareCall(
+            "computeRebalanceVal",
+            TARGET_POLICY,
+            address(localPolicy),
+            _rebalanceValCall(srTVL, jrTVL, ratioEntropy),
+            false
+        );
+    }
+
+    function testSurvey_computeOpFees() public {
+        _runSurvey("computeOpFees", FeePolicy.computeOpFees.selector);
+    }
+
+    function testSurvey_computeRebalanceVal() public {
+        _runSurvey("computeRebalanceVal", FeePolicy.computeRebalanceVal.selector);
+    }
+
+    function _runSurvey(string memory functionName, bytes4 selector) private {
+        uint256 runs = _surveyRuns();
+        _resetDiffResults();
+        uint256 matches;
+        uint256 mismatches;
+        uint256 allowlisted;
+        uint256[4] memory categoryCounts;
+        uint256[4] memory firstSeedCounts;
+
+        for (uint256 i; i < runs; ++i) {
+            bytes32 seed = keccak256(abi.encode(i));
+            bytes memory input = _surveyInput(selector, seed);
+            (Obs memory targetObs, Obs memory localObs) = diffCall(TARGET_POLICY, address(localPolicy), input);
+            (bool matched, bool wasAllowlisted) = _recordSurveyResult(functionName, input, targetObs, localObs, false);
+            if (matched) {
+                ++matches;
+            } else if (wasAllowlisted) {
+                ++allowlisted;
+            } else {
+                ++mismatches;
+                (string memory category, string memory details) = _mismatchCategory(targetObs, localObs);
+                uint256 categoryIndex = _categoryIndex(targetObs, localObs);
+                ++categoryCounts[categoryIndex];
+                if (firstSeedCounts[categoryIndex] < 3) {
+                    ++firstSeedCounts[categoryIndex];
+                    emit log_string(string.concat(
+                            "DIFF_SURVEY_MISMATCH function=",
+                            functionName,
+                            " seed=",
+                            _toHex(abi.encodePacked(seed)),
+                            " category=",
+                            category,
+                            " ",
+                            details
+                        ));
+                }
+            }
+        }
+
+        emit log_string(string.concat(
+                "DIFF_SURVEY ",
+                functionName,
+                " match=",
+                vm.toString(matches),
+                " mismatch=",
+                vm.toString(mismatches),
+                " allowlisted=",
+                vm.toString(allowlisted)
+            ));
+        _logSurveyCategory(functionName, "target-revert/local-ok", categoryCounts[0]);
+        _logSurveyCategory(functionName, "local-revert/target-ok", categoryCounts[1]);
+        _logSurveyCategory(functionName, "both-ok-different-return", categoryCounts[2]);
+        _logSurveyCategory(functionName, "both-revert-different-data", categoryCounts[3]);
+    }
+
+    function _surveyInput(bytes4 selector, bytes32 seed) private pure returns (bytes memory) {
+        if (selector == FeePolicy.computeOpFees.selector) {
+            return _opFeesCall(
+                uint256(seed) & 1 != 0,
+                uint256(seed) & 2 != 0,
+                uint64(uint256(keccak256(abi.encode(seed, "subPre")))),
+                uint64(uint256(keccak256(abi.encode(seed, "subPost")))),
+                uint64(uint256(keccak256(abi.encode(seed, "vmPre")))),
+                uint64(uint256(keccak256(abi.encode(seed, "vmPost"))))
+            );
+        }
+        if (selector == FeePolicy.computeRebalanceVal.selector) {
+            return _rebalanceValCall(
+                uint128(uint256(keccak256(abi.encode(seed, "srTVL")))),
+                uint128(uint256(keccak256(abi.encode(seed, "jrTVL")))),
+                uint64(uint256(keccak256(abi.encode(seed, "ratio"))))
+            );
+        }
+        revert("unknown policy selector");
+    }
+
+    function _opFeesCall(bool isSr, bool isFlash, uint64 subPre, uint64 subPost, uint64 vmPre, uint64 vmPost)
+        private
+        pure
+        returns (bytes memory)
+    {
         FeePolicy.OpFeeInput memory input = FeePolicy.OpFeeInput({
             isPerpSrOp: isSr,
             isFlashOp: isFlash,
@@ -47,25 +156,26 @@ contract PolicyDiffTest is DiffBase {
                 vmDRPost: uint256(vmPost) % 3e18
             })
         });
-        _compareCall(
-            "computeOpFees",
-            TARGET_POLICY,
-            address(localPolicy),
-            abi.encodeWithSelector(FeePolicy.computeOpFees.selector, input),
-            false
-        );
+        return abi.encodeWithSelector(FeePolicy.computeOpFees.selector, input);
     }
 
-    function testFuzz_ComputeRebalanceVal(uint128 srTVL, uint128 jrTVL, uint64 ratioEntropy) public {
-        _requireFork();
+    function _rebalanceValCall(uint128 srTVL, uint128 jrTVL, uint64 ratioEntropy) private pure returns (bytes memory) {
         uint256 targetRatio = 1e18 + uint256(ratioEntropy) % 18e18;
-        _compareCall(
-            "computeRebalanceVal",
-            TARGET_POLICY,
-            address(localPolicy),
-            abi.encodeWithSelector(FeePolicy.computeRebalanceVal.selector, uint256(srTVL), uint256(jrTVL), targetRatio),
-            false
-        );
+        return
+            abi.encodeWithSelector(FeePolicy.computeRebalanceVal.selector, uint256(srTVL), uint256(jrTVL), targetRatio);
+    }
+
+    function _categoryIndex(Obs memory targetObs, Obs memory localObs) private pure returns (uint256) {
+        if (!targetObs.success && localObs.success) return 0;
+        if (targetObs.success && !localObs.success) return 1;
+        if (targetObs.success) return 2;
+        return 3;
+    }
+
+    function _logSurveyCategory(string memory functionName, string memory category, uint256 count) private {
+        emit log_string(string.concat(
+                "DIFF_SURVEY_CATEGORY function=", functionName, " category=", category, " count=", vm.toString(count)
+            ));
     }
 
     function _assertSharedGetters(FeePolicy target) private view {

@@ -114,6 +114,123 @@ contract PlannerDiffTest is DiffBase {
         );
     }
 
+    function testSurvey_computeSystemRebalancePlan() public {
+        _runSurvey("computeSystemRebalancePlan", PerpBalancer.computeSystemRebalancePlan.selector);
+    }
+
+    function testSurvey_computePerpSrRolloverState() public {
+        _runSurvey("computePerpSrRolloverState", PerpBalancer.computePerpSrRolloverState.selector);
+    }
+
+    function testSurvey_computePerpJrLiquidity() public {
+        _runSurvey("computePerpJrLiquidity", PerpBalancer.computePerpJrLiquidity.selector);
+    }
+
+    function testSurvey_computeRolloverPolicy() public {
+        _runSurvey("computeRolloverPolicy", PerpBalancer.computeRolloverPolicy.selector);
+    }
+
+    function testSurvey_computeBackupRolloverPolicy() public {
+        _runSurvey("computeBackupRolloverPolicy", PerpBalancer.computeBackupRolloverPolicy.selector);
+    }
+
+    function testSurvey_computePerpSrRolloverPlan() public {
+        _runSurvey("computePerpSrRolloverPlan", PerpBalancer.computePerpSrRolloverPlan.selector);
+    }
+
+    function _runSurvey(string memory functionName, bytes4 selector) private {
+        uint256 runs = _surveyRuns();
+        _resetDiffResults();
+        uint256 matches;
+        uint256 mismatches;
+        uint256 allowlisted;
+        uint256[4] memory categoryCounts;
+        uint256[4] memory firstSeedCounts;
+
+        for (uint256 i; i < runs; ++i) {
+            bytes32 seed = keccak256(abi.encode(i));
+            Scenario memory s = _scenario(seed);
+            bytes memory input = _surveyInput(selector, s);
+            bool isAllowlisted = DiffAllowlist.isAllowed(input, s.hasUnpaired);
+            (Obs memory targetObs, Obs memory localObs) = diffCall(TARGET_BALANCER, address(localBalancer), input);
+            (bool matched, bool wasAllowlisted) =
+                _recordSurveyResult(functionName, input, targetObs, localObs, isAllowlisted);
+            if (matched) {
+                ++matches;
+            } else if (wasAllowlisted) {
+                ++allowlisted;
+            } else {
+                ++mismatches;
+                (string memory category, string memory details) = _mismatchCategory(targetObs, localObs);
+                uint256 categoryIndex = _categoryIndex(targetObs, localObs);
+                ++categoryCounts[categoryIndex];
+                if (firstSeedCounts[categoryIndex] < 3) {
+                    ++firstSeedCounts[categoryIndex];
+                    emit log_string(string.concat(
+                            "DIFF_SURVEY_MISMATCH function=",
+                            functionName,
+                            " seed=",
+                            _toHex(abi.encodePacked(seed)),
+                            " category=",
+                            category,
+                            " ",
+                            details
+                        ));
+                }
+            }
+        }
+
+        emit log_string(string.concat(
+                "DIFF_SURVEY ",
+                functionName,
+                " match=",
+                vm.toString(matches),
+                " mismatch=",
+                vm.toString(mismatches),
+                " allowlisted=",
+                vm.toString(allowlisted)
+            ));
+        _logSurveyCategory(functionName, "target-revert/local-ok", categoryCounts[0]);
+        _logSurveyCategory(functionName, "local-revert/target-ok", categoryCounts[1]);
+        _logSurveyCategory(functionName, "both-ok-different-return", categoryCounts[2]);
+        _logSurveyCategory(functionName, "both-revert-different-data", categoryCounts[3]);
+    }
+
+    function _surveyInput(bytes4 selector, Scenario memory s) private pure returns (bytes memory input) {
+        if (selector == PerpBalancer.computeSystemRebalancePlan.selector) {
+            return abi.encodeWithSelector(selector, s.sr, s.rebalanceValue);
+        }
+        if (selector == PerpBalancer.computePerpSrRolloverState.selector) {
+            return abi.encodeWithSelector(selector, s.sr, s.minMaturity, s.manager);
+        }
+        if (selector == PerpBalancer.computePerpJrLiquidity.selector) {
+            return abi.encodeWithSelector(selector, s.jr, s.state, s.reserved);
+        }
+        if (selector == PerpBalancer.computeRolloverPolicy.selector) {
+            return abi.encodeWithSelector(selector, s.state, s.unpaired, s.available);
+        }
+        if (selector == PerpBalancer.computeBackupRolloverPolicy.selector) {
+            return abi.encodeWithSelector(selector, s.state, s.available);
+        }
+        if (selector == PerpBalancer.computePerpSrRolloverPlan.selector) {
+            return abi.encodeWithSelector(selector, s.sr, s.jr, s.manager, s.minMaturity, s.reserved);
+        }
+        revert("unknown planner selector");
+    }
+
+    function _categoryIndex(Obs memory targetObs, Obs memory localObs) private pure returns (uint256) {
+        if (!targetObs.success && localObs.success) return 0;
+        if (targetObs.success && !localObs.success) return 1;
+        if (targetObs.success) return 2;
+        return 3;
+    }
+
+    function _logSurveyCategory(string memory functionName, string memory category, uint256 count) private {
+        emit log_string(string.concat(
+                "DIFF_SURVEY_CATEGORY function=", functionName, " category=", category, " count=", vm.toString(count)
+            ));
+    }
+
     function test_Round18_BackupDirectMatchesTarget() public {
         _requireFork();
         PerpBalancer.PerpSrRolloverState memory state = _round18State();
