@@ -422,6 +422,26 @@ contract MockPhase1BFeePolicy is IFeePolicyController {
                 assertEq(controller.protocolFeeBals(address(sr)), 500);
             }
 
+            function testRedeem2BurnsUserPerpsWithoutAllowance() public {
+                _seed(90_000, 100_000, 180_000, 200_000);
+                feePolicy.setFees(1e17, 1e17, 5e16);
+                vm.prank(address(controller));
+                sr.mintTo(USER, 10_000);
+                vm.prank(address(controller));
+                jr.mintTo(USER, 20_000);
+
+                // TARGET-CONFIRMED: redeem2 succeeds without ERC-20 allowance (DIFF_HARNESS.md triage).
+                vm.prank(USER);
+                controller.redeem2(10_000, 20_000, 27_000);
+
+                assertEq(sr.balanceOf(USER), 0);
+                assertEq(jr.balanceOf(USER), 0);
+                assertEq(sr.balanceOf(address(controller)), 1_000);
+                assertEq(jr.balanceOf(address(controller)), 2_000);
+                assertEq(controller.collectedFeeBal(address(sr)), 500);
+                assertEq(controller.protocolFeeBals(address(sr)), 500);
+            }
+
             function testRedeem2SecondFeeBearingGoldenVector() public {
                 _seed(99_000, 100_000, 198_000, 200_000);
                 feePolicy.setFees(1e17, 1e17, 5e16);
@@ -529,7 +549,7 @@ contract MockPhase1BFeePolicy is IFeePolicyController {
                 assertEq(issuer.issueCalls(), 1);
             }
 
-            function testUnsolicitedUnderlyingCannotTurnEmptyLazyRolloverIntoMintDoS() public {
+            function testUnsolicitedUnderlyingWithFailedLazyRolloverRevertsAtomically() public {
                 _seed(1_000, 1_000, 100_000, 100_000);
                 MockPhase1BIssuer issuer = _configureMockIssuer();
                 controller.updatePerpBalancer(address(new MockPhase1BEmptyRolloverPlanner()));
@@ -537,14 +557,19 @@ contract MockPhase1BFeePolicy is IFeePolicyController {
 
                 underlying.mint(address(sr), 1_000);
                 underlying.mint(USER, 1_000);
+                uint256 srUnderlyingBefore = underlying.balanceOf(address(sr));
                 vm.startPrank(USER);
                 underlying.approve(address(controller), 1_000);
-                (uint256 srOut,,,) = controller.flashMint2(1_000, 0, 0, 0);
+                // INFERRED: cleanup threshold explains the target boundary and revert (DIFF_HARNESS.md).
+                vm.expectRevert(PerpController.InsufficientRollover.selector);
+                controller.flashMint2(1_000, 0, 0, 0);
                 vm.stopPrank();
 
-                assertGt(srOut, 0, "user mint remains live");
-                assertEq(underlying.balanceOf(address(sr)), 3_000, "unsolicited value remains accounted as reserve");
-                assertEq(issuer.issueCalls(), 1, "normal issue hook still runs");
+                assertEq(
+                    underlying.balanceOf(address(sr)), srUnderlyingBefore, "incoming underlying transfer rolls back"
+                );
+                assertEq(underlying.balanceOf(USER), 1_000, "user input is restored");
+                assertEq(issuer.issueCalls(), 0, "issue hook state rolls back");
             }
 
             function testFlashMint2JuniorOnlyDoesNotIssue() public {

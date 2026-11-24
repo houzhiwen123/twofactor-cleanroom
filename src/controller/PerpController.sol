@@ -85,7 +85,6 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
     event Rebalance(uint256 rebalanceValue, bool isPerpSrPayer);
 
     uint256 private constant WAD = 1e18;
-    uint256 private constant WAD_SQUARED = 1e36;
     uint32 private constant PRIME_APPROVAL = uint32(bytes4(keccak256("primeApproval(address)")));
     uint32 private constant REVOKE_APPROVAL = uint32(bytes4(keccak256("revokeApproval(address)")));
     PerpMath private immutable _math;
@@ -221,7 +220,10 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
     {
         if (state.perpSr.reserveValue == 0) return (type(uint120).max, 0);
         if (state.perpJr.reserveValue == 0) return (0, 0);
-        subDR_ = Math.mulDiv(state.perpJr.reserveValue, WAD_SQUARED, state.perpSr.reserveValue * targetSystemRatio_);
+        // TARGET-CONFIRMED: flashRedeem2_sr (DIFF_HARNESS.md fee-rounding probe).
+        subDR_ = Math.mulDiv(
+            Math.mulDiv(state.perpJr.reserveValue, WAD, state.perpSr.reserveValue), WAD, targetSystemRatio_
+        );
         vmDR_ = Math.mulDiv(state.perpJr.vm, WAD, targetPerpJrVM_);
     }
 
@@ -340,14 +342,20 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _cacheOraclePrice();
         MintQuote memory quote = _quoteUnderlyingMint(underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
+        // TARGET-CONFIRMED: flashMint2_sr/jr/both (DIFF_HARNESS.md triage).
         _receiveUnderlying(perpSr, underlyingAmtIntoPerpSr);
-        _receiveUnderlying(perpJr, underlyingAmtIntoPerpJr);
         if (quote.srGrossShares != 0) IPerpToken(perpSr).mintTo(address(this), quote.srGrossShares);
+        _receiveUnderlying(perpJr, underlyingAmtIntoPerpJr);
         if (quote.jrGrossShares != 0) IPerpToken(perpJr).mintTo(address(this), quote.jrGrossShares);
 
         if (underlyingAmtIntoPerpSr != 0 && issuer != address(0)) {
             _issueAndRegister();
-            if (IERC20(underlying).balanceOf(perpSr) > minCleanupVal) _executeRollover();
+            // TARGET-CONFIRMED: value_cap_at/over revert selector; cleanup-threshold mechanism is inferred.
+            if (IERC20(underlying).balanceOf(perpSr) > minCleanupVal) {
+                if (!_executeRollover() || IERC20(underlying).balanceOf(perpSr) > minCleanupVal) {
+                    revert InsufficientRollover();
+                }
+            }
         }
 
         (quote.postState,,) = systemReserveState();
@@ -359,9 +367,12 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
                 || (underlyingAmtIntoPerpJr != 0 && perpJrFeePerc.totalFeePerc >= WAD)
         ) revert OpDisabled();
         _checkValueCap(quote.preState, quote.postState, underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
-        (perpSrAmt, perpJrAmt) = _recordMintFees(quote, minPerpSrAmtOut, minPerpJrAmtOut);
+        (perpSrAmt, perpJrAmt) = _calculateMintAmounts(quote, minPerpSrAmtOut, minPerpJrAmtOut);
+        // TARGET-CONFIRMED: flashMint2_sr/jr/both (DIFF_HARNESS.md triage).
         if (perpSrAmt != 0) IERC20(perpSr).safeTransfer(msg.sender, perpSrAmt);
+        if (quote.srGrossShares != 0) _recordFee(perpSr, quote.srGrossShares, quote.srFeePerc);
         if (perpJrAmt != 0) IERC20(perpJr).safeTransfer(msg.sender, perpJrAmt);
+        if (quote.jrGrossShares != 0) _recordFee(perpJr, quote.jrGrossShares, quote.jrFeePerc);
         // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _resetOracleCache();
     }
@@ -384,8 +395,9 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
             : Math.mulDiv(perpJrAmtRedeemed, preState.perpJr.reserveValue, preState.perpJr.totalSupply);
 
         _moveSrReservesToPerpJr(srRd, srGross);
-        IPerpToken(perpSr).burnFrom(msg.sender, perpSrAmtRedeemed);
-        IPerpToken(perpJr).burnFrom(msg.sender, perpJrAmtRedeemed);
+        // TARGET-CONFIRMED: flashRedeem2_sr/jr (DIFF_HARNESS.md triage).
+        if (perpSrAmtRedeemed != 0) IPerpToken(perpSr).burnFrom(msg.sender, perpSrAmtRedeemed);
+        if (perpJrAmtRedeemed != 0) IPerpToken(perpJr).burnFrom(msg.sender, perpJrAmtRedeemed);
         _withdrawUnderlying(perpJr, srGross + jrGross);
 
         SystemState memory postState;
@@ -434,11 +446,12 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         perpJrFeePerc = quote.jrFeePerc;
         if (perpSrFeePerc.totalFeePerc >= WAD || perpJrFeePerc.totalFeePerc >= WAD) revert OpDisabled();
         _checkValueCap(quote.preState, quote.postState, quote.srValue, quote.jrValue);
-        (perpSrAmt, perpJrAmt) = _recordMintFees(quote, minPerpSrAmtOut, minPerpJrAmtOut);
+        (perpSrAmt, perpJrAmt) = _calculateMintAmounts(quote, minPerpSrAmtOut, minPerpJrAmtOut);
+        // TARGET-CONFIRMED: mint2_latest_pair (DIFF_HARNESS.md triage).
         _receiveTranche(perpSr, srTrAmtIn);
+        _deliverMint(perpSr, quote.srGrossShares, perpSrAmt, quote.srFeePerc);
         _receiveTranche(perpJr, jrTrAmtIn);
-        _deliverMint(perpSr, quote.srGrossShares, perpSrAmt);
-        _deliverMint(perpJr, quote.jrGrossShares, perpJrAmt);
+        _deliverMint(perpJr, quote.jrGrossShares, perpJrAmt, quote.jrFeePerc);
     }
 
     function redeem2(uint256 perpSrAmtRedeemed, uint256 perpJrAmtRedeemed, uint256 minValOut)
@@ -458,10 +471,13 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         returnedPerpSrReserveAmounts = quote.srAmounts;
         returnedPerpJrReserveAmounts = quote.jrAmounts;
         if (quote.basketValue < minValOut) revert SlippageExceededLimit();
-        _retainPerpFee(perpSr, msg.sender, perpSrAmtRedeemed, quote.srNet, quote.srFeePerp, perpSrFeePerc);
-        _retainPerpFee(perpJr, msg.sender, perpJrAmtRedeemed, quote.jrNet, quote.jrFeePerp, perpJrFeePerc);
+        // TARGET-CONFIRMED: redeem2 (DIFF_HARNESS.md triage).
+        IPerpToken(perpSr).burnFrom(msg.sender, perpSrAmtRedeemed);
         IPerpToken(perpSr).transferReservesTo(msg.sender, quote.srAmounts);
+        _recordRedeemFee(perpSr, perpSrAmtRedeemed, quote.srFeePerp, perpSrFeePerc);
+        IPerpToken(perpJr).burnFrom(msg.sender, perpJrAmtRedeemed);
         IPerpToken(perpJr).transferReservesTo(msg.sender, quote.jrAmounts);
+        _recordRedeemFee(perpJr, perpJrAmtRedeemed, quote.jrFeePerp, perpJrFeePerc);
     }
 
     function rebalance() external nonReentrant {
@@ -533,8 +549,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
 
         PerpBalancer.RolloverExecution memory execution =
             PerpBalancer(balancer).computePerpSrRolloverPlan(srRd, jrRd, manager, minMaturitySec, reserved);
-        // BNB-DESIGN / CLEANROOM SAFETY: lazy maintenance must not make a user mint fail merely because unsolicited
-        // underlying pushed the raw balance above the trigger while the planner still has no executable rollover.
+        // INFERRED from the target amount boundary and InsufficientRollover() revert; see DIFF_HARNESS.md.
         if (execution.underlyingValRolled < minCleanupVal) return false;
 
         IPerpToken(perpSr).transferReservesTo(perpJr, execution.stale);
@@ -590,9 +605,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
     function _receiveTranche(address perp, TokenAmount calldata input) private {
         if (input.amount == 0) return;
         IERC20(input.token).safeTransferFrom(msg.sender, perp, input.amount);
-        PerpBalancer.TokenAmount[] memory amounts = new PerpBalancer.TokenAmount[](1);
-        amounts[0] = PerpBalancer.TokenAmount(input.token, input.amount);
-        IPerpToken(perp).handleTransferReservesIn(PerpBalancer.ReserveAmounts(0, amounts));
+        IPerpToken(perp).handleMint2TrancheIn(input.token);
     }
 
     function _withdrawUnderlying(address perp, uint256 amount) private {
@@ -625,16 +638,8 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         emit OpFees(token, totalFeeAmt, protocolFeeAmt);
     }
 
-    function _retainPerpFee(
-        address token,
-        address user,
-        uint256 input,
-        uint256 net,
-        uint256 feePerp,
-        FeePerc memory fee
-    ) private {
-        IERC20(token).safeTransferFrom(user, address(this), input);
-        if (net != 0) IPerpToken(token).burnFrom(address(this), net);
+    function _recordRedeemFee(address token, uint256 input, uint256 feePerp, FeePerc memory fee) private {
+        IPerpToken(token).mintTo(address(this), feePerp);
         uint256 protocolFeeAmt = Math.mulDiv(input, fee.protocolFeePerc, WAD);
         protocolFeeBals[token] += protocolFeeAmt;
         collectedFeeBal[token] += feePerp - protocolFeeAmt;
@@ -736,8 +741,20 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
             preState, srRd, jrRd, quote.srValue, quote.jrValue, srVm, jrVm, quote.srGrossShares, quote.jrGrossShares
         );
         if (!genesis) {
+            // TARGET-CONFIRMED: mint2_latest_pair (DIFF_HARNESS.md triage).
+            SystemState memory feePostState = _postTrancheMint(
+                preState,
+                srRd,
+                jrRd,
+                _trancheReserveValueDelta(perpSr, srRd, srInput),
+                _trancheReserveValueDelta(perpJr, jrRd, jrInput),
+                srVm,
+                jrVm,
+                quote.srGrossShares,
+                quote.jrGrossShares
+            );
             (quote.srFeePerc, quote.jrFeePerc) =
-                _computeFeePercs(preState, quote.postState, false, srInput.amount != 0, jrInput.amount != 0);
+                _computeFeePercs(preState, feePostState, false, srInput.amount != 0, jrInput.amount != 0);
         }
     }
 
@@ -765,21 +782,22 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         );
     }
 
-    function _recordMintFees(MintQuote memory quote, uint256 minSr, uint256 minJr)
+    function _calculateMintAmounts(MintQuote memory quote, uint256 minSr, uint256 minJr)
         private
+        pure
         returns (uint256 srNet, uint256 jrNet)
     {
         srNet = quote.srGrossShares;
         jrNet = quote.jrGrossShares;
-        if (srNet != 0) srNet -= _recordFee(perpSr, srNet, quote.srFeePerc);
-        if (jrNet != 0) jrNet -= _recordFee(perpJr, jrNet, quote.jrFeePerc);
+        if (srNet != 0) srNet -= Math.mulDiv(srNet, quote.srFeePerc.totalFeePerc, WAD);
+        if (jrNet != 0) jrNet -= Math.mulDiv(jrNet, quote.jrFeePerc.totalFeePerc, WAD);
         if (srNet < minSr || jrNet < minJr) revert SlippageExceededLimit();
     }
 
-    function _deliverMint(address perp, uint256 grossShares, uint256 netShares) private {
-        if (grossShares == 0) return;
-        IPerpToken(perp).mintTo(address(this), grossShares);
-        IERC20(perp).safeTransfer(msg.sender, netShares);
+    function _deliverMint(address perp, uint256 grossShares, uint256 netShares, FeePerc memory fee) private {
+        IPerpToken(perp).mintTo(msg.sender, netShares);
+        IPerpToken(perp).mintTo(address(this), grossShares - netShares);
+        _recordFee(perp, grossShares, fee);
     }
 
     function _perpState(address perp, PerpBalancer.ReserveData memory rd)
@@ -837,6 +855,27 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         if (input.amount == 0) return 0;
         IPerpTokenTrancheData.Data memory data = IPerpTokenTrancheData(input.token).data();
         return Math.mulDiv(input.amount, data.trancheClaim, data.trancheSupply);
+    }
+
+    function _trancheReserveValueDelta(
+        address perp,
+        PerpBalancer.ReserveData memory rd,
+        TokenAmount calldata input
+    ) private view returns (uint256) {
+        if (input.amount == 0) return 0;
+        for (uint256 i; i < rd.trancheData.length; ++i) {
+            PerpBalancer.ReserveTrancheData memory item = rd.trancheData[i];
+            if (item.data.tranche == input.token) {
+                uint256 postValue = Math.mulDiv(
+                    item.balance + input.amount, item.data.trancheClaim, item.data.trancheSupply
+                );
+                return postValue - item.value;
+            }
+        }
+
+        IPerpTokenTrancheData.Data memory data = IPerpTokenTrancheData(input.token).data();
+        uint256 balance = IERC20(input.token).balanceOf(perp);
+        return Math.mulDiv(balance + input.amount, data.trancheClaim, data.trancheSupply);
     }
 }
 

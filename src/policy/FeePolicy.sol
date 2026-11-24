@@ -154,11 +154,17 @@ contract FeePolicy is Initializable, Ownable2StepUpgradeable {
         uint256 hi = from < to ? to : from;
 
         uint256 area;
-        if (lo < curve.p1.x) area += _segmentArea(curve.p1, curve.p2, lo, _min(hi, curve.p1.x));
-        area += _boundedSegmentArea(curve.p1, curve.p2, lo, hi);
+        if (lo < curve.p1.x) {
+            area += _segmentArea(curve.p1, curve.p2, lo, _min(hi, curve.p2.x));
+        } else {
+            area += _boundedSegmentArea(curve.p1, curve.p2, lo, hi);
+        }
         area += _boundedSegmentArea(curve.p2, curve.p3, lo, hi);
-        area += _boundedSegmentArea(curve.p3, curve.p4, lo, hi);
-        if (hi > curve.p4.x) area += _segmentArea(curve.p3, curve.p4, _max(lo, curve.p4.x), hi);
+        if (hi > curve.p4.x) {
+            area += _segmentArea(curve.p3, curve.p4, _max(lo, curve.p3.x), hi);
+        } else {
+            area += _boundedSegmentArea(curve.p3, curve.p4, lo, hi);
+        }
         uint256 average = area / (hi - lo);
         return average < WAD ? average : WAD;
     }

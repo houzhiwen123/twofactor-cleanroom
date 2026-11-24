@@ -1,0 +1,22 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 56.34s
+Compiler run successful!
+
+Ran 1 test for test/differential/ControllerDiff.t.sol:ControllerDiffTest
+[PASS] testFlashRedeem2FeeRoundingMatchesTarget() (gas: 4831638)
+Logs:
+  fee_rounding_probe.sr_amount: 639073508697
+  fee_rounding_probe.target_sub_pre: 1049678448816785329
+  fee_rounding_probe.target_sub_post: 1119691984044966726
+  fee_rounding_probe.target_vm_pre: 1000925651512358813
+  fee_rounding_probe.target_vm_post: 985235450833042502
+  fee_rounding_probe.target_fee: 21851906791558188
+  fee_rounding_probe.local_sub_pre: 1049678448816785329
+  fee_rounding_probe.local_sub_post: 1119691984044966726
+  fee_rounding_probe.local_vm_pre: 1000925651512358813
+  fee_rounding_probe.local_vm_post: 985235450833042502
+  fee_rounding_probe.local_fee: 21851906791558188
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 475.46ms (20.15ms CPU time)
+
+Ran 1 test suite in 477.92ms (475.46ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

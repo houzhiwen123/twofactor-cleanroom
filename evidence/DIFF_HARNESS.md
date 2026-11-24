@@ -81,7 +81,8 @@ BASE_RPC_URL=https://mainnet.base.org DIFF_SURVEY=1 DIFF_SURVEY_N=256 \
 Each survey uses `keccak256(abi.encode(i))` for `i = 0..255` and the same per-function input
 builder as the corresponding fuzz test. It continues through all samples, writes every
 non-allowlisted mismatch to `out/diff/`, and logs only the first three seeds in each mismatch
-category. Full output is in `evidence/diff_survey_256.log`.
+category. The original survey output is in `evidence/diff_survey_256.log`; the post-rounding
+`computeOpFees` rerun is in `evidence/diff_survey_256_after_fee_rounding.log`.
 
 The Controller matrix was run on the fork with one fuzz input so all named operation cases could
 complete before the final assertion:
@@ -106,9 +107,9 @@ emitter role, topic0, known event name, topics, and data. The captured matrix lo
 | `computeRolloverPolicy` | 179 | 47 | 30 |
 | `computeBackupRolloverPolicy` | 213 | 43 | 0 |
 | `computePerpSrRolloverPlan` | 237 | 13 | 6 |
-| FeePolicy `computeOpFees` | 241 | 15 | 0 |
+| FeePolicy `computeOpFees` | 256 | 0 | 0 |
 | FeePolicy `computeRebalanceVal` | 256 | 0 | 0 |
-| Controller operation matrix | 4 | 9 | 0 |
+| Controller operation matrix (`FOUNDRY_FUZZ_RUNS=16`) | 15 | 0 | 0 |
 | Round 14/18 matching deterministic vectors | 4 | 0 | 0 |
 | Round 18 unpaired stale-row vector | 0 | 0 | 2 |
 
@@ -120,7 +121,7 @@ Survey mismatch categories:
 | `computePerpJrLiquidity` | 0 | 0 | 127 | 0 |
 | `computeRolloverPolicy` | 36 | 0 | 11 | 0 |
 | `computePerpSrRolloverPlan` | 0 | 0 | 13 | 0 |
-| `computeOpFees` | 0 | 0 | 15 | 0 |
+| `computeOpFees` | 0 | 0 | 0 | 0 |
 
 All target-revert/local-ok survey cases above returned panic selector `0x4e487b71`. The first
 three seeds per category are logged in `evidence/diff_survey_256.log`; the survey JSON artifacts
@@ -136,8 +137,13 @@ decoded from the generated ABI calldata/returndata; no target source was consult
 | target-revert/local-ok | `computeBackupRolloverPolicy`, survey seed `0x036b6384…4bb3db0`: input state has `staleSrTrs.length=1`, `freshSrTrs.length=0`, `totalStaleVal=907228726315831`, available `798071267781539`; target returns Panic `0x32`, local succeeds. The same state in `computeRolloverPolicy` with `unpaired=[0]` returns target Panic `0x12`, local succeeds. (`diff_survey_256.log:28,69`; raw vectors `out/diff/computeBackupRolloverPolicy-1.json`, `out/diff/computeRolloverPolicy-1.json`.) | Both target failures occur with no fresh candidate; the local returns an empty/no-deployment result instead. The observed panics are consistent with target array access (`0x32`) and division by zero (`0x12`) on that empty-candidate state. |
 | both-ok-different-return | `computePerpJrLiquidity`, survey seed `0x290decd9…0ef3e563`: target `(free, unlocked, unpaired)=(0, 333455618425801, [176587282145719, 301450747503405])`; local `(0, 1061873492157633, [0, 0])`. The decoded input has two stale SR rows (bond IDs 1 and 4) and corresponding JR rows. (`diff_survey_256.log:39`; raw vector `out/diff/computePerpJrLiquidity-1.json`.) | Target leaves both stale SR balances unpaired and leaves unlocked liquidity equal to `staleUnderlyingBal`; local pairs the rows and includes JR-derived liquidity. This describes the observed outputs, not an asserted target implementation detail. |
 
-No `local-revert/target-ok` or `both-revert-different-data` category was observed in the 256-run
-surveys.
+No FeePolicy mismatch was observed in the rerun 256-vector survey after correcting segment-tail
+rounding. The baseline survey was 241 matches, 15 mismatches, 0 allowlisted; after the fix it was
+256 matches, 0 mismatches, 0 allowlisted (`evidence/diff_survey_256_after_fee_rounding.log`). The cited input
+`computeOpFees(false,false,4,5832391729492099823,453,1989)` did not reproduce the reported
+one-wei difference at the pinned block: target and local both returned `80494188793857324`.
+The actual survey one-wei vector returned target `54201704301800565` and local
+`54201704301800564` before the fix; both return `54201704301800565` afterward.
 
 ### Controller matrix triage
 
@@ -169,6 +175,47 @@ The raw minimized calldata, full normalized event payloads and raw revert bytes 
 `flashMint2` and `rebalance` checks match with identical revert selectors `0xb3d197c4` and
 `0x237af6f0`, respectively (`diff_controller_matrix_triage.log:176-179`).
 
+### Controller parity follow-up
+
+The final fork run includes the approved Controller behavior changes and uses
+`FOUNDRY_FUZZ_RUNS=16`:
+
+```sh
+BASE_RPC_URL=https://mainnet.base.org FOUNDRY_FUZZ_RUNS=16 \
+  forge test --match-path test/differential/ControllerDiff.t.sol --threads 1 -vv
+```
+
+The matrix reports **15 match, 0 mismatch, 0 allowlisted** for each of the 16 generated inputs.
+The rollover-boundary probe passes. Results supersede the pre-fix Controller rows above:
+
+| Case | Result | Evidence |
+|---|---|---|
+| `flashMint2_sr`, `flashMint2_jr`, `flashMint2_both` | Match. For the two-leg case both sides emit SR underlying transfer/sync/gross mint, then JR underlying transfer/sync/gross mint, followed by SR user transfer/`OpFees`, then JR user transfer/`OpFees`. | Fork matrix output and normalized event comparison. |
+| `flashRedeem2_sr`, `flashRedeem2_jr`, `flashRedeem2_both` | Match. Zero-amount legs have no burn `Transfer`. | Fork matrix output. |
+| `redeem2` | Match without user allowance; return values, state and full event sequence match. | Fork matrix output; `testRedeem2BurnsUserPerpsWithoutAllowance`. |
+| `mint2_latest_pair` | Match. Both legs return fee percentage `1851301674776134`, including zero-value mint `Transfer`s and zero `OpFees` in the normalized event sequence. Target direct `FeePolicy.computeOpFees` on its pre/post system-ratio inputs returns the same percentages. Aggregate reserve-value deltas are required because standalone tranche input valuation can floor differently from the reserve's post-deposit value. | `testMint2FeePercentagesUsePostState`; fork matrix output. |
+| `flashRedeem2_sr` fee rounding | Match. For SR redeem amount `639073508697`, target's `subDRPre` is `1049678448816785329`; the previous local calculation produced `1049678448816785330`. `subDRPost` is `1119691984044966726` on both sides and VM deviations match. Target `FeePolicy` on the target DR inputs returns `21851906791558188`; local `FeePolicy` returns the same on those inputs. Using the prior local `subDRPre` made the local operation return `21851906791558189`. | `testFlashRedeem2FeeRoundingMatchesTarget`; `evidence/diff_controller_fee_rounding.log`. |
+| `value_cap_at`, `value_cap_over` | Match: both revert `InsufficientRollover()` (`0xbbb27b39`). | Fork matrix output. |
+| `value_cap_sr_rollover`, `value_cap_jr_over` | Match: both reach the lowered cap check and revert `ValueCapExceeded()` (`0x8f61fa9a`). | Fork matrix output. |
+| `rebalance`, `paused_flashMint2`, `paused_rebalance` | Match. Paused selectors are `0xb3d197c4` and `0x237af6f0`. | Fork matrix output. |
+
+The target SR-input bisection found `300,786,938` as the largest amount not returning
+`InsufficientRollover()` (`OpDisabled()`, `0x07380a2e`) and `300,786,939` as the first amount
+returning `InsufficientRollover()` (`0xbbb27b39`). At the boundary, the target and local rollover
+planners return `underlyingValRolled=300,786,938`; at the first failing amount both return
+`135,831,859`, leaving SR underlying above the 1,000,000 cleanup threshold. A 10,000,000 SR input
+succeeds and leaves the SR underlying balance at zero. The `InsufficientRollover()` selector and
+amount boundary are target-confirmed; the explanation that the lazy rollover rejects a residual
+above `minCleanupVal` is an inference from the boundary, revert, and planner outputs, not a
+directly observed internal target check. This inferred guard explains why the configured-cap
+vectors fail before the cap check; it supersedes the earlier BNB-DESIGN non-revert.
+
+The existing test `testUnsolicitedUnderlyingCannotTurnEmptyLazyRolloverIntoMintDoS` was renamed to
+`testUnsolicitedUnderlyingWithFailedLazyRolloverRevertsAtomically` and now asserts the observed
+`InsufficientRollover()` revert plus rollback. `testRedeem2BurnsUserPerpsWithoutAllowance` was
+added because the target burns directly without ERC-20 allowance. The boundary probe and lowered-cap
+vectors were also added to `ControllerDiff.t.sol`.
+
 ### Non-allowlisted mismatches
 
 The exact generated function calldata and full target/local return bytes are captured in the
@@ -181,8 +228,6 @@ and observed differences are:
 | `computePerpJrLiquidity` | seed `0x…14e1`; `out/diff/computePerpJrLiquidity-1.json` | Both succeed. Returns differ: target `(8080452074728, 991228506549426, [225516478440346])`; local `(8080452074728, 1066513885652808, [0])`. |
 | `computePerpSrRolloverPlan` | seed `0xca0b7d0ea6c79007baa688decba0576a6f7067b5085d7fb0c3df627e3242895f`; `out/diff/computePerpSrRolloverPlan-1.json` | Both succeed; encoded returns are 704 bytes (target) vs 448 bytes (local). |
 | `computeRolloverPolicy` | seed `0x…3f1c`; `out/diff/computeRolloverPolicy-1.json` | Target reverts with Panic `0x12` (division by zero); local succeeds (352 return bytes). |
-| FeePolicy `computeOpFees` | `(false, false, 4, 5832391729492099823, 453, 1989)`; `out/diff/computeOpFees-1.json` | Both succeed, protocol fee is 0; target total fee `29945044050910280`, local `29945044050910279` (one-unit difference). |
-| Controller matrix | Shrunk input `(amountSeed, shareSeed) = (300, 3)`; `evidence/diff_controller_matrix_triage.log:18-180` | Nine remaining Controller mismatches are classified R in the triage table above; the rebalance harness artifact is fixed. |
 
 For planner mismatches, the artifact contains the full nested target calldata; the short seed above
 is the minimized `testFuzz_*` argument used by the harness generator. These generated artifacts
@@ -208,3 +253,19 @@ differential tests skipped without an RPC URL; the current scoped check above re
 This failure is in an unchanged existing test, not in the differential
 directories; it was not modified to suppress the failure. Running that exact test alone reproduced
 the same OutOfGas failure and gas figure.
+
+### Controller fee-rounding follow-up verification
+
+The 16-run Controller matrix completed with **15 matches, 0 mismatches, 0 allowlisted** per
+generated input. The dedicated `flashRedeem2` rounding test and the three `mint2` fee-input cases
+also passed. Planner/policy unit suites passed: PerpMath 6, FeePolicy 7, RolloverPlanner 8, and
+PlannerOrderRegression 4 (25 total).
+
+`script/check_runtime_sizes.py` passed with PerpController at 22,242 runtime bytes (22,500-byte
+limit); `script/check_controller_storage_layout.py` passed against the frozen 84/84 baseline.
+The full offline run completed 47 suites with 338 passed, 2 failed, and 27 skipped. One failure
+was the known Genesis exit-safety survey OutOfGas at 1,073,720,760 gas. The other exposed an
+incorrect expected pre-call balance in `testUnsolicitedUnderlyingWithFailedLazyRolloverRevertsAtomically`:
+the fixture held 2,000 SR underlying before the call, not 1,000. The assertion now compares against
+that captured pre-call balance, and the isolated test passes. The full suite was not rerun after this
+assertion-only correction.

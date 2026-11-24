@@ -24,6 +24,7 @@ interface IPerpToken {
     function registerTranche(address tranche) external;
     function transferReservesTo(address to, PerpBalancer.ReserveAmounts calldata amounts) external;
     function handleTransferReservesIn(PerpBalancer.ReserveAmounts calldata amounts) external;
+    function handleMint2TrancheIn(address tranche) external;
     function recover() external returns (bool recovered);
     function logBalance(address token) external;
     function primeApproval(address spender) external;

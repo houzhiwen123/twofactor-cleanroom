@@ -78,7 +78,8 @@ contract PerpMath {
     ) public pure returns (uint256 subDR, uint256 vmDR) {
         if (srReserveValue == 0) return (type(uint120).max, 0);
         if (jrReserveValue == 0) return (0, 0);
-        subDR = Math.mulDiv(jrReserveValue, 1e36, srReserveValue * targetSystemRatio);
+        // TARGET-CONFIRMED: flashRedeem2_sr (DIFF_HARNESS.md fee-rounding probe).
+        subDR = Math.mulDiv(Math.mulDiv(jrReserveValue, WAD, srReserveValue), WAD, targetSystemRatio);
         vmDR = Math.mulDiv(jrVm, WAD, targetPerpJrVM);
     }
 

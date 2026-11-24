@@ -8,6 +8,26 @@ This phase does not claim that the target 2Factor deployment exposes the same ch
 errors. It adds defense-in-depth around the clean-room planner trust boundary without changing the
 Controller storage layout or placing more code in `PerpController`.
 
+## Target-confirmed override: lazy rollover during flashMint2
+
+The earlier BNB-DESIGN choice to let `flashMint2` continue when a triggered lazy rollover cannot
+execute is not target parity. At Base block `54,990,962`, target `flashMint2` with SR input
+`1,000,000,000` reverts `InsufficientRollover()` (`0xbbb27b39`), while the prior local version
+continued to the later `OpDisabled()` check. With the same pinned state, an SR input of `10,000,000`
+succeeds and leaves the SR Perp's underlying balance at zero after the call. A fork bisection found
+`300,786,938` as the largest amount in the probed interval that does not return
+`InsufficientRollover()`, and `300,786,939` as the first amount that does; the cleanup threshold is
+`1,000,000`. These observations are captured by
+`ControllerDiffTest.testTargetLazyRolloverInsufficientBoundary`.
+
+The target's internal planner result is not directly observable. The correspondence between the
+amount-dependent revert and the local lazy-rollover execution result is therefore an implementation
+inference; the target revert selector and amount boundary are black-box confirmed. The local
+`flashMint2` now reverts `InsufficientRollover()` when its post-issue cleanup gate is crossed and
+the rollover execution reports less than `minCleanupVal`. This target-confirmed behavior overrides
+the prior BNB-DESIGN choice for this path only; the explicit `rollover()` behavior and the other
+planner-boundary checks are unchanged.
+
 ## Threat boundary
 
 `PerpController` consumes an externally configured planner result and then asks the SR/JR Perp

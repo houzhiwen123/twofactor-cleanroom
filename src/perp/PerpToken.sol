@@ -119,6 +119,20 @@ contract PerpToken is ERC20, Ownable2Step {
         }
     }
 
+    function handleMint2TrancheIn(address tranche) external onlyController {
+        (bytes32 bondID, address senior, address junior) = _assertCanonicalTranche(tranche);
+        uint256 seniorBefore = IERC20(senior).balanceOf(address(this));
+        uint256 juniorBefore = IERC20(junior).balanceOf(address(this));
+        _registerTranche(tranche);
+        _recoverTranche(bondID, senior, junior, false);
+
+        uint256 seniorAfter = IERC20(senior).balanceOf(address(this));
+        uint256 juniorAfter = IERC20(junior).balanceOf(address(this));
+        // TARGET-CONFIRMED: mint2_latest_pair (DIFF_HARNESS.md triage).
+        if (tranche == senior || seniorAfter != seniorBefore) emit ReserveSynced(senior, seniorAfter);
+        if (tranche == junior || juniorAfter != juniorBefore) emit ReserveSynced(junior, juniorAfter);
+    }
+
     function recover() external onlyController returns (bool recovered) {
         address[] memory tokens = _trancheTokens;
         for (uint256 i; i < tokens.length; ++i) {
@@ -238,14 +252,23 @@ contract PerpToken is ERC20, Ownable2Step {
 
     function _recoverTranche(address tranche) private returns (bool recovered) {
         (bytes32 bondID, address senior, address junior) = _assertCanonicalTranche(tranche);
+        return _recoverTranche(bondID, senior, junior, true);
+    }
+
+    function _recoverTranche(bytes32 bondID, address senior, address junior, bool emitPairBalances)
+        private
+        returns (bool recovered)
+    {
         uint256 seniorBalance = IERC20(senior).balanceOf(address(this));
         uint256 juniorBalance = IERC20(junior).balanceOf(address(this));
         (uint256 underlyingReturned,,) = IBondsManager(bondsManager).redeem(bondID, seniorBalance, juniorBalance);
 
         seniorBalance = IERC20(senior).balanceOf(address(this));
         juniorBalance = IERC20(junior).balanceOf(address(this));
-        emit ReserveSynced(senior, seniorBalance);
-        emit ReserveSynced(junior, juniorBalance);
+        if (emitPairBalances) {
+            emit ReserveSynced(senior, seniorBalance);
+            emit ReserveSynced(junior, juniorBalance);
+        }
         if (underlyingReturned != 0) {
             emit ReserveSynced(underlying, IERC20(underlying).balanceOf(address(this)));
             recovered = true;

@@ -89,6 +89,217 @@ contract ControllerDiffTest is DiffBase {
         _assertNoDiffMismatches();
     }
 
+    function testMint2FeePercentagesUsePostState() public {
+        _requireFork();
+        _assertMint2FeePolicyInputs(2, 2);
+        _assertMint2FeePolicyInputs(2, 0);
+        _assertMint2FeePolicyInputs(0, 2);
+    }
+
+    function testFlashRedeem2FeeRoundingMatchesTarget() public {
+        _requireFork();
+        uint256 srAmount = _shareAmount(targetSr, 667);
+        _preparePerpShares(srAmount, 0);
+        uint256 snapshot = vm.snapshotState();
+        (PerpController.SystemState memory targetPreState,,) = target.systemReserveState();
+        vm.prank(USER);
+        (uint256 targetUnderlyingOut, PerpController.FeePerc memory targetSrFee,) =
+            target.flashRedeem2(srAmount, 0, 0);
+        (PerpController.SystemState memory targetPostState,,) = target.systemReserveState();
+        (uint256 targetSubPre, uint256 targetVmPre) =
+            target.computeDRs(targetPreState, target.targetSystemRatio(), target.targetPerpJrVM());
+        (uint256 targetSubPost, uint256 targetVmPost) =
+            target.computeDRs(targetPostState, target.targetSystemRatio(), target.targetPerpJrVM());
+        emit log_named_uint("fee_rounding_probe.sr_amount", srAmount);
+        emit log_named_uint("fee_rounding_probe.target_sub_pre", targetSubPre);
+        emit log_named_uint("fee_rounding_probe.target_sub_post", targetSubPost);
+        emit log_named_uint("fee_rounding_probe.target_vm_pre", targetVmPre);
+        emit log_named_uint("fee_rounding_probe.target_vm_post", targetVmPost);
+        emit log_named_uint("fee_rounding_probe.target_fee", targetSrFee.totalFeePerc);
+        require(vm.revertToState(snapshot), "target flash redeem fee probe snapshot restore failed");
+
+        (PerpController.SystemState memory localPreState,,) = local.systemReserveState();
+        vm.prank(USER);
+        (uint256 localUnderlyingOut, PerpController.FeePerc memory localSrFee,) =
+            local.flashRedeem2(srAmount, 0, 0);
+        (PerpController.SystemState memory localPostState,,) = local.systemReserveState();
+        (uint256 localSubPre, uint256 localVmPre) =
+            local.computeDRs(localPreState, local.targetSystemRatio(), local.targetPerpJrVM());
+        (uint256 localSubPost, uint256 localVmPost) =
+            local.computeDRs(localPostState, local.targetSystemRatio(), local.targetPerpJrVM());
+        emit log_named_uint("fee_rounding_probe.local_sub_pre", localSubPre);
+        emit log_named_uint("fee_rounding_probe.local_sub_post", localSubPost);
+        emit log_named_uint("fee_rounding_probe.local_vm_pre", localVmPre);
+        emit log_named_uint("fee_rounding_probe.local_vm_post", localVmPost);
+        emit log_named_uint("fee_rounding_probe.local_fee", localSrFee.totalFeePerc);
+        assertEq(localSubPre, targetSubPre, "flash redeem subDR pre");
+        assertEq(localSubPost, targetSubPost, "flash redeem subDR post");
+        assertEq(localVmPre, targetVmPre, "flash redeem vmDR pre");
+        assertEq(localVmPost, targetVmPost, "flash redeem vmDR post");
+        assertEq(localUnderlyingOut, targetUnderlyingOut, "flash redeem underlying output");
+        assertEq(localSrFee.totalFeePerc, targetSrFee.totalFeePerc, "flash redeem fee percentage");
+        require(vm.revertToState(snapshot), "local flash redeem fee probe snapshot restore failed");
+    }
+
+    function _assertMint2FeePolicyInputs(uint256 srAmount, uint256 jrAmount) private {
+        uint256 snapshot = vm.snapshotState();
+        PerpController.BondInfo memory latest = target.latestBondInfo();
+        deal(latest.srTranche, USER, srAmount, true);
+        deal(latest.jrTranche, USER, jrAmount, true);
+        vm.startPrank(USER);
+        IERC20(latest.srTranche).approve(address(target), type(uint256).max);
+        IERC20(latest.jrTranche).approve(address(target), type(uint256).max);
+        (PerpController.SystemState memory preState,,) = target.systemReserveState();
+        (
+            ,
+            ,
+            PerpController.FeePerc memory targetSrFee,
+            PerpController.FeePerc memory targetJrFee
+        ) = target.mint2(
+            PerpController.TokenAmount(latest.srTranche, srAmount),
+            PerpController.TokenAmount(latest.jrTranche, jrAmount),
+            0,
+            0
+        );
+        vm.stopPrank();
+
+        (PerpController.SystemState memory postState,,) = target.systemReserveState();
+        emit log_named_uint("mint2_fee_probe.sr_amount", srAmount);
+        emit log_named_uint("mint2_fee_probe.jr_amount", jrAmount);
+        emit log_named_uint("mint2_fee_probe.target_sr_fee", targetSrFee.totalFeePerc);
+        emit log_named_uint("mint2_fee_probe.target_jr_fee", targetJrFee.totalFeePerc);
+        _logMint2State("target_pre", preState);
+        _logMint2State("target_post", postState);
+        (uint256 subPre, uint256 vmPre) =
+            target.computeDRs(preState, target.targetSystemRatio(), target.targetPerpJrVM());
+        (uint256 subPost, uint256 vmPost) =
+            target.computeDRs(postState, target.targetSystemRatio(), target.targetPerpJrVM());
+        uint256 targetDirectFee = _logMint2DirectFees("target", target.feePolicy(), subPre, subPost, vmPre, vmPost);
+        require(targetSrFee.totalFeePerc == targetDirectFee || srAmount == 0, "target SR fee input mismatch");
+        require(targetJrFee.totalFeePerc == targetDirectFee || jrAmount == 0, "target JR fee input mismatch");
+        require(targetSrFee.totalFeePerc == 0 || srAmount != 0, "target SR fee for empty leg");
+        require(targetJrFee.totalFeePerc == 0 || jrAmount != 0, "target JR fee for empty leg");
+        require(vm.revertToState(snapshot), "target mint2 fee probe snapshot restore failed");
+
+        if (local.latestBondInfo().srTranche == address(0)) {
+            vm.prank(USER);
+            local.mint2(
+                PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0
+            );
+        }
+        deal(latest.srTranche, USER, srAmount, true);
+        deal(latest.jrTranche, USER, jrAmount, true);
+        vm.startPrank(USER);
+        IERC20(latest.srTranche).approve(address(local), type(uint256).max);
+        IERC20(latest.jrTranche).approve(address(local), type(uint256).max);
+        (preState,,) = local.systemReserveState();
+        (
+            ,
+            ,
+            PerpController.FeePerc memory localSrFee,
+            PerpController.FeePerc memory localJrFee
+        ) = local.mint2(
+            PerpController.TokenAmount(latest.srTranche, srAmount),
+            PerpController.TokenAmount(latest.jrTranche, jrAmount),
+            0,
+            0
+        );
+        vm.stopPrank();
+
+        (postState,,) = local.systemReserveState();
+        emit log_named_uint("mint2_fee_probe.local_sr_fee", localSrFee.totalFeePerc);
+        emit log_named_uint("mint2_fee_probe.local_jr_fee", localJrFee.totalFeePerc);
+        _logMint2State("local_pre", preState);
+        _logMint2State("local_post", postState);
+        (subPre, vmPre) = local.computeDRs(preState, local.targetSystemRatio(), local.targetPerpJrVM());
+        (subPost, vmPost) = local.computeDRs(postState, local.targetSystemRatio(), local.targetPerpJrVM());
+        uint256 localDirectFee = _logMint2DirectFees("local", local.feePolicy(), subPre, subPost, vmPre, vmPost);
+        require(localSrFee.totalFeePerc == targetSrFee.totalFeePerc, "local SR fee differs from target");
+        require(localJrFee.totalFeePerc == targetJrFee.totalFeePerc, "local JR fee differs from target");
+        require(localDirectFee == targetDirectFee, "local post-state FeePolicy result differs from target");
+        require(vm.revertToState(snapshot), "local mint2 fee probe snapshot restore failed");
+    }
+
+    function _logMint2State(string memory label, PerpController.SystemState memory state) private {
+        emit log_named_uint(string.concat("mint2_fee_probe.", label, ".sr_supply"), state.perpSr.totalSupply);
+        emit log_named_uint(string.concat("mint2_fee_probe.", label, ".jr_supply"), state.perpJr.totalSupply);
+        emit log_named_uint(string.concat("mint2_fee_probe.", label, ".sr_value"), state.perpSr.reserveValue);
+        emit log_named_uint(string.concat("mint2_fee_probe.", label, ".jr_value"), state.perpJr.reserveValue);
+        emit log_named_uint(string.concat("mint2_fee_probe.", label, ".jr_vm"), state.perpJr.vm);
+    }
+
+    function _logMint2DirectFees(
+        string memory label,
+        address policy,
+        uint256 subPre,
+        uint256 subPost,
+        uint256 vmPre,
+        uint256 vmPost
+    ) private returns (uint256 feePerc) {
+        return _logDirectOpFee(label, policy, false, false, subPre, subPost, vmPre, vmPost);
+    }
+
+    function _logDirectOpFee(
+        string memory label,
+        address policy,
+        bool isSr,
+        bool isFlash,
+        uint256 subPre,
+        uint256 subPost,
+        uint256 vmPre,
+        uint256 vmPost
+    ) private returns (uint256 feePerc) {
+        FeePolicy.OpFeeInput memory input = FeePolicy.OpFeeInput({
+            isPerpSrOp: isSr,
+            isFlashOp: isFlash,
+            systemDeviation: FeePolicy.OpSystemChange(subPre, subPost, vmPre, vmPost)
+        });
+        FeePolicy.OpFees memory fees = FeePolicy(policy).computeOpFees(input);
+        emit log_named_uint(string.concat("mint2_fee_probe.", label, ".direct_fee"), fees.totalFeePerc);
+        return fees.totalFeePerc;
+    }
+
+    function testTargetLazyRolloverInsufficientBoundary() public {
+        _requireFork();
+        _prepareUnderlying(500_000_000);
+        (bool lowSuccess, bytes4 lowSelector) = _probeTargetFlashMint(250_000_000, 0);
+        (bool highSuccess, bytes4 highSelector) = _probeTargetFlashMint(500_000_000, 0);
+        require(!lowSuccess && lowSelector == PerpController.OpDisabled.selector, "non-rollover failure bracket");
+        require(
+            !highSuccess && highSelector == PerpController.InsufficientRollover.selector, "rollover failure bracket"
+        );
+
+        uint256 low = 250_000_000;
+        uint256 high = 500_000_000;
+        while (high - low > 1) {
+            uint256 mid = (low + high) / 2;
+            (bool success, bytes4 selector) = _probeTargetFlashMint(mid, 0);
+            if (!success && selector == PerpController.InsufficientRollover.selector) {
+                high = mid;
+            } else {
+                low = mid;
+            }
+        }
+        (bool belowSuccess, bytes4 belowSelector) = _probeTargetFlashMint(low, 0);
+        (bool firstFailureSuccess, bytes4 firstFailureSelector) = _probeTargetFlashMint(high, 0);
+        require(!firstFailureSuccess && firstFailureSelector == PerpController.InsufficientRollover.selector);
+        require(belowSuccess || belowSelector != PerpController.InsufficientRollover.selector);
+        emit log_named_uint("sr_probe.largest_non_insufficient", low);
+        emit log_string(string.concat("sr_probe.largest_non_insufficient_selector=", vm.toString(belowSelector)));
+        emit log_named_uint("sr_probe.first_insufficient_rollover", high);
+        emit log_named_uint("sr_probe.cleanup_threshold", target.minCleanupVal());
+        emit log_named_uint("sr_probe.value_cap", target.valueCap());
+        emit log_named_uint("sr_probe.initial_underlying", IERC20(underlying).balanceOf(targetSr));
+        _logRolloverPlannerOutputs(low);
+        _logRolloverPlannerOutputs(high);
+        _logRolloverPlannerOutputs(500_000_000);
+        (bool lazySuccess,, uint256 srUnderlyingAfter) = _probeTargetFlashMintWithSrBalance(10_000_000, 0);
+        require(lazySuccess, "SR rollover-success vector");
+        emit log_named_uint("sr_probe.successful_rollover_input", 10_000_000);
+        emit log_named_uint("sr_probe.successful_rollover_sr_underlying_after", srUnderlyingAfter);
+        emit log_string("sr_probe.successful_rollover_result=success");
+    }
+
     function _deployMirror() private {
         target = PerpController(TARGET_CONTROLLER);
         targetSr = target.perpSr();
@@ -242,6 +453,62 @@ contract ControllerDiffTest is DiffBase {
         vm.stopPrank();
     }
 
+    function _probeTargetFlashMint(uint256 srAmount, uint256 jrAmount) private returns (bool, bytes4) {
+        (bool success, bytes4 selector,) = _probeTargetFlashMintWithSrBalance(srAmount, jrAmount);
+        return (success, selector);
+    }
+
+    function _probeTargetFlashMintWithSrBalance(uint256 srAmount, uint256 jrAmount)
+        private
+        returns (bool, bytes4, uint256)
+    {
+        uint256 snapshot = vm.snapshotState();
+        vm.prank(USER);
+        (bool success, bytes memory returndata) =
+            address(target).call(abi.encodeCall(PerpController.flashMint2, (srAmount, jrAmount, 0, 0)));
+        bytes4 selector;
+        if (!success && returndata.length >= 4) {
+            assembly ("memory-safe") {
+                selector := mload(add(returndata, 0x20))
+            }
+        }
+        uint256 srUnderlying = IERC20(underlying).balanceOf(targetSr);
+        require(vm.revertToState(snapshot), "target probe snapshot restore failed");
+        return (success, selector, srUnderlying);
+    }
+
+    function _logRolloverPlannerOutputs(uint256 srAmount) private {
+        uint256 snapshot = vm.snapshotState();
+        deal(underlying, targetSr, IERC20(underlying).balanceOf(targetSr) + srAmount);
+        deal(underlying, address(localSr), IERC20(underlying).balanceOf(address(localSr)) + srAmount);
+        PerpBalancer.ReserveData memory targetSrReserves = IPerpToken(targetSr).reserveData();
+        PerpBalancer.ReserveData memory targetJrReserves = IPerpToken(targetJr).reserveData();
+        PerpBalancer.ReserveData memory localSrReserves = IPerpToken(address(localSr)).reserveData();
+        PerpBalancer.ReserveData memory localJrReserves = IPerpToken(address(localJr)).reserveData();
+        (PerpController.SystemState memory state,,) = target.systemReserveState();
+        uint256 percentage = state.perpJr.reserveValue * target.perpJrReservedUnderlyingPerc() / 1e18;
+        uint256 reserved = percentage > target.perpJrReservedUnderlyingAmt()
+            ? percentage
+            : target.perpJrReservedUnderlyingAmt();
+        PerpBalancer.RolloverExecution memory targetPlan = PerpBalancer(target.balancer())
+            .computePerpSrRolloverPlan(
+            targetSrReserves, targetJrReserves, targetManager, target.minMaturitySec(), reserved
+        );
+        PerpBalancer.RolloverExecution memory localPlanOnTargetState = PerpBalancer(local.balancer())
+            .computePerpSrRolloverPlan(
+            targetSrReserves, targetJrReserves, targetManager, target.minMaturitySec(), reserved
+        );
+        PerpBalancer.RolloverExecution memory localPlan =
+            PerpBalancer(local.balancer()).computePerpSrRolloverPlan(
+                localSrReserves, localJrReserves, targetManager, target.minMaturitySec(), reserved
+            );
+        emit log_named_uint("rollover_plan.probe_amount", srAmount);
+        emit log_named_uint("rollover_plan.target_rolled", targetPlan.underlyingValRolled);
+        emit log_named_uint("rollover_plan.local_on_target_state_rolled", localPlanOnTargetState.underlyingValRolled);
+        emit log_named_uint("rollover_plan.local_rolled", localPlan.underlyingValRolled);
+        require(vm.revertToState(snapshot), "rollover plan snapshot restore failed");
+    }
+
     function _preparePerpShares(uint256 srAmount, uint256 jrAmount) private {
         deal(targetSr, USER, srAmount, true);
         deal(address(localSr), USER, srAmount, true);
@@ -296,19 +563,33 @@ contract ControllerDiffTest is DiffBase {
     }
 
     function _runValueCapBoundary() private {
-        uint256 amount = target.valueCap() + 1;
+        uint256 configuredCap = target.valueCap();
+        uint256 amount = configuredCap + 1;
         _prepareUnderlying(amount);
         (PerpController.SystemState memory targetState,,) = target.systemReserveState();
         (PerpController.SystemState memory localState,,) = local.systemReserveState();
-        emit log_named_uint("value_cap.configured", target.valueCap());
-        emit log_named_uint("value_cap.input_at", target.valueCap());
+        emit log_named_uint("value_cap.configured", configuredCap);
+        emit log_named_uint("value_cap.input_at", configuredCap);
         emit log_named_uint("value_cap.input_over", amount);
         emit log_named_uint("value_cap.target_pre_sr_value", targetState.perpSr.reserveValue);
         emit log_named_uint("value_cap.target_pre_jr_value", targetState.perpJr.reserveValue);
         emit log_named_uint("value_cap.local_pre_sr_value", localState.perpSr.reserveValue);
         emit log_named_uint("value_cap.local_pre_jr_value", localState.perpJr.reserveValue);
-        _run("value_cap_at", abi.encodeCall(PerpController.flashMint2, (target.valueCap(), 0, 0, 0)));
+        _run("value_cap_at", abi.encodeCall(PerpController.flashMint2, (configuredCap, 0, 0, 0)));
         _run("value_cap_over", abi.encodeCall(PerpController.flashMint2, (amount, 0, 0, 0)));
+
+        uint256 isolatedCap = targetState.perpSr.reserveValue + targetState.perpJr.reserveValue;
+        vm.startPrank(targetKeeper);
+        target.updateValueCap(isolatedCap);
+        local.updateValueCap(isolatedCap);
+        vm.stopPrank();
+        _prepareUnderlying(10_000_000);
+        _run("value_cap_sr_rollover", abi.encodeCall(PerpController.flashMint2, (10_000_000, 0, 0, 0)));
+        _run("value_cap_jr_over", abi.encodeCall(PerpController.flashMint2, (0, 1, 0, 0)));
+        vm.startPrank(targetKeeper);
+        target.updateValueCap(configuredCap);
+        local.updateValueCap(configuredCap);
+        vm.stopPrank();
     }
 
     function _runRebalance() private {
