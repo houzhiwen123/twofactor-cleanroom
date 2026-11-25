@@ -73,6 +73,37 @@ contract InventoryReplayDiffTest is Test {
         require(mismatches == 0, "Inventory replay differences; see per-transaction first difference");
     }
 
+    function testTargetReplayReceiptControl() public {
+        string memory rpcUrl = vm.envOr("BASE_RPC_URL", string(""));
+        if (bytes(rpcUrl).length == 0) vm.skip(true, "BASE_RPC_URL unset");
+
+        vm.createSelectFork(rpcUrl, _txHashes[4]);
+        vm.recordLogs();
+        (bool success, bytes memory result) = _transact(_txHashes[4]);
+        assertTrue(success, string.concat("target replay failed: ", vm.toString(result)));
+
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        assertEq(logs.length, 39, "receipt log count changed");
+        emit log_named_uint("target replay receipt control log count", logs.length);
+        for (uint256 i; i < logs.length; ++i) {
+            string memory topics;
+            for (uint256 j; j < logs[i].topics.length; ++j) {
+                if (j != 0) topics = string.concat(topics, ",");
+                topics = string.concat(topics, vm.toString(logs[i].topics[j]));
+            }
+            emit log_string(string.concat(
+                    "TARGET_REPLAY_LOG|",
+                    vm.toString(i),
+                    "|",
+                    vm.toString(logs[i].emitter),
+                    "|",
+                    topics,
+                    "|",
+                    vm.toString(logs[i].data)
+                ));
+        }
+    }
+
     function _transact(bytes32 txHash) private returns (bool success, bytes memory result) {
         return address(vm).call(abi.encodeWithSelector(bytes4(keccak256("transact(bytes32)")), txHash));
     }

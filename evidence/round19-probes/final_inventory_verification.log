@@ -1,0 +1,699 @@
+
+=== forge test --offline --match-path test/inventory/*.t.sol --threads 1 ===
+Compiling 108 files with Solc 0.8.24
+Solc 0.8.24 finished in 36.73s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 8 tests for test/inventory/InventoryUnit.t.sol:InventoryUnitTest
+[PASS] testConstructorApprovalsAndPermissionlessSurplusSweep() (gas: 247883)
+[PASS] testFlashLoanSurplusIsRepaidAndSweptAtomically() (gas: 213914)
+[PASS] testGetTradeableOrderUsesObservedStaticInputAndNoCapacityRevert() (gas: 135531)
+[PASS] testLoanCallbackStateAmountMismatchAndAtomicRollback() (gas: 173427)
+[PASS] testSettleToVaultVaultIsNoopAndZeroAddressReverts() (gas: 119393)
+[PASS] testSignatureAcceptsObservedMintOrderKindAndDirection() (gas: 33928)
+[PASS] testSignatureRejectsPastExpiryAndNonErc20BalanceMarker() (gas: 59576)
+[PASS] testSignatureUsesErc20MarkersNotInventoryBalancesAndAllowsUint32Max() (gas: 56352)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.44ms (711.73µs CPU time)
+
+Ran 3 tests for test/inventory/UsdVaultAcceptable.t.sol:UsdVaultAcceptableTest
+[PASS] testBestFitRedeemBoundaryAndKnownOneUnitDifference() (gas: 60316)
+[PASS] testMintQuoteAppliesMarginAfterRawUsdConversion() (gas: 145332)
+[PASS] testObservedQuoteEdgeCasesAndUnsupportedTokens() (gas: 87281)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 716.72µs (165.47µs CPU time)
+
+Ran 2 test suites in 4.37ms (2.16ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/PairRouterRealIntegration.t.sol --threads 1 ===
+Compiling 18 files with Solc 0.8.24
+Solc 0.8.24 finished in 35.20s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 2 tests for test/PairRouterRealIntegration.t.sol:PairRouterRealIntegrationTest
+[PASS] testMultiEpochRolloverPairLifecycleConservesAssetsAndIsAtomic() (gas: 65666700)
+[PASS] testRealCoreVaultDexPairDepositAndRedeemLifecycle() (gas: 45664410)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 44.75ms (43.74ms CPU time)
+
+Ran 1 test suite in 46.42ms (44.75ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/PairRouterGenesisMatrix.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 15.45s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 4 tests for test/PairRouterGenesisMatrix.t.sol:PairRouterGenesisMatrixTest
+[PASS] testPositiveJrDepositCannotBootstrapFreshJrVaultAndIsAtomic() (gas: 360746)
+[PASS] testPositiveSrDepositCannotBootstrapFreshUsdVaultAndIsAtomic() (gas: 370023)
+[PASS] testZeroNotesAreNoOpAgainstActualFreshVaults() (gas: 275204)
+[PASS] testZeroNotesStillEnforceMinimumOutputsAtomically() (gas: 278569)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.79ms (821.85µs CPU time)
+
+Ran 1 test suite in 4.22ms (1.79ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVault.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 21.96s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 8 tests for test/UsdVault.t.sol:UsdVaultTest
+[PASS] testFullSupplyExitDrainsBothReserveAssetsExactly() (gas: 232536)
+[PASS] testFuzzQuoteUsesExactFloorRounding(uint256) (runs: 256, μ: 43767, ~: 43687)
+[PASS] testHistoricalNaturalHolderVectorMatchesExactly() (gas: 250980)
+[PASS] testInitializerCannotBeReused() (gas: 46037)
+[PASS] testNaturalBalancePlusOneRevertsWithTargetSelectorAndIsAtomic() (gas: 208251)
+[PASS] testRouterAllowanceTransferAndRedeemPath() (gas: 336875)
+[PASS] testTargetMetadataReserveViewsAndHistoricalQuote() (gas: 179449)
+[PASS] testTransferFailureRollsBackBurnAndAllBalances() (gas: 7310747)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 9.73ms (8.81ms CPU time)
+
+Ran 1 test suite in 11.84ms (9.73ms CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultSessionCapacity.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 22.19s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 7 tests for test/UsdVaultSessionCapacity.t.sol:UsdVaultSessionCapacityTest
+[PASS] testActiveSessionReusesStoredStateUntilButNotAtExpiry() (gas: 7477860)
+[PASS] testDefaultSessionConfigMatchesVersionLockedTarget() (gas: 7219736)
+[PASS] testDepositDoesNotUseOrConsumeSessionBudgetOrDirection() (gas: 7627802)
+[PASS] testDepositFailureRollsBackAssetsNotesAndSession() (gas: 7622055)
+[PASS] testInactivePreviewKeepsStoredDirectionWhileCapacityUsesCurrentDr() (gas: 7490615)
+[PASS] testInactivePreviewMatchesTargetVectorExactly() (gas: 7430991)
+[PASS] testTinyPositiveDepositSucceedsWithoutSessionMinimum() (gas: 7536172)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 4.23ms (3.74ms CPU time)
+
+Ran 1 test suite in 6.35ms (4.23ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/FullProtocolStatefulInvariant.t.sol --threads 1 ===
+Compiling 18 files with Solc 0.8.24
+Solc 0.8.24 finished in 118.36s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 1 test for test/FullProtocolStatefulInvariant.t.sol:FullProtocolStatefulInvariantTest
+[PASS]
+FullProtocolStatefulInvariantTest invariants:
+[PASS] invariant_AllFixedSupplyAssetsAreAccounted
+[PASS] invariant_ForcedFailuresAreAtomic
+[PASS] invariant_LockedVaultLiquidityCannotBeRedeemed
+[PASS] invariant_ReserveArraysAreUniqueAndMatchControllerValue
+[PASS] invariant_RoutersNeverRetainUserAssets
+ FullProtocolStatefulInvariantTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭-----------------------------+---------------------+-------+---------+----------╮
+| Contract                    | Selector            | Calls | Reverts | Discards |
++================================================================================+
+| FullProtocolStatefulHandler | advanceEpoch        | 130   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | advanceTime         | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | bondMint            | 132   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | changePrice         | 97    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | configureDex        | 139   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdDeposit    | 100   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdRedeem     | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | donate              | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairDeposit   | 91    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairRedeem    | 136   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairDeposit         | 112   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairRedeem          | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | rollover            | 109   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingDeposit   | 110   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRebalance | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRedeem    | 93    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdRebalance        | 121   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdUpkeep           | 123   | 0       | 0        |
+╰-----------------------------+---------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.08s (6.06s CPU time)
+
+Ran 1 test suite in 6.08s (6.08s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultGenesis.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 13.33s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 5 tests for test/UsdVaultGenesis.t.sol:UsdVaultGenesisTest
+[PASS] testExactNoOpBoundaryThenTargetFirstDeposit() (gas: 7796989)
+[PASS] testFirstDepositTransferMintAndEventOrderMatchesTarget() (gas: 7682057)
+[PASS] testNormalDepositAndExitWorkAfterGenesis() (gas: 8023459)
+[PASS] testOnlyOwnerMayInitializeAndReplayIsAtomic() (gas: 7946793)
+[PASS] testPreDepositDonationDoesNotChangeFirstNoteIssuance() (gas: 7754117)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 3.75ms (3.35ms CPU time)
+
+Ran 1 test suite in 5.62ms (3.75ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/PairRouter.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 14.70s
+Compiler run successful with warnings:
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 20 tests for test/PairRouter.t.sol:PairRouterTest
+[PASS] testDependencyValidationMatchesTargetMatrix() (gas: 4917850)
+[PASS] testHealthCheckFalseSkipsRouterLevelHealthCheckWithMockVault() (gas: 525366)
+[PASS] testHealthCheckTrueUsesTargetSelector() (gas: 145577)
+[PASS] testHistoricalSelectorDepositReturnsSixValuesAndNoRouterDust() (gas: 548742)
+[PASS] testHistoricalSelectorRedeemReturnsTwoValuesAndNoRouterDust() (gas: 488610)
+[PASS] testInclusiveOutputAndDeviationBounds() (gas: 502154)
+[PASS] testInvalidAllocationRollsBack() (gas: 58055)
+[PASS] testNonzeroMinUsdFromTradeUsesTargetErrorAndRollsBackAllAssets() (gas: 123559)
+[PASS] testRedeemExplicitUnderlyingPartialFillReturnsUnspentUnderlying() (gas: 518216)
+[PASS] testRedeemExplicitUnderlyingTradeTakesPriorityOverUsdCap() (gas: 424753)
+[PASS] testRedeemHealthFailurePrecedesUpkeepAndRollsBack() (gas: 120685)
+[PASS] testRedeemInclusiveOutputAndDeviationBounds() (gas: 425126)
+[PASS] testRedeemMinOutputPlusOneRollsBackAllAssets() (gas: 572421)
+[PASS] testRedeemRetainsUsdCapAndTradesOnlyExcess() (gas: 355723)
+[PASS] testRedeemReversePartialFillReturnsUnspentUsd() (gas: 387596)
+[PASS] testRedeemSuccessfulUpkeepRunsBeforeNormalSettlement() (gas: 516758)
+[PASS] testRedeemTradeAmountPlusOneUsesTargetErrorAndRollsBack() (gas: 442066)
+[PASS] testRedeemUpkeepFailureRollsBackBeforeNotesMove() (gas: 142981)
+[PASS] testUnvalidatedUnderlyingAndStrategyGettersDoNotRejectZeroNotes() (gas: 3040507)
+[PASS] testZeroNotesAreNoOpAndZeroStrategyIsAllowedWhenHealthCheckIsDisabled() (gas: 237486)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 7.68ms (4.87ms CPU time)
+
+Ran 1 test suite in 10.25ms (7.68ms CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/OperationalDeployment.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 17.27s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 2 tests for test/OperationalDeployment.t.sol:OperationalDeploymentTest
+[PASS] testUnderlyingVaultDeploymentConfigAndKeeperBoundary() (gas: 7001062)
+[PASS] testUsdVaultDependenciesReplayAndPermissionlessMaintenanceBoundary() (gas: 10183084)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.55ms (1.93ms CPU time)
+
+Ran 1 test suite in 5.03ms (2.55ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultMintDeposit.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 23.69s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 8 tests for test/UsdVaultMintDeposit.t.sol:UsdVaultMintDepositTest
+[PASS] testDepositUsesTargetConfirmedTransferMintAndEventOrder() (gas: 7504248)
+[PASS] testDonationsUseActualBalancesAndIdleUnderlyingOnlyChangesDenominator() (gas: 7771750)
+[PASS] testEachBalanceRatioBranchUsesTheLimitingLeg() (gas: 7243822)
+[PASS] testFiveHistoricalComputeMintVectorsMatchExactly() (gas: 36037150)
+[PASS] testSecondLegFailureRollsBackFirstTransferAndMint() (gas: 7608590)
+[PASS] testSingleEmptyReserveBranchesAndBothEmptyPositiveInputReverts() (gas: 21291774)
+[PASS] testTwoStagePerpValuationRoundingCounterexample() (gas: 7171013)
+[PASS] testZeroAndTinyInputsDoNotMoveAssets() (gas: 7573773)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 7.92ms (7.37ms CPU time)
+
+Ran 1 test suite in 10.30ms (7.92ms CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultRebalanceExecution.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 19.89s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 26 tests for test/UsdVaultRebalanceExecution.t.sol:UsdVaultRebalanceExecutionTest
+[PASS] testControllerExecutionFailureAfterDexTransferRollsBack() (gas: 9628229)
+[PASS] testControllerStateFailureBubblesAndRollsBack() (gas: 9137937)
+[PASS] testDexTradeFailureBubblesAndRollsBack() (gas: 9535577)
+[PASS] testDirectMintPartialFillOneBelowMinimumRollsBack() (gas: 9478083)
+[PASS] testDirectMintPartialFillUsesTargetProportionalCeilMinimum() (gas: 9455501)
+[PASS] testDirectMintRebalanceExecutesAtomically() (gas: 9513970)
+[PASS] testDirectRebalanceDelayBoundary3599And3600() (gas: 9426588)
+[PASS] testDirectRebalanceDelayBoundary3601AlsoPassesGate() (gas: 9282862)
+[PASS] testDirectRedeemQuotesBeforeControllerExecution() (gas: 9313778)
+[PASS] testDirectRedeemRebalanceExecutesAtomically() (gas: 9484588)
+[PASS] testFlashMintFeeBoundaryMatchesTargetAndRollsBack() (gas: 10180280)
+[PASS] testFlashRedeemFeeBoundaryMatchesTargetAndRollsBack() (gas: 9987050)
+[PASS] testInventoryMintMatchesNaturalTargetVaultLegExactly() (gas: 9234317)
+[PASS] testInventoryMintRejectsOracleDeviatingPriceAtomically() (gas: 9122655)
+[PASS] testInventoryRedeemMatchesNaturalTargetVaultLegExactly() (gas: 9270385)
+[PASS] testInventoryRedeemRejectsOracleDeviatingPriceAtomically() (gas: 9203076)
+[PASS] testOracleCacheFailureBubblesAndRollsBack() (gas: 9121726)
+[PASS] testOracleResetFailureAfterExecutionRollsEverythingBack() (gas: 9710709)
+[PASS] testOwnerCanRevokeAndRotateInventorySwapper() (gas: 8977833)
+[PASS] testSwapRejectsUnauthorizedCallerWithExactSelector() (gas: 9017060)
+[PASS] testSwapperRotationRejectsUnauthorizedAndZeroAddress() (gas: 8917151)
+[PASS] testUnderlyingOracleDeviationBoundariesMatchTarget() (gas: 10759625)
+[PASS] testUpkeepIsPermissionlessAndBalancedStateReturnsNoOp() (gas: 9046985)
+[PASS] testUpkeepRedeemDexFailureBubblesAndRollsBack() (gas: 9539348)
+[PASS] testUpkeepRedeemSettlesIdleUnderlyingWithoutSessionCommit() (gas: 9447031)
+[PASS] testUsdPegDeviationBoundariesMatchTarget() (gas: 10451670)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 20.70ms (20.05ms CPU time)
+
+Ran 1 test suite in 21.89ms (20.70ms CPU time): 26 tests passed, 0 failed, 0 skipped (26 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultLocalDexLifecycle.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 16.79s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 7 tests for test/UsdVaultLocalDexLifecycle.t.sol:UsdVaultLocalDexLifecycleTest
+[PASS] testDexFailureAfterVaultRedeemRollsBackEntireSettlement() (gas: 11853623)
+[PASS] testExecutablePoolTradeMatchesStrategyQuoteAndCallbackAccounting() (gas: 11046636)
+[PASS] testGenesisInventoryDexControllerAndUserExitLifecycle() (gas: 11849540)
+[PASS] testOracleAnchoredFloorRejectsAdverseSpotAndPreservesVaultState() (gas: 11861176)
+[PASS] testPartialPoolFillRefundsUnusedInputAndPreservesPreexistingDust() (gas: 11132193)
+[PASS] testRedeemCannotSilentlyLeaveIdleUnderlyingForRemainingHolders() (gas: 11117044)
+[PASS] testRepeatedUpkeepCannotResellAfterOracleFloorStopsExecution() (gas: 11775564)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 9.65ms (9.07ms CPU time)
+
+Ran 1 test suite in 11.99ms (9.65ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/FullProtocolThreeVaultLifecycle.t.sol --threads 1 ===
+Compiling 17 files with Solc 0.8.24
+Solc 0.8.24 finished in 121.66s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 1 test for test/FullProtocolThreeVaultLifecycle.t.sol:FullProtocolThreeVaultLifecycleTest
+[PASS] testAllThreeVaultsCompleteDeploymentFundingRolloverAndExit() (gas: 103879554)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 37.63ms (34.85ms CPU time)
+
+Ran 1 test suite in 39.19ms (37.63ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultRebalanceCapacity.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 21.57s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 13 tests for test/UsdVaultRebalanceCapacity.t.sol:UsdVaultRebalanceCapacityTest
+[PASS] testActiveSessionCommitOnlyDecrementsBudget() (gas: 7436301)
+[PASS] testActiveSessionRejectsOppositeDirection() (gas: 7197213)
+[PASS] testCapacityIsZeroInsideInclusiveEqualityRange() (gas: 7180707)
+[PASS] testCommitMayUseExactBudgetButOneWeiMoreIsAtomic() (gas: 7656782)
+[PASS] testDefaultCapacityConfigMatchesVersionLockedTarget() (gas: 6831002)
+[PASS] testMinimumSizeMatchesObservedFailureVector() (gas: 7327561)
+[PASS] testMintingCapacityMatchesTargetAssetLimitedVectorExactly() (gas: 7302940)
+[PASS] testMintingCapacityMatchesTargetSystemLimitedVectorExactly() (gas: 7123393)
+[PASS] testNewSessionCommitInitializesThenSubtractsActualValue() (gas: 7349260)
+[PASS] testNoOpPrecedesStoredDirectionCheck() (gas: 7058125)
+[PASS] testRedeemingCapacityUsesCeilingAndMatchesTargetExactly() (gas: 7141499)
+[PASS] testSessionBudgetIsInclusiveAndOneWeiLessClipsOneUnderlyingUnit() (gas: 7540375)
+[PASS] testZeroSessionBudgetRejectsWithNoCapacity() (gas: 7374005)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 6.46ms (6.05ms CPU time)
+
+Ran 1 test suite in 8.80ms (6.46ms CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+CHECK_EXIT=0
+
+=== forge test --offline --match-path test/UsdVaultDepositHealth.t.sol --threads 1 ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 12.23s
+Compiler run successful with warnings:
+Warning (2519): This declaration shadows an existing declaration.
+   --> src/vault/UsdVault.sol:505:13:
+    |
+505 |             uint256 usdValue = oracleUsdValue / (WAD / USD_UNIT);
+    |             ^^^^^^^^^^^^^^^^
+Note: The shadowed declaration is here:
+   --> src/vault/UsdVault.sol:512:9:
+    |
+512 |         uint256 usdValue = Math.mulDiv(swapParams.tokenInAmt, WAD, USD_UNIT);
+    |         ^^^^^^^^^^^^^^^^
+
+
+Ran 1 test for test/UsdVaultDepositHealth.t.sol:UsdVaultDepositHealthTest
+[PASS] testUnhealthyStrategyBlocksZeroAndPositiveDepositAtomically() (gas: 7281737)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 988.49µs (743.92µs CPU time)
+
+Ran 1 test suite in 4.35ms (988.49µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+CHECK_EXIT=0
+
+=== env BASE_RPC_URL=https://mainnet.base.org forge test --match-path test/differential/InventoryReplayDiff.t.sol --match-test testFiveHistoricalTransactionsMatchEtchedInventory --threads 1 -vv ===
+Compiling 16 files with Solc 0.8.24
+Solc 0.8.24 finished in 9.66s
+Compiler run successful!
+[2m2026-11-25T01:58:59.330640Z[0m [33m WARN[0m [2mfoundry_fork_db::cache[0m[2m:[0m Failed to read cache file [3merr[0m[2m=[0mOs { code: 2, kind: NotFound, message: "No such file or directory" } [3mpath[0m[2m=[0m"/home/ubuntu/.foundry/cache/rpc/base/61907818"
+[2m2026-11-25T01:59:00.804160Z[0m [33m WARN[0m [2mfoundry_fork_db::cache[0m[2m:[0m Failed to read cache file [3merr[0m[2m=[0mOs { code: 2, kind: NotFound, message: "No such file or directory" } [3mpath[0m[2m=[0m"/home/ubuntu/.foundry/cache/rpc/base/61907825"
+[2m2026-11-25T01:59:02.518902Z[0m [33m WARN[0m [2mfoundry_fork_db::cache[0m[2m:[0m Failed to read cache file [3merr[0m[2m=[0mOs { code: 2, kind: NotFound, message: "No such file or directory" } [3mpath[0m[2m=[0m"/home/ubuntu/.foundry/cache/rpc/base/61907833"
+[2m2026-11-25T01:59:04.426527Z[0m [33m WARN[0m [2mfoundry_fork_db::cache[0m[2m:[0m Failed to read cache file [3merr[0m[2m=[0mOs { code: 2, kind: NotFound, message: "No such file or directory" } [3mpath[0m[2m=[0m"/home/ubuntu/.foundry/cache/rpc/base/61907843"
+[2m2026-11-25T01:59:06.036462Z[0m [33m WARN[0m [2mfoundry_fork_db::cache[0m[2m:[0m Failed to read cache file [3merr[0m[2m=[0mOs { code: 2, kind: NotFound, message: "No such file or directory" } [3mpath[0m[2m=[0m"/home/ubuntu/.foundry/cache/rpc/base/61907851"
+
+Ran 1 test for test/differential/InventoryReplayDiff.t.sol:InventoryReplayDiffTest
+[FAIL: Inventory replay differences; see per-transaction first difference] testFiveHistoricalTransactionsMatchEtchedInventory() (block: 53481734) (gas: 17374517)
+Logs:
+  INVENTORY_DIFF MATCH: 0x9000733b5656e35583b7aaa58e3fa45873e3d69ff45c799e1f0a09d0e0120d9c
+  Price from chain
+  0x401ba33b6498d4e856b248827aab99ec
+  Price from chain
+  0x3fe2386b95a998bb1a618a8ed88dc81f
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  Price from chain
+  0x3fe23883feb7c27d325d9e4587a71541
+  Price from chain
+  0x401ba33b6498d4e856b248827aab99ec
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  Price from chain
+  0x401ba38997280acb8c138f5955bd8181
+  Price from chain
+  0x3fe238a5dbe6e07800c83cbea8c28ce6
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  Price from chain
+  0x3fe238a5dbe6e07800c83cbea8c28ce6
+  Price from chain
+  0x401ba368d21826416bcf75429db738a3
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  executionGas 4413021
+  gasUsed 254252
+  Price from chain
+  0x401ba33b6498d4e856b248827aab99ec
+  Price from chain
+  0x3fe2386b95a998bb1a618a8ed88dc81f
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  Price from chain
+  0x3fe23883feb7c27d325d9e4587a71541
+  Price from chain
+  0x401ba33b6498d4e856b248827aab99ec
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  Price from chain
+  0x401ba38997280acb8c138f5955bd8181
+  Price from chain
+  0x3fe238a5dbe6e07800c83cbea8c28ce6
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  Price from chain
+  0x3fe238a5dbe6e07800c83cbea8c28ce6
+  Price from chain
+  0x401ba368d21826416bcf75429db738a3
+  feeMultiplier
+  10000000000
+  feeDenominator
+  10000000000
+  executionGas 4413021
+  gasUsed 254252
+  INVENTORY_DIFF MATCH: 0xf49ebfa4f7833f8dec9ed901eb4edaddfaeed352e84362c6c687d52f17c7568e
+  INVENTORY_DIFF MATCH: 0x4adb0572701aa84dabb661ad72d31617cf80a441f5696f69825b8a4ee5b80276
+  INVENTORY_DIFF MATCH: 0x9a9970e7d306dc09f3731586a564a43a6e49b19b5a47180af890e556b6583546
+  INVENTORY_DIFF MISMATCH: 0x377dbd980f5138bef9c69b200515a3627c28d260a2380e3546d2b0d3a58783dc
+  first difference: log[29] targetEmitter=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 localEmitter=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 targetTopic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef localTopic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef targetTopics=0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef000000000000000000000000bb1b19f138db3925883a96ff7a304277460e0c990000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41 localTopics=0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef000000000000000000000000bb1b19f138db3925883a96ff7a304277460e0c990000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41 targetData=0x00000000000000000000000000000000000000000000000000000000320a2fe4 localData=0x00000000000000000000000000000000000000000000000000000000320f5034; balance delta[8] target=-132880 local=203072
+
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 8.18s (8.18s CPU time)
+
+Ran 1 test suite in 8.18s (8.18s CPU time): 0 tests passed, 1 failed, 0 skipped (1 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/differential/InventoryReplayDiff.t.sol:InventoryReplayDiffTest
+[FAIL: Inventory replay differences; see per-transaction first difference] testFiveHistoricalTransactionsMatchEtchedInventory() (block: 53481734) (gas: 17374517)
+
+Encountered a total of 1 failing tests, 0 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
+CHECK_EXIT=1
+
+=== env BASE_RPC_URL=https://mainnet.base.org forge test --match-path test/differential/InventoryReplayDiff.t.sol --match-test testTargetReplayReceiptControl --threads 1 -vv ===
+No files changed, compilation skipped
+[2m2026-11-25T01:59:07.869599Z[0m [33m WARN[0m [2mfoundry_fork_db::cache[0m[2m:[0m Failed to read cache file [3merr[0m[2m=[0mOs { code: 2, kind: NotFound, message: "No such file or directory" } [3mpath[0m[2m=[0m"/home/ubuntu/.foundry/cache/rpc/base/61907860"
+
+Ran 1 test for test/differential/InventoryReplayDiff.t.sol:InventoryReplayDiffTest
+[PASS] testTargetReplayReceiptControl() (gas: 750380)
+Logs:
+  target replay receipt control log count: 39
+  TARGET_REPLAY_LOG|0|0x9da8B48441583a2b93e2eF8213aAD0EC0b392C69|0x40338ce1a7c49204f0099533b1e9a7ee0a3d261f84974ab7af36105b8c4e9db4,0x000000000000000000000000588ef3de14875ff9c4fc74c9e2c308767d665e30|0x
+  TARGET_REPLAY_LOG|1|0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb|0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25,0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913|0x0000000000000000000000000000000000000000000000000000000031881578
+  TARGET_REPLAY_LOG|2|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000bbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25|0x0000000000000000000000000000000000000000000000000000000031881578
+  TARGET_REPLAY_LOG|3|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0xed99827efb37016f2275f98c4bcf71c7551c75d59e9b450f79fa32e60be672c2,0x0000000000000000000000008aa2e182d2a9d5f44a20cf2b3cc1c16468bcec8c|0x0000000000000000000000000000000000000000000000000000000000000000a699094600000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|4|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25,0x000000000000000000000000e356d1ed9ad82ccc79e70f50abce08057e8d75f3|0x0000000000000000000000000000000000000000000000000000000031881578
+  TARGET_REPLAY_LOG|5|0x54ee27491142f7Dc1BdFb5E1A04db0070408bEec|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000004be28e7597a928835245a10e9161e0c44687b70b,0x0000000000000000000000008cd04668292dc32f519972495c179e4f02c0e8ab|0x00000000000000000000000000000000000000000000000000000013a455015c
+  TARGET_REPLAY_LOG|6|0x4be28E7597A928835245a10E9161E0c44687b70b|0xd1fbbd81a5fd46d869b5cd6883d99108cd295072be1b09d36381bbc78b686939|0x00000000000000000000000054ee27491142f7dc1bdfb5e1a04db0070408beec000000000000000000000000000000000000000000000000000002eb8b380a0c
+  TARGET_REPLAY_LOG|7|0x54ee27491142f7Dc1BdFb5E1A04db0070408bEec|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000008cd04668292dc32f519972495c179e4f02c0e8ab,0x0000000000000000000000000000000000000000000000000000000000000000|0x00000000000000000000000000000000000000000000000000000013a455015c
+  TARGET_REPLAY_LOG|8|0x8628e0725d90514193f8A4D34CE25803697B9FC9|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000008cd04668292dc32f519972495c179e4f02c0e8ab,0x0000000000000000000000000000000000000000000000000000000000000000|0x00000000000000000000000000000000000000000000000000000013a455015c
+  TARGET_REPLAY_LOG|9|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000e8c13955caed9c009fd2b335a10986407958fde3,0x0000000000000000000000008cd04668292dc32f519972495c179e4f02c0e8ab|0x00000000000000000000000000000000000000000000000000000000001f4a09
+  TARGET_REPLAY_LOG|10|0xe8c13955caED9c009fd2b335A10986407958fde3|0x93d243e68bc9524efa72707c103ced17bd15f391c534cb7d9512797ab71ce167,0x72b690a18bb8c7b31702dbfa82d4ad74ca207bd7e71cd58992753279b4e4b22f|0x00000000000000000000000000000000000000000000000000000013a455015c00000000000000000000000000000000000000000000000000000013a455015c00000000000000000000000000000000000000000000000000000000001f4a09
+  TARGET_REPLAY_LOG|11|0x8cd04668292dC32F519972495C179E4f02C0e8AB|0xd1fbbd81a5fd46d869b5cd6883d99108cd295072be1b09d36381bbc78b686939|0x00000000000000000000000054ee27491142f7dc1bdfb5e1a04db0070408beec0000000000000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|12|0x8cd04668292dC32F519972495C179E4f02C0e8AB|0xd1fbbd81a5fd46d869b5cd6883d99108cd295072be1b09d36381bbc78b686939|0x0000000000000000000000008628e0725d90514193f8a4d34ce25803697b9fc9000000000000000000000000000000000000000000000000000002eb8b380a13
+  TARGET_REPLAY_LOG|13|0x8cd04668292dC32F519972495C179E4f02C0e8AB|0xd1fbbd81a5fd46d869b5cd6883d99108cd295072be1b09d36381bbc78b686939|0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000000000000000000000000000000000000f9ae893
+  TARGET_REPLAY_LOG|14|0x4be28E7597A928835245a10E9161E0c44687b70b|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000e356d1ed9ad82ccc79e70f50abce08057e8d75f3,0x0000000000000000000000000000000000000000000000000000000000000000|0x000000000000000000000000000000000000000000000000000000137940100b
+  TARGET_REPLAY_LOG|15|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000008cd04668292dc32f519972495c179e4f02c0e8ab,0x000000000000000000000000682f3a053b0260dad4ebeee3924b1618b330a200|0x000000000000000000000000000000000000000000000000000000000010be79
+  TARGET_REPLAY_LOG|16|0x8cd04668292dC32F519972495C179E4f02C0e8AB|0xd1fbbd81a5fd46d869b5cd6883d99108cd295072be1b09d36381bbc78b686939|0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000000000000000000000000000000000000f8a2a1a
+  TARGET_REPLAY_LOG|17|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000682f3a053b0260dad4ebeee3924b1618b330a200,0x000000000000000000000000e356d1ed9ad82ccc79e70f50abce08057e8d75f3|0x000000000000000000000000000000000000000000000000000000000010be79
+  TARGET_REPLAY_LOG|18|0x682F3a053B0260daD4EbEee3924B1618B330A200|0x9e03bc7cc34768c06442831b31f8f3b829f42a93c54a2c0777d51287ac154ca5,0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf|0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|19|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000e356d1ed9ad82ccc79e70f50abce08057e8d75f3,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25|0x000000000000000000000000000000000000000000000000000000000010a90a
+  TARGET_REPLAY_LOG|20|0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3|0xb84aee4a96ec61a88bbb83586233d3f3d1c446cc11e642a3c05e4e9fbd8b21ee|0x0000000000000000000000000000000000000000000000000e2364bd17bb57470000000000000000000000000000000000000000000010479502a71ecad3c00000000000000000000000000000000000000000000000002dbb7fe1dbdbc9cdc00000000000000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|21|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0xed99827efb37016f2275f98c4bcf71c7551c75d59e9b450f79fa32e60be672c2,0x00000000000000000000000060bf78233f48ec42ee3f101b9a05ec7878728006|0x0000000000000000000000000000000000000000000000000000000000000000760f2a0b00000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|22|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0xa07a543ab8a018198e99ca0184c93fe9050a79400a0a723441f84de1d972cc17,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25|0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000010a90a00000000000000000000000000000000000000000000000000000000320c36f4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000038dc3d1ae8393d3e8779d091cb16ef8fdd5e580a094393fa76b0a560be39f00d137f3d9ca062371429666018e949fbcb39fa602e256aea80100000000000000000
+  TARGET_REPLAY_LOG|23|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25,0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41|0x000000000000000000000000000000000000000000000000000000000010a90a
+  TARGET_REPLAY_LOG|24|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41,0x000000000000000000000000278e1634a130b0eafb0e4615c55b59aedb1fcaf3|0x000000000000000000000000000000000000000000000000000000000010a90a
+  TARGET_REPLAY_LOG|25|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0xed99827efb37016f2275f98c4bcf71c7551c75d59e9b450f79fa32e60be672c2,0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf|0x0000000000000000000000000000000000000000000000000000000000000000a9059cbb00000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|26|0x4200000000000000000000000000000000000006|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000ec3c3755b9ded4a2960ef50c9b48c1694ce274c2,0x000000000000000000000000f0f0f0f0fb0d738452efd03a28e8be14c76d5f73|0x00000000000000000000000000000000000000000000000005262f6cd04d880d
+  TARGET_REPLAY_LOG|27|0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000278e1634a130b0eafb0e4615c55b59aedb1fcaf3,0x000000000000000000000000ec3c3755b9ded4a2960ef50c9b48c1694ce274c2|0x000000000000000000000000000000000000000000000000000000000010a90a
+  TARGET_REPLAY_LOG|28|0xeC3c3755b9DED4a2960ef50C9b48C1694CE274C2|0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67,0x000000000000000000000000278e1634a130b0eafb0e4615c55b59aedb1fcaf3,0x000000000000000000000000f0f0f0f0fb0d738452efd03a28e8be14c76d5f73|0xfffffffffffffffffffffffffffffffffffffffffffffffffad9d0932fb277f3000000000000000000000000000000000000000000000000000000000010a90a000000000000000000000000000000000000000000001cc76b8438a09a65d10300000000000000000000000000000000000000000000000002c2eee40f2307fafffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbf2c4
+  TARGET_REPLAY_LOG|29|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000bb1b19f138db3925883a96ff7a304277460e0c99,0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41|0x00000000000000000000000000000000000000000000000000000000320a2fe4
+  TARGET_REPLAY_LOG|30|0x4200000000000000000000000000000000000006|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x000000000000000000000000f0f0f0f0fb0d738452efd03a28e8be14c76d5f73,0x000000000000000000000000bb1b19f138db3925883a96ff7a304277460e0c99|0x00000000000000000000000000000000000000000000000005262f6cd04d880d
+  TARGET_REPLAY_LOG|31|0xf0f0F0F0FB0d738452EfD03A28e8be14C76d5f73|0xbe65a3f1f381da16732df786f571604a72b7c122cff3ae2b355566ddf01e2528,0x000000000000000000002800070003743808036aea7eec000374390000037439,0x0000000000000000000000000000000000000000000000000000000000000046|0x000000000000000000000000278e1634a130b0eafb0e4615c55b59aedb1fcaf30000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab410000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000005262f6cd04d880d00000000000000000000000000000000000000000000000000000000320a2fe4
+  TARGET_REPLAY_LOG|32|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0xed99827efb37016f2275f98c4bcf71c7551c75d59e9b450f79fa32e60be672c2,0x000000000000000000000000278e1634a130b0eafb0e4615c55b59aedb1fcaf3|0x00000000000000000000000000000000000000000000000000000000000000007cfb4dcd00000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|33|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25|0x00000000000000000000000000000000000000000000000000000000320c36f4
+  TARGET_REPLAY_LOG|34|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0xed99827efb37016f2275f98c4bcf71c7551c75d59e9b450f79fa32e60be672c2,0x00000000000000000000000060bf78233f48ec42ee3f101b9a05ec7878728006|0x0000000000000000000000000000000000000000000000000000000000000000760f2a0b00000000000000000000000000000000000000000000000000000000
+  TARGET_REPLAY_LOG|35|0x9008D19f58AAbD9eD0D60971565AA8510560ab41|0x40338ce1a7c49204f0099533b1e9a7ee0a3d261f84974ab7af36105b8c4e9db4,0x0000000000000000000000009da8b48441583a2b93e2ef8213aad0ec0b392c69|0x
+  TARGET_REPLAY_LOG|36|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25,0x000000000000000000000000bbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb|0x0000000000000000000000000000000000000000000000000000000031881578
+  TARGET_REPLAY_LOG|37|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25,0x000000000000000000000000bbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb|0x0000000000000000000000000000000000000000000000000000000031881578
+  TARGET_REPLAY_LOG|38|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef,0x0000000000000000000000007f3d9ca062371429666018e949fbcb39fa602e25,0x000000000000000000000000e356d1ed9ad82ccc79e70f50abce08057e8d75f3|0x000000000000000000000000000000000000000000000000000000000084217c
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.18s (1.18s CPU time)
+
+Ran 1 test suite in 1.18s (1.18s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+CHECK_EXIT=0
+
+=== forge fmt --check src/vault/UsdVault.sol test/inventory/UsdVaultAcceptable.t.sol test/differential/InventoryReplayDiff.t.sol ===
+Diff in test/differential/InventoryReplayDiff.t.sol:
+91  91   |                 if (j != 0) topics = string.concat(topics, ",");
+92  92   |                 topics = string.concat(topics, vm.toString(logs[i].topics[j]));
+93  93   |             }
+94       |-            emit log_string(
+95       |-                string.concat(
+    94   |+            emit log_string(string.concat(
+96  95   |                     "TARGET_REPLAY_LOG|",
+97  96   |                     vm.toString(i),
+98  97   |                     "|",
+--------------------------------------------------------------------------------101 100  |                     topics,
+102 101  |                     "|",
+103 102  |                     vm.toString(logs[i].data)
+104      |-                )
+105      |-            );
+    103  |+                ));
+106 104  |         }
+107 105  |     }
+108 106  | 
+CHECK_EXIT=1

@@ -14,6 +14,10 @@ contract InventoryQuoteOracle {
         price = price_;
     }
 
+    function setPrice(uint256 price_) external {
+        price = price_;
+    }
+
     function getValidPrice() external view returns (uint256) {
         return price;
     }
@@ -31,13 +35,14 @@ contract UsdVaultAcceptableTest is Test {
     MockERC20 private usd;
     MockERC20 private perp;
     MockERC20 private underlying;
+    InventoryQuoteOracle private oracle;
     UsdVault private vault;
 
     function setUp() public {
         usd = new MockERC20("USD", "USD", 6);
         perp = new MockERC20("Perp", "PERP", 18);
         underlying = new MockERC20("Underlying", "UND", 8);
-        InventoryQuoteOracle oracle = new InventoryQuoteOracle(77_368_295_716_600_000_000_000);
+        oracle = new InventoryQuoteOracle(77_368_295_716_660_000_000_000);
         InventoryQuoteController controller = new InventoryQuoteController(address(oracle));
         UsdVault implementation = new UsdVault();
         ERC1967Proxy proxy = new ERC1967Proxy(
@@ -61,6 +66,14 @@ contract UsdVaultAcceptableTest is Test {
     function testBestFitRedeemBoundaryAndKnownOneUnitDifference() public view {
         assertTrue(_acceptable(address(usd), address(underlying), 731_851_567, 955_486));
         assertFalse(_acceptable(address(usd), address(underlying), 731_851_567, 955_487));
+    }
+
+    function testMintQuoteAppliesMarginAfterRawUsdConversion() public {
+        oracle.setPrice(77_759_215_172_770_000_000_000);
+        assertTrue(_acceptable(address(underlying), address(usd), 2_158_294, 1_695_055_199));
+        assertFalse(_acceptable(address(underlying), address(usd), 2_158_294, 1_695_055_200));
+        assertTrue(_acceptable(address(underlying), address(usd), 1, 784));
+        assertFalse(_acceptable(address(underlying), address(usd), 1, 785));
     }
 
     function _acceptable(address tokenIn, address tokenOut, uint256 amountIn, uint256 amountOut)

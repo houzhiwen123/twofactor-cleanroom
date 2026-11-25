@@ -33,9 +33,12 @@ signature precondition.
 - **UNKNOWN:** `verify` has no positive behavior confirmed in the public probes; the local method
   reverts `InvalidOrder("direction")`. Unprobed contexts, unusual token behavior, and callback edge
   cases may differ.
-- **UNKNOWN:** `isAcceptable`'s precise rounding/discount implementation is not publicly exposed.
-  The best-fit one-sided 1% quote margin matches 8 of 12 bisection boundaries; the four one-unit
-  differences are listed in `evidence/ROUND19_INVENTORY.md`.
+- **TARGET-CONFIRMED:** cbBTC→USDC applies the 1% margin after converting the oracle value to raw
+  USDC units; this matches all 17 probed boundaries. USDC→cbBTC uses a 1%-discounted oracle price
+  and matches 16/17 boundaries.
+- **UNKNOWN:** the remaining USDC→cbBTC rounding case at block 53,480,533 and input 731,851,567
+  USDC differs by one cbBTC unit (local 955,486; target 955,487). The full 34-point table and
+  formula search are in `evidence/ROUND19_INVENTORY.md` and `evidence/round19-probes/`.
 - **BNB-DESIGN:** Constructor rejects zero addresses; callback token restrictions and unsupported
   sweep tokens use strict failure behavior where the target has not been fully characterized.
 
@@ -68,24 +71,39 @@ no-log mint replays matched. One case still differs:
 | `0x9a9970e7…b6583546` | Match | — |
 | `0x377dbd98…a58783dc` | Mismatch | `log[29]` USDC `Transfer` from `0xbb1b…0c99` to Settlement: target `839,528,420`, local `839,864,372`; first aggregate difference is Settlement USDC delta `-132,880` target / `+203,072` local |
 
-The remaining mismatch is a real output difference in the replay; the harness has not established
-which Inventory behavior caused the external order's fill amount to change, so that mechanism is
-**UNKNOWN**. The target `getTradeableOrder` at block 53,481,733 returns the same redeem order as
-the local formula for the observed Vault capacity (`sellAmount=1,091,850`, `buyAmount=831,001,976`),
-so that getter alone does not explain the transfer difference. Balance-vector index 8 is
-Settlement USDC (accounts are Inventory, Vault, Settlement, Morpho, Controller, SR, JR; token
-order is USD/underlying/SR/JR). The fork test emits the first differing normalized event and
-balance delta, then fails after collecting all five cases. Foundry's `vm.transact(bytes32)` has no
-return value for the underlying EVM transaction status or revert payload; the harness can compare
-whether the cheatcode invocation itself succeeded, but the local transaction status remains
-**UNKNOWN**. Logs and balance deltas are still compared for every case.
+The unmodified target replay control for `0x377…` matches the on-chain receipt exactly: status
+`0x1`, block `53,481,734`, gas used `1,856,894`, and all 39 logs match emitter, topics, and data
+(`target_receipt_control_377_compare.log`). This is not a receipt-replay harness artifact.
+
+Full target/local traces show identical `provideInventory` arguments and Vault swap result,
+`isAcceptable(USDC, cbBTC, 831,001,976, 1,091,850) = true`, and identical EIP-1271 signature
+inputs/results. The HooksTrampoline call succeeds under its 2,000,000 gas cap on both sides:
+target/local `execute` use 1,019,582/1,020,034 gas, and `provideInventory` uses
+1,018,214/1,018,666. Its empty return is encoded as `RETURN` on target and `STOP` locally. The
+first differing returned quote is from the downstream external staticcall
+`0xFFFF…::561fa97d`: identical calldata, 97,603/97,584 gas used, but it returns a different amount;
+the subsequent pool-to-Settlement USDC transfer is 839,528,420 target vs 839,864,372 local.
+The hook does not revert and no try/catch divergence is visible. The trace cannot establish whether
+the small gas delta, an unobserved external-state detail, or another factor causes the external
+quote difference; the Inventory mechanism remains **UNKNOWN** and no speculative Inventory change
+was made. Raw trace excerpts and full trace are under `evidence/round19-probes/`.
+
+The target `getTradeableOrder` at block 53,481,733 returns the same redeem order as the local
+formula for the observed Vault capacity (`sellAmount=1,091,850`, `buyAmount=831,001,976`), so that
+getter alone does not explain the transfer difference. Balance-vector index 8 is Settlement USDC
+(accounts are Inventory, Vault, Settlement, Morpho, Controller, SR, JR; token order is
+USD/underlying/SR/JR). Foundry's `vm.transact(bytes32)` has no return value for the underlying EVM
+transaction status or revert payload; local transaction status therefore remains **UNKNOWN**.
 
 ## Verification snapshot
 
-- Inventory and `isAcceptable` unit tests: 10 passed.
-- Offline suite: 338 passed, 1 failed, 23 skipped. The single failure is the pre-existing
-  `GenesisDeploymentTest.testExitSafetySingleSideSrFivePercentFeeCeilingSurvey` OutOfGas at
-  1,073,720,760 gas.
-- Runtime-size guard: passed; Inventory 7,999 bytes, UsdVault 18,845 bytes, PerpController 21,530
-  bytes.
-- UsdVault storage-layout guard: passed; expected slots/offsets preserved.
+- Inventory unit and `isAcceptable` tests: 11 passed. The focused quote test was rerun after a
+  local-variable rename and passed 3/3.
+- Other tests touching `UsdVault`: 105 passed across 14 test files. The scoped offline set totaled
+  116 passed, 0 failed, 0 skipped across 16 suites.
+- `InventoryReplayDiff`: four historical transactions match; `0x377dbd98…a58783dc` still differs
+  at log 29 as described above. The target receipt-control test passes (39/39 logs).
+- Runtime-size guard passed: Inventory 7,999 bytes, UsdVault 18,845 bytes, PerpController 22,242
+  bytes. UsdVault storage-layout guard passed.
+- `forge fmt --check` for the edited Solidity files and `git diff --check` passed after the final
+  formatting adjustment. The full offline suite was not rerun for this quote change.

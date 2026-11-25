@@ -1,0 +1,4 @@
+tx=0x377dbd980f5138bef9c69b200515a3627c28d260a2380e3546d2b0d3a58783dc
+status=0x1 block=0x3301106 gasUsed=0x1c557e
+receipt_logs=39 target_replay_logs=39
+exact_log_matches=True

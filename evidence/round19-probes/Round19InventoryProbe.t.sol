@@ -112,6 +112,18 @@ contract Round19InventoryProbe is Test {
         _probeQuoteCurve("pinned_mint_1_5x", CBBTC, USDC, uint256(4_316_589) * 3 / 2, 4_316_589, 3_390_111_185);
     }
 
+    function testProbeAdditionalQuoteBoundaries30() public {
+        uint256[5] memory usdInputs = [uint256(1), 7, 123_457, 365_925_783, 731_851_567];
+        uint256[5] memory btcInputs = [uint256(1), 7, 123_457, 2_158_294, 4_316_589];
+
+        _fork(REDEEM_PRE_BLOCK);
+        _probeBothQuoteDirections("redeem_pre", usdInputs, btcInputs, 731_851_567, 955_487, 4_316_589, 3_390_111_185);
+        _fork(MINT_PRE_BLOCK);
+        _probeBothQuoteDirections("mint_pre", usdInputs, btcInputs, 731_851_567, 955_487, 4_316_589, 3_390_111_185);
+        _fork(PINNED_BLOCK);
+        _probeBothQuoteDirections("pinned", usdInputs, btcInputs, 731_851_567, 987_905, 4_316_589, 3_262_378_706);
+    }
+
     function testProbeGetTradeableOrderStaticInputs() public {
         bytes32[3] memory contexts = [bytes32(0), SALT_USD_IN, SALT_UNDERLYING_IN];
         bytes[] memory staticInputs = new bytes[](8);
@@ -461,6 +473,35 @@ contract Round19InventoryProbe is Test {
                 " firstRejected=",
                 vm.toString(high)
             ));
+    }
+
+    function _probeBothQuoteDirections(
+        string memory state,
+        uint256[5] memory usdInputs,
+        uint256[5] memory btcInputs,
+        uint256 redeemReferenceInput,
+        uint256 redeemReferenceOutput,
+        uint256 mintReferenceInput,
+        uint256 mintReferenceOutput
+    ) private {
+        for (uint256 i; i < usdInputs.length; ++i) {
+            _probeQuoteCurve(
+                string.concat(state, "_usd_", vm.toString(usdInputs[i])),
+                USDC,
+                CBBTC,
+                usdInputs[i],
+                redeemReferenceInput,
+                redeemReferenceOutput
+            );
+            _probeQuoteCurve(
+                string.concat(state, "_btc_", vm.toString(btcInputs[i])),
+                CBBTC,
+                USDC,
+                btcInputs[i],
+                mintReferenceInput,
+                mintReferenceOutput
+            );
+        }
     }
 
     function _isAcceptable(address tokenIn, address tokenOut, uint256 amountIn, uint256 amountOut)

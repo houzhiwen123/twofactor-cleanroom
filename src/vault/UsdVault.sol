@@ -502,8 +502,9 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
 
         if (isMintingPerp) {
             uint256 oracleUsdValue = Math.mulDiv(swapParams.tokenInAmt, price, UNDERLYING_UNIT);
-            uint256 maxUsdValue = Math.mulDiv(oracleUsdValue, WAD + INVENTORY_QUOTE_MARGIN_PERC, WAD);
-            return swapParams.tokenOutAmt <= maxUsdValue / (WAD / USD_UNIT);
+            uint256 rawUsdValue = oracleUsdValue / (WAD / USD_UNIT);
+            uint256 maxUsdOut = Math.mulDiv(rawUsdValue, WAD + INVENTORY_QUOTE_MARGIN_PERC, WAD);
+            return swapParams.tokenOutAmt <= maxUsdOut;
         }
 
         uint256 discountedPrice = Math.mulDiv(price, WAD - INVENTORY_QUOTE_MARGIN_PERC, WAD);

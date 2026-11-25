@@ -1,0 +1,47 @@
+Compiling 86 files with Solc 0.8.24
+Solc 0.8.24 finished in 74.25s
+Compiler run successful with warnings:
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 1 test for evidence/round19-probes/Round19InventoryProbe.t.sol:Round19InventoryProbe
+[PASS] testProbeAdditionalQuoteBoundaries30() (gas: 37599978)
+Logs:
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_usd_1 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=1 maximumOut=0 firstRejected=1
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_btc_1 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=1 maximumOut=780 firstRejected=781
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_usd_7 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=7 maximumOut=0 firstRejected=1
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_btc_7 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=7 maximumOut=5469 firstRejected=5470
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_usd_123457 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=123457 maximumOut=161 firstRejected=162
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_btc_123457 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=123457 maximumOut=96471741 firstRejected=96471742
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_usd_365925783 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=365925783 maximumOut=477743 firstRejected=477744
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_btc_2158294 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=2158294 maximumOut=1686533636 firstRejected=1686533637
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_usd_731851567 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=731851567 maximumOut=955487 firstRejected=955488
+  OBS_R19 quote_boundary block=53480533 label=redeem_pre_btc_4316589 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=4316589 maximumOut=3373068055 firstRejected=3373068056
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_usd_1 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=1 maximumOut=0 firstRejected=1
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_btc_1 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=1 maximumOut=784 firstRejected=785
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_usd_7 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=7 maximumOut=0 firstRejected=1
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_btc_7 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=7 maximumOut=5497 firstRejected=5498
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_usd_123457 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=123457 maximumOut=160 firstRejected=161
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_btc_123457 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=123457 maximumOut=96959185 firstRejected=96959186
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_usd_365925783 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=365925783 maximumOut=475341 firstRejected=475342
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_btc_2158294 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=2158294 maximumOut=1695055199 firstRejected=1695055200
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_usd_731851567 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=731851567 maximumOut=950683 firstRejected=950684
+  OBS_R19 quote_boundary block=53491334 label=mint_pre_btc_4316589 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=4316589 maximumOut=3390111185 firstRejected=3390111186
+  OBS_R19 quote_boundary block=54990962 label=pinned_usd_1 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=1 maximumOut=0 firstRejected=1
+  OBS_R19 quote_boundary block=54990962 label=pinned_btc_1 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=1 maximumOut=755 firstRejected=756
+  OBS_R19 quote_boundary block=54990962 label=pinned_usd_7 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=7 maximumOut=0 firstRejected=1
+  OBS_R19 quote_boundary block=54990962 label=pinned_btc_7 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=7 maximumOut=5290 firstRejected=5291
+  OBS_R19 quote_boundary block=54990962 label=pinned_usd_123457 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=123457 maximumOut=166 firstRejected=167
+  OBS_R19 quote_boundary block=54990962 label=pinned_btc_123457 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=123457 maximumOut=93305961 firstRejected=93305962
+  OBS_R19 quote_boundary block=54990962 label=pinned_usd_365925783 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=365925783 maximumOut=493952 firstRejected=493953
+  OBS_R19 quote_boundary block=54990962 label=pinned_btc_2158294 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=2158294 maximumOut=1631188974 firstRejected=1631188975
+  OBS_R19 quote_boundary block=54990962 label=pinned_usd_731851567 tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 amountIn=731851567 maximumOut=987905 firstRejected=987906
+  OBS_R19 quote_boundary block=54990962 label=pinned_btc_4316589 tokenIn=0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf amountIn=4316589 maximumOut=3262378706 firstRejected=3262378707
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.33s (1.33s CPU time)
+
+Ran 1 test suite in 1.33s (1.33s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

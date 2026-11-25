@@ -21,13 +21,25 @@ Raw outputs are in:
 - `evidence/round19-probes/round19_acceptance_bisect.log` — acceptance boundary bisections.
 - `evidence/round19-probes/round19_extended_bisect.log` — multi-input quote curves and the
   `validTo` upper-bound probe.
+- `evidence/round19-probes/round19_quote_boundaries_30.log` — 30 additional target boundaries
+  across both directions and all three historical states.
+- `evidence/round19-probes/round19_quote_boundary_table.md` — 34 unique boundary points, including
+  the earlier 12 points.
+- `evidence/round19-probes/round19_quote_oracle_getters.log` — Vault/oracle getters and raw feed
+  answers at the three quote states.
+- `evidence/round19-probes/round19_quote_formula_search.log` and
+  `evidence/round19-probes/search_quote_formula_variants.py` — rounding/order candidate comparison.
 - `evidence/round19-probes/round19_vault_state.log` — public Vault deviation, session, and capacity
   getters used to contextualize the acceptance results.
+- `evidence/round19-probes/target_receipt_control_377_compare.log` and
+  `evidence/round19-probes/inventory_replay_377_trace_excerpt.log` — target receipt control and
+  target/local replay trace excerpt for the remaining transfer difference.
 
-All seven current probe methods passed across the scoped runs: input boundaries, bisection,
-multi-input quote curves, `getTradeableOrder`, signature mutations, `validTo` upper bound, and
-`settleToVault`. The first four-method run had three passes and the probe-only type-hash failure
-described below; the corrected signature and expanded order-input tests then each passed.
+All eight current probe methods passed across the scoped runs: input boundaries, bisection,
+multi-input quote curves, 30 additional quote boundaries, `getTradeableOrder`, signature mutations,
+`validTo` upper bound, and `settleToVault`. The first four-method run had three passes and the
+probe-only type-hash failure described below; the corrected signature and expanded order-input
+tests then each passed.
 
 The corrected signature test uses the published CoW GPv2Order type hash (`kind` and token-balance
 markers are EIP-712 `string` fields) and verifies the reconstructed digest equals the historical
@@ -56,9 +68,28 @@ Public state from `round19_vault_state.log`: `maxUnderlyingDeviationPerc = 5e16`
 | 53,491,334 | 4,316,589 | 77,759.21517277 USD/BTC | true | false |
 | 54,990,962 | 0 | 74,829.40645796 USD/BTC | false | false |
 
-Direct oracle getters report the same underlying prices and USD oracle prices of
-`0.99962829 / 0.99962829 / 0.99976765` at those respective blocks. Additional tokenOut bisections
-used three tokenIn values in each applicable state:
+The direct getter and raw-feed results are:
+
+| Block | Underlying feed answer (8 decimals) | `getValidPrice()` | USD feed answer (8 decimals) | USD `getValidPrice()` |
+|---:|---:|---:|---:|---:|
+| 53,480,533 | 7,736,829,571,666 | 77,368,295,716,660,000,000,000 | 99,962,829 | 999,628,290,000,000,000 |
+| 53,491,334 | 7,775,921,517,277 | 77,759,215,172,770,000,000,000 | 99,962,829 | 999,628,290,000,000,000 |
+| 54,990,962 | 7,482,940,645,796 | 74,829,406,457,960,000,000,000 | 99,976,765 | 999,767,650,000,000,000 |
+
+The underlying oracle is `0x636AF09C85A5B6C939a2BDa70F7f2f5ac3D1682a` with feed
+`0x07DA0E54543a844a80ABE69c8A12F22B3aA59f9D`; the USD oracle is
+`0xA4203f5ABec9Ff9383529577d009036382c2aA64` with feed
+`0x7e860098F58bBFC8648a4311b374B1D669a2bc6B`. Both feeds report 8 decimals; the underlying
+oracle's `STALE_AFTER` is 3,600 seconds and the USD oracle's is 172,800 seconds. In all three
+states, the Vault reports `maxUnderlyingDeviationPerc = 5e16` and
+`maxUsdDeviationPerc = 5e15`. The queried public getter surface did not expose a separate quote
+discount/margin value. The raw underlying feed answer multiplied by `1e10` equals the returned
+underlying `getValidPrice()` at each state.
+
+Thirty additional `tokenOut` bisections covered five inputs per direction at each of the three
+states, including inputs `1`, `7`, and `123,457`. Combined with the earlier curves they yield 34
+unique points: 17 USDC→cbBTC and 17 cbBTC→USDC. Every reported maximum was accepted and the next
+unit was rejected. Full values are in `round19_quote_boundary_table.md`. The earlier 12 points are:
 
 | State / pair | tokenIn amount | Maximum tokenOut | First rejected tokenOut |
 |---|---:|---:|---:|
@@ -75,31 +106,30 @@ used three tokenIn values in each applicable state:
 | Pinned, cbBTC→USDC | 4,316,589 | 3,262,378,706 | 3,262,378,707 |
 | Pinned, cbBTC→USDC | 6,474,883 | 4,893,567,682 | 4,893,567,683 |
 
-**Inference, limited to these inputs:** both amount boundaries are consistent with a quote/price
-predicate, but the exact formula was not identified. The observed predicate is not a reliable
-preflight for local `UsdVault.swap`: it returns true for zero output and for the reverse token order,
-and the pinned redeem quote is true while reported rebalance capacity is zero. Those cases would
-not establish that a swap succeeds in the current session. Do not infer capacity, active-direction,
-or minimum-size checks from `isAcceptable` alone.
+**Best-fit quote rule:** both directions follow a one-sided 1% margin around the underlying price,
+not the public `maxUnderlyingDeviationPerc` (5%) or `maxUsdDeviationPerc` (0.5%):
 
-**Best-fit quote rule for Step 2:** the curves track a one-sided 1% quote margin around the
-underlying oracle price, not the public `maxUnderlyingDeviationPerc` (5%) or
-`maxUsdDeviationPerc` (0.5%). A simple model is:
+- cbBTC→USDC: first convert the oracle USD value to raw USDC units with floor division, then
+  increase that integer amount by 1% with floor division. This matches all 17/17 probed points.
+- USDC→cbBTC: reduce the normalized oracle price by 1%, then divide the USD input by that price
+  with floor division. This matches 16/17 points.
 
-- underlying→USD: oracle USD value, plus 1%, rounded down to USDC raw units;
-- USD→underlying: use the oracle price reduced by 1%, then divide the USD input by that price,
-  rounded down to cbBTC raw units.
+The formula search compared floor/ceil at nested divisions, single versus nested conversion,
+margin applied to price, input amount, converted value, or final raw output, normalized versus raw
+8-decimal feed prices, and both directions of the USD-oracle adjustment. The raw-feed and normalized
+price forms are equivalent at the probed states. No tested variant matched all 17 USDC→cbBTC points;
+the best fit remains the discounted-price form. Its only mismatch is redeem pre-state block
+`53,480,533`, `731,851,567 USDC`: local predicts `955,486 cbBTC`, target accepts `955,487` (one
+unit). Across both directions the implemented model matches 33/34 unique points. The exact
+USDC→cbBTC rounding/discount rule is **UNKNOWN**; no difference is concealed by an allowlist.
 
-This model matches 8/12 bisection boundaries. Its four one-unit differences are: redeem pre-state
-`731,851,567 USDC` predicts `955,486` cbBTC (target `955,487`); mint pre-state `2,158,294 cbBTC`
-predicts `1,695,055,200 USDC` (target `1,695,055,199`); pinned mint `2,158,294 cbBTC` predicts
-`1,631,188,975 USDC` (target `1,631,188,974`); pinned mint `4,316,589 cbBTC` predicts
-`3,262,378,707 USDC` (target `3,262,378,706`). The USD oracle prices do not explain these
-one-unit differences under the direct conversion formulas. Exact internal rounding/discount source
-is **UNKNOWN**; Step 2 should use the best-fit formula and preserve this mismatch list.
+The observed predicate is not a preflight for `UsdVault.swap`: it returns true for zero output and
+for the reverse token order, and the pinned redeem quote is true while reported capacity is zero.
+Do not infer capacity, active-direction, or minimum-size checks from `isAcceptable` alone.
 
-Local `IUsdVault` currently has no `isAcceptable`. `UsdVault.swap(address,address,uint256,uint256)`
-first checks swapper authorization, supported token pair, and the active session direction. Its
+Before Step 2, local `IUsdVault` had no `isAcceptable`; the clean-room implementation is described
+in section 6. `UsdVault.swap(address,address,uint256,uint256)` first checks swapper authorization,
+supported token pair, and the active session direction. Its
 mint/redeem path also checks underlying-price deviation and `_validateActualRebalance` capacity and
 minimum operation size (`src/vault/UsdVault.sol:472-524,628-646`). In particular, zero output passes
 the observed target `isAcceptable` probe but cannot satisfy the local nonzero minimum operation
@@ -196,3 +226,44 @@ to a new etch-replay in Step 1. Existing caller/state evidence is summarized in
 
 Lead clarification: target observations win over conflicting spec guesses. No production source
 was changed in Step 1.
+
+## 6. Quote implementation and replay follow-up
+
+The 34-point search is summarized in section 1 and the full point table is
+`round19_quote_boundary_table.md`. The clean-room `UsdVault.isAcceptable` mint-side formula now
+converts oracle value to raw USDC units before applying the 1% margin; it matches all 17 observed
+cbBTC→USDC boundaries. The best-fit redeem-side discounted-price formula matches 16/17. Its only
+known mismatch is block `53,480,533`, input `731,851,567 USDC`: target maximum `955,487 cbBTC`,
+local maximum `955,486`. The formula search and exact mismatch are recorded in
+`round19_quote_formula_search.log`; this remaining rounding detail is **UNKNOWN**.
+
+For transaction `0x377dbd980f5138bef9c69b200515a3627c28d260a2380e3546d2b0d3a58783dc`, the
+unmodified target replay matches the receipt exactly: status `0x1`, block `53,481,734`, gas used
+`1,856,894`, and all 39 log tuples match. See `target_receipt_control_377_compare.log`.
+
+The target/local full trace has the same `provideInventory(USDC, cbBTC, 831,001,976, 1,091,850)`
+inputs, Vault `swap` result, `isAcceptable` inputs/result, and EIP-1271 signature inputs/result.
+HooksTrampoline `execute` receives a 2,000,000 gas cap and succeeds on both sides; target/local gas
+use is 1,019,582/1,020,034 for `execute`, 1,018,214/1,018,666 for `provideInventory`. The
+`provideInventory` frame exits with empty `RETURN` on target and empty `STOP` locally. Later, the
+same-calldata external staticcall `0xFFFF…::561fa97d` returns the differing quote:
+839,528,420 target vs 839,864,372 local (97,603 vs 97,584 gas used). The resulting Settlement
+USDC `Transfer` is the first differing event, at log 29. Neither Hook execution reverts; the trace
+shows no try/catch divergence. The gas/return-mode difference is observed, but its causal link to
+the external quote is not established. The replay mechanism remains **UNKNOWN**, so no speculative
+Inventory code change was made. See `inventory_replay_fulltrace_5tx.log` and the compact
+`inventory_replay_377_trace_excerpt.log`.
+
+## 7. Verification
+
+- Inventory unit and Vault acceptance tests: 11 passed. The quote test was rerun after a
+  local-variable rename and passed 3/3.
+- Other `UsdVault`-touching tests: 105 passed across 14 test files; the scoped offline run totaled
+  116 passed, 0 failed, 0 skipped across 16 suites.
+- The five-transaction fork differential reports four matches and the known `0x377…` mismatch at
+  `log[29]`; the separate target receipt-control test passes with 39/39 log tuples.
+- Runtime-size guard passed: Inventory 7,999 bytes, UsdVault 18,845 bytes, PerpController 22,242
+  bytes. UsdVault storage-layout guard passed.
+- `forge fmt --check` on the edited Solidity files and `git diff --check` passed after the final
+  formatting adjustment. The replay and scoped offline output is in
+  `round19-probes/final_inventory_verification.log`.
