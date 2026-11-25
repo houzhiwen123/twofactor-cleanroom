@@ -69,40 +69,85 @@ contract PolicyDiffTest is DiffBase {
         _requireFork();
         _logOpFeeRounding("reported", false, false, 4, 5_832_391_729_492_099_823, 453, 1_989);
         _logOpFeeRounding(
-            "survey", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_794, 89_760_183_341_683_438,
+            "survey",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_438,
             794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-subPre-1", false, true, 1_374_858_204_311_622_793, 2_875_720_237_383_639_794,
-            89_760_183_341_683_438, 794_914_177_008_956_659
+            "survey-subPre-1",
+            false,
+            true,
+            1_374_858_204_311_622_793,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_438,
+            794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-subPre+1", false, true, 1_374_858_204_311_622_795, 2_875_720_237_383_639_794,
-            89_760_183_341_683_438, 794_914_177_008_956_659
+            "survey-subPre+1",
+            false,
+            true,
+            1_374_858_204_311_622_795,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_438,
+            794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-subPost-1", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_793,
-            89_760_183_341_683_438, 794_914_177_008_956_659
+            "survey-subPost-1",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_793,
+            89_760_183_341_683_438,
+            794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-subPost+1", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_795,
-            89_760_183_341_683_438, 794_914_177_008_956_659
+            "survey-subPost+1",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_795,
+            89_760_183_341_683_438,
+            794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-vmPre-1", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_794,
-            89_760_183_341_683_437, 794_914_177_008_956_659
+            "survey-vmPre-1",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_437,
+            794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-vmPre+1", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_794,
-            89_760_183_341_683_439, 794_914_177_008_956_659
+            "survey-vmPre+1",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_439,
+            794_914_177_008_956_659
         );
         _logOpFeeRounding(
-            "survey-vmPost-1", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_794,
-            89_760_183_341_683_438, 794_914_177_008_956_658
+            "survey-vmPost-1",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_438,
+            794_914_177_008_956_658
         );
         _logOpFeeRounding(
-            "survey-vmPost+1", false, true, 1_374_858_204_311_622_794, 2_875_720_237_383_639_794,
-            89_760_183_341_683_438, 794_914_177_008_956_660
+            "survey-vmPost+1",
+            false,
+            true,
+            1_374_858_204_311_622_794,
+            2_875_720_237_383_639_794,
+            89_760_183_341_683_438,
+            794_914_177_008_956_660
         );
     }
 
@@ -125,7 +170,11 @@ contract PolicyDiffTest is DiffBase {
         require(targetFees.totalFeePerc == localFees.totalFeePerc, "total fee rounding differs from target");
         require(targetFees.protocolFeePerc == localFees.protocolFeePerc, "protocol fee rounding differs from target");
         emit log_string(string.concat(
-                "OP_FEE_ROUNDING vector=", label, " target=", vm.toString(targetFees.totalFeePerc), " local=",
+                "OP_FEE_ROUNDING vector=",
+                label,
+                " target=",
+                vm.toString(targetFees.totalFeePerc),
+                " local=",
                 vm.toString(localFees.totalFeePerc)
             ));
     }

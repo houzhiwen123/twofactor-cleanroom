@@ -857,18 +857,17 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         return Math.mulDiv(input.amount, data.trancheClaim, data.trancheSupply);
     }
 
-    function _trancheReserveValueDelta(
-        address perp,
-        PerpBalancer.ReserveData memory rd,
-        TokenAmount calldata input
-    ) private view returns (uint256) {
+    function _trancheReserveValueDelta(address perp, PerpBalancer.ReserveData memory rd, TokenAmount calldata input)
+        private
+        view
+        returns (uint256)
+    {
         if (input.amount == 0) return 0;
         for (uint256 i; i < rd.trancheData.length; ++i) {
             PerpBalancer.ReserveTrancheData memory item = rd.trancheData[i];
             if (item.data.tranche == input.token) {
-                uint256 postValue = Math.mulDiv(
-                    item.balance + input.amount, item.data.trancheClaim, item.data.trancheSupply
-                );
+                uint256 postValue =
+                    Math.mulDiv(item.balance + input.amount, item.data.trancheClaim, item.data.trancheSupply);
                 return postValue - item.value;
             }
         }

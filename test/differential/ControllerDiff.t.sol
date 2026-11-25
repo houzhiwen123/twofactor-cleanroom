@@ -103,8 +103,7 @@ contract ControllerDiffTest is DiffBase {
         uint256 snapshot = vm.snapshotState();
         (PerpController.SystemState memory targetPreState,,) = target.systemReserveState();
         vm.prank(USER);
-        (uint256 targetUnderlyingOut, PerpController.FeePerc memory targetSrFee,) =
-            target.flashRedeem2(srAmount, 0, 0);
+        (uint256 targetUnderlyingOut, PerpController.FeePerc memory targetSrFee,) = target.flashRedeem2(srAmount, 0, 0);
         (PerpController.SystemState memory targetPostState,,) = target.systemReserveState();
         (uint256 targetSubPre, uint256 targetVmPre) =
             target.computeDRs(targetPreState, target.targetSystemRatio(), target.targetPerpJrVM());
@@ -120,8 +119,7 @@ contract ControllerDiffTest is DiffBase {
 
         (PerpController.SystemState memory localPreState,,) = local.systemReserveState();
         vm.prank(USER);
-        (uint256 localUnderlyingOut, PerpController.FeePerc memory localSrFee,) =
-            local.flashRedeem2(srAmount, 0, 0);
+        (uint256 localUnderlyingOut, PerpController.FeePerc memory localSrFee,) = local.flashRedeem2(srAmount, 0, 0);
         (PerpController.SystemState memory localPostState,,) = local.systemReserveState();
         (uint256 localSubPre, uint256 localVmPre) =
             local.computeDRs(localPreState, local.targetSystemRatio(), local.targetPerpJrVM());
@@ -150,12 +148,7 @@ contract ControllerDiffTest is DiffBase {
         IERC20(latest.srTranche).approve(address(target), type(uint256).max);
         IERC20(latest.jrTranche).approve(address(target), type(uint256).max);
         (PerpController.SystemState memory preState,,) = target.systemReserveState();
-        (
-            ,
-            ,
-            PerpController.FeePerc memory targetSrFee,
-            PerpController.FeePerc memory targetJrFee
-        ) = target.mint2(
+        (,, PerpController.FeePerc memory targetSrFee, PerpController.FeePerc memory targetJrFee) = target.mint2(
             PerpController.TokenAmount(latest.srTranche, srAmount),
             PerpController.TokenAmount(latest.jrTranche, jrAmount),
             0,
@@ -183,9 +176,7 @@ contract ControllerDiffTest is DiffBase {
 
         if (local.latestBondInfo().srTranche == address(0)) {
             vm.prank(USER);
-            local.mint2(
-                PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0
-            );
+            local.mint2(PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0);
         }
         deal(latest.srTranche, USER, srAmount, true);
         deal(latest.jrTranche, USER, jrAmount, true);
@@ -193,12 +184,7 @@ contract ControllerDiffTest is DiffBase {
         IERC20(latest.srTranche).approve(address(local), type(uint256).max);
         IERC20(latest.jrTranche).approve(address(local), type(uint256).max);
         (preState,,) = local.systemReserveState();
-        (
-            ,
-            ,
-            PerpController.FeePerc memory localSrFee,
-            PerpController.FeePerc memory localJrFee
-        ) = local.mint2(
+        (,, PerpController.FeePerc memory localSrFee, PerpController.FeePerc memory localJrFee) = local.mint2(
             PerpController.TokenAmount(latest.srTranche, srAmount),
             PerpController.TokenAmount(latest.jrTranche, jrAmount),
             0,
@@ -405,13 +391,9 @@ contract ControllerDiffTest is DiffBase {
             address localKey = keys[i] == targetSr ? address(localSr) : keys[i] == targetJr ? address(localJr) : keys[i];
             uint256 tokenBalance = IERC20(keys[i]).balanceOf(address(target));
             deal(localKey, address(local), tokenBalance, false);
-            _slots.target(address(local))
-                .sig("collectedFeeBal(address)")
-                .with_key(localKey)
+            _slots.target(address(local)).sig("collectedFeeBal(address)").with_key(localKey)
                 .checked_write(target.collectedFeeBal(keys[i]));
-            _slots.target(address(local))
-                .sig("protocolFeeBals(address)")
-                .with_key(localKey)
+            _slots.target(address(local)).sig("protocolFeeBals(address)").with_key(localKey)
                 .checked_write(target.protocolFeeBals(keys[i]));
         }
     }
@@ -487,19 +469,18 @@ contract ControllerDiffTest is DiffBase {
         PerpBalancer.ReserveData memory localJrReserves = IPerpToken(address(localJr)).reserveData();
         (PerpController.SystemState memory state,,) = target.systemReserveState();
         uint256 percentage = state.perpJr.reserveValue * target.perpJrReservedUnderlyingPerc() / 1e18;
-        uint256 reserved = percentage > target.perpJrReservedUnderlyingAmt()
-            ? percentage
-            : target.perpJrReservedUnderlyingAmt();
+        uint256 reserved =
+            percentage > target.perpJrReservedUnderlyingAmt() ? percentage : target.perpJrReservedUnderlyingAmt();
         PerpBalancer.RolloverExecution memory targetPlan = PerpBalancer(target.balancer())
             .computePerpSrRolloverPlan(
-            targetSrReserves, targetJrReserves, targetManager, target.minMaturitySec(), reserved
-        );
+                targetSrReserves, targetJrReserves, targetManager, target.minMaturitySec(), reserved
+            );
         PerpBalancer.RolloverExecution memory localPlanOnTargetState = PerpBalancer(local.balancer())
             .computePerpSrRolloverPlan(
-            targetSrReserves, targetJrReserves, targetManager, target.minMaturitySec(), reserved
-        );
-        PerpBalancer.RolloverExecution memory localPlan =
-            PerpBalancer(local.balancer()).computePerpSrRolloverPlan(
+                targetSrReserves, targetJrReserves, targetManager, target.minMaturitySec(), reserved
+            );
+        PerpBalancer.RolloverExecution memory localPlan = PerpBalancer(local.balancer())
+            .computePerpSrRolloverPlan(
                 localSrReserves, localJrReserves, targetManager, target.minMaturitySec(), reserved
             );
         emit log_named_uint("rollover_plan.probe_amount", srAmount);
