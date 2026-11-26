@@ -135,24 +135,7 @@ contract Inventory {
             abi.encodePacked(bytes2(0x1901), ISettlementDomain(settlement).domainSeparator(), GPv2Order.hash(order))
         );
         if (hash != orderHash) revert InvalidOrder("hash");
-        if (order.receiver != address(this)) revert InvalidOrder("receiver");
-        if (order.validTo < block.timestamp) revert InvalidOrder("expired");
-        if (order.feeAmount != 0) revert InvalidOrder("fee");
-        bool isRedeemOrder = order.kind == GPv2Order.KIND_SELL && order.sellToken == underlying && order.buyToken == usd;
-        bool isMintOrder = order.kind == GPv2Order.KIND_BUY && order.sellToken == usd && order.buyToken == underlying;
-        if (!isRedeemOrder && !isMintOrder) revert InvalidOrder("kind");
-        if (order.partiallyFillable) revert InvalidOrder("partial");
-        if (order.sellTokenBalance != GPv2Order.BALANCE_ERC20 || order.buyTokenBalance != GPv2Order.BALANCE_ERC20) {
-            revert InvalidOrder("balance");
-        }
-
-        IUsdVault.SwapParams memory swapParams = IUsdVault.SwapParams({
-            tokenIn: order.buyToken,
-            tokenOut: order.sellToken,
-            tokenInAmt: order.buyAmount,
-            tokenOutAmt: order.sellAmount
-        });
-        if (!IUsdVault(vault).isAcceptable(swapParams)) revert InvalidOrder("price");
+        _validateOrder(order);
 
         return 0x1626ba7e;
     }
@@ -207,11 +190,39 @@ contract Inventory {
         bytes32,
         bytes32,
         bytes32,
+        bytes calldata staticInput,
         bytes calldata,
-        bytes calldata,
-        GPv2Order.Data calldata
-    ) external pure returns (bool) {
-        revert InvalidOrder("direction");
+        GPv2Order.Data calldata order
+    ) external view {
+        if (staticInput.length != 32) revert InvalidOrder("direction");
+        address tokenIn = abi.decode(staticInput, (address));
+        bool redeemDirection = order.sellToken == underlying && order.buyToken == usd;
+        bool mintDirection = order.sellToken == usd && order.buyToken == underlying;
+        if ((tokenIn != usd || !redeemDirection) && (tokenIn != underlying || !mintDirection)) {
+            revert InvalidOrder("direction");
+        }
+        _validateOrder(order);
+    }
+
+    function _validateOrder(GPv2Order.Data memory order) private view {
+        if (order.receiver != address(this)) revert InvalidOrder("receiver");
+        if (order.validTo < block.timestamp) revert InvalidOrder("expired");
+        if (order.feeAmount != 0) revert InvalidOrder("fee");
+        bool isRedeemOrder = order.kind == GPv2Order.KIND_SELL && order.sellToken == underlying && order.buyToken == usd;
+        bool isMintOrder = order.kind == GPv2Order.KIND_BUY && order.sellToken == usd && order.buyToken == underlying;
+        if (!isRedeemOrder && !isMintOrder) revert InvalidOrder("kind");
+        if (order.partiallyFillable) revert InvalidOrder("partial");
+        if (order.sellTokenBalance != GPv2Order.BALANCE_ERC20 || order.buyTokenBalance != GPv2Order.BALANCE_ERC20) {
+            revert InvalidOrder("balance");
+        }
+
+        IUsdVault.SwapParams memory swapParams = IUsdVault.SwapParams({
+            tokenIn: order.buyToken,
+            tokenOut: order.sellToken,
+            tokenInAmt: order.buyAmount,
+            tokenOutAmt: order.sellAmount
+        });
+        if (!IUsdVault(vault).isAcceptable(swapParams)) revert InvalidOrder("price");
     }
 
     function _sweepToVault(address token) private {

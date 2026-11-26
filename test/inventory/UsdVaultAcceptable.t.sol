@@ -63,9 +63,12 @@ contract UsdVaultAcceptableTest is Test {
         _acceptable(address(perp), address(usd), 1, 1);
     }
 
-    function testBestFitRedeemBoundaryAndKnownOneUnitDifference() public view {
+    function testRedeemBoundaryMatchesTargetOutputSideValuation() public view {
         assertTrue(_acceptable(address(usd), address(underlying), 731_851_567, 955_486));
-        assertFalse(_acceptable(address(usd), address(underlying), 731_851_567, 955_487));
+        assertTrue(_acceptable(address(usd), address(underlying), 731_851_567, 955_487));
+        assertFalse(_acceptable(address(usd), address(underlying), 731_851_567, 955_488));
+        assertTrue(_acceptable(address(usd), address(underlying), 123_457, 161));
+        assertFalse(_acceptable(address(usd), address(underlying), 123_457, 162));
     }
 
     function testMintQuoteAppliesMarginAfterRawUsdConversion() public {

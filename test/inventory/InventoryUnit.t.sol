@@ -231,6 +231,65 @@ contract InventoryUnitTest is Test {
         inventory.isValidSignature(hash, abi.encode(order));
     }
 
+    function testVerifyUsesStaticDirectionAndValidatesProposedOrder() public {
+        GPv2Order.Data memory order = _validOrder();
+        inventory.verify(
+            address(0xBEEF),
+            address(0xCAFE),
+            bytes32(uint256(1)),
+            bytes32(uint256(2)),
+            bytes32(uint256(3)),
+            abi.encode(address(usd)),
+            hex"01",
+            order
+        );
+
+        order.appData = bytes32(uint256(1));
+        inventory.verify(
+            address(0), address(0), bytes32(0), bytes32(0), bytes32(0), abi.encode(address(usd)), bytes(""), order
+        );
+
+        order.sellAmount += 1;
+        vault.setAcceptable(false);
+        vm.expectRevert(abi.encodeWithSelector(Inventory.InvalidOrder.selector, "price"));
+        inventory.verify(
+            address(0), address(0), bytes32(0), bytes32(0), bytes32(0), abi.encode(address(usd)), bytes(""), order
+        );
+
+        order.sellAmount -= 1;
+        vault.setAcceptable(true);
+        vm.expectRevert(abi.encodeWithSelector(Inventory.InvalidOrder.selector, "direction"));
+        inventory.verify(
+            address(0),
+            address(0),
+            bytes32(0),
+            bytes32(0),
+            bytes32(0),
+            abi.encode(address(underlying)),
+            bytes(""),
+            order
+        );
+    }
+
+    function testVerifyAcceptsObservedMintDirection() public view {
+        GPv2Order.Data memory order = _validOrder();
+        order.sellToken = address(usd);
+        order.buyToken = address(underlying);
+        order.sellAmount = 3_390_111_185;
+        order.buyAmount = 4_316_589;
+        order.kind = keccak256("buy");
+        inventory.verify(
+            address(0),
+            address(0),
+            bytes32(0),
+            bytes32(0),
+            bytes32(0),
+            abi.encode(address(underlying)),
+            bytes(""),
+            order
+        );
+    }
+
     function testGetTradeableOrderUsesObservedStaticInputAndNoCapacityRevert() public {
         vault.setCapacity(960_289, false);
         GPv2Order.Data memory order = inventory.getTradeableOrder(

@@ -41,9 +41,9 @@ contract MockMaliciousPlanner {
             execution.stale.trancheAmts = new PerpBalancer.TokenAmount[](1);
             execution.stale.trancheAmts[0] =
                 PerpBalancer.TokenAmount(srReserves.trancheData[0].data.tranche, srReserves.trancheData[0].balance + 1);
-        } else if (mode == 3 || mode == 4) {
+        } else if (mode == 3 || mode == 4 || mode == 6) {
             PerpBalancer.ReserveTrancheData memory fresh = srReserves.trancheData[1];
-            uint256 deposit = mode == 3 ? 220 : 361;
+            uint256 deposit = mode == 3 ? 220 : mode == 4 ? 361 : 300;
             execution.freshBondDepositAmts = new PerpBalancer.BondDepositParams[](1);
             execution.freshBondDepositAmts[0] = PerpBalancer.BondDepositParams(fresh.data.bondID, deposit);
             execution.freshSrTrAmts = new PerpBalancer.TokenAmount[](1);
@@ -89,6 +89,18 @@ contract RolloverPlanGuardTest is Test {
         assertEq(execution.freshSrTrAmts[0].amount, 110);
     }
 
+    function testCanonicalCounterpartPairPassesWhenBondIdsDiffer() public {
+        RolloverPlanGuard guard = new RolloverPlanGuard(address(canonicalPlanner), address(manager));
+        (PerpBalancer.ReserveData memory sr, PerpBalancer.ReserveData memory jr) = _reserves();
+        jr.trancheData[0].data.bondID = bytes32(uint256(999));
+
+        PerpBalancer.RolloverExecution memory execution =
+            guard.computePerpSrRolloverPlan(sr, jr, address(manager), 10, 50);
+
+        assertEq(execution.underlyingValRolled, 110);
+        assertEq(execution.freshBondDepositAmts[0].underlyingAmt, 220);
+    }
+
     function testRejectsDuplicateStaleToken() public {
         maliciousPlanner.setMode(1);
         _expectInvalidRollover();
@@ -106,6 +118,11 @@ contract RolloverPlanGuardTest is Test {
 
     function testRejectsDepositAboveJrFreeAndUnlockedLiquidity() public {
         maliciousPlanner.setMode(4);
+        _expectInvalidRollover();
+    }
+
+    function testRejectsDepositAboveCounterpartClaimLiquidity() public {
+        maliciousPlanner.setMode(6);
         _expectInvalidRollover();
     }
 

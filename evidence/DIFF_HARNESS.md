@@ -278,3 +278,16 @@ incorrect expected pre-call balance in `testUnsolicitedUnderlyingWithFailedLazyR
 the fixture held 2,000 SR underlying before the call, not 1,000. The assertion now compares against
 that captured pre-call balance, and the isolated test passes. The full suite was not rerun after this
 assertion-only correction.
+
+### Core compatibility closure follow-up (2026-11-26)
+
+The four previously recorded post-Planner Controller differences are closed. The target rejects a
+lazy rollover that cannot reduce SR idle underlying to the cleanup threshold before moving assets;
+the output transfer and fee events precede the final value-cap check on the two lower-cap paths.
+After matching those externally observed boundaries, the Controller operation matrix reports
+**15 match, 0 mismatch, 0 allowlisted**, including exact event sequences and revert selectors.
+
+The same closure run updates the Inventory quote predicate and public `verify` semantics. The full
+set of executable `*Diff.t.sol` suites passes with `FOUNDRY_FUZZ_RUNS=1` against the fixed public
+Base states. Detailed Inventory evidence is in `evidence/ROUND19_INVENTORY.md` section 8; final
+engineering gates are recorded in `evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md`.

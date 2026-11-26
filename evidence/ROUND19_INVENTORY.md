@@ -111,8 +111,8 @@ not the public `maxUnderlyingDeviationPerc` (5%) or `maxUsdDeviationPerc` (0.5%)
 
 - cbBTC→USDC: first convert the oracle USD value to raw USDC units with floor division, then
   increase that integer amount by 1% with floor division. This matches all 17/17 probed points.
-- USDC→cbBTC: reduce the normalized oracle price by 1%, then divide the USD input by that price
-  with floor division. This matches 16/17 points.
+- USDC→cbBTC: the Round 19 discounted-price candidate matched 16/17 points. Round 20 supersedes
+  that candidate with the output-side valuation rule in section 8, which matches 17/17.
 
 The formula search compared floor/ceil at nested divisions, single versus nested conversion,
 margin applied to price, input amount, converted value, or final raw output, normalized versus raw
@@ -120,8 +120,8 @@ margin applied to price, input amount, converted value, or final raw output, nor
 price forms are equivalent at the probed states. No tested variant matched all 17 USDC→cbBTC points;
 the best fit remains the discounted-price form. Its only mismatch is redeem pre-state block
 `53,480,533`, `731,851,567 USDC`: local predicts `955,486 cbBTC`, target accepts `955,487` (one
-unit). Across both directions the implemented model matches 33/34 unique points. The exact
-USDC→cbBTC rounding/discount rule is **UNKNOWN**; no difference is concealed by an allowlist.
+unit). This was **UNKNOWN in Round 19** and no difference was concealed by an allowlist. Round 20
+shows that the mismatch came from using the wrong semantic model, not a one-unit exception.
 
 The observed predicate is not a preflight for `UsdVault.swap`: it returns true for zero output and
 for the reverse token order, and the pinned redeem quote is true while reported capacity is zero.
@@ -192,8 +192,8 @@ The probe varied `staticInput` over empty bytes, `abi.encode(false/true)`,
 
 The bool and uint8 variants generally revert `InvalidOrder("direction")`; encoding the bytes32 salt
 as `staticInput` empty-reverts. Both salts as `ctx` produced the same successful orders as zero
-context for the two pre-states above. These are observed examples, not a complete rule for
-`verify`/`getTradeableOrder`.
+context for the two pre-states above. These are observed examples for `getTradeableOrder`. Round 20
+separately closes the public `verify` behavior used by the target integration.
 
 ## 4. `settleToVault(address)`
 
@@ -232,10 +232,10 @@ was changed in Step 1.
 The 34-point search is summarized in section 1 and the full point table is
 `round19_quote_boundary_table.md`. The clean-room `UsdVault.isAcceptable` mint-side formula now
 converts oracle value to raw USDC units before applying the 1% margin; it matches all 17 observed
-cbBTC→USDC boundaries. The best-fit redeem-side discounted-price formula matches 16/17. Its only
-known mismatch is block `53,480,533`, input `731,851,567 USDC`: target maximum `955,487 cbBTC`,
-local maximum `955,486`. The formula search and exact mismatch are recorded in
-`round19_quote_formula_search.log`; this remaining rounding detail is **UNKNOWN**.
+cbBTC→USDC boundaries. The Round 19 redeem-side discounted-price formula matched 16/17. Its only
+known mismatch was block `53,480,533`, input `731,851,567 USDC`: target maximum `955,487 cbBTC`,
+local maximum `955,486`. The formula search and exact mismatch remain recorded in
+`round19_quote_formula_search.log`; section 8 supersedes this old model.
 
 For transaction `0x377dbd980f5138bef9c69b200515a3627c28d260a2380e3546d2b0d3a58783dc`, the
 unmodified target replay matches the receipt exactly: status `0x1`, block `53,481,734`, gas used
@@ -256,14 +256,41 @@ Inventory code change was made. See `inventory_replay_fulltrace_5tx.log` and the
 
 ## 7. Verification
 
-- Inventory unit and Vault acceptance tests: 11 passed. The quote test was rerun after a
-  local-variable rename and passed 3/3.
+- Inventory unit tests: 10 passed. The focused Vault acceptance suite passed 3/3.
 - Other `UsdVault`-touching tests: 105 passed across 14 test files; the scoped offline run totaled
   116 passed, 0 failed, 0 skipped across 16 suites.
-- The five-transaction fork differential reports four matches and the known `0x377…` mismatch at
-  `log[29]`; the separate target receipt-control test passes with 39/39 log tuples.
-- Runtime-size guard passed: Inventory 7,999 bytes, UsdVault 18,845 bytes, PerpController 22,242
+- The final five-transaction fork differential reports five matches; 2/2 replay/control tests pass.
+  The separate target receipt-control test matches 39/39 log tuples.
+- Runtime-size guard passed after Round 20: Inventory 8,534 bytes, UsdVault 18,839 bytes,
+  PerpController 22,224
   bytes. UsdVault storage-layout guard passed.
 - `forge fmt --check` on the edited Solidity files and `git diff --check` passed after the final
   formatting adjustment. The replay and scoped offline output is in
   `round19-probes/final_inventory_verification.log`.
+
+## 8. Round 20 closure (supersedes the two Round 19 UNKNOWN items)
+
+The focused public-fork probe is
+`evidence/round19-probes/Round20InventoryClosureProbe.t.sol`. It uses fixed public Base historical
+states and does not modify target storage or target account balances.
+
+For USDC→cbBTC the target validates the requested output, not an inverse discounted price:
+
+1. `oracleUsdValue = floor(underlyingOut * price / 1e8)`;
+2. `discountedUsdValue = floor(oracleUsdValue * 99% / 1e18)`;
+3. `minUsdIn = floor(discountedUsdValue / 1e12)`;
+4. accept iff `tokenInAmt >= minUsdIn`.
+
+This matches all 17/17 historical boundary points. At the former mismatch, output `955,487`
+requires exactly `731,851,567` USDC and succeeds; output `955,488` requires `731,852,333` and the
+same input fails.
+
+The same probe establishes a positive `verify` path for both directions. The first five metadata
+arguments and `offchainInput` are ignored in the observed calls. `staticInput` locks direction;
+the proposed order is then checked for direction, receiver, expiry, fee, kind, partial-fill and
+balance-mode markers, and price. `appData` and a higher buy amount do not invalidate the order.
+Exact valid redeem and mint orders return empty success. Invalid variants use
+`InvalidOrder(string)` with the observed reason.
+
+These conclusions supersede only the two explicit Round 19 UNKNOWN items. Callback behavior outside
+the replayed flows and unusual token behavior remain outside the evidence boundary.

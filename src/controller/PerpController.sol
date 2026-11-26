@@ -352,7 +352,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
             _issueAndRegister();
             // TARGET-CONFIRMED: value_cap_at/over revert selector; cleanup-threshold mechanism is inferred.
             if (IERC20(underlying).balanceOf(perpSr) > minCleanupVal) {
-                if (!_executeRollover() || IERC20(underlying).balanceOf(perpSr) > minCleanupVal) {
+                if (!_executeRollover()) {
                     revert InsufficientRollover();
                 }
             }
@@ -366,13 +366,15 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
             (underlyingAmtIntoPerpSr != 0 && perpSrFeePerc.totalFeePerc >= WAD)
                 || (underlyingAmtIntoPerpJr != 0 && perpJrFeePerc.totalFeePerc >= WAD)
         ) revert OpDisabled();
-        _checkValueCap(quote.preState, quote.postState, underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
         (perpSrAmt, perpJrAmt) = _calculateMintAmounts(quote, minPerpSrAmtOut, minPerpJrAmtOut);
         // TARGET-CONFIRMED: flashMint2_sr/jr/both (DIFF_HARNESS.md triage).
         if (perpSrAmt != 0) IERC20(perpSr).safeTransfer(msg.sender, perpSrAmt);
         if (quote.srGrossShares != 0) _recordFee(perpSr, quote.srGrossShares, quote.srFeePerc);
         if (perpJrAmt != 0) IERC20(perpJr).safeTransfer(msg.sender, perpJrAmt);
         if (quote.jrGrossShares != 0) _recordFee(perpJr, quote.jrGrossShares, quote.jrFeePerc);
+        // TARGET-CONFIRMED: failing value-cap paths transfer outputs and record fees before the
+        // final check; the revert remains atomic (Controller differential, fixed block 54,990,962).
+        _checkValueCap(quote.preState, quote.postState, underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
         // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _resetOracleCache();
     }
@@ -551,6 +553,13 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
             PerpBalancer(balancer).computePerpSrRolloverPlan(srRd, jrRd, manager, minMaturitySec, reserved);
         // INFERRED from the target amount boundary and InsufficientRollover() revert; see DIFF_HARNESS.md.
         if (execution.underlyingValRolled < minCleanupVal) return false;
+        // TARGET-CONFIRMED for flashMint2 lazy rollover: reject an incomplete cleanup plan before
+        // any reserve movement. Public rollover deliberately permits partial completion.
+        if (
+            msg.sig == this.flashMint2.selector
+                && (execution.stale.underlyingAmt > srRd.underlyingBal
+                    || srRd.underlyingBal - execution.stale.underlyingAmt > minCleanupVal)
+        ) return false;
 
         IPerpToken(perpSr).transferReservesTo(perpJr, execution.stale);
         IPerpToken(perpJr).handleTransferReservesIn(execution.stale);

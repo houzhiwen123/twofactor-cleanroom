@@ -138,10 +138,13 @@ contract RolloverPlanGuard {
             }
             for (uint256 j; j < jrReserves.trancheData.length; ++j) {
                 PerpBalancer.ReserveTrancheData memory jr = jrReserves.trancheData[j];
-                if (jr.data.bondID != sr.data.bondID || jr.data.isSenior) continue;
-                if (jr.data.trancheSupply != 0) {
-                    unlocked += Math.mulDiv(jr.balance, jr.data.totalClaim, jr.data.trancheSupply);
-                }
+                if (jr.data.tranche != sr.data.counterpart) continue;
+                if (jr.data.trancheSupply == 0 || sr.data.trancheSupply == 0) break;
+
+                uint256 srValue =
+                    Math.mulDiv(sr.balance, sr.data.trancheClaim, sr.data.trancheSupply, Math.Rounding.Ceil);
+                uint256 pairedValue = Math.mulDiv(jr.balance, sr.data.trancheClaim, jr.data.trancheSupply);
+                unlocked += pairedValue > srValue ? srValue : pairedValue;
                 break;
             }
         }

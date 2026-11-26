@@ -134,5 +134,7 @@ outputs are in `evidence/inventory_replay_diff_closure.log` and
 
 This round closes the ordinary paired-state Planner compatibility defects. It does **not** claim
 100% Planner equivalence: the nonzero-`unpaired` per-bond allocation rule remains a narrow,
-machine-detected evidence gap. It also does not claim full Controller equivalence: four post-plan
-value-cap execution-path differences remain separately recorded for a later Controller round.
+machine-detected evidence gap. It also did not claim full Controller equivalence at the time it
+was written. The later core compatibility closure fixes those four post-plan value-cap execution-
+path differences and the Controller matrix now reports 15 match, 0 mismatch, 0 allowlisted. The
+historical 11/4 table above is retained to preserve the order in which the defects were discovered.
