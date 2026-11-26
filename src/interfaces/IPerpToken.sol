@@ -21,12 +21,12 @@ interface IPerpToken {
     function balanceOf(address account) external view returns (uint256);
     function mintTo(address to, uint256 amount) external;
     function burnFrom(address from, uint256 amount) external;
-    function registerTranche(address tranche) external;
+    function registerTranche(address tranche) external returns (bool registered);
     function transferReservesTo(address to, PerpBalancer.ReserveAmounts calldata amounts) external;
     function handleTransferReservesIn(PerpBalancer.ReserveAmounts calldata amounts) external;
     function handleMint2TrancheIn(address tranche) external;
     function recover() external returns (bool recovered);
-    function logBalance(address token) external;
+    function logBalance(address token) external returns (uint256 balance);
     function primeApproval(address spender) external;
     function revokeApproval(address spender) external;
     function bondDepositsForRollover(address manager, BondDeposit[] calldata deposits) external;

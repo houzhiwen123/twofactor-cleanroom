@@ -3,6 +3,7 @@ pragma solidity 0.8.24;
 
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {Vm} from "forge-std/Vm.sol";
 import {StdStorage, stdStorage} from "forge-std/StdStorage.sol";
 import {FeePolicy} from "../../src/policy/FeePolicy.sol";
@@ -86,6 +87,166 @@ contract ControllerDiffTest is DiffBase {
         _runValueCapBoundary();
         _runRebalance();
         _runPausedOperations();
+        _assertNoDiffMismatches();
+    }
+
+    function testSourceReviewZeroAmountGuardsMatchTarget() public {
+        _requireFork();
+        _resetDiffResults();
+        _setUserOpsPaused(false);
+
+        _run("zero_flash_mint", abi.encodeCall(PerpController.flashMint2, (0, 0, 0, 0)));
+        _run("zero_flash_redeem", abi.encodeCall(PerpController.flashRedeem2, (0, 0, 0)));
+        _run(
+            "zero_mint",
+            abi.encodeCall(
+                PerpController.mint2,
+                (PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0)
+            )
+        );
+        _run("zero_redeem", abi.encodeCall(PerpController.redeem2, (0, 0, 0)));
+
+        _setUserOpsPaused(true);
+        _runWithoutSeedCheck("paused_zero_flash_mint", abi.encodeCall(PerpController.flashMint2, (0, 0, 0, 0)));
+        _runWithoutSeedCheck("paused_zero_flash_redeem", abi.encodeCall(PerpController.flashRedeem2, (0, 0, 0)));
+        _runWithoutSeedCheck(
+            "paused_zero_mint",
+            abi.encodeCall(
+                PerpController.mint2,
+                (PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0)
+            )
+        );
+        _runWithoutSeedCheck("paused_zero_redeem", abi.encodeCall(PerpController.redeem2, (0, 0, 0)));
+        _assertNoDiffMismatches();
+    }
+
+    function testSourceReviewMint2ValidatesInactiveTokenAddress() public {
+        _requireFork();
+        _resetDiffResults();
+        _setUserOpsPaused(false);
+        PerpController.BondInfo memory latest = target.latestBondInfo();
+        deal(latest.srTranche, USER, 1, false);
+        deal(latest.jrTranche, USER, 1, false);
+        vm.startPrank(USER);
+        IERC20(latest.srTranche).approve(address(target), type(uint256).max);
+        IERC20(latest.srTranche).approve(address(local), type(uint256).max);
+        IERC20(latest.jrTranche).approve(address(target), type(uint256).max);
+        IERC20(latest.jrTranche).approve(address(local), type(uint256).max);
+        vm.stopPrank();
+
+        _run(
+            "mint_sr_invalid_inactive_jr_token",
+            abi.encodeCall(
+                PerpController.mint2,
+                (PerpController.TokenAmount(latest.srTranche, 1), PerpController.TokenAmount(address(0), 0), 0, 0)
+            )
+        );
+        _run(
+            "mint_jr_invalid_inactive_sr_token",
+            abi.encodeCall(
+                PerpController.mint2,
+                (PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(latest.jrTranche, 1), 0, 0)
+            )
+        );
+        _assertNoDiffMismatches();
+    }
+
+    function testSourceReviewMint2SlippagePrecedesValueCap() public {
+        _requireFork();
+        _resetDiffResults();
+        _setUserOpsPaused(false);
+        PerpController.BondInfo memory latest = target.latestBondInfo();
+        uint256 trancheAmount = 1_000_000;
+        deal(latest.srTranche, USER, trancheAmount, false);
+        deal(latest.jrTranche, USER, trancheAmount, false);
+        vm.startPrank(USER);
+        IERC20(latest.srTranche).approve(address(target), type(uint256).max);
+        IERC20(latest.srTranche).approve(address(local), type(uint256).max);
+        IERC20(latest.jrTranche).approve(address(target), type(uint256).max);
+        IERC20(latest.jrTranche).approve(address(local), type(uint256).max);
+        vm.stopPrank();
+
+        (PerpController.SystemState memory state,,) = target.systemReserveState();
+        uint256 exactCurrentValue = state.perpSr.reserveValue + state.perpJr.reserveValue;
+        vm.startPrank(targetKeeper);
+        target.updateValueCap(exactCurrentValue);
+        local.updateValueCap(exactCurrentValue);
+        vm.stopPrank();
+
+        _run(
+            "mint_slippage_before_cap",
+            abi.encodeCall(
+                PerpController.mint2,
+                (
+                    PerpController.TokenAmount(latest.srTranche, trancheAmount),
+                    PerpController.TokenAmount(latest.jrTranche, trancheAmount),
+                    type(uint256).max,
+                    type(uint256).max
+                )
+            )
+        );
+        _assertNoDiffMismatches();
+    }
+
+    function testSourceReviewFlashRedeemOutputOrderingAndSlippage() public {
+        _requireFork();
+        _resetDiffResults();
+        _setUserOpsPaused(false);
+        (PerpController.SystemState memory state,,) = target.systemReserveState();
+        uint256 desiredGross = target.availPerpJrLiquidity() + 1;
+        uint256 jrShares = Math.ceilDiv(desiredGross * state.perpJr.totalSupply, state.perpJr.reserveValue);
+        while (jrShares * state.perpJr.reserveValue / state.perpJr.totalSupply < desiredGross) ++jrShares;
+        uint256 srShares = Math.ceilDiv(jrShares * state.perpSr.totalSupply, state.perpJr.totalSupply);
+        deal(targetSr, USER, srShares, false);
+        deal(address(localSr), USER, srShares, false);
+        deal(targetJr, USER, jrShares, false);
+        deal(address(localJr), USER, jrShares, false);
+
+        _run(
+            "flash_redeem_output_before_slippage",
+            abi.encodeCall(PerpController.flashRedeem2, (srShares, jrShares, type(uint256).max))
+        );
+        _assertNoDiffMismatches();
+    }
+
+    function testSourceReviewPerpReturnDataMatchesTarget() public {
+        _requireFork();
+        _resetDiffResults();
+        PerpController.BondInfo memory latest = target.latestBondInfo();
+
+        vm.prank(address(target));
+        (bool targetSuccess, bytes memory targetReturn) =
+            targetSr.call(abi.encodeWithSignature("registerTranche(address)", latest.srTranche));
+        vm.prank(address(local));
+        (bool localSuccess, bytes memory localReturn) =
+            address(localSr).call(abi.encodeWithSignature("registerTranche(address)", latest.srTranche));
+        _recordResult(
+            "perp_register_duplicate_return",
+            abi.encodeWithSignature("registerTranche(address)", latest.srTranche),
+            Obs(targetSuccess, targetReturn),
+            Obs(localSuccess, localReturn),
+            false
+        );
+
+        vm.prank(address(target));
+        (targetSuccess, targetReturn) = targetSr.call(abi.encodeWithSignature("logBalance(address)", underlying));
+        vm.prank(address(local));
+        (localSuccess, localReturn) = address(localSr).call(abi.encodeWithSignature("logBalance(address)", underlying));
+        _recordResult(
+            "perp_log_balance_return",
+            abi.encodeWithSignature("logBalance(address)", underlying),
+            Obs(targetSuccess, targetReturn),
+            Obs(localSuccess, localReturn),
+            false
+        );
+
+        _compareCall(
+            "perp_max_tranche_count_return",
+            targetSr,
+            address(localSr),
+            abi.encodeWithSignature("maxTrancheCount()"),
+            false
+        );
         _assertNoDiffMismatches();
     }
 
@@ -174,10 +335,6 @@ contract ControllerDiffTest is DiffBase {
         require(targetJrFee.totalFeePerc == 0 || jrAmount != 0, "target JR fee for empty leg");
         require(vm.revertToState(snapshot), "target mint2 fee probe snapshot restore failed");
 
-        if (local.latestBondInfo().srTranche == address(0)) {
-            vm.prank(USER);
-            local.mint2(PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0);
-        }
         deal(latest.srTranche, USER, srAmount, true);
         deal(latest.jrTranche, USER, jrAmount, true);
         vm.startPrank(USER);
@@ -327,6 +484,7 @@ contract ControllerDiffTest is DiffBase {
         local.updateFeePolicy(address(localPolicy));
         local.updatePerpBalancer(address(new PerpBalancer()));
         local.updateIssuer(target.issuer());
+        _copyLatestBondInfo();
         local.setUnderlyingOracle();
         local.updateKeeper(targetKeeper);
         local.updateDRTargets(target.targetSystemRatio(), target.targetPerpJrVM());
@@ -353,6 +511,22 @@ contract ControllerDiffTest is DiffBase {
         local.updateValueCap(target.valueCap());
         local.pauseUserOps(target.userOpsPaused());
         local.pauseSystemOps(target.systemOpsPaused());
+        vm.stopPrank();
+    }
+
+    function _copyLatestBondInfo() private {
+        PerpController.BondInfo memory latest = target.latestBondInfo();
+        vm.store(address(local), bytes32(uint256(17)), bytes32(uint256(uint160(latest.manager))));
+        vm.store(address(local), bytes32(uint256(18)), latest.bondID);
+        vm.store(address(local), bytes32(uint256(19)), bytes32(uint256(uint160(latest.srTranche))));
+        vm.store(address(local), bytes32(uint256(20)), bytes32(uint256(uint160(latest.jrTranche))));
+    }
+
+    function _setUserOpsPaused(bool paused) private {
+        if (target.userOpsPaused() == paused && local.userOpsPaused() == paused) return;
+        vm.startPrank(targetKeeper);
+        target.pauseUserOps(paused);
+        local.pauseUserOps(paused);
         vm.stopPrank();
     }
 
@@ -505,10 +679,6 @@ contract ControllerDiffTest is DiffBase {
     function _runMint2(uint256 amount) private {
         PerpController.BondInfo memory latest = target.latestBondInfo();
         require(latest.srTranche != address(0) && latest.jrTranche != address(0), "target latest pair missing");
-        if (local.latestBondInfo().srTranche == address(0)) {
-            vm.prank(USER);
-            local.mint2(PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0);
-        }
         assertEq(local.latestBondInfo().srTranche, latest.srTranche, "local latest SR tranche");
         assertEq(local.latestBondInfo().jrTranche, latest.jrTranche, "local latest JR tranche");
 

@@ -338,7 +338,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         nonReentrant
         returns (uint256 perpSrAmt, uint256 perpJrAmt, FeePerc memory perpSrFeePerc, FeePerc memory perpJrFeePerc)
     {
-        if (userOpsPaused) revert UserOpsPaused();
+        _requireUserOperation(underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
         // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
         _cacheOraclePrice();
         MintQuote memory quote = _quoteUnderlyingMint(underlyingAmtIntoPerpSr, underlyingAmtIntoPerpJr);
@@ -384,7 +384,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         nonReentrant
         returns (uint256 underlyingAmt, FeePerc memory perpSrFeePerc, FeePerc memory perpJrFeePerc)
     {
-        if (userOpsPaused) revert UserOpsPaused();
+        _requireUserOperation(perpSrAmtRedeemed, perpJrAmtRedeemed);
         SystemState memory preState;
         PerpBalancer.ReserveData memory srRd;
         PerpBalancer.ReserveData memory preJrRd;
@@ -415,6 +415,8 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         uint256 srNet = srGross - Math.mulDiv(srGross, perpSrFeePerc.totalFeePerc, WAD);
         uint256 jrNet = jrGross - Math.mulDiv(jrGross, perpJrFeePerc.totalFeePerc, WAD);
         underlyingAmt = srNet + jrNet;
+        _sendFlashRedeemOutput(srGross, perpSrFeePerc, msg.sender);
+        _sendFlashRedeemOutput(jrGross, perpJrFeePerc, msg.sender);
         if (underlyingAmt < minUnderlyingAmtOut) revert SlippageExceededLimit();
 
         uint256 reserved = Math.mulDiv(postState.perpJr.reserveValue, perpJrReservedUnderlyingPerc, WAD);
@@ -422,9 +424,6 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         if (postJrRd.underlyingBal < preJrRd.underlyingBal && postJrRd.underlyingBal < reserved) {
             revert InsufficientLiquidity();
         }
-
-        _sendFlashRedeemOutput(srGross, perpSrFeePerc, msg.sender);
-        _sendFlashRedeemOutput(jrGross, perpJrFeePerc, msg.sender);
     }
 
     function mint2(
@@ -437,23 +436,24 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         nonReentrant
         returns (uint256 perpSrAmt, uint256 perpJrAmt, FeePerc memory perpSrFeePerc, FeePerc memory perpJrFeePerc)
     {
-        if (userOpsPaused) revert UserOpsPaused();
+        _requireUserOperation(srTrAmtIn.amount, jrTrAmtIn.amount);
         if (issuer != address(0)) _issueAndRegister();
-        BondInfo memory latest = _latestBondInfo;
-        if (srTrAmtIn.amount != 0 && srTrAmtIn.token != latest.srTranche) revert UnexpectedAsset();
-        if (jrTrAmtIn.amount != 0 && jrTrAmtIn.token != latest.jrTranche) revert UnexpectedAsset();
+        if (srTrAmtIn.token != _latestBondInfo.srTranche || jrTrAmtIn.token != _latestBondInfo.jrTranche) {
+            revert UnexpectedAsset();
+        }
 
         MintQuote memory quote = _quoteTrancheMint(srTrAmtIn, jrTrAmtIn);
         perpSrFeePerc = quote.srFeePerc;
         perpJrFeePerc = quote.jrFeePerc;
         if (perpSrFeePerc.totalFeePerc >= WAD || perpJrFeePerc.totalFeePerc >= WAD) revert OpDisabled();
-        _checkValueCap(quote.preState, quote.postState, quote.srValue, quote.jrValue);
-        (perpSrAmt, perpJrAmt) = _calculateMintAmounts(quote, minPerpSrAmtOut, minPerpJrAmtOut);
+        (perpSrAmt, perpJrAmt) = _calculateMintAmounts(quote, 0, 0);
         // TARGET-CONFIRMED: mint2_latest_pair (DIFF_HARNESS.md triage).
         _receiveTranche(perpSr, srTrAmtIn);
         _deliverMint(perpSr, quote.srGrossShares, perpSrAmt, quote.srFeePerc);
         _receiveTranche(perpJr, jrTrAmtIn);
         _deliverMint(perpJr, quote.jrGrossShares, perpJrAmt, quote.jrFeePerc);
+        if (perpSrAmt < minPerpSrAmtOut || perpJrAmt < minPerpJrAmtOut) revert SlippageExceededLimit();
+        _checkValueCap(quote.preState, quote.postState, quote.srValue, quote.jrValue);
     }
 
     function redeem2(uint256 perpSrAmtRedeemed, uint256 perpJrAmtRedeemed, uint256 minValOut)
@@ -466,7 +466,7 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
             FeePerc memory perpJrFeePerc
         )
     {
-        if (userOpsPaused) revert UserOpsPaused();
+        _requireUserOperation(perpSrAmtRedeemed, perpJrAmtRedeemed);
         PerpMath.BasketRedemptionQuote memory quote = _quoteRedeem2(perpSrAmtRedeemed, perpJrAmtRedeemed);
         perpSrFeePerc = FeePerc(quote.srTotalFeePerc, quote.srProtocolFeePerc);
         perpJrFeePerc = FeePerc(quote.jrTotalFeePerc, quote.jrProtocolFeePerc);
@@ -801,6 +801,11 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
         if (srNet != 0) srNet -= Math.mulDiv(srNet, quote.srFeePerc.totalFeePerc, WAD);
         if (jrNet != 0) jrNet -= Math.mulDiv(jrNet, quote.jrFeePerc.totalFeePerc, WAD);
         if (srNet < minSr || jrNet < minJr) revert SlippageExceededLimit();
+    }
+
+    function _requireUserOperation(uint256 first, uint256 second) private view {
+        if (userOpsPaused) revert UserOpsPaused();
+        if (first == 0 && second == 0) revert UnexpectedAmount();
     }
 
     function _deliverMint(address perp, uint256 grossShares, uint256 netShares, FeePerc memory fee) private {

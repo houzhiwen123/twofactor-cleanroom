@@ -135,8 +135,9 @@ contract MockControllerRolloverPerp {
         return recoverResult;
     }
 
-    function registerTranche(address) external {
+    function registerTranche(address) external returns (bool) {
         recorder.record(isSr ? OP_SR_REGISTER : OP_JR_REGISTER);
+        return true;
     }
 
     function transferReservesTo(address to, PerpBalancer.ReserveAmounts calldata amounts) external {
@@ -174,9 +175,10 @@ contract MockControllerRolloverPerp {
         }
     }
 
-    function logBalance(address token) external {
+    function logBalance(address token) external returns (uint256) {
         recorder.record(OP_SR_LOG);
         _loggedTokens.push(token);
+        return underlyingBalance;
     }
 
     function primeApproval(address) external {}

@@ -62,24 +62,25 @@ contract PerpToken is ERC20, Ownable2Step {
         controller = controller_;
     }
 
-    function maxTrancheCount() external pure returns (uint256) {
-        return MAX_TRANCHES;
+    function maxTrancheCount() external pure returns (uint8) {
+        return uint8(MAX_TRANCHES);
     }
 
     function trancheTokens() external view returns (address[] memory) {
         return _trancheTokens;
     }
 
-    function registerTranche(address tranche) external onlyController {
-        _registerTranche(tranche);
+    function registerTranche(address tranche) external onlyController returns (bool registered) {
+        registered = _registerTranche(tranche);
     }
 
-    function _registerTranche(address tranche) private {
+    function _registerTranche(address tranche) private returns (bool registered) {
         _assertCanonicalTranche(tranche);
-        if (_trancheIndexPlusOne[tranche] != 0) return;
+        if (_trancheIndexPlusOne[tranche] != 0) return false;
         if (_trancheTokens.length >= MAX_TRANCHES) revert ReserveOverflow();
         _trancheTokens.push(tranche);
         _trancheIndexPlusOne[tranche] = _trancheTokens.length;
+        return true;
     }
 
     function mintTo(address to, uint256 amount) external onlyController {
@@ -109,13 +110,15 @@ contract PerpToken is ERC20, Ownable2Step {
     }
 
     function handleTransferReservesIn(PerpBalancer.ReserveAmounts calldata amounts) external onlyController {
-        if (amounts.underlyingAmt != 0) {
-            emit ReserveSynced(underlying, IERC20(underlying).balanceOf(address(this)));
-        }
+        bool recovered;
         for (uint256 i; i < amounts.trancheAmts.length; ++i) {
             PerpBalancer.TokenAmount calldata item = amounts.trancheAmts[i];
             _registerTranche(item.token);
-            _recoverTranche(item.token);
+            (bytes32 bondID, address senior, address junior) = _assertCanonicalTranche(item.token);
+            if (_recoverTranche(bondID, senior, junior, true, false)) recovered = true;
+        }
+        if (amounts.underlyingAmt != 0 || recovered) {
+            emit ReserveSynced(underlying, IERC20(underlying).balanceOf(address(this)));
         }
     }
 
@@ -140,8 +143,9 @@ contract PerpToken is ERC20, Ownable2Step {
         }
     }
 
-    function logBalance(address token) external onlyController {
-        emit ReserveSynced(token, IERC20(token).balanceOf(address(this)));
+    function logBalance(address token) external onlyController returns (uint256 balance) {
+        balance = IERC20(token).balanceOf(address(this));
+        emit ReserveSynced(token, balance);
     }
 
     function bondDepositsForRollover(address manager, IPerpToken.BondDeposit[] calldata deposits)
@@ -259,6 +263,16 @@ contract PerpToken is ERC20, Ownable2Step {
         private
         returns (bool recovered)
     {
+        return _recoverTranche(bondID, senior, junior, emitPairBalances, true);
+    }
+
+    function _recoverTranche(
+        bytes32 bondID,
+        address senior,
+        address junior,
+        bool emitPairBalances,
+        bool emitUnderlyingBalance
+    ) private returns (bool recovered) {
         uint256 seniorBalance = IERC20(senior).balanceOf(address(this));
         uint256 juniorBalance = IERC20(junior).balanceOf(address(this));
         (uint256 underlyingReturned,,) = IBondsManager(bondsManager).redeem(bondID, seniorBalance, juniorBalance);
@@ -270,7 +284,7 @@ contract PerpToken is ERC20, Ownable2Step {
             emit ReserveSynced(junior, juniorBalance);
         }
         if (underlyingReturned != 0) {
-            emit ReserveSynced(underlying, IERC20(underlying).balanceOf(address(this)));
+            if (emitUnderlyingBalance) emit ReserveSynced(underlying, IERC20(underlying).balanceOf(address(this)));
             recovered = true;
         }
         if (seniorBalance == 0) _removeTranche(senior);

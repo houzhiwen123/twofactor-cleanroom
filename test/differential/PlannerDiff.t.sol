@@ -403,6 +403,31 @@ contract PlannerDiffTest is DiffBase {
         _compareCall("rollover_policy_all_fresh_max", TARGET_BALANCER, address(localBalancer), input, false);
     }
 
+    function test_SourceReview_UnpairedPolicySufficientLiquidityMatchesTarget() public {
+        _requireFork();
+        PerpBalancer.PerpSrRolloverState memory state = _round18State();
+        uint256[] memory unpaired = new uint256[](2);
+        unpaired[0] = 500;
+        unpaired[1] = 300;
+
+        bytes memory sufficient =
+            abi.encodeWithSelector(PerpBalancer.computeRolloverPolicy.selector, state, unpaired, 1_350);
+        _compareCall("unpaired_policy_sufficient_liquidity", TARGET_BALANCER, address(localBalancer), sufficient, false);
+    }
+
+    function test_SourceReview_UnpairedPolicyInsufficientLiquidityMatchesTarget() public {
+        _requireFork();
+        PerpBalancer.PerpSrRolloverState memory state = _round18State();
+        uint256[] memory unpaired = new uint256[](2);
+        unpaired[0] = 500;
+        unpaired[1] = 300;
+        bytes memory insufficient =
+            abi.encodeWithSelector(PerpBalancer.computeRolloverPolicy.selector, state, unpaired, 1_349);
+        _compareCall(
+            "unpaired_policy_insufficient_liquidity", TARGET_BALANCER, address(localBalancer), insufficient, false
+        );
+    }
+
     function _scenario(bytes32 seed) private view returns (Scenario memory s) {
         uint256 root = uint256(seed);
         uint256 srCount = root % 4 + 1;

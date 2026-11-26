@@ -179,7 +179,7 @@ contract GenesisDeploymentTest is Test {
         s.controller.updateKeeper(address(this));
         s.controller.pauseUserOps(false);
 
-        vm.expectRevert(PerpController.ZeroSupply.selector);
+        vm.expectRevert(PerpController.UnexpectedAsset.selector);
         s.controller
             .mint2(PerpController.TokenAmount(s.srTranche, s.srAmount), PerpController.TokenAmount(address(0), 0), 0, 0);
         assertEq(s.perpSr.totalSupply(), 0);
