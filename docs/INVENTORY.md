@@ -40,8 +40,14 @@ signature precondition.
   first, floors its oracle USD value, applies the 1% discount, converts that discounted value to
   raw USDC, and accepts when the offered USDC is at least that amount. This output-side rule also
   matches all 17/17 boundaries, including block 53,480,533 and input 731,851,567 USDC.
-- **BNB-DESIGN:** Constructor rejects zero addresses; callback token restrictions and unsupported
-  sweep tokens use strict failure behavior where the target has not been fully characterized.
+- **TARGET-CONFIRMED:** the complete callback path in five historical transactions matches the local
+  Inventory for transaction success, event order and tracked balance deltas. A fixed-block boundary
+  matrix additionally matches 9/9 direct failure cases. In particular, zero-amount and unsupported-
+  asset flash-loan requests are forwarded to Morpho instead of being rejected by Inventory, and a
+  zero-amount Morpho callback without a live loan reaches the CoW router before reverting. See
+  `evidence/ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`.
+- **BNB-DESIGN:** Constructor rejects zero addresses; unsupported sweep tokens and nested/reentrant
+  loan attempts use strict failure behavior where the target has not been fully characterized.
 
 ## Deployment and handover
 

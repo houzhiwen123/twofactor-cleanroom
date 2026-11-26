@@ -89,7 +89,7 @@ contract Inventory {
         external
     {
         if (msg.sender != cowRouter || lender_ != lender) revert UnauthorizedCall();
-        if (_loanActive() || amount == 0 || (asset != usd && asset != underlying)) revert NoLoanInFlight();
+        if (_loanActive()) revert NoLoanInFlight();
 
         _setLoan(asset, amount, true);
         IMorphoFlashLoan(lender).flashLoan(asset, amount, callBackData);
@@ -102,9 +102,8 @@ contract Inventory {
     function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
         if (msg.sender != lender) revert UnauthorizedCall();
 
-        (address loanToken, uint256 loanAmount, bool active) = _loanState();
+        (address loanToken, uint256 loanAmount,) = _loanState();
         if (assets != loanAmount) revert UnexpectedLoanAmount();
-        if (!active) revert NoLoanInFlight();
 
         ICowFlashLoanRouter(cowRouter).borrowerCallBack(data);
         IERC20(loanToken).forceApprove(lender, assets);
