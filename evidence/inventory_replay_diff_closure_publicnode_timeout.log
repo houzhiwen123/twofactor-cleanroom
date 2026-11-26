@@ -1,0 +1,8 @@
+No files changed, compilation skipped
+2026-11-26T02:39:04.671172Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/62351846"
+2026-11-26T02:39:05.871384Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/61362193"
+2026-11-26T02:45:27.243091Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/62353758"
+2026-11-26T02:45:36.883435Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/62353806"
+2026-11-26T02:45:48.006290Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/62353863"
+2026-11-26T02:45:49.938244Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/53475435"
+2026-11-26T02:49:58.817981Z  WARN foundry_fork_db::cache: Failed to read cache file err=Os { code: 2, kind: NotFound, message: "No such file or directory" } path="/Users/mac/.foundry/cache/rpc/base/62355116"

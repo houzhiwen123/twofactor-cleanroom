@@ -1,5 +1,14 @@
 # Differential harness v1
 
+> **Planner closure update (2026-11-26):** the original Planner counts and interpretations below
+> describe the pre-closure baseline and are retained as investigation history. They are superseded
+> by [`PLANNER_COMPATIBILITY_CLOSURE.md`](PLANNER_COMPATIBILITY_CLOSURE.md) and its final raw logs.
+> At the same pinned target version, `computeBackupRolloverPolicy` and
+> `computePerpJrLiquidity` are now exact in all 256 survey vectors; the normal paired paths of
+> `computeRolloverPolicy` and `computePerpSrRolloverPlan` have zero unexplained mismatches. Only
+> states with a decoded, nonzero `unpaired` amount/value deficit retain a narrow evidence-boundary
+> allowlist. Do not use the historical result table below as the current compatibility status.
+
 ## Scope and reproduction
 
 The harness compares public target calls at Base block `54,990,962` with local

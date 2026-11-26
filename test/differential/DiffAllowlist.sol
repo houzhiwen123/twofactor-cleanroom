@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {PerpBalancer} from "../../src/policy/PerpBalancer.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 library DiffAllowlist {
     function isAllowed(bytes memory input, bool knownUnpairedPolicyRows) internal pure returns (bool) {
@@ -33,7 +34,7 @@ library DiffAllowlist {
                 _arguments(input), (PerpBalancer.ReserveData, PerpBalancer.ReserveData, address, uint32, uint256)
             );
             reserved;
-            return _hasMissingPair(sr.trancheData, jr.trancheData, manager, minMaturitySec);
+            return _hasUnpairedStaleValue(sr.trancheData, jr.trancheData, manager, minMaturitySec);
         }
         return false;
     }
@@ -46,7 +47,7 @@ library DiffAllowlist {
             PerpBalancer.ReserveTrancheData memory stale = state.staleSrTrs[i];
             bool paired;
             for (uint256 j; j < jrRows.length; ++j) {
-                if (jrRows[j].data.bondID == stale.data.bondID && !jrRows[j].data.isSenior) {
+                if (jrRows[j].data.tranche == stale.data.counterpart) {
                     paired = true;
                     break;
                 }
@@ -56,7 +57,7 @@ library DiffAllowlist {
         return false;
     }
 
-    function _hasMissingPair(
+    function _hasUnpairedStaleValue(
         PerpBalancer.ReserveTrancheData[] memory srRows,
         PerpBalancer.ReserveTrancheData[] memory jrRows,
         address manager,
@@ -67,14 +68,31 @@ library DiffAllowlist {
             if (!sr.data.isSenior || sr.data.manager != manager || sr.data.secondsToMaturity > minMaturitySec) {
                 continue;
             }
-            bool paired;
+            uint256 pairedValue;
+            uint256 pairedSr;
+            bool matched;
             for (uint256 j; j < jrRows.length; ++j) {
-                if (jrRows[j].data.bondID == sr.data.bondID && !jrRows[j].data.isSenior) {
-                    paired = true;
+                if (jrRows[j].data.tranche == sr.data.counterpart) {
+                    matched = true;
+                    if (jrRows[j].data.trancheSupply != 0 && sr.data.trancheSupply != 0) {
+                        pairedValue = Math.mulDiv(jrRows[j].balance, sr.data.trancheClaim, jrRows[j].data.trancheSupply);
+                        pairedSr = Math.mulDiv(jrRows[j].balance, sr.data.trancheSupply, jrRows[j].data.trancheSupply);
+                    }
                     break;
                 }
             }
-            if (!paired) return true;
+            if (!matched) {
+                if (sr.balance != 0) return true;
+                continue;
+            }
+            if (sr.data.trancheSupply == 0) {
+                if (sr.balance != 0) return true;
+                continue;
+            }
+            uint256 srValue = Math.mulDiv(sr.balance, sr.data.trancheClaim, sr.data.trancheSupply, Math.Rounding.Ceil);
+            if (pairedValue > srValue) pairedValue = srValue;
+            if (sr.balance > pairedSr) return true;
+            if (srValue > pairedValue) return true;
         }
         return false;
     }

@@ -283,6 +283,126 @@ contract PlannerDiffTest is DiffBase {
         }
     }
 
+    function test_PolicyEmptyBoundariesMatchTarget() public {
+        _requireFork();
+        PerpBalancer.PerpSrRolloverState memory state;
+        state.staleSrTrs = new PerpBalancer.ReserveTrancheData[](0);
+        state.freshSrTrs = new PerpBalancer.ReserveTrancheData[](0);
+        uint256[] memory unpaired = new uint256[](0);
+
+        _comparePolicyBoundary("no-fresh-zero", state, unpaired);
+
+        state.staleUnderlyingBal = 1;
+        state.totalStaleVal = 1;
+        _comparePolicyBoundary("no-fresh-nonzero", state, unpaired);
+
+        state.staleUnderlyingBal = 0;
+        state.totalStaleVal = 0;
+        state.freshSrTrs = new PerpBalancer.ReserveTrancheData[](1);
+        state.freshSrTrs[0] = _round18Row(bytes32(uint256(21)), TOKEN_F, 1_000, 1, 0, 5e17, true);
+        _comparePolicyBoundary("one-fresh-zero", state, unpaired);
+
+        state.staleUnderlyingBal = 1;
+        state.totalStaleVal = 1;
+        _comparePolicyBoundary("one-fresh-nonzero", state, unpaired);
+    }
+
+    function _comparePolicyBoundary(
+        string memory label,
+        PerpBalancer.PerpSrRolloverState memory state,
+        uint256[] memory unpaired
+    ) private {
+        bytes memory input = abi.encodeWithSelector(PerpBalancer.computeRolloverPolicy.selector, state, unpaired, 0);
+        _compareCall(string.concat(label, "_standard"), TARGET_BALANCER, address(localBalancer), input, false);
+
+        input = abi.encodeWithSelector(PerpBalancer.computeBackupRolloverPolicy.selector, state, 0);
+        _compareCall(string.concat(label, "_backup"), TARGET_BALANCER, address(localBalancer), input, false);
+    }
+
+    function test_JrPairIdentityMatchesTarget() public {
+        _requireFork();
+        PerpBalancer.PerpSrRolloverState memory state;
+        state.staleUnderlyingBal = 100;
+        state.totalStaleVal = 300;
+        state.staleSrTrs = new PerpBalancer.ReserveTrancheData[](1);
+        state.staleSrTrs[0] = _round18Row(bytes32(uint256(11)), TOKEN_A, 100, 600, 200, 5e17, true);
+        state.freshSrTrs = new PerpBalancer.ReserveTrancheData[](0);
+
+        PerpBalancer.ReserveData memory jr;
+        jr.underlyingBal = 500;
+        jr.trancheData = new PerpBalancer.ReserveTrancheData[](1);
+        jr.trancheData[0] = _round18Row(bytes32(uint256(11)), TOKEN_B, 100, 300, 100, 5e17, false);
+
+        _compareJrPairCase("same-bond-wrong-counterpart", jr, state);
+
+        jr.trancheData[0].data.counterpart = TOKEN_A;
+        _compareJrPairCase("same-bond-correct-counterpart", jr, state);
+
+        jr.trancheData[0].data.bondID = bytes32(uint256(99));
+        _compareJrPairCase("wrong-bond-correct-counterpart", jr, state);
+
+        jr.trancheData[0].data.isSenior = true;
+        _compareJrPairCase("senior-row-correct-counterpart", jr, state);
+
+        jr.trancheData[0].data.isSenior = false;
+        jr.trancheData[0].data.bondID = bytes32(uint256(11));
+        state.staleSrTrs[0].data.counterpart = TOKEN_B;
+        _compareJrPairCase("sr-counterpart-is-jr-same-bond", jr, state);
+
+        jr.trancheData[0].data.bondID = bytes32(uint256(99));
+        _compareJrPairCase("sr-counterpart-is-jr-wrong-bond", jr, state);
+
+        jr.trancheData[0].data.isSenior = true;
+        _compareJrPairCase("sr-counterpart-is-senior-row", jr, state);
+    }
+
+    function _compareJrPairCase(
+        string memory label,
+        PerpBalancer.ReserveData memory jr,
+        PerpBalancer.PerpSrRolloverState memory state
+    ) private {
+        bytes memory input = abi.encodeWithSelector(PerpBalancer.computePerpJrLiquidity.selector, jr, state, 0);
+        _compareCall(label, TARGET_BALANCER, address(localBalancer), input, false);
+    }
+
+    function test_JrPairMathMatchesTarget() public {
+        _requireFork();
+        PerpBalancer.PerpSrRolloverState memory state;
+        state.staleUnderlyingBal = 100;
+        state.totalStaleVal = 300;
+        state.staleSrTrs = new PerpBalancer.ReserveTrancheData[](1);
+        state.staleSrTrs[0] = _row(bytes32(uint256(11)), TOKEN_A, MANAGER, 100, 1_000, 600, 200, 5e17, true);
+        state.staleSrTrs[0].data.counterpart = TOKEN_B;
+        state.freshSrTrs = new PerpBalancer.ReserveTrancheData[](0);
+
+        PerpBalancer.ReserveData memory jr;
+        jr.underlyingBal = 500;
+        jr.trancheData = new PerpBalancer.ReserveTrancheData[](1);
+        jr.trancheData[0] = _row(bytes32(uint256(99)), TOKEN_B, OTHER_MANAGER, 100, 1_000, 300, 777, 5e17, true);
+
+        _compareJrPairCase("pair-math-partial", jr, state);
+        jr.trancheData[0].balance = 600;
+        _compareJrPairCase("pair-math-exact", jr, state);
+        jr.trancheData[0].balance = 900;
+        _compareJrPairCase("pair-math-excess", jr, state);
+    }
+
+    function test_JrGeneratedRoundingMatchesTarget() public {
+        _requireFork();
+        Scenario memory s = _scenario(0x31ecc21a745e3968a04e9570e4425bc18fa8019c68028196b546d1669c200c68);
+        bytes memory input =
+            abi.encodeWithSelector(PerpBalancer.computePerpJrLiquidity.selector, s.jr, s.state, s.reserved);
+        _compareCall("jr_generated_rounding", TARGET_BALANCER, address(localBalancer), input, false);
+    }
+
+    function test_RolloverPolicyIncludesAllFreshValuesInMaximumTarget() public {
+        _requireFork();
+        Scenario memory s = _scenario(0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d3f);
+        bytes memory input =
+            abi.encodeWithSelector(PerpBalancer.computeRolloverPolicy.selector, s.state, s.unpaired, s.available);
+        _compareCall("rollover_policy_all_fresh_max", TARGET_BALANCER, address(localBalancer), input, false);
+    }
+
     function _scenario(bytes32 seed) private view returns (Scenario memory s) {
         uint256 root = uint256(seed);
         uint256 srCount = root % 4 + 1;
@@ -308,13 +428,14 @@ contract PlannerDiffTest is DiffBase {
             address tranche = address(uint160(0x1000 + i));
             PerpBalancer.ReserveTrancheData memory srRow =
                 _row(bondID, tranche, s.manager, maturity, supply, balance, value, _ratio(h), true);
-            s.sr.trancheData[i] = srRow;
+            srRow.value = balance * value / supply;
 
             bool paired = h % 5 != 0;
             if (paired) {
-                jrTemp[jrCount++] = _row(
+                address jrTranche = address(uint160(0x2000 + i));
+                PerpBalancer.ReserveTrancheData memory jrRow = _row(
                     bondID,
-                    address(uint160(0x2000 + i)),
+                    jrTranche,
                     s.manager,
                     maturity,
                     supply == 0 ? 1 : supply,
@@ -323,7 +444,12 @@ contract PlannerDiffTest is DiffBase {
                     _ratio(h >> 4),
                     false
                 );
+                jrRow.value = balance * value / supply;
+                srRow.data.counterpart = jrTranche;
+                jrRow.data.counterpart = tranche;
+                jrTemp[jrCount++] = jrRow;
             }
+            s.sr.trancheData[i] = srRow;
         }
         uint256 extra = root % 5 == 0 && jrCount < 4 ? 1 : 0;
         if (extra != 0) {
@@ -346,23 +472,12 @@ contract PlannerDiffTest is DiffBase {
 
         s.state = localBalancer.computePerpSrRolloverState(s.sr, s.minMaturity, s.manager);
         (,, s.unpaired) = localBalancer.computePerpJrLiquidity(s.jr, s.state, s.reserved);
-        s.hasUnpaired = _missingStalePair(s.sr.trancheData, s.jr.trancheData, s.manager, s.minMaturity);
+        s.hasUnpaired = _hasAnyUnpaired(s.unpaired);
     }
 
-    function _missingStalePair(
-        PerpBalancer.ReserveTrancheData[] memory srRows,
-        PerpBalancer.ReserveTrancheData[] memory jrRows,
-        address manager,
-        uint32 minMaturity
-    ) private pure returns (bool) {
-        for (uint256 i; i < srRows.length; ++i) {
-            PerpBalancer.ReserveTrancheData memory sr = srRows[i];
-            if (!sr.data.isSenior || sr.data.manager != manager || sr.data.secondsToMaturity > minMaturity) continue;
-            bool paired;
-            for (uint256 j; j < jrRows.length; ++j) {
-                if (jrRows[j].data.bondID == sr.data.bondID && !jrRows[j].data.isSenior) paired = true;
-            }
-            if (!paired) return true;
+    function _hasAnyUnpaired(uint256[] memory values) private pure returns (bool) {
+        for (uint256 i; i < values.length; ++i) {
+            if (values[i] != 0) return true;
         }
         return false;
     }

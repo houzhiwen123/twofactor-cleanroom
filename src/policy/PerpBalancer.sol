@@ -180,12 +180,18 @@ contract PerpBalancer {
             unpaired[i] = sr.balance;
             for (uint256 j; j < perpJrReserves.trancheData.length; ++j) {
                 ReserveTrancheData memory jr = perpJrReserves.trancheData[j];
-                if (jr.data.bondID != sr.data.bondID || jr.data.isSenior) continue;
+                if (jr.data.tranche != sr.data.counterpart) continue;
                 if (jr.data.trancheSupply == 0 || sr.data.trancheSupply == 0) break;
 
-                unlockedPerpJrLiquidity += Math.mulDiv(jr.balance, jr.data.totalClaim, jr.data.trancheSupply);
+                uint256 srValue =
+                    Math.mulDiv(sr.balance, sr.data.trancheClaim, sr.data.trancheSupply, Math.Rounding.Ceil);
+                uint256 pairedValue = Math.mulDiv(jr.balance, sr.data.trancheClaim, jr.data.trancheSupply);
+                if (pairedValue > srValue) pairedValue = srValue;
+                unlockedPerpJrLiquidity += pairedValue;
                 uint256 pairedSr = Math.mulDiv(jr.balance, sr.data.trancheSupply, jr.data.trancheSupply);
-                unpaired[i] = sr.balance > pairedSr ? sr.balance - pairedSr : 0;
+                uint256 amountDeficit = sr.balance > pairedSr ? sr.balance - pairedSr : 0;
+                uint256 valueDeficit = srValue > pairedValue ? srValue - pairedValue : 0;
+                unpaired[i] = amountDeficit > valueDeficit ? amountDeficit : valueDeficit;
                 break;
             }
         }
@@ -198,7 +204,7 @@ contract PerpBalancer {
     ) public pure returns (uint256 underlyingAmtToDeploy, RolloverExecution memory execution) {
         if (unpairedStaleSrTrAmts.length != rolloverState.staleSrTrs.length) revert LengthMismatch();
         uint256 freshCount = rolloverState.freshSrTrs.length;
-        if (rolloverState.totalStaleVal == 0 || freshCount == 0) return (0, execution);
+        uint256 rolloverValue = rolloverState.totalStaleVal;
 
         execution.stale.underlyingAmt = rolloverState.staleUnderlyingBal;
         execution.stale.trancheAmts = new TokenAmount[](rolloverState.staleSrTrs.length);
@@ -206,22 +212,27 @@ contract PerpBalancer {
             ReserveTrancheData memory stale = rolloverState.staleSrTrs[i];
             uint256 excluded = unpairedStaleSrTrAmts[i] < stale.balance ? unpairedStaleSrTrAmts[i] : stale.balance;
             execution.stale.trancheAmts[i] = TokenAmount(stale.data.tranche, stale.balance - excluded);
+            if (excluded != 0) {
+                uint256 excludedValue =
+                    Math.mulDiv(excluded, stale.data.trancheClaim, stale.data.trancheSupply, Math.Rounding.Ceil);
+                rolloverValue = excludedValue < rolloverValue ? rolloverValue - excludedValue : 0;
+            }
         }
 
         execution.freshBondDepositAmts = new BondDepositParams[](freshCount);
         execution.freshSrTrAmts = new TokenAmount[](freshCount);
-        uint256 valueSum = rolloverState.totalStaleVal;
-        uint256 maxNonLatest;
+        uint256 valueSum = rolloverValue;
+        uint256 maxFresh;
         for (uint256 i; i < freshCount; ++i) {
             valueSum += rolloverState.freshSrTrs[i].value;
-            if (i + 1 < freshCount && rolloverState.freshSrTrs[i].value > maxNonLatest) {
-                maxNonLatest = rolloverState.freshSrTrs[i].value;
+            if (rolloverState.freshSrTrs[i].value > maxFresh) {
+                maxFresh = rolloverState.freshSrTrs[i].value;
             }
         }
         uint256 averageTarget = Math.ceilDiv(valueSum, freshCount);
-        uint256 target = averageTarget > maxNonLatest ? averageTarget : maxNonLatest;
+        uint256 target = averageTarget > maxFresh ? averageTarget : maxFresh;
 
-        uint256 remaining = rolloverState.totalStaleVal;
+        uint256 remaining = rolloverValue;
         for (uint256 i; i < freshCount; ++i) {
             ReserveTrancheData memory fresh = rolloverState.freshSrTrs[i];
             uint256 topUp;
@@ -245,7 +256,7 @@ contract PerpBalancer {
             uint256 seniorAmount = Math.mulDiv(totalTranche, fresh.data.trancheRatio, 1e18);
             execution.freshSrTrAmts[i] = TokenAmount(fresh.data.tranche, seniorAmount);
         }
-        execution.underlyingValRolled = rolloverState.totalStaleVal;
+        execution.underlyingValRolled = rolloverValue;
     }
 
     function computeBackupRolloverPolicy(PerpSrRolloverState memory state, uint256 underlyingAvailable)
@@ -254,7 +265,6 @@ contract PerpBalancer {
         returns (RolloverExecution memory execution)
     {
         uint256 freshCount = state.freshSrTrs.length;
-        if (freshCount == 0) return execution;
 
         uint256 selected;
         uint256 bestScore = type(uint256).max;

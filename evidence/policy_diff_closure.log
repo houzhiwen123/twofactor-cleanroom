@@ -1,0 +1,37 @@
+No files changed, compilation skipped
+
+Ran 5 tests for test/differential/PolicyDiff.t.sol:PolicyDiffTest
+[PASS] testFuzz_ComputeOpFees(bool,bool,uint64,uint64,uint64,uint64) (runs: 256, μ: 168462, ~: 166117)
+[PASS] testFuzz_ComputeRebalanceVal(uint128,uint128,uint64) (runs: 256, μ: 62610, ~: 62617)
+[PASS] testOpFeeRoundingVectorsMatchTarget() (gas: 437992)
+Logs:
+  OP_FEE_ROUNDING vector=reported target=80494188793857324 local=80494188793857324
+  OP_FEE_ROUNDING vector=survey target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-subPre-1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-subPre+1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-subPost-1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-subPost+1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-vmPre-1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-vmPre+1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-vmPost-1 target=54201704301800565 local=54201704301800565
+  OP_FEE_ROUNDING vector=survey-vmPost+1 target=54201704301800565 local=54201704301800565
+
+[PASS] testSurvey_computeOpFees() (gas: 10335450)
+Logs:
+  DIFF_SURVEY computeOpFees match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeOpFees category=both-revert-different-data count=0
+
+[PASS] testSurvey_computeRebalanceVal() (gas: 2988962)
+Logs:
+  DIFF_SURVEY computeRebalanceVal match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeRebalanceVal category=both-revert-different-data count=0
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 2.79s (194.97ms CPU time)
+
+Ran 1 test suite in 2.82s (2.79s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)

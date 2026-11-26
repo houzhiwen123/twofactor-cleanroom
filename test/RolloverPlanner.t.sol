@@ -49,7 +49,7 @@ contract RolloverPlannerTest is Test {
         );
 
         assertEq(free, 900);
-        assertEq(unlocked, 320);
+        assertEq(unlocked, 521);
         assertEq(unpaired.length, 1);
         assertEq(unpaired[0], 499);
     }
@@ -81,20 +81,17 @@ contract RolloverPlannerTest is Test {
         PerpBalancer.PerpSrRolloverState memory state = _firstObservedState();
         PerpBalancer.ReserveData memory srReserves =
             PerpBalancer.ReserveData({underlyingBal: 0, trancheData: _join(state.staleSrTrs, state.freshSrTrs)});
-        PerpBalancer.ReserveTrancheData[] memory noJrRows = new PerpBalancer.ReserveTrancheData[](0);
+        PerpBalancer.ReserveTrancheData[] memory jrRows = new PerpBalancer.ReserveTrancheData[](1);
+        jrRows[0] = _junior(11, address(0xB0A1), address(0xB051), 604_799, 1, 1, 77_232_982, MANAGER);
 
         PerpBalancer.RolloverExecution memory execution = balancer.computePerpSrRolloverPlan(
-            srReserves,
-            PerpBalancer.ReserveData({underlyingBal: 100_000_000, trancheData: noJrRows}),
-            MANAGER,
-            604_800,
-            0
+            srReserves, PerpBalancer.ReserveData({underlyingBal: 100_000_000, trancheData: jrRows}), MANAGER, 604_800, 0
         );
         assertEq(execution.freshBondDepositAmts[1].underlyingAmt, 6_411_258);
         assertEq(execution.freshBondDepositAmts[2].underlyingAmt, 77_245_228);
 
         execution = balancer.computePerpSrRolloverPlan(
-            srReserves, PerpBalancer.ReserveData({underlyingBal: 1_000_000, trancheData: noJrRows}), MANAGER, 604_800, 0
+            srReserves, PerpBalancer.ReserveData({underlyingBal: 1_000_000, trancheData: jrRows}), MANAGER, 604_800, 0
         );
         assertEq(execution.underlyingValRolled, 500_000);
         assertEq(execution.stale.underlyingAmt, 0);
@@ -134,6 +131,27 @@ contract RolloverPlannerTest is Test {
         (required, execution) = balancer.computeRolloverPolicy(state, unpaired, 0);
         assertEq(required, 8);
         assertEq(execution.freshBondDepositAmts[0].underlyingAmt, 8);
+    }
+
+    function testStandardPolicyIncludesAllFreshValuesInMaximumTarget() public {
+        PerpBalancer balancer = new PerpBalancer();
+        PerpBalancer.PerpSrRolloverState memory state;
+        state.totalStaleVal = 60;
+        state.staleSrTrs = new PerpBalancer.ReserveTrancheData[](0);
+        state.freshSrTrs = new PerpBalancer.ReserveTrancheData[](4);
+        state.freshSrTrs[0] = _senior(1, address(0xC1), address(0xD1), 1, 810, 1, WAD, MANAGER);
+        state.freshSrTrs[1] = _senior(2, address(0xC2), address(0xD2), 2, 101, 1, WAD, MANAGER);
+        state.freshSrTrs[2] = _senior(3, address(0xC3), address(0xD3), 3, 494, 1, WAD, MANAGER);
+        state.freshSrTrs[3] = _senior(4, address(0xC4), address(0xD4), 4, 860, 1, WAD, MANAGER);
+
+        (uint256 required, PerpBalancer.RolloverExecution memory execution) =
+            balancer.computeRolloverPolicy(state, new uint256[](0), 0);
+
+        assertEq(required, 60);
+        assertEq(execution.freshBondDepositAmts[0].underlyingAmt, 50);
+        assertEq(execution.freshBondDepositAmts[1].underlyingAmt, 10);
+        assertEq(execution.freshBondDepositAmts[2].underlyingAmt, 0);
+        assertEq(execution.freshBondDepositAmts[3].underlyingAmt, 0);
     }
 
     function testTopLevelStandardBudgetEqualityAndOneUnitShortfall() public {
@@ -233,6 +251,7 @@ contract RolloverPlannerTest is Test {
         state.staleSrTrs = new PerpBalancer.ReserveTrancheData[](1);
         state.staleSrTrs[0] =
             _senior(11, address(0xB051), address(0xB0A1), 604_799, 41_875_890, 3_133_547_705_520, WAD / 2, MANAGER);
+        state.staleSrTrs[0].data.trancheClaim = 77_232_982;
         state.totalStaleVal = 41_875_890;
         state.freshSrTrs = new PerpBalancer.ReserveTrancheData[](3);
         state.freshSrTrs[0] = _senior(21, address(0xC051), address(0xC0A1), 1_209_599, 45_338_138, 1, WAD / 2, MANAGER);

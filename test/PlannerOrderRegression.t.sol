@@ -63,19 +63,23 @@ contract PlannerOrderRegressionTest is Test {
         _assertTokenAmount(result.trancheAmts[0], TOKEN_B, 598);
     }
 
-    function test_KnownGap_UnpairedStaleRows_DivergesFromTarget() public view {
-        // These current local outputs are the known mismatches documented in evidence/ROUND18_STALE_ORDER.md.
+    function test_KnownGap_UnpairedStaleRowsHasBoundedLocalOutputs() public view {
+        // Both branches remain inside the narrowly bounded UNPAIRED_STALE_ROWS evidence gap.
+        // Pin the local side of the Round 18 differential so the allowlist cannot silently widen.
         PerpBalancer.RolloverExecution memory backup = _rolloverPlan(1_000);
         assertEq(backup.stale.underlyingAmt, 100);
         assertEq(backup.stale.trancheAmts.length, 2);
-        _assertTokenAmount(backup.stale.trancheAmts[0], TOKEN_B, 600);
-        _assertTokenAmount(backup.stale.trancheAmts[1], TOKEN_A, 500);
-        assertEq(backup.freshBondDepositAmts.length, 1);
+        _assertTokenAmount(backup.stale.trancheAmts[0], TOKEN_B, 0);
+        _assertTokenAmount(backup.stale.trancheAmts[1], TOKEN_A, 0);
+        assertEq(backup.freshBondDepositAmts.length, 2);
         assertEq(backup.freshBondDepositAmts[0].bondID, bytes32(uint256(21)));
-        assertEq(backup.freshBondDepositAmts[0].underlyingAmt, 1_000);
-        assertEq(backup.freshSrTrAmts.length, 1);
-        _assertTokenAmount(backup.freshSrTrAmts[0], TOKEN_F, 1_000);
-        assertEq(backup.underlyingValRolled, 500);
+        assertEq(backup.freshBondDepositAmts[0].underlyingAmt, 100);
+        assertEq(backup.freshBondDepositAmts[1].bondID, bytes32(uint256(22)));
+        assertEq(backup.freshBondDepositAmts[1].underlyingAmt, 100);
+        assertEq(backup.freshSrTrAmts.length, 2);
+        _assertTokenAmount(backup.freshSrTrAmts[0], TOKEN_F, 100);
+        _assertTokenAmount(backup.freshSrTrAmts[1], TOKEN_G, 100);
+        assertEq(backup.underlyingValRolled, 100);
 
         PerpBalancer.RolloverExecution memory standard = _rolloverPlan(5_000);
         assertEq(standard.stale.underlyingAmt, 100);
@@ -84,13 +88,13 @@ contract PlannerOrderRegressionTest is Test {
         _assertTokenAmount(standard.stale.trancheAmts[1], TOKEN_A, 0);
         assertEq(standard.freshBondDepositAmts.length, 2);
         assertEq(standard.freshBondDepositAmts[0].bondID, bytes32(uint256(21)));
-        assertEq(standard.freshBondDepositAmts[0].underlyingAmt, 600);
+        assertEq(standard.freshBondDepositAmts[0].underlyingAmt, 100);
         assertEq(standard.freshBondDepositAmts[1].bondID, bytes32(uint256(22)));
-        assertEq(standard.freshBondDepositAmts[1].underlyingAmt, 600);
+        assertEq(standard.freshBondDepositAmts[1].underlyingAmt, 100);
         assertEq(standard.freshSrTrAmts.length, 2);
-        _assertTokenAmount(standard.freshSrTrAmts[0], TOKEN_F, 600);
-        _assertTokenAmount(standard.freshSrTrAmts[1], TOKEN_G, 600);
-        assertEq(standard.underlyingValRolled, 600);
+        _assertTokenAmount(standard.freshSrTrAmts[0], TOKEN_F, 100);
+        _assertTokenAmount(standard.freshSrTrAmts[1], TOKEN_G, 100);
+        assertEq(standard.underlyingValRolled, 100);
     }
 
     function backupState() private pure returns (PerpBalancer.PerpSrRolloverState memory state) {

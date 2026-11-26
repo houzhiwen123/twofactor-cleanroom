@@ -1,0 +1,38 @@
+No files changed, compilation skipped
+
+Ran 4 tests for test/differential/PlannerDiff.t.sol:PlannerDiffTest
+[PASS] testSurvey_computeBackupRolloverPolicy() (gas: 53154288)
+Logs:
+  DIFF_SURVEY computeBackupRolloverPolicy match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeBackupRolloverPolicy category=both-revert-different-data count=0
+
+[PASS] testSurvey_computePerpJrLiquidity() (gas: 284214285)
+Logs:
+  DIFF_SURVEY computePerpJrLiquidity match=256 mismatch=0 allowlisted=0
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computePerpJrLiquidity category=both-revert-different-data count=0
+
+[PASS] testSurvey_computePerpSrRolloverPlan() (gas: 324129197)
+Logs:
+  DIFF_SURVEY computePerpSrRolloverPlan match=240 mismatch=0 allowlisted=16
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computePerpSrRolloverPlan category=both-revert-different-data count=0
+
+[PASS] testSurvey_computeRolloverPolicy() (gas: 303020647)
+Logs:
+  DIFF_SURVEY computeRolloverPolicy match=156 mismatch=0 allowlisted=100
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=target-revert/local-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=local-revert/target-ok count=0
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=both-ok-different-return count=0
+  DIFF_SURVEY_CATEGORY function=computeRolloverPolicy category=both-revert-different-data count=0
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 3.07s (2.63s CPU time)
+
+Ran 1 test suite in 3.08s (3.07s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)

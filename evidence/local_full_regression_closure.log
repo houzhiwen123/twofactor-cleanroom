@@ -1,0 +1,2549 @@
+Compiling 4 files with Solc 0.8.24
+Solc 0.8.24 finished in 523.78s
+Compiler run successful with warnings:
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 13 tests for test/BondsManager.t.sol:BondsManagerTest
+[PASS] testBondIdAndDepositConstructionVector() (gas: 769676)
+[PASS] testBondIssuerSchedulingAndMaturityCleanup() (gas: 2213556)
+[PASS] testDepositRejectsAmountThatWouldMintZeroTotalTrancheWithoutMovingUnderlying() (gas: 644634)
+[PASS] testFuzzImmatureRedemptionUsesFractionalProRata(uint96,uint64,uint64) (runs: 256, μ: 808383, ~: 812975)
+Logs:
+  Bound result 756058293900
+
+[PASS] testFuzzSettlementMatchesIndependentModel(uint64,uint128,uint96,uint96) (runs: 256, μ: 17982, ~: 17975)
+[PASS] testImmatureRedemptionHandlesWideProductComparisons() (gas: 791001)
+[PASS] testMatureRedemptionPaysResidualClaims() (gas: 713749)
+[PASS] testMatureZeroSupplyCannotClaimResidual() (gas: 726120)
+[PASS] testRealJuniorPerpAcceptsZeroRolloverRowWithoutRegisteringEmptyReserve() (gas: 3347385)
+[PASS] testSettlementAndTwoCeilingVectors() (gas: 23033)
+[PASS] testTrancheValueRatioAndVolatilityVector() (gas: 779956)
+[PASS] testZeroDepositReturnsCanonicalTokensAndMovesNothing() (gas: 568009)
+[PASS] testZeroJuniorClaimUsesSaturatingVm() (gas: 780153)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 118.67ms (117.56ms CPU time)
+
+Ran 8 tests for test/ControllerOracleCache.t.sol:ControllerOracleCacheTest
+[PASS] testFlashMint2CacheFailureReverts() (gas: 51685)
+[PASS] testFlashMint2CachesAtEntryAndResetsLast() (gas: 329518)
+[PASS] testRebalanceCacheFailureReverts() (gas: 52168)
+[PASS] testRebalanceCachesAtEntryAndResetsLast() (gas: 204902)
+[PASS] testRolloverCacheFailureReverts() (gas: 52124)
+[PASS] testRolloverCachesAtEntryAndResetsLast() (gas: 272475)
+[PASS] testUpkeepCacheFailureReverts() (gas: 51332)
+[PASS] testUpkeepStillCachesAndResets() (gas: 210376)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 2.10ms (884.92µs CPU time)
+
+Ran 10 tests for test/ControllerRollover.t.sol:ControllerRolloverTest
+[PASS] testCleanupBoundaryIsInclusive() (gas: 936825)
+[PASS] testNoWorkAndBelowCleanupRevertBeforeAssetCalls() (gas: 485184)
+[PASS] testPauseAndDownstreamFailureAreAtomic() (gas: 501989)
+[PASS] testPermissionlessStandardRolloverPreservesTargetCallOrderAndZeroEntries() (gas: 998162)
+[PASS] testPlannerFailureIsAtomic() (gas: 259523)
+[PASS] testUpkeepIssueOnlyPreservesObservedCallOrder() (gas: 276347)
+[PASS] testUpkeepMaturityAndIssuePreservesObservedCallOrder() (gas: 299636)
+[PASS] testUpkeepMaturityOnlyPreservesObservedCallOrder() (gas: 276561)
+[PASS] testUpkeepNoWorkRevertsAtomically() (gas: 245039)
+[PASS] testUpkeepSystemPauseRevertsBeforeSubcalls() (gas: 91580)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 3.00ms (2.12ms CPU time)
+
+Ran 7 tests for test/FeePolicy.t.sol:FeePolicyTest
+[PASS] testAbsoluteCoordinateRoundingVectors() (gas: 259044)
+[PASS] testAumFeeMustRemainStrictlyBelowOneHundredPercent() (gas: 49910)
+[PASS] testComputeOpFeesGoldenVectors() (gas: 196233)
+[PASS] testComputeRebalanceValGoldenVectors() (gas: 89984)
+[PASS] testFuzzRebalanceValMatchesIndependentModel(uint128,uint128,uint64) (runs: 256, μ: 24309, ~: 24422)
+[PASS] testRejectsUnsafeEndpointExtrapolationBeforeItCanDisableFeeComputation() (gas: 31217)
+[PASS] testTargetEqualityAndIndependentImpactCaps() (gas: 93806)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 22.21ms (21.79ms CPU time)
+
+Ran 3 tests for test/FullProtocolDeploymentLifecycle.t.sol:FullProtocolDeploymentLifecycleTest
+[PASS] testDisabledDexDepositIsAtomicAndRecoveryPreservesPartialFillRefund() (gas: 81038892)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testOneCommandDeploymentManifestWiringAndFullLifecycle() (gas: 87477684)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testPausedDownstreamLegAndControllerFailureRollBackFullPairExit() (gas: 81496965)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 59.87ms (58.31ms CPU time)
+
+Ran 5 tests for test/FullProtocolStatefulInvariant.t.sol:FullProtocolStatefulInvariantTest
+[PASS] invariant_AllFixedSupplyAssetsAreAccounted() (runs: 64, calls: 2048, reverts: 0)
+
+╭-----------------------------+---------------------+-------+---------+----------╮
+| Contract                    | Selector            | Calls | Reverts | Discards |
++================================================================================+
+| FullProtocolStatefulHandler | advanceEpoch        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | advanceTime         | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | bondMint            | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | changePrice         | 130   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | configureDex        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdDeposit    | 99    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdRedeem     | 116   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | donate              | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairDeposit   | 115   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairRedeem    | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairDeposit         | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairRedeem          | 125   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | rollover            | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingDeposit   | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRebalance | 113   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRedeem    | 138   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdRebalance        | 107   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdUpkeep           | 91    | 0       | 0        |
+╰-----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+  Bound result 114986
+  Bound result 124761284001
+  Bound result 9197
+  Bound result 98394218112
+  Bound result 6524
+  Bound result 6588
+  Bound result 6424
+  Bound result 61752700861
+  Bound result 45627
+  Bound result 234984
+  Bound result 247913
+  Bound result 1904941
+  Bound result 4240
+  Bound result 708699
+  Bound result 1304532
+  Bound result 1202
+  Bound result 2340888
+  Bound result 4269
+  Bound result 126629
+  Bound result 411
+  Bound result 70362648512621586972
+  Bound result 674501
+  Bound result 4175
+  Bound result 2860
+  Bound result 349890
+  Bound result 490747916605472045133
+  Bound result 614284332431713220711511
+
+[PASS] invariant_ForcedFailuresAreAtomic() (runs: 64, calls: 2048, reverts: 0)
+
+╭-----------------------------+---------------------+-------+---------+----------╮
+| Contract                    | Selector            | Calls | Reverts | Discards |
++================================================================================+
+| FullProtocolStatefulHandler | advanceEpoch        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | advanceTime         | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | bondMint            | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | changePrice         | 130   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | configureDex        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdDeposit    | 99    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdRedeem     | 116   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | donate              | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairDeposit   | 115   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairRedeem    | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairDeposit         | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairRedeem          | 125   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | rollover            | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingDeposit   | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRebalance | 113   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRedeem    | 138   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdRebalance        | 107   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdUpkeep           | 91    | 0       | 0        |
+╰-----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+  Bound result 114986
+  Bound result 46465443552
+  Bound result 8921
+  Bound result 98394218112
+  Bound result 5727
+  Bound result 6283
+  Bound result 6173
+  Bound result 61752700861
+  Bound result 45627
+  Bound result 234984
+  Bound result 247913
+  Bound result 1904941
+  Bound result 4272
+  Bound result 708699
+  Bound result 1304532
+  Bound result 1201
+  Bound result 2340888
+  Bound result 42405
+  Bound result 11308
+  Bound result 406
+  Bound result 70362648512621586972
+  Bound result 674501
+  Bound result 4118
+  Bound result 2564
+  Bound result 11303
+  Bound result 490747916605472045133
+  Bound result 614284332431713220711511
+
+[PASS] invariant_LockedVaultLiquidityCannotBeRedeemed() (runs: 64, calls: 2048, reverts: 0)
+
+╭-----------------------------+---------------------+-------+---------+----------╮
+| Contract                    | Selector            | Calls | Reverts | Discards |
++================================================================================+
+| FullProtocolStatefulHandler | advanceEpoch        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | advanceTime         | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | bondMint            | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | changePrice         | 130   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | configureDex        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdDeposit    | 99    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdRedeem     | 116   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | donate              | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairDeposit   | 115   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairRedeem    | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairDeposit         | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairRedeem          | 125   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | rollover            | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingDeposit   | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRebalance | 113   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRedeem    | 138   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdRebalance        | 107   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdUpkeep           | 91    | 0       | 0        |
+╰-----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+  Bound result 114986
+  Bound result 1000000000000
+  Bound result 8993
+  Bound result 98394218112
+  Bound result 5727
+  Bound result 6067
+  Bound result 6121
+  Bound result 61752700861
+  Bound result 45627
+  Bound result 234984
+  Bound result 247913
+  Bound result 1904941
+  Bound result 4272
+  Bound result 708699
+  Bound result 1304532
+  Bound result 1201
+  Bound result 2340888
+  Bound result 42406
+  Bound result 11308
+  Bound result 407
+  Bound result 70362648512621586972
+  Bound result 674501
+  Bound result 4118
+  Bound result 2565
+  Bound result 11303
+  Bound result 490747916605472045133
+  Bound result 614284332431713220711511
+
+[PASS] invariant_ReserveArraysAreUniqueAndMatchControllerValue() (runs: 64, calls: 2048, reverts: 0)
+
+╭-----------------------------+---------------------+-------+---------+----------╮
+| Contract                    | Selector            | Calls | Reverts | Discards |
++================================================================================+
+| FullProtocolStatefulHandler | advanceEpoch        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | advanceTime         | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | bondMint            | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | changePrice         | 130   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | configureDex        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdDeposit    | 99    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdRedeem     | 116   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | donate              | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairDeposit   | 115   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairRedeem    | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairDeposit         | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairRedeem          | 125   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | rollover            | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingDeposit   | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRebalance | 113   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRedeem    | 138   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdRebalance        | 107   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdUpkeep           | 91    | 0       | 0        |
+╰-----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+  Bound result 114986
+  Bound result 46465443552
+  Bound result 8921
+  Bound result 98394218112
+  Bound result 5727
+  Bound result 6283
+  Bound result 6173
+  Bound result 61752700861
+  Bound result 45627
+  Bound result 234984
+  Bound result 247913
+  Bound result 1904941
+  Bound result 4272
+  Bound result 708699
+  Bound result 1304532
+  Bound result 1201
+  Bound result 2340888
+  Bound result 42405
+  Bound result 11308
+  Bound result 406
+  Bound result 70362648512621586972
+  Bound result 674501
+  Bound result 4118
+  Bound result 2564
+  Bound result 11303
+  Bound result 490747916605472045133
+  Bound result 614284332431713220711511
+
+[PASS] invariant_RoutersNeverRetainUserAssets() (runs: 64, calls: 2048, reverts: 0)
+
+╭-----------------------------+---------------------+-------+---------+----------╮
+| Contract                    | Selector            | Calls | Reverts | Discards |
++================================================================================+
+| FullProtocolStatefulHandler | advanceEpoch        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | advanceTime         | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | bondMint            | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | changePrice         | 130   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | configureDex        | 117   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdDeposit    | 99    | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | directUsdRedeem     | 116   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | donate              | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairDeposit   | 115   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | failedPairRedeem    | 105   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairDeposit         | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | pairRedeem          | 125   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | rollover            | 123   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingDeposit   | 108   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRebalance | 113   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | underlyingRedeem    | 138   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdRebalance        | 107   | 0       | 0        |
+|-----------------------------+---------------------+-------+---------+----------|
+| FullProtocolStatefulHandler | usdUpkeep           | 91    | 0       | 0        |
+╰-----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+  Bound result 114986
+  Bound result 46465443552
+  Bound result 8921
+  Bound result 98394218112
+  Bound result 5727
+  Bound result 6283
+  Bound result 6173
+  Bound result 61752700861
+  Bound result 45627
+  Bound result 234984
+  Bound result 247913
+  Bound result 1904941
+  Bound result 4272
+  Bound result 708699
+  Bound result 1304532
+  Bound result 1201
+  Bound result 2340888
+  Bound result 42405
+  Bound result 11308
+  Bound result 406
+  Bound result 70362648512621586972
+  Bound result 674501
+  Bound result 4118
+  Bound result 2564
+  Bound result 11303
+  Bound result 490747916605472045133
+  Bound result 614284332431713220711511
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 20.39s (20.38s CPU time)
+
+Ran 1 test for test/FullProtocolThreeVaultLifecycle.t.sol:FullProtocolThreeVaultLifecycleTest
+[PASS] testAllThreeVaultsCompleteDeploymentFundingRolloverAndExit() (gas: 90586995)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 43.91ms (41.81ms CPU time)
+
+╭-------------------------------------+--------+--------+---------╮
+| Test Suite                          | Passed | Failed | Skipped |
++=================================================================+
+| BondsManagerTest                    | 13     | 0      | 0       |
+|-------------------------------------+--------+--------+---------|
+| ControllerOracleCacheTest           | 8      | 0      | 0       |
+|-------------------------------------+--------+--------+---------|
+| ControllerRolloverTest              | 10     | 0      | 0       |
+|-------------------------------------+--------+--------+---------|
+| FeePolicyTest                       | 7      | 0      | 0       |
+|-------------------------------------+--------+--------+---------|
+| FullProtocolDeploymentLifecycleTest | 3      | 0      | 0       |
+|-------------------------------------+--------+--------+---------|
+| FullProtocolStatefulInvariantTest   | 5      | 0      | 0       |
+|-------------------------------------+--------+--------+---------|
+| FullProtocolThreeVaultLifecycleTest | 1      | 0      | 0       |
+╰-------------------------------------+--------+--------+---------╯
+
+Compiling 5 files with Solc 0.8.24
+Solc 0.8.24 finished in 873.31s
+Compiler run successful with warnings:
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 28 tests for test/GenesisDeployment.t.sol:GenesisDeploymentTest
+[PASS] testControllerStartsPausedAndBlocksPublicFirstMint() (gas: 25880482)
+[PASS] testDonationBeforeBootstrapIsRejected() (gas: 25929038)
+[PASS] testExitSafetyAcceptance() (gas: 68464884)
+[PASS] testExitSafetySingleSideJrFivePercentFeeCeilingSurvey() (gas: 35995434)
+[PASS] testExitSafetySingleSideSrBasketExactMinMatrix() (gas: 41453110)
+Logs:
+  single-side SR exit bps: 100
+  single-side SR total fee WAD: 0
+  single-side SR theoretical value: 661057
+  single-side SR exact basket value: 661056
+  single-side SR exit bps: 1000
+  single-side SR total fee WAD: 0
+  single-side SR theoretical value: 6610578
+  single-side SR exact basket value: 6610578
+  single-side SR exit bps: 5000
+  single-side SR total fee WAD: 18938140216145137
+  single-side SR theoretical value: 33052891
+  single-side SR exact basket value: 32426931
+  single-side SR exit bps: 10000
+  single-side SR total fee WAD: 234391411079961027
+  single-side SR theoretical value: 66105782
+  single-side SR exact basket value: 50611152
+
+[PASS] testExitSafetySingleSideSrFivePercentFeeCeilingSurvey() (gas: 628908897)
+[PASS] testExitSafetySingleSideSrTenPercentFeeCeilingSurvey() (gas: 581312228)
+[PASS] testExitSafetySingleSideSrTwentyFivePercentFeeCeilingSurvey() (gas: 35959333)
+[PASS] testFlashMintCannotEstablishInitialPrice() (gas: 25942992)
+[PASS] testGenesisBothDeviationRatiosInsideOperationalLaunchRange() (gas: 27216133)
+Logs:
+  launch subDR: 1053565000564452713
+  launch vmDR: 999999998583333343
+
+[PASS] testGenesisDirectRedeemTenPercentSucceeds() (gas: 27277601)
+Logs:
+  direct sr redeem input: 399990000000
+  direct jr redeem input: 1199990008000
+  direct pre subDR: 1053565000564452713
+  direct post subDR: 1053563050303984771
+  direct pre vmDR: 999999998583333343
+  direct post vmDR: 999999994694449627
+  direct sr total fee: 0
+  direct jr total fee: 0
+
+[PASS] testGenesisExitFeeCurveAudit() (gas: 71858584)
+Logs:
+  EXIT_CURVE_HASH: 0x9401824a9f254d884ed67466f61b83d8a93a6bec6e32cc44dbc80fd96a82ca04
+
+[PASS] testGenesisLifecycleRebalancePartialAndFullExit() (gas: 27714229)
+Logs:
+  sr redeem input: 399990000000
+  jr redeem input: 1199990008000
+  initial subDR: 1053565000564452713
+  initial vmDR: 999999998583333343
+  pre subDR: 1053233613162465610
+  post subDR: 1053231647123187545
+  pre vmDR: 1000019663463117749
+  post vmDR: 1000019663463117749
+  sr total fee: 0
+  jr total fee: 0
+  actual post subDR: 1053231647123187545
+  actual post vmDR: 1000019659185275647
+
+[PASS] testGenesisLocalDrStateConstructionDifferential() (gas: 37565555)
+Logs:
+  LOCAL_DR_CHECKPOINT deployed
+  subDR: 1329227995784915872903807060280344575
+  vmDR: 0
+  SR reserve value: 0
+  SR VM: 0
+  JR reserve value: 0
+  JR VM: 0
+  JR idle underlying: 0
+  JR tranche count: 0
+  JR weighted VM numerator: 0
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT bootstrap_80k
+  subDR: 1053565000564452713
+  vmDR: 999999998583333343
+  SR reserve value: 50000000
+  SR VM: 0
+  JR reserve value: 150000001
+  JR VM: 1333333331111111125
+  JR idle underlying: 100000001
+  JR tranche count: 1
+  JR tranche 0 token: 0x564D000Ba40e907478790B54319506460389127a
+  JR tranche 0 balance: 4000000000000
+  JR tranche 0 value: 50000000
+  JR tranche 0 value ratio: 500000000000000000
+  JR tranche 0 VM: 2000000000000000000
+  JR tranche 0 weighted contribution: 100000000000000000000000000
+  JR tranche 0 open price: 80000000000000000000000
+  JR tranche 0 seconds to maturity: 2372400
+  JR weighted VM numerator: 200000001000000000000000000
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT mint_epoch_82k
+  subDR: 1020118487364005365
+  vmDR: 1008196721170005184
+  SR reserve value: 53780488
+  SR VM: 0
+  JR reserve value: 156219513
+  JR VM: 1344262294557274672
+  JR idle underlying: 100000001
+  JR tranche count: 2
+  JR tranche 0 token: 0x564D000Ba40e907478790B54319506460389127a
+  JR tranche 0 balance: 4000000000000
+  JR tranche 0 value: 51219512
+  JR tranche 0 value ratio: 512195120000000000
+  JR tranche 0 VM: 1952380959818594132
+  JR tranche 0 weighted contribution: 99999999999999999967103584
+  JR tranche 0 open price: 80000000000000000000000
+  JR tranche 0 seconds to maturity: 1767600
+  JR tranche 1 token: 0xB9373A028F3C7E997164c1f0A4da6E0aE86C37e3
+  JR tranche 1 balance: 410000000000
+  JR tranche 1 value: 5000000
+  JR tranche 1 value ratio: 500000000000000000
+  JR tranche 1 VM: 2000000000000000000
+  JR tranche 1 weighted contribution: 10000000000000000000000000
+  JR tranche 1 open price: 82000000000000000000000
+  JR tranche 1 seconds to maturity: 2372400
+  JR weighted VM numerator: 210000000999999999967103584
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT mint_epoch_79k
+  subDR: 919082866374560135
+  vmDR: 1036580523105960863
+  SR reserve value: 60822786
+  SR VM: 0
+  JR reserve value: 159177215
+  JR VM: 1382107363795754310
+  JR idle underlying: 100000001
+  JR tranche count: 3
+  JR tranche 0 token: 0x564D000Ba40e907478790B54319506460389127a
+  JR tranche 0 balance: 4000000000000
+  JR tranche 0 value: 49367088
+  JR tranche 0 value ratio: 493670880000000000
+  JR tranche 0 VM: 2025641050571992417
+  JR tranche 0 weighted contribution: 99999999999999999985371696
+  JR tranche 0 open price: 80000000000000000000000
+  JR tranche 0 seconds to maturity: 1162800
+  JR tranche 1 token: 0xB9373A028F3C7E997164c1f0A4da6E0aE86C37e3
+  JR tranche 1 balance: 410000000000
+  JR tranche 1 value: 4810126
+  JR tranche 1 value ratio: 481012600000000000
+  JR tranche 1 VM: 2078947620083132957
+  JR tranche 1 weighted contribution: 9999999999999999997922582
+  JR tranche 1 open price: 82000000000000000000000
+  JR tranche 1 seconds to maturity: 1767600
+  JR tranche 2 token: 0xe49C274278D154aEB5B2658E0Df66531E158412f
+  JR tranche 2 balance: 395000000000
+  JR tranche 2 value: 5000000
+  JR tranche 2 value ratio: 500000000000000000
+  JR tranche 2 VM: 2000000000000000000
+  JR tranche 2 weighted contribution: 10000000000000000000000000
+  JR tranche 2 open price: 79000000000000000000000
+  JR tranche 2 seconds to maturity: 2372400
+  JR weighted VM numerator: 220000000999999999983294278
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT mint_epoch_84k
+  subDR: 947368314490365258
+  vmDR: 1028024127047505960
+  SR reserve value: 62202382
+  SR VM: 0
+  JR reserve value: 167797619
+  JR VM: 1370698835720666572
+  JR idle underlying: 100000001
+  JR tranche count: 4
+  JR tranche 0 token: 0x564D000Ba40e907478790B54319506460389127a
+  JR tranche 0 balance: 4000000000000
+  JR tranche 0 value: 52380952
+  JR tranche 0 value ratio: 523809520000000000
+  JR tranche 0 VM: 1909090922975206712
+  JR tranche 0 weighted contribution: 99999999999999999971349824
+  JR tranche 0 open price: 80000000000000000000000
+  JR tranche 0 seconds to maturity: 558000
+  JR tranche 1 token: 0xB9373A028F3C7E997164c1f0A4da6E0aE86C37e3
+  JR tranche 1 balance: 410000000000
+  JR tranche 1 value: 5119047
+  JR tranche 1 value ratio: 511904700000000000
+  JR tranche 1 VM: 1953488608328854960
+  JR tranche 1 weighted contribution: 9999999999999999996423120
+  JR tranche 1 open price: 82000000000000000000000
+  JR tranche 1 seconds to maturity: 1162800
+  JR tranche 2 token: 0xe49C274278D154aEB5B2658E0Df66531E158412f
+  JR tranche 2 balance: 395000000000
+  JR tranche 2 value: 5297619
+  JR tranche 2 value ratio: 529761900000000000
+  JR tranche 2 VM: 1887640466405757001
+  JR tranche 2 weighted contribution: 9999999999999999997880619
+  JR tranche 2 open price: 79000000000000000000000
+  JR tranche 2 seconds to maturity: 1767600
+  JR tranche 3 token: 0xE95Be34BE01a662Eb6387AaA482FB5696f41C628
+  JR tranche 3 balance: 420000000000
+  JR tranche 3 value: 5000000
+  JR tranche 3 value ratio: 500000000000000000
+  JR tranche 3 VM: 2000000000000000000
+  JR tranche 3 weighted contribution: 10000000000000000000000000
+  JR tranche 3 open price: 84000000000000000000000
+  JR tranche 3 seconds to maturity: 2372400
+  JR weighted VM numerator: 230000000999999999965653563
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT rollover_after_84k
+  subDR: 947368335366682608
+  vmDR: 1028024120920934398
+  SR reserve value: 62202381
+  SR VM: 0
+  JR reserve value: 167797620
+  JR VM: 1370698827551904491
+  JR idle underlying: 101959248
+  JR tranche count: 3
+  JR tranche 0 token: 0xE95Be34BE01a662Eb6387AaA482FB5696f41C628
+  JR tranche 0 balance: 1741666584000
+  JR tranche 0 value: 20734126
+  JR tranche 0 value ratio: 500000000000000000
+  JR tranche 0 VM: 2000000000000000000
+  JR tranche 0 weighted contribution: 41468252000000000000000000
+  JR tranche 0 open price: 84000000000000000000000
+  JR tranche 0 seconds to maturity: 2372400
+  JR tranche 1 token: 0xB9373A028F3C7E997164c1f0A4da6E0aE86C37e3
+  JR tranche 1 balance: 1741666552000
+  JR tranche 1 value: 21745546
+  JR tranche 1 value ratio: 511904752936887083
+  JR tranche 1 VM: 1953488406315481801
+  JR tranche 1 weighted contribution: 42479672000000000015808346
+  JR tranche 1 open price: 82000000000000000000000
+  JR tranche 1 seconds to maturity: 1162800
+  JR tranche 2 token: 0xe49C274278D154aEB5B2658E0Df66531E158412f
+  JR tranche 2 balance: 1741666745500
+  JR tranche 2 value: 23358700
+  JR tranche 2 value ratio: 529761880327524459
+  JR tranche 2 VM: 1887640536502459471
+  JR tranche 2 weighted contribution: 44092829000000000045247700
+  JR tranche 2 open price: 79000000000000000000000
+  JR tranche 2 seconds to maturity: 1767600
+  JR weighted VM numerator: 230000001000000000061056046
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT mint_epoch_80k
+  subDR: 847534510909630408
+  vmDR: 1060773479096730879
+  SR reserve value: 70312500
+  SR VM: 0
+  JR reserve value: 169687501
+  JR VM: 1414364638442050013
+  JR idle underlying: 101959248
+  JR tranche count: 4
+  JR tranche 0 token: 0xE95Be34BE01a662Eb6387AaA482FB5696f41C628
+  JR tranche 0 balance: 1741666584000
+  JR tranche 0 value: 19697419
+  JR tranche 0 value ratio: 474999983119616423
+  JR tranche 0 VM: 2105263232710843997
+  JR tranche 0 weighted contribution: 41468252000000000052543743
+  JR tranche 0 open price: 84000000000000000000000
+  JR tranche 0 seconds to maturity: 1767600
+  JR tranche 1 token: 0xB9373A028F3C7E997164c1f0A4da6E0aE86C37e3
+  JR tranche 1 balance: 1741666552000
+  JR tranche 1 value: 20708840
+  JR tranche 1 value ratio: 487499997645932859
+  JR tranche 1 VM: 2051282061187396301
+  JR tranche 1 weighted contribution: 42479672000000000014000840
+  JR tranche 1 open price: 82000000000000000000000
+  JR tranche 1 seconds to maturity: 558000
+  JR tranche 2 token: 0xe49C274278D154aEB5B2658E0Df66531E158412f
+  JR tranche 2 balance: 1741666745500
+  JR tranche 2 value: 22321994
+  JR tranche 2 value ratio: 506249984549641847
+  JR tranche 2 VM: 1975308702260201308
+  JR tranche 2 weighted contribution: 44092829000000000035968152
+  JR tranche 2 open price: 79000000000000000000000
+  JR tranche 2 seconds to maturity: 1162800
+  JR tranche 3 token: 0x81E010c572B7C428a49Ba294d5dd3eeF73D0a3e6
+  JR tranche 3 balance: 400000000000
+  JR tranche 3 value: 5000000
+  JR tranche 3 value ratio: 500000000000000000
+  JR tranche 3 VM: 2000000000000000000
+  JR tranche 3 weighted contribution: 10000000000000000000000000
+  JR tranche 3 open price: 80000000000000000000000
+  JR tranche 3 seconds to maturity: 2372400
+  JR weighted VM numerator: 240000001000000000102512735
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+  LOCAL_DR_CHECKPOINT rollover_after_80k
+  subDR: 847534510909630408
+  vmDR: 1060773479096730879
+  SR reserve value: 70312500
+  SR VM: 0
+  JR reserve value: 169687501
+  JR VM: 1414364638442050013
+  JR idle underlying: 101013792
+  JR tranche count: 3
+  JR tranche 0 token: 0xE95Be34BE01a662Eb6387AaA482FB5696f41C628
+  JR tranche 0 balance: 1874999952000
+  JR tranche 0 value: 21205356
+  JR tranche 0 value ratio: 474999986559999655
+  JR tranche 0 VM: 2105263217462607092
+  JR tranche 0 weighted contribution: 44642856000000000073984752
+  JR tranche 0 open price: 84000000000000000000000
+  JR tranche 0 seconds to maturity: 1767600
+  JR tranche 1 token: 0x81E010c572B7C428a49Ba294d5dd3eeF73D0a3e6
+  JR tranche 1 balance: 1875000000000
+  JR tranche 1 value: 23437500
+  JR tranche 1 value ratio: 500000000000000000
+  JR tranche 1 VM: 2000000000000000000
+  JR tranche 1 weighted contribution: 46875000000000000000000000
+  JR tranche 1 open price: 80000000000000000000000
+  JR tranche 1 seconds to maturity: 2372400
+  JR tranche 2 token: 0xe49C274278D154aEB5B2658E0Df66531E158412f
+  JR tranche 2 balance: 1874999943500
+  JR tranche 2 value: 24030853
+  JR tranche 2 value ratio: 506249985121666218
+  JR tranche 2 VM: 1975308700028251183
+  JR tranche 2 weighted contribution: 47468353000000000025749099
+  JR tranche 2 open price: 79000000000000000000000
+  JR tranche 2 seconds to maturity: 1162800
+  JR weighted VM numerator: 240000001000000000099733851
+  target system ratio: 2847475019000000000
+  target JR VM: 1333333333000000000
+
+[PASS] testGenesisMultiEpochRolloversPreserveFullUserExit() (gas: 35765662)
+Logs:
+  full-exit SR shares: 5288462592080
+  full-exit JR shares: 13256355330906
+  full-exit SR fee: 32097325967636589
+  full-exit JR fee: 32097325967636589
+  full-exit remaining subDR: 527576932031385433
+  full-exit remaining vmDR: 1060773443151269169
+
+[PASS] testGenesisProportionalBasketAndFlashExitComparison() (gas: 39405467)
+Logs:
+  exit bps: 100
+  theoretical underlying value: 2315979
+  basket received value: 2258844
+  basket effective fee WAD: 24669912810090246
+  flash underlying received: 604916
+  flash effective fee WAD: 738807648946730518
+  flash SR total fee WAD: 738808066073795619
+  flash JR total fee WAD: 738808066073795619
+  flash pre subDR: 847534510909630408
+  flash post subDR: 847234148514625054
+  flash pre vmDR: 1060773479096730879
+  flash post vmDR: 1060883654856989096
+  exit bps: 1000
+  theoretical underlying value: 23159801
+  basket received value: 22587441
+  basket effective fee WAD: 24713511139409185
+  flash underlying received: 5812282
+  flash effective fee WAD: 749035753804620341
+  flash SR total fee WAD: 749035793327015998
+  flash JR total fee WAD: 749035793327015998
+  flash pre subDR: 847534510909630408
+  flash post subDR: 844250449627468543
+  flash pre vmDR: 1060773479096730879
+  flash post vmDR: 1061982361070153456
+  exit bps: 5000
+  theoretical underlying value: 115799010
+  basket received value: 112894318
+  basket effective fee WAD: 25083910475573150
+  flash underlying received: 18889374
+  flash effective fee WAD: 836877931857966661
+  flash SR total fee WAD: 836877941442833583
+  flash JR total fee WAD: 836877941442833583
+  flash pre subDR: 847534510909630408
+  flash post subDR: 819461064529227183
+  flash pre vmDR: 1060773479096730879
+  flash post vmDR: 1071420089380310124
+
+[PASS] testGenesisSeederCannotBeReused() (gas: 26893925)
+[PASS] testGenesisSharesRemainOutsideNormalUserControl() (gas: 26906766)
+[PASS] testGenesisSingleSideExitBoundaries() (gas: 68568729)
+Logs:
+  SR basket balance: 3999900000000
+  SR basket max successful input: 3929294079999
+  SR basket boundary fee: 999999004051073383
+  SR basket next failure selector: 0x07380a2e00000000000000000000000000000000000000000000000000000000
+  JR basket balance: 11999900080000
+  JR basket max successful input: 11999900080000
+  JR basket boundary fee: 33576125417389864
+  JR basket next failure selector: 0x0000000000000000000000000000000000000000000000000000000000000000
+  SR underlying balance: 3999900000000
+  SR underlying max successful input: 2158807839999
+  SR underlying boundary fee: 999999952392835638
+  SR underlying next failure selector: 0x07380a2e00000000000000000000000000000000000000000000000000000000
+  JR underlying balance: 11999900080000
+  JR underlying max successful input: 4429248799999
+  JR underlying boundary fee: 999999969473694182
+  JR underlying next failure selector: 0x07380a2e00000000000000000000000000000000000000000000000000000000
+
+[PASS] testGenesisStatefulFourEpochPriceRolloversAndSingleSideFlows() (gas: 36003820)
+Logs:
+  stateful final subDR: 789667517408072953
+  stateful final vmDR: 1083578363037272673
+  stateful first stale before: 3996063059837
+  stateful first stale after: 0
+  stateful second stale before: 1843847903899
+  stateful second stale after: 0
+
+[PASS] testLateBootstrapFailureRollsBackPauseAndAllBalances() (gas: 26364450)
+[PASS] testLocalGenesisCreatesFirstBondAndLocksMinimumShares() (gas: 26902303)
+[PASS] testOneSidedTrancheBootstrapIsRejected() (gas: 26202684)
+[PASS] testSeedBelowMinimumIsRejectedWithoutStateChange() (gas: 25919672)
+[PASS] testTopUpExactMaximumAndOneUnitShortBoundary() (gas: 27669999)
+Logs:
+  exact JR idle top-up: 100000001
+
+[PASS] testTopUpNearUnderlyingVmAndCeilingRounding() (gas: 1133390)
+Logs:
+  near-underlying target top-up: 99999999999999999900000000
+
+[PASS] testTopUpRejectsUnreachableTargetAtomically() (gas: 26644799)
+[PASS] testUpgradeableInitializersCannotBeReplayed() (gas: 25891974)
+Suite result: ok. 28 passed; 0 failed; 0 skipped; finished in 19.52s (19.52s CPU time)
+
+Ran 5 tests for test/GovernanceDeploymentDrill.t.sol:GovernanceDeploymentDrillTest
+[PASS] testConfigAndProxyUpgradeRequireTheFullDelay() (gas: 2018895)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testFullStackOwnersProxyAdminsAndKeepersAreSeparated() (gas: 209384)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testGovernanceSafeCanCancelButCannotExecuteCancelledOperation() (gas: 52986)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testKeeperIsTheOnlyImmediatePauseAndUnpauseAuthority() (gas: 122435)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testTimelockDelayCannotBeReducedBelowProtocolFloor() (gas: 143090)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 15.41ms (4.50ms CPU time)
+
+Ran 3 tests for test/GovernanceTimelock.t.sol:GovernanceTimelockTest
+[PASS] testOnlySafeMayScheduleAndTimelockIsItsOwnAdmin() (gas: 26920)
+[PASS] testOwnershipAcceptanceAndAdminChangeCannotBypassDelay() (gas: 152291)
+[PASS] testRejectsZeroSafeAndDelayBelowMinimum() (gas: 315504)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.05ms (366.28µs CPU time)
+
+Ran 2 tests for test/JrExposureScenario.t.sol:JrExposureScenarioTest
+[PASS] testJrOnlyDemandDoesNotSelfHealBeforeLaterProtocolCalls() (gas: 1748988)
+Logs:
+  A JR value-weighted multiplier: 1333333331111111125
+  B user JR shares received: 396340249273
+  B JR mint fee (WAD): 9149376819378693
+  B JR raw cbBTC: 105000001
+  B JR value-weighted multiplier: 1322580643080124883
+  C JR value-weighted multiplier (maintenance off): 1322580643080124883
+  D JR value-weighted multiplier: 1322621299607896396
+  D JR raw cbBTC: 104980468
+  D upkeep executed (1=yes): 1
+  D rebalance executed (1=yes): 1
+
+[PASS] testJrOnlyMintsFromIndependentSnapshotsDiluteJrMultiplier() (gas: 1789222)
+Logs:
+  small (0.1% of genesis collateral)
+  JR shares received: 7998667533
+  JR fee (WAD): 166558460735230
+  JR multiplier before: 1333333331111111125
+  JR multiplier after: 1333111256941297422
+  JR raw cbBTC after: 100100001
+  medium (5% of genesis collateral)
+  JR shares received: 396340249273
+  JR fee (WAD): 9149376819378693
+  JR multiplier before: 1333333331111111125
+  JR multiplier after: 1322580643080124883
+  JR raw cbBTC after: 105000001
+  large (25% of genesis collateral)
+  JR shares received: 1835063420787
+  JR fee (WAD): 82468289606708641
+  JR multiplier before: 1333333331111111125
+  JR multiplier after: 1285714284081632662
+  JR raw cbBTC after: 125000001
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 12.09ms (6.92ms CPU time)
+
+Ran 2 tests for test/OperationalDeployment.t.sol:OperationalDeploymentTest
+[PASS] testUnderlyingVaultDeploymentConfigAndKeeperBoundary() (gas: 5719305)
+[PASS] testUsdVaultDependenciesReplayAndPermissionlessMaintenanceBoundary() (gas: 8417051)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.99ms (1.32ms CPU time)
+
+Ran 3 tests for test/OperationalStatefulInvariant.t.sol:OperationalEconomicAttackTest
+[PASS] testDonationRoundTripCannotProfitAgainstJuniorVault() (gas: 559032)
+[PASS] testExtremePriceShockStillAllowsProRataBasketExit() (gas: 539975)
+[PASS] testRepeatedTinyRouterRoundTripsCannotCreateUnderlying() (gas: 6987748)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 21.93ms (16.82ms CPU time)
+
+Ran 4 tests for test/OperationalStatefulInvariant.t.sol:OperationalEconomicHardeningPhase2Test
+[PASS] testAlternatingSingleSidePriceShockFlowsRemainExitAvailable() (gas: 1479353)
+[PASS] testEightEpochExtremePriceRolloverRebalanceAndBasketExit() (gas: 28945056)
+[PASS] testHundredPercentFeeFailureIsAtomicAndRecoveryRestoresExit() (gas: 1831483)
+[PASS] testTwoUsersMixedOrderBasketExitHonorsExactQuotesAfterStress() (gas: 29550507)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 200.46ms (195.03ms CPU time)
+Warning: Failure from "/Users/mac/Documents/Codex/2026-11-02/https-github-com-storytold-craft-anything/analysis/2factor/twofactor-cleanroom-codex/cache/invariant/failures/OperationalStatefulInvariantTest/invariant_UnderlyingSupplyIsFullyAccounted" file was ignored because invariant test settings have changed: removed target contracts: src/perp/PerpToken.sol:PerpToken, lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin, src/policy/FeePolicy.sol:FeePolicy, lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin, test/mocks/MockPriceOracle.sol:MockPriceOracle, lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin, test/mocks/MockERC20.sol:MockERC20, src/bond/BondsManager.sol:BondsManager, lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin, src/router/UnderlyingSingleAssetRouter.sol:UnderlyingSingleAssetRouter, src/vault/UnderlyingPerpVault.sol:UnderlyingPerpVault, src/bond/BondIssuer.sol:BondIssuer, lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin, src/perp/PerpToken.sol:PerpToken, src/deploy/GenesisSeeder.sol:GenesisSeeder, src/controller/PerpController.sol:PerpController, src/vault/UnderlyingPerpVault.sol:UnderlyingPerpVault, lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin, src/bond/Tranche.sol:Tranche, target selectors changed
+
+Ran 6 tests for test/OperationalStatefulInvariant.t.sol:OperationalStatefulInvariantTest
+[PASS] invariant_ExpectedFailuresAreAtomic() (runs: 64, calls: 2048, reverts: 0)
+
+╭----------------------------+---------------------+-------+---------+----------╮
+| Contract                   | Selector            | Calls | Reverts | Discards |
++===============================================================================+
+| OperationalStatefulHandler | advanceEpoch        | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | bondMint            | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | changePrice         | 142   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | depositRouter       | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directDeposit       | 137   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directRedeem        | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donatePerp          | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donateUnderlying    | 135   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutDeposit | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutRedeem  | 138   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rebalance           | 134   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | redeemRouter        | 150   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rollover            | 131   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | setFeeStress        | 123   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | togglePause         | 140   | 0       | 0        |
+╰----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 405809
+  Bound result 792000000000000000007235
+  Bound result 950333
+  Bound result 851887
+  Bound result 7562
+  Bound result 992153
+  Bound result 792000000000000000000395
+  Bound result 792000000000000000011406
+  Bound result 275
+  Bound result 436247572886959613898728
+  Bound result 10676621306281536
+  Bound result 792000000000000000003854
+  Bound result 18528
+  Bound result 792000000000000000017267
+  Bound result 771298
+  Bound result 15198
+  Bound result 1909303
+  Bound result 299926979791642977436708
+  Bound result 925145
+  Bound result 776365
+  Bound result 13327
+
+[PASS] invariant_PerpSuppliesEqualTrackedBalances() (runs: 64, calls: 2048, reverts: 0)
+
+╭----------------------------+---------------------+-------+---------+----------╮
+| Contract                   | Selector            | Calls | Reverts | Discards |
++===============================================================================+
+| OperationalStatefulHandler | advanceEpoch        | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | bondMint            | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | changePrice         | 142   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | depositRouter       | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directDeposit       | 137   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directRedeem        | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donatePerp          | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donateUnderlying    | 135   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutDeposit | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutRedeem  | 138   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rebalance           | 134   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | redeemRouter        | 150   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rollover            | 131   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | setFeeStress        | 123   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | togglePause         | 140   | 0       | 0        |
+╰----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 405809
+  Bound result 792000000000000000007284
+  Bound result 950333
+  Bound result 851887
+  Bound result 4336
+  Bound result 992153
+  Bound result 792000000000000000000395
+  Bound result 792000000000000000011406
+  Bound result 275
+  Bound result 436247572886959613898728
+  Bound result 10676621306281536
+  Bound result 792000000000000000003854
+  Bound result 18526
+  Bound result 792000000000000000017286
+  Bound result 771298
+  Bound result 15198
+  Bound result 1909303
+  Bound result 299926979791642977436708
+  Bound result 925145
+  Bound result 776365
+  Bound result 13327
+
+[PASS] invariant_ReserveArraysAreUniqueAndMatchControllerValue() (runs: 64, calls: 2048, reverts: 0)
+
+╭----------------------------+---------------------+-------+---------+----------╮
+| Contract                   | Selector            | Calls | Reverts | Discards |
++===============================================================================+
+| OperationalStatefulHandler | advanceEpoch        | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | bondMint            | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | changePrice         | 142   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | depositRouter       | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directDeposit       | 137   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directRedeem        | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donatePerp          | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donateUnderlying    | 135   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutDeposit | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutRedeem  | 138   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rebalance           | 134   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | redeemRouter        | 150   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rollover            | 131   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | setFeeStress        | 123   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | togglePause         | 140   | 0       | 0        |
+╰----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 405809
+  Bound result 792000000000000000007283
+  Bound result 950333
+  Bound result 2984
+  Bound result 4297
+  Bound result 992153
+  Bound result 792000000000000000000395
+  Bound result 792000000000000000011405
+  Bound result 275
+  Bound result 436247572886959613898728
+  Bound result 10676621306281536
+  Bound result 792000000000000000003853
+  Bound result 18528
+  Bound result 792000000000000000017268
+  Bound result 771298
+  Bound result 15198
+  Bound result 1909314
+  Bound result 299926979791642977436708
+  Bound result 925145
+  Bound result 776365
+  Bound result 13327
+
+[PASS] invariant_RouterNeverRetainsUserAssets() (runs: 64, calls: 2048, reverts: 0)
+
+╭----------------------------+---------------------+-------+---------+----------╮
+| Contract                   | Selector            | Calls | Reverts | Discards |
++===============================================================================+
+| OperationalStatefulHandler | advanceEpoch        | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | bondMint            | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | changePrice         | 142   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | depositRouter       | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directDeposit       | 137   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directRedeem        | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donatePerp          | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donateUnderlying    | 135   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutDeposit | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutRedeem  | 138   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rebalance           | 134   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | redeemRouter        | 150   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rollover            | 131   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | setFeeStress        | 123   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | togglePause         | 140   | 0       | 0        |
+╰----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 405809
+  Bound result 792000000000000000007235
+  Bound result 950333
+  Bound result 851887
+  Bound result 7562
+  Bound result 992153
+  Bound result 792000000000000000000395
+  Bound result 792000000000000000011406
+  Bound result 275
+  Bound result 436247572886959613898728
+  Bound result 10676621306281536
+  Bound result 792000000000000000003854
+  Bound result 18528
+  Bound result 792000000000000000017267
+  Bound result 771298
+  Bound result 15198
+  Bound result 1909303
+  Bound result 299926979791642977436708
+  Bound result 925145
+  Bound result 776365
+  Bound result 13327
+
+[PASS] invariant_UnderlyingSupplyIsFullyAccounted() (runs: 64, calls: 2048, reverts: 0)
+
+╭----------------------------+---------------------+-------+---------+----------╮
+| Contract                   | Selector            | Calls | Reverts | Discards |
++===============================================================================+
+| OperationalStatefulHandler | advanceEpoch        | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | bondMint            | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | changePrice         | 142   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | depositRouter       | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directDeposit       | 137   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directRedeem        | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donatePerp          | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donateUnderlying    | 135   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutDeposit | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutRedeem  | 138   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rebalance           | 134   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | redeemRouter        | 150   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rollover            | 131   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | setFeeStress        | 123   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | togglePause         | 140   | 0       | 0        |
+╰----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 405809
+  Bound result 792000000000000000013905
+  Bound result 950333
+  Bound result 3004
+  Bound result 7562
+  Bound result 992153
+  Bound result 792000000000000000000395
+  Bound result 792000000000000000011406
+  Bound result 275
+  Bound result 436247572886959613898728
+  Bound result 10676621306281536
+  Bound result 792000000000000000003853
+  Bound result 18528
+  Bound result 792000000000000000017164
+  Bound result 771298
+  Bound result 15198
+  Bound result 1909313
+  Bound result 299926979791642977436708
+  Bound result 925145
+  Bound result 776365
+  Bound result 13327
+
+[PASS] invariant_VaultSuppliesAndLockedLiquidityAreIntact() (runs: 64, calls: 2048, reverts: 0)
+
+╭----------------------------+---------------------+-------+---------+----------╮
+| Contract                   | Selector            | Calls | Reverts | Discards |
++===============================================================================+
+| OperationalStatefulHandler | advanceEpoch        | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | bondMint            | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | changePrice         | 142   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | depositRouter       | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directDeposit       | 137   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | directRedeem        | 132   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donatePerp          | 128   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | donateUnderlying    | 135   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutDeposit | 149   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | failedMinOutRedeem  | 138   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rebalance           | 134   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | redeemRouter        | 150   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | rollover            | 131   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | setFeeStress        | 123   | 0       | 0        |
+|----------------------------+---------------------+-------+---------+----------|
+| OperationalStatefulHandler | togglePause         | 140   | 0       | 0        |
+╰----------------------------+---------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 405809
+  Bound result 792000000000000000007283
+  Bound result 950333
+  Bound result 851889
+  Bound result 4336
+  Bound result 992153
+  Bound result 792000000000000000000395
+  Bound result 792000000000000000011406
+  Bound result 275
+  Bound result 436247572886959613898728
+  Bound result 10676621306281536
+  Bound result 792000000000000000003854
+  Bound result 18526
+  Bound result 792000000000000000017286
+  Bound result 771298
+  Bound result 15198
+  Bound result 1909303
+  Bound result 299926979791642977436708
+  Bound result 925145
+  Bound result 776365
+  Bound result 13327
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 16.97s (16.96s CPU time)
+
+Ran 3 tests for test/OracleBalancer.t.sol:OracleBalancerTest
+[PASS] testBalancerConsumesUnderlyingThenNearestMaturity() (gas: 1634810)
+[PASS] testOracleScalesAndCachesWithinTransaction() (gas: 804946)
+[PASS] testOracleValidityBoundaries() (gas: 908961)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 2.17ms (1.94ms CPU time)
+
+╭----------------------------------------+--------+--------+---------╮
+| Test Suite                             | Passed | Failed | Skipped |
++====================================================================+
+| GenesisDeploymentTest                  | 28     | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| GovernanceDeploymentDrillTest          | 5      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| GovernanceTimelockTest                 | 3      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| JrExposureScenarioTest                 | 2      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| OperationalDeploymentTest              | 2      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| OperationalEconomicAttackTest          | 3      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| OperationalEconomicHardeningPhase2Test | 4      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| OperationalStatefulInvariantTest       | 6      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| OracleBalancerTest                     | 3      | 0      | 0       |
+╰----------------------------------------+--------+--------+---------╯
+
+Compiling 6 files with Solc 0.8.24
+Solc 0.8.24 finished in 279.23s
+Compiler run successful with warnings:
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+Warning (2018): Function state mutability can be restricted to view
+    --> test/Phase1BController.t.sol:1480:13:
+     |
+1480 |             function _assertRebalanceTransfer(
+     |             ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+    --> test/Phase1BController.t.sol:1511:13:
+     |
+1511 |             function _assertAumLog(Vm.Log memory entry, RebalanceLogState memory state) private {
+     |             ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 20 tests for test/PairRouter.t.sol:PairRouterTest
+[PASS] testDependencyValidationMatchesTargetMatrix() (gas: 4039214)
+[PASS] testHealthCheckFalseSkipsRouterLevelHealthCheckWithMockVault() (gas: 477795)
+[PASS] testHealthCheckTrueUsesTargetSelector() (gas: 90401)
+[PASS] testHistoricalSelectorDepositReturnsSixValuesAndNoRouterDust() (gas: 498558)
+[PASS] testHistoricalSelectorRedeemReturnsTwoValuesAndNoRouterDust() (gas: 413584)
+[PASS] testInclusiveOutputAndDeviationBounds() (gas: 476904)
+[PASS] testInvalidAllocationRollsBack() (gas: 30859)
+[PASS] testNonzeroMinUsdFromTradeUsesTargetErrorAndRollsBackAllAssets() (gas: 58363)
+[PASS] testRedeemExplicitUnderlyingPartialFillReturnsUnspentUnderlying() (gas: 414976)
+[PASS] testRedeemExplicitUnderlyingTradeTakesPriorityOverUsdCap() (gas: 397527)
+[PASS] testRedeemHealthFailurePrecedesUpkeepAndRollsBack() (gas: 58089)
+[PASS] testRedeemInclusiveOutputAndDeviationBounds() (gas: 397802)
+[PASS] testRedeemMinOutputPlusOneRollsBackAllAssets() (gas: 434905)
+[PASS] testRedeemRetainsUsdCapAndTradesOnlyExcess() (gas: 286712)
+[PASS] testRedeemReversePartialFillReturnsUnspentUsd() (gas: 289936)
+[PASS] testRedeemSuccessfulUpkeepRunsBeforeNormalSettlement() (gas: 432877)
+[PASS] testRedeemTradeAmountPlusOneUsesTargetErrorAndRollsBack() (gas: 330574)
+[PASS] testRedeemUpkeepFailureRollsBackBeforeNotesMove() (gas: 80373)
+[PASS] testUnvalidatedUnderlyingAndStrategyGettersDoNotRejectZeroNotes() (gas: 2531827)
+[PASS] testZeroNotesAreNoOpAndZeroStrategyIsAllowedWhenHealthCheckIsDisabled() (gas: 112534)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 6.99ms (5.70ms CPU time)
+
+Ran 4 tests for test/PairRouterGenesisMatrix.t.sol:PairRouterGenesisMatrixTest
+[PASS] testPositiveJrDepositCannotBootstrapFreshJrVaultAndIsAtomic() (gas: 281003)
+[PASS] testPositiveSrDepositCannotBootstrapFreshUsdVaultAndIsAtomic() (gas: 290280)
+[PASS] testZeroNotesAreNoOpAgainstActualFreshVaults() (gas: 131305)
+[PASS] testZeroNotesStillEnforceMinimumOutputsAtomically() (gas: 201635)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 2.38ms (1.18ms CPU time)
+
+Ran 2 tests for test/PairRouterRealIntegration.t.sol:PairRouterRealIntegrationTest
+[PASS] testMultiEpochRolloverPairLifecycleConservesAssetsAndIsAtomic() (gas: 47927622)
+Logs:
+  multi-epoch USD notes: 8002142000000000000
+  multi-epoch JR notes: 499129641481629
+  SR reserve rows before rollover: 4
+  SR reserve rows after rollover: 3
+  JR reserve rows before rollover: 4
+  JR reserve rows after rollover: 3
+  multi-epoch exact USD output: 8002142
+  multi-epoch exact underlying output: 45819
+
+[PASS] testRealCoreVaultDexPairDepositAndRedeemLifecycle() (gas: 39199173)
+Logs:
+  pair USD notes: 8002142000000000000
+  pair JR notes: 499129641481629
+  pair USD output: 8002142
+  pair underlying output: 49830
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 52.74ms (51.24ms CPU time)
+
+Ran 6 tests for test/PerpMath.t.sol:PerpMathTest
+[PASS] testRedeemBasketAndValueMatchIndependentFloors() (gas: 29704)
+[PASS] testRedeemBasketRejectsNonzeroSharesAtZeroSupply() (gas: 12153)
+[PASS] testReserveAndDepositStateMatchIndependentArithmetic() (gas: 21569)
+[PASS] testValueCapDirectionAndNoCrossingMatrix() (gas: 15430)
+[PASS] testWithdrawalStateMatchesBothIndependentBranches() (gas: 20983)
+[PASS] testZeroSupplyTrancheDoesNotBreakZeroAmountBasket() (gas: 23248)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 719.35µs (485.90µs CPU time)
+
+Ran 8 tests for test/PerpTokenReserveCleanup.t.sol:PerpTokenReserveCleanupTest
+[PASS] testHandleOneSidedRegistersIncomingAndRemovesZeroCounterpart() (gas: 1740253)
+[PASS] testHandlePairedTranchesRedeemsAndRemovesBoth() (gas: 1705990)
+[PASS] testR2_RebalanceMustCountTransferredTrancheInReceiver() (gas: 4646186)
+[PASS] testRecoverPermissionAndZeroSupplyReserveValue() (gas: 1668620)
+[PASS] testRecoverReturnsFalseThenTrueAndRemovesMatureTranche() (gas: 1708645)
+[PASS] testRejectsForeignTrancheBeforeRegistrationOrRecovery() (gas: 2876653)
+[PASS] testRejectsUnregisteredReserveOutflowAtomically() (gas: 1627503)
+[PASS] testTransferFullBalanceAndZeroBalanceUseSwapPop() (gas: 6592454)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 3.59ms (3.04ms CPU time)
+
+Ran 7 tests for test/PerpTokenRollover.t.sol:PerpTokenRolloverTest
+[PASS] testBondDepositsForRolloverPermissionAndSeniorRejection() (gas: 23531)
+[PASS] testCapacityFailureIsAtomic() (gas: 40083909)
+[PASS] testEmptyAndZeroDepositsMatchRound11EventBehavior() (gas: 227134)
+[PASS] testMisreportedDepositAmountRollsBackAllBalances() (gas: 308424)
+[PASS] testPositiveAndRepeatedDepositsRegisterAndSyncReserves() (gas: 699910)
+[PASS] testRejectsNonCanonicalManagerBeforeAssetMovement() (gas: 69782)
+[PASS] testSecondDepositRevertRollsBackFirstDeposit() (gas: 509072)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 7.19ms (6.43ms CPU time)
+
+Ran 43 tests for test/Phase1BController.t.sol:Phase1BControllerTest
+[PASS] testAumFeeZeroAmountMintsZeroAndEmits() (gas: 331463)
+[PASS] testAumFeeZeroRateDoesNotEmit() (gas: 276801)
+[PASS] testControllerAdminRoleAndValidationMatrix() (gas: 4151423)
+[PASS] testControllerSetterValuesFromRound8Probe() (gas: 4237344)
+[PASS] testDRTargetBoundaryMatchesRound8Probe() (gas: 45390)
+[PASS] testFlashMint2AboveCleanupThresholdExecutesLazyRollover() (gas: 4767942)
+[PASS] testFlashMint2AtCleanupThresholdSkipsLazyRollover() (gas: 4684658)
+[PASS] testFlashMint2GoldenNetShares() (gas: 399962)
+[PASS] testFlashMint2IssuesOnlyForSeniorInput() (gas: 4418436)
+[PASS] testFlashMint2JuniorOnlyDoesNotIssue() (gas: 4277635)
+[PASS] testFlashMint2PerSideFeeDivergence() (gas: 523175)
+[PASS] testFlashMint2ProtocolSplitGoldenVector() (gas: 594621)
+[PASS] testFlashRedeem2Gross999999GoldenCases() (gas: 29898428)
+[PASS] testFlashRedeem2TwoSidedGoldenSettlement() (gas: 549748)
+[PASS] testJrLiquidityAndFeePriority() (gas: 484408)
+[PASS] testMint2PerSideFloorGoldenVector() (gas: 11837854)
+[PASS] testMint2RejectsRegisteredNonLatestTranche() (gas: 7743733)
+[PASS] testMint2ZeroInputSideFeeIsNotComputedOrGuarded() (gas: 38208233)
+[PASS] testPauseSelectorsAndRebalanceWindowEdges() (gas: 73154906)
+[PASS] testPerpControllerReplacementPermissionMatrix() (gas: 7604182)
+[PASS] testPerpOwnable2StepAndHolderTransfers() (gas: 5562223)
+[PASS] testPerpPermissionsCapDuplicateAndJuniorApproval() (gas: 51396016)
+[PASS] testRebalanceAllowsConfiguredKeeperCaller() (gas: 119199)
+[PASS] testRebalanceAllowsOwnerCallerWhenKeeperDiffers() (gas: 118730)
+[PASS] testRebalanceAllowsRandomCallerWhenKeeperDiffers() (gas: 118709)
+[PASS] testRebalanceCooldownWindowStartAndFrequencyBoundaries() (gas: 44069996)
+[PASS] testRebalanceOrdersFeeSettlementPlanAndAumLogs() (gas: 897465)
+[PASS] testRebalanceSecondCallInSameWindowIsTooRecent() (gas: 111012)
+[PASS] testRebalanceSettlesCollectedFeesAndMintsAumOnZeroPlan() (gas: 698177)
+[PASS] testRedeem2BurnsUserPerpsWithoutAllowance() (gas: 536012)
+[PASS] testRedeem2FloorsAndRetainsFeePerps() (gas: 586529)
+[PASS] testRedeem2NonEmptySideWorksWhenOtherSupplyIsZero() (gas: 14782710)
+[PASS] testRedeem2SecondFeeBearingGoldenVector() (gas: 588620)
+[PASS] testReserveDataTrancheValueFloors() (gas: 4782483)
+[PASS] testReservesRawTupleOrderAmountsAndDuplicateRegistration() (gas: 6621071)
+[PASS] testUnderlyingOracleConfigurationIsOwnerOnlyAndUsesIssuerRegistry() (gas: 4059103)
+[PASS] testUnsolicitedUnderlyingWithFailedLazyRolloverRevertsAtomically() (gas: 4680887)
+[PASS] testUpdateIssuerRotatesJuniorUnderlyingApproval() (gas: 4181642)
+[PASS] testValueCapBalancedPreSubWadAboveCapReverts() (gas: 389716)
+[PASS] testValueCapCorrectiveBoundaries() (gas: 59688927)
+[PASS] testValueCapExactBalanceIsAllowedFromBothSides() (gas: 29760176)
+[PASS] testValueCapUnderCapPostOverCapAllowsOnlyCorrectiveSide() (gas: 448918)
+[PASS] testZeroInputSideFeeDoesNotDisableOperations() (gas: 89668128)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 53.40ms (51.38ms CPU time)
+
+Ran 4 tests for test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[PASS] test_BackupDirectMatchesTargetVector() (gas: 41599)
+[FAIL: assertion failed: 0 != 600] test_KnownGap_UnpairedStaleRows_DivergesFromTarget() (gas: 52310)
+[PASS] test_RolloverStateOrderingMatchesTargetVector() (gas: 50299)
+[PASS] test_SystemRebalanceMatchesTargetVector() (gas: 24642)
+Suite result: FAILED. 3 passed; 1 failed; 0 skipped; finished in 1.83ms (1.57ms CPU time)
+
+╭-------------------------------+--------+--------+---------╮
+| Test Suite                    | Passed | Failed | Skipped |
++===========================================================+
+| PairRouterTest                | 20     | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| PairRouterGenesisMatrixTest   | 4      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| PairRouterRealIntegrationTest | 2      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| PerpMathTest                  | 6      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| PerpTokenReserveCleanupTest   | 8      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| PerpTokenRolloverTest         | 7      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| Phase1BControllerTest         | 43     | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| PlannerOrderRegressionTest    | 3      | 1      | 0       |
+╰-------------------------------+--------+--------+---------╯
+
+
+Failing tests:
+Encountered 1 failing test in test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[FAIL: assertion failed: 0 != 600] test_KnownGap_UnpairedStaleRows_DivergesFromTarget() (gas: 52310)
+
+Encountered a total of 1 failing tests, 93 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 12.47s
+Compiler run successful!
+
+Ran 4 tests for test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[PASS] test_BackupDirectMatchesTargetVector() (gas: 41599)
+[PASS] test_RolloverStateOrderingMatchesTargetVector() (gas: 50277)
+[PASS] test_SystemRebalanceMatchesTargetVector() (gas: 24642)
+[FAIL: assertion failed: 2 != 0] test_UnpairedStaleRowsMatchRound18TargetVectors() (gas: 51355)
+Suite result: FAILED. 3 passed; 1 failed; 0 skipped; finished in 1.62ms (915.29µs CPU time)
+
+╭----------------------------+--------+--------+---------╮
+| Test Suite                 | Passed | Failed | Skipped |
++========================================================+
+| PlannerOrderRegressionTest | 3      | 1      | 0       |
+╰----------------------------+--------+--------+---------╯
+
+
+Failing tests:
+Encountered 1 failing test in test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[FAIL: assertion failed: 2 != 0] test_UnpairedStaleRowsMatchRound18TargetVectors() (gas: 51355)
+
+Encountered a total of 1 failing tests, 3 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 12.26s
+Compiler run successful!
+
+Ran 4 tests for test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[PASS] test_BackupDirectMatchesTargetVector() (gas: 41599)
+[PASS] test_RolloverStateOrderingMatchesTargetVector() (gas: 50299)
+[PASS] test_SystemRebalanceMatchesTargetVector() (gas: 24642)
+[FAIL: assertion failed: 0 != 600] test_UnpairedStaleRowsKeepsBackupGapAndMatchesStandardTarget() (gas: 52232)
+Suite result: FAILED. 3 passed; 1 failed; 0 skipped; finished in 1.57ms (893.99µs CPU time)
+
+╭----------------------------+--------+--------+---------╮
+| Test Suite                 | Passed | Failed | Skipped |
++========================================================+
+| PlannerOrderRegressionTest | 3      | 1      | 0       |
+╰----------------------------+--------+--------+---------╯
+
+
+Failing tests:
+Encountered 1 failing test in test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[FAIL: assertion failed: 0 != 600] test_UnpairedStaleRowsKeepsBackupGapAndMatchesStandardTarget() (gas: 52232)
+
+Encountered a total of 1 failing tests, 3 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 12.33s
+Compiler run successful!
+
+Ran 4 tests for test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[PASS] test_BackupDirectMatchesTargetVector() (gas: 41599)
+[FAIL: assertion failed: 100 != 99] test_KnownGap_UnpairedStaleRowsHasBoundedLocalOutputs() (gas: 54836)
+[PASS] test_RolloverStateOrderingMatchesTargetVector() (gas: 50299)
+[PASS] test_SystemRebalanceMatchesTargetVector() (gas: 24642)
+Suite result: FAILED. 3 passed; 1 failed; 0 skipped; finished in 1.63ms (932.32µs CPU time)
+
+╭----------------------------+--------+--------+---------╮
+| Test Suite                 | Passed | Failed | Skipped |
++========================================================+
+| PlannerOrderRegressionTest | 3      | 1      | 0       |
+╰----------------------------+--------+--------+---------╯
+
+
+Failing tests:
+Encountered 1 failing test in test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[FAIL: assertion failed: 100 != 99] test_KnownGap_UnpairedStaleRowsHasBoundedLocalOutputs() (gas: 54836)
+
+Encountered a total of 1 failing tests, 3 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 12.53s
+Compiler run successful!
+
+Ran 4 tests for test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[PASS] test_BackupDirectMatchesTargetVector() (gas: 41599)
+[FAIL: assertion failed: 100 != 600] test_KnownGap_UnpairedStaleRowsHasBoundedLocalOutputs() (gas: 106496)
+[PASS] test_RolloverStateOrderingMatchesTargetVector() (gas: 50299)
+[PASS] test_SystemRebalanceMatchesTargetVector() (gas: 24642)
+Suite result: FAILED. 3 passed; 1 failed; 0 skipped; finished in 1.85ms (1.16ms CPU time)
+
+╭----------------------------+--------+--------+---------╮
+| Test Suite                 | Passed | Failed | Skipped |
++========================================================+
+| PlannerOrderRegressionTest | 3      | 1      | 0       |
+╰----------------------------+--------+--------+---------╯
+
+
+Failing tests:
+Encountered 1 failing test in test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[FAIL: assertion failed: 100 != 600] test_KnownGap_UnpairedStaleRowsHasBoundedLocalOutputs() (gas: 106496)
+
+Encountered a total of 1 failing tests, 3 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 12.98s
+Compiler run successful!
+
+Ran 4 tests for test/PlannerOrderRegression.t.sol:PlannerOrderRegressionTest
+[PASS] test_BackupDirectMatchesTargetVector() (gas: 41599)
+[PASS] test_KnownGap_UnpairedStaleRowsHasBoundedLocalOutputs() (gas: 110539)
+[PASS] test_RolloverStateOrderingMatchesTargetVector() (gas: 50299)
+[PASS] test_SystemRebalanceMatchesTargetVector() (gas: 24642)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.85ms (1.15ms CPU time)
+
+╭----------------------------+--------+--------+---------╮
+| Test Suite                 | Passed | Failed | Skipped |
++========================================================+
+| PlannerOrderRegressionTest | 4      | 0      | 0       |
+╰----------------------------+--------+--------+---------╯
+
+Compiling 4 files with Solc 0.8.24
+Solc 0.8.24 finished in 287.23s
+Compiler run successful with warnings:
+Warning (5740): Unreachable code.
+  --> lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol:61:9:
+   |
+61 |         _nonReentrantAfter();
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 7 tests for test/RolloverPlanGuard.t.sol:RolloverPlanGuardTest
+[PASS] testCanonicalPlannerOutputPassesGuardExactly() (gas: 1049659)
+[PASS] testRejectsDepositAboveJrFreeAndUnlockedLiquidity() (gas: 1056226)
+[PASS] testRejectsDuplicateStaleToken() (gas: 1053686)
+[PASS] testRejectsFreshMintAmountMismatch() (gas: 1054443)
+[PASS] testRejectsManagerDifferentFromImmutableCanonicalManager() (gas: 1014892)
+[PASS] testRejectsStaleReserveOverdraw() (gas: 1052674)
+[PASS] testRejectsSystemRebalanceOverdraw() (gas: 1040460)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 2.45ms (1.76ms CPU time)
+
+Ran 9 tests for test/RolloverPlanner.t.sol:RolloverPlannerTest
+[PASS] testBackupPolicyMatchesTargetPartialAndFullExecutionVectors() (gas: 1674990)
+[PASS] testBackupSelectorUsesReciprocalMultiplierScoreAndFirstTie() (gas: 3091404)
+[PASS] testJrLiquidityFloorsUnlockedValueAndUnpairedSeniorAmount() (gas: 1614516)
+[PASS] testRolloverStateUsesInclusiveStaleBoundaryAndSortsFreshRows() (gas: 1641203)
+[PASS] testStandardPolicyIncludesAllFreshValuesInMaximumTarget() (gas: 1635674)
+[PASS] testStandardPolicyUsesCeilingAverageTargetAndStoredValueRatio() (gas: 1644058)
+[PASS] testStandardRolloverPolicyMatchesFirstObservedAllocationVector() (gas: 1637857)
+[PASS] testTopLevelPlannerReturnsStandardAndEvidenceBackedBackupBranch() (gas: 1700871)
+[PASS] testTopLevelStandardBudgetEqualityAndOneUnitShortfall() (gas: 1697620)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 10.79ms (10.52ms CPU time)
+
+Ran 3 tests for test/RouterReentrancyHardening.t.sol:RouterReentrancyHardeningTest
+[PASS] testPairRouterRejectsStrategyCrossEntryAndRollsBackUserInput() (gas: 445069)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testSingleAssetRouterRejectsStrategyCrossEntryAndRollsBackUserInput() (gas: 461363)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+[PASS] testUnderlyingRouterRejectsVaultCrossEntryAndRollsBackUserInput() (gas: 2184171)
+Logs:
+  underlying 0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042
+  underlyingOracle 0x55EB3F05725579313D96873983F9d1b00196629c
+  usd 0x8839162925f57841cC9720586eF3245D36d32d0D
+  usdOracle 0x09183Cc06796Ba9A76D06094FcbB5885B31ddCbF
+  manager 0x0C7F7040BBfc098538fF17E05c1863f213d11978
+  issuer 0xa999Af8FC10d8392764630Da244306A2629f3932
+  controller 0x00490D1AE862AAa4a202AB920d709905738eA519
+  feePolicy 0xd740B8DB0f9eB73CD9D22f7b78D36439B9b701d1
+  canonicalBalancer 0x1149058B0e105250B6794f2fd7Cb04530Af52122
+  rolloverPlanGuard 0x069f18E8C27A01E6a70d46Ee1C8F4657E20f09Ea
+  genesisSeeder 0xf4464c454197b9B8D894E0d7928F4B29243c0316
+  perpSr 0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53
+  perpJr 0x76E3BE981B98A2de7e83622a2E696C778ba98429
+  firstBondSr 0xB3A67d91E4fc0f498AB220CE2dd33ef9c6fc9930
+  firstBondJr 0x801eA55226500767c17f2ECad781874D36c58f63
+  jrVault 0x6335066390B13fF33463010d95651F091FA6f6eE
+  srVault 0x0A0a92aEFB45C1578A6f9639b81406272057cE52
+  usdVault 0x28Be439dAad5EC89eD8bD759168D443a9EC733F4
+  usdRouter 0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019
+  underlyingRouter 0x96F9b5372905A2B38789B095a19C42B3F2078F23
+  pairRouter 0xf757C3061436CBf27C391376C40A1e55e6614890
+  dexPool 0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b
+  dexStrategy 0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a
+  inventory 0x59e12df999B77599415308237e60a07e89642876
+  syntheticQuoteActor 0x00000000000000000000000000000000000A11cE
+  localDexExecutionEnabled true
+  usdVaultActivationPending false
+  lockedSharesPerSide 100000000
+  genesisSubDR 1053565000564452713
+  genesisVmDR 999999998583333343
+  userOpsPaused false
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 10.77ms (936.79µs CPU time)
+
+Ran 5 tests for test/SingleAssetRouter.t.sol:SingleAssetRouterTest
+[PASS] testDepositMinNotesBoundaryAndExtraIterationFailureAreAtomic() (gas: 1115886)
+[PASS] testHealthFlagAndRedeemUpkeepFailure() (gas: 408773)
+[PASS] testPreexistingDustIsNotPaidToNextCaller() (gas: 457485)
+[PASS] testRedeemReturnsSingleAssetAndMinOutFailureRollsBack() (gas: 737410)
+[PASS] testUsdOnlyVaultDepositSkipsZeroAmountTrade() (gas: 1146841)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 3.47ms (2.80ms CPU time)
+
+Ran 1 test for test/SingleAssetRouter.t.sol:UniswapV3DexStrategyTest
+[PASS] testTargetGoldenReferencePricesQuotesHealthAndCallbackAuth() (gas: 2259316)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.24ms (1.07ms CPU time)
+
+╭-------------------------------+--------+--------+---------╮
+| Test Suite                    | Passed | Failed | Skipped |
++===========================================================+
+| RolloverPlanGuardTest         | 7      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| RolloverPlannerTest           | 9      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| RouterReentrancyHardeningTest | 3      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| SingleAssetRouterTest         | 5      | 0      | 0       |
+|-------------------------------+--------+--------+---------|
+| UniswapV3DexStrategyTest      | 1      | 0      | 0       |
+╰-------------------------------+--------+--------+---------╯
+
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 176.91s
+Compiler run successful!
+
+Ran 13 tests for test/UnderlyingPerpVault.t.sol:UnderlyingPerpVaultTest
+[PASS] testFuzzRedemptionUsesIndependentFloorRounding(uint96) (runs: 256, μ: 2973035, ~: 2973034)
+Logs:
+  Bound result 51391097299877620
+
+[PASS] testHistoricalJuniorAndSeniorRedeemsMatchExactly() (gas: 6034697)
+[PASS] testInitDepositZeroAndOneAreNoOpsButTwoInitializes() (gas: 8603570)
+[PASS] testPauseAndRepeatedInitializerGuards() (gas: 2955934)
+[PASS] testSecondLegAllowanceFailureRollsBackFirstTransferAndMint() (gas: 3078617)
+[PASS] testSharedImplementationSelectsTargetSideAndMetadata() (gas: 5646850)
+[PASS] testTargetCurrentSeniorLimitingLegExactAndPlusMinusOne() (gas: 2980210)
+[PASS] testTargetCurrentTvlVectorsMatchBothSidesExactly() (gas: 6021476)
+[PASS] testTargetHistoricalJuniorDirectDepositMatchesExactly() (gas: 2965094)
+[PASS] testTargetHistoricalSeniorLimitingLegAndDepositMatchExactly() (gas: 3063262)
+[PASS] testTargetInitDepositLocksMinimumLiquidityAndEventOrder() (gas: 2991751)
+[PASS] testTargetJuniorPerpOnlyMintVectorMatchesExactly() (gas: 2929037)
+[PASS] testTinyDepositReturningZeroMovesNothingAndEmitsNothing() (gas: 3049697)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 68.48ms (67.60ms CPU time)
+
+Ran 6 tests for test/UnderlyingPerpVaultRealIntegration.t.sol:UnderlyingPerpVaultRealIntegrationTest
+[PASS] testBothVaultsCompletePriceRebalancePauseAndFullUserExitLifecycle() (gas: 35854358)
+[PASS] testPhase4BBothVaultsDepositRebalanceRolloverRedeemLifecycle() (gas: 41528067)
+Logs:
+  phase4b.staleSrBefore: 4160000000000
+  phase4b.staleJrBefore: 4160000000000
+  phase4b.seniorTvlBefore: 1881184
+  phase4b.seniorTvlAfterRollover: 1881184
+  phase4b.juniorTvlBefore: 2035909
+  phase4b.juniorTvlAfterRollover: 2035909
+  phase4b.seniorTvlAfterFullExit: 0
+  phase4b.juniorTvlAfterFullExit: 1
+
+[PASS] testRealComponentsJuniorRedeemRebalanceConservesGrossAndBurnsExactShares() (gas: 30818792)
+[PASS] testRealComponentsSeniorMintRebalanceConservesAssetsAndAccountsFees() (gas: 30820708)
+[PASS] testRealControllerFailureRollsBackVaultAndSystemState() (gas: 30640331)
+[PASS] testRealControllerOracleFailuresLeaveVaultAndSystemAtomic() (gas: 31226173)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 64.93ms (63.70ms CPU time)
+
+Ran 19 tests for test/UnderlyingPerpVaultRebalance.t.sol:UnderlyingPerpVaultRebalanceTest
+[PASS] testControllerReadFailuresBubbleAndLeaveVaultAtomic() (gas: 3150565)
+[PASS] testCooldownUsesBucketTimestampAndExactLastPlusFrequencyBoundary() (gas: 3326212)
+[PASS] testDefaultPhase2ConfigurationMatchesTarget() (gas: 2948982)
+[PASS] testDownstreamRevertAfterTransferIsAtomic() (gas: 3367783)
+[PASS] testEquilibriumRangeEndpointsAreInclusive() (gas: 3175334)
+[PASS] testFourDirectionsUseSingleFullPrecisionMulDiv() (gas: 11933431)
+[PASS] testFreshPausedInitializationErrorPrecedenceMatchesTarget() (gas: 2833415)
+[PASS] testJuniorRedeemUsesFloorPerpInputAndSelectedFee() (gas: 3311054)
+[PASS] testMintAndRedeemAmountsAreCappedByVaultAssets() (gas: 6052991)
+[PASS] testMintFeeAboveMaximumRevertsAllAssetAndTimestampChanges() (gas: 3340656)
+[PASS] testNoCapacityAndBelowMinimumUseExactReasonAndExactMinimumSucceeds() (gas: 3333729)
+[PASS] testPausePrecedesCooldownNoOpAndExcessiveFee() (gas: 9227903)
+[PASS] testPermissionlessJuniorMintMapsSelectedControllerInputs() (gas: 3317818)
+[PASS] testPermissionlessSeniorMintMapsSelectedControllerInputsAndEmitsGross() (gas: 3329428)
+[PASS] testPhase2SettersAreOwnerOnlyAndValidateExactBoundaries() (gas: 2984596)
+[PASS] testRedeemFeeAboveMaximumRevertsAllAssetAndTimestampChanges() (gas: 3314974)
+[PASS] testSeniorRedeemUsesFloorPerpInputAndEventUsesGrossUnderlying() (gas: 3318420)
+[PASS] testTargetConfirmedKeeperAndOneStepOwnershipBoundaries() (gas: 2979646)
+[PASS] testTargetConfirmedPauseMatrixAndAdminAvailability() (gas: 2990908)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 21.23ms (20.51ms CPU time)
+
+Ran 2 tests for test/UnderlyingRouterRealIntegration.t.sol:UnderlyingRouterRealIntegrationTest
+[PASS] testRouterDepositRebalanceRolloverRedeemBothVaults() (gas: 42666390)
+[PASS] testRouterRealComponentMinOutFailureIsAtomic() (gas: 33029258)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 35.99ms (34.78ms CPU time)
+
+Ran 5 tests for test/UnderlyingSingleAssetRouter.t.sol:UnderlyingSingleAssetRouterTest
+[PASS] testDepositMinOutPlusOneRollsBackEveryAsset() (gas: 3526651)
+[PASS] testJuniorRedeemMatchesBasketPlusFlashAndMinOutIsAtomic() (gas: 3654574)
+[PASS] testJuniorTargetSplitRoundsUpAndRefundsOneUnit() (gas: 3282019)
+[PASS] testPreexistingDustIsNotPaidToNextUnderlyingCaller() (gas: 3316430)
+[PASS] testSeniorTargetConfirmedPathSelectsOnlySeniorControllerLegs() (gas: 3393942)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 4.19ms (3.63ms CPU time)
+
+╭----------------------------------------+--------+--------+---------╮
+| Test Suite                             | Passed | Failed | Skipped |
++====================================================================+
+| UnderlyingPerpVaultTest                | 13     | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| UnderlyingPerpVaultRealIntegrationTest | 6      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| UnderlyingPerpVaultRebalanceTest       | 19     | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| UnderlyingRouterRealIntegrationTest    | 2      | 0      | 0       |
+|----------------------------------------+--------+--------+---------|
+| UnderlyingSingleAssetRouterTest        | 5      | 0      | 0       |
+╰----------------------------------------+--------+--------+---------╯
+
+No files changed, compilation skipped
+
+Ran 8 tests for test/UsdVault.t.sol:UsdVaultTest
+[PASS] testFullSupplyExitDrainsBothReserveAssetsExactly() (gas: 114032)
+[PASS] testFuzzQuoteUsesExactFloorRounding(uint256) (runs: 256, μ: 43772, ~: 43687)
+Logs:
+  Bound result 10179895617619870328614
+
+[PASS] testHistoricalNaturalHolderVectorMatchesExactly() (gas: 153704)
+[PASS] testInitializerCannotBeReused() (gas: 22613)
+[PASS] testNaturalBalancePlusOneRevertsWithTargetSelectorAndIsAtomic() (gas: 76951)
+[PASS] testRouterAllowanceTransferAndRedeemPath() (gas: 146072)
+[PASS] testTargetMetadataReserveViewsAndHistoricalQuote() (gas: 71449)
+[PASS] testTransferFailureRollsBackBurnAndAllBalances() (gas: 6190699)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 26.18ms (25.10ms CPU time)
+
+Ran 1 test for test/UsdVaultDepositHealth.t.sol:UsdVaultDepositHealthTest
+[PASS] testUnhealthyStrategyBlocksZeroAndPositiveDepositAtomically() (gas: 6170762)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 746.55µs (472.13µs CPU time)
+
+Ran 5 tests for test/UsdVaultGenesis.t.sol:UsdVaultGenesisTest
+[PASS] testExactNoOpBoundaryThenTargetFirstDeposit() (gas: 6651294)
+[PASS] testFirstDepositTransferMintAndEventOrderMatchesTarget() (gas: 6613364)
+[PASS] testNormalDepositAndExitWorkAfterGenesis() (gas: 6686044)
+[PASS] testOnlyOwnerMayInitializeAndReplayIsAtomic() (gas: 6705830)
+[PASS] testPreDepositDonationDoesNotChangeFirstNoteIssuance() (gas: 6606266)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 2.68ms (2.33ms CPU time)
+
+Ran 7 tests for test/UsdVaultLocalDexLifecycle.t.sol:UsdVaultLocalDexLifecycleTest
+[PASS] testDexFailureAfterVaultRedeemRollsBackEntireSettlement() (gas: 9370867)
+[PASS] testExecutablePoolTradeMatchesStrategyQuoteAndCallbackAccounting() (gas: 9120423)
+[PASS] testGenesisInventoryDexControllerAndUserExitLifecycle() (gas: 9338993)
+[PASS] testOracleAnchoredFloorRejectsAdverseSpotAndPreservesVaultState() (gas: 9392482)
+[PASS] testPartialPoolFillRefundsUnusedInputAndPreservesPreexistingDust() (gas: 9167509)
+[PASS] testRedeemCannotSilentlyLeaveIdleUnderlyingForRemainingHolders() (gas: 9132016)
+[PASS] testRepeatedUpkeepCannotResellAfterOracleFloorStopsExecution() (gas: 9336163)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 9.46ms (8.97ms CPU time)
+
+Ran 8 tests for test/UsdVaultMintDeposit.t.sol:UsdVaultMintDepositTest
+[PASS] testDepositUsesTargetConfirmedTransferMintAndEventOrder() (gas: 6277598)
+[PASS] testDonationsUseActualBalancesAndIdleUnderlyingOnlyChangesDenominator() (gas: 6282764)
+[PASS] testEachBalanceRatioBranchUsesTheLimitingLeg() (gas: 6188436)
+[PASS] testFiveHistoricalComputeMintVectorsMatchExactly() (gas: 30760256)
+[PASS] testSecondLegFailureRollsBackFirstTransferAndMint() (gas: 6343180)
+[PASS] testSingleEmptyReserveBranchesAndBothEmptyPositiveInputReverts() (gas: 18310844)
+[PASS] testTwoStagePerpValuationRoundingCounterexample() (gas: 6169627)
+[PASS] testZeroAndTinyInputsDoNotMoveAssets() (gas: 6258567)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 7.44ms (7.05ms CPU time)
+
+Ran 13 tests for test/UsdVaultRebalanceCapacity.t.sol:UsdVaultRebalanceCapacityTest
+[PASS] testActiveSessionCommitOnlyDecrementsBudget() (gas: 6267959)
+[PASS] testActiveSessionRejectsOppositeDirection() (gas: 6128247)
+[PASS] testCapacityIsZeroInsideInclusiveEqualityRange() (gas: 6164513)
+[PASS] testCommitMayUseExactBudgetButOneWeiMoreIsAtomic() (gas: 6303748)
+[PASS] testDefaultCapacityConfigMatchesVersionLockedTarget() (gas: 5928684)
+[PASS] testMinimumSizeMatchesObservedFailureVector() (gas: 6266115)
+[PASS] testMintingCapacityMatchesTargetAssetLimitedVectorExactly() (gas: 6256494)
+[PASS] testMintingCapacityMatchesTargetSystemLimitedVectorExactly() (gas: 6120319)
+[PASS] testNewSessionCommitInitializesThenSubtractsActualValue() (gas: 6158986)
+[PASS] testNoOpPrecedesStoredDirectionCheck() (gas: 6054375)
+[PASS] testRedeemingCapacityUsesCeilingAndMatchesTargetExactly() (gas: 6140317)
+[PASS] testSessionBudgetIsInclusiveAndOneWeiLessClipsOneUnderlyingUnit() (gas: 6293217)
+[PASS] testZeroSessionBudgetRejectsWithNoCapacity() (gas: 6261847)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 5.75ms (5.40ms CPU time)
+
+Ran 26 tests for test/UsdVaultRebalanceExecution.t.sol:UsdVaultRebalanceExecutionTest
+[PASS] testControllerExecutionFailureAfterDexTransferRollsBack() (gas: 7996463)
+[PASS] testControllerStateFailureBubblesAndRollsBack() (gas: 7660523)
+[PASS] testDexTradeFailureBubblesAndRollsBack() (gas: 7917911)
+[PASS] testDirectMintPartialFillOneBelowMinimumRollsBack() (gas: 7878557)
+[PASS] testDirectMintPartialFillUsesTargetProportionalCeilMinimum() (gas: 7925475)
+[PASS] testDirectMintRebalanceExecutesAtomically() (gas: 7951408)
+[PASS] testDirectRebalanceDelayBoundary3599And3600() (gas: 7911258)
+[PASS] testDirectRebalanceDelayBoundary3601AlsoPassesGate() (gas: 7856396)
+[PASS] testDirectRedeemQuotesBeforeControllerExecution() (gas: 7729521)
+[PASS] testDirectRedeemRebalanceExecutesAtomically() (gas: 7907963)
+[PASS] testFlashMintFeeBoundaryMatchesTargetAndRollsBack() (gas: 8327458)
+[PASS] testFlashRedeemFeeBoundaryMatchesTargetAndRollsBack() (gas: 8125965)
+[PASS] testInventoryMintMatchesNaturalTargetVaultLegExactly() (gas: 7773298)
+[PASS] testInventoryMintRejectsOracleDeviatingPriceAtomically() (gas: 7647857)
+[PASS] testInventoryRedeemMatchesNaturalTargetVaultLegExactly() (gas: 7741527)
+[PASS] testInventoryRedeemRejectsOracleDeviatingPriceAtomically() (gas: 7678151)
+[PASS] testOracleCacheFailureBubblesAndRollsBack() (gas: 7652312)
+[PASS] testOracleResetFailureAfterExecutionRollsEverythingBack() (gas: 8052443)
+[PASS] testOwnerCanRevokeAndRotateInventorySwapper() (gas: 7579447)
+[PASS] testSwapRejectsUnauthorizedCallerWithExactSelector() (gas: 7600774)
+[PASS] testSwapperRotationRejectsUnauthorizedAndZeroAddress() (gas: 7576117)
+[PASS] testUnderlyingOracleDeviationBoundariesMatchTarget() (gas: 8477527)
+[PASS] testUpkeepIsPermissionlessAndBalancedStateReturnsNoOp() (gas: 7613635)
+[PASS] testUpkeepRedeemDexFailureBubblesAndRollsBack() (gas: 7917079)
+[PASS] testUpkeepRedeemSettlesIdleUnderlyingWithoutSessionCommit() (gas: 7858090)
+[PASS] testUsdPegDeviationBoundariesMatchTarget() (gas: 8304691)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 19.11ms (18.56ms CPU time)
+
+Ran 7 tests for test/UsdVaultSessionCapacity.t.sol:UsdVaultSessionCapacityTest
+[PASS] testActiveSessionReusesStoredStateUntilButNotAtExpiry() (gas: 6269782)
+[PASS] testDefaultSessionConfigMatchesVersionLockedTarget() (gas: 6183586)
+[PASS] testDepositDoesNotUseOrConsumeSessionBudgetOrDirection() (gas: 6367544)
+[PASS] testDepositFailureRollsBackAssetsNotesAndSession() (gas: 6312941)
+[PASS] testInactivePreviewKeepsStoredDirectionWhileCapacityUsesCurrentDr() (gas: 6265681)
+[PASS] testInactivePreviewMatchesTargetVectorExactly() (gas: 6257569)
+[PASS] testTinyPositiveDepositSucceedsWithoutSessionMinimum() (gas: 6269590)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 3.84ms (3.52ms CPU time)
+
+╭--------------------------------+--------+--------+---------╮
+| Test Suite                     | Passed | Failed | Skipped |
++============================================================+
+| UsdVaultTest                   | 8      | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultDepositHealthTest      | 1      | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultGenesisTest            | 5      | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultLocalDexLifecycleTest  | 7      | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultMintDepositTest        | 8      | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultRebalanceCapacityTest  | 13     | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultRebalanceExecutionTest | 26     | 0      | 0       |
+|--------------------------------+--------+--------+---------|
+| UsdVaultSessionCapacityTest    | 7      | 0      | 0       |
+╰--------------------------------+--------+--------+---------╯
+
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 140.15s
+Compiler run successful!
+
+Ran 4 tests for test/differential/ControllerDiff.t.sol:ControllerDiffTest
+[SKIP: BASE_RPC_URL unset] testFlashRedeem2FeeRoundingMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ControllerOperations(uint32,uint16) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testMint2FeePercentagesUsePostState() (gas: 0)
+[SKIP: BASE_RPC_URL unset] testTargetLazyRolloverInsufficientBoundary() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 4 skipped; finished in 11.65ms (9.60ms CPU time)
+
+Ran 2 tests for test/differential/InventoryReplayDiff.t.sol:InventoryReplayDiffTest
+[SKIP: BASE_RPC_URL unset] testFiveHistoricalTransactionsMatchEtchedInventory() (gas: 0)
+[SKIP: BASE_RPC_URL unset] testTargetReplayReceiptControl() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 2 skipped; finished in 377.61µs (70.20µs CPU time)
+
+Ran 22 tests for test/differential/PlannerDiff.t.sol:PlannerDiffTest
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputeBackupRolloverPolicy(bytes32) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputePerpJrLiquidity(bytes32) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputePerpSrRolloverPlan(bytes32) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputePerpSrRolloverState(bytes32) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputeRolloverPolicy(bytes32) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputeSystemRebalancePlan(bytes32) (runs: 0, μ: 0, ~: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computeBackupRolloverPolicy() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computePerpJrLiquidity() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computePerpSrRolloverPlan() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computePerpSrRolloverState() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computeRolloverPolicy() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computeSystemRebalancePlan() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_JrGeneratedRoundingMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_JrPairIdentityMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_JrPairMathMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_PolicyEmptyBoundariesMatchTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_RolloverPolicyIncludesAllFreshValuesInMaximumTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_Round14_BackupExecutionVectorsMatchTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_Round18_BackupDirectMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_Round18_RolloverStateMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_Round18_SystemRebalanceMatchesTarget() (gas: 0)
+[SKIP: BASE_RPC_URL unset] test_Round18_UnpairedStaleRowsAreNarrowlyAllowlisted() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 22 skipped; finished in 85.46ms (84.92ms CPU time)
+
+Ran 5 tests for test/differential/PolicyDiff.t.sol:PolicyDiffTest
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputeOpFees(bool,bool,uint64,uint64,uint64,uint64) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testFuzz_ComputeRebalanceVal(uint128,uint128,uint64) (runs: 0, μ: 0, ~: 0)
+[SKIP: BASE_RPC_URL unset] testOpFeeRoundingVectorsMatchTarget() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computeOpFees() (gas: 0)
+[SKIP: DIFF_SURVEY != 1] testSurvey_computeRebalanceVal() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 5 skipped; finished in 17.98ms (17.61ms CPU time)
+
+╭-------------------------+--------+--------+---------╮
+| Test Suite              | Passed | Failed | Skipped |
++=====================================================+
+| ControllerDiffTest      | 0      | 0      | 4       |
+|-------------------------+--------+--------+---------|
+| InventoryReplayDiffTest | 0      | 0      | 2       |
+|-------------------------+--------+--------+---------|
+| PlannerDiffTest         | 0      | 0      | 22      |
+|-------------------------+--------+--------+---------|
+| PolicyDiffTest          | 0      | 0      | 5       |
+╰-------------------------+--------+--------+---------╯
+
+No files changed, compilation skipped
+
+Ran 8 tests for test/inventory/InventoryUnit.t.sol:InventoryUnitTest
+[PASS] testConstructorApprovalsAndPermissionlessSurplusSweep() (gas: 90088)
+[PASS] testFlashLoanSurplusIsRepaidAndSweptAtomically() (gas: 151990)
+[PASS] testGetTradeableOrderUsesObservedStaticInputAndNoCapacityRevert() (gas: 47992)
+[PASS] testLoanCallbackStateAmountMismatchAndAtomicRollback() (gas: 92139)
+[PASS] testSettleToVaultVaultIsNoopAndZeroAddressReverts() (gas: 48697)
+[PASS] testSignatureAcceptsObservedMintOrderKindAndDirection() (gas: 31428)
+[PASS] testSignatureRejectsPastExpiryAndNonErc20BalanceMarker() (gas: 35076)
+[PASS] testSignatureUsesErc20MarkersNotInventoryBalancesAndAllowsUint32Max() (gas: 42852)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.71ms (917.36µs CPU time)
+
+Ran 3 tests for test/inventory/UsdVaultAcceptable.t.sol:UsdVaultAcceptableTest
+[PASS] testBestFitRedeemBoundaryAndKnownOneUnitDifference() (gas: 37816)
+[PASS] testMintQuoteAppliesMarginAfterRawUsdConversion() (gas: 52032)
+[PASS] testObservedQuoteEdgeCasesAndUnsupportedTokens() (gas: 43281)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 819.41µs (219.82µs CPU time)
+
+╭------------------------+--------+--------+---------╮
+| Test Suite             | Passed | Failed | Skipped |
++====================================================+
+| InventoryUnitTest      | 8      | 0      | 0       |
+|------------------------+--------+--------+---------|
+| UsdVaultAcceptableTest | 3      | 0      | 0       |
+╰------------------------+--------+--------+---------╯
+
