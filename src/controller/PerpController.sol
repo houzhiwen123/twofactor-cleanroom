@@ -484,13 +484,14 @@ contract PerpController is Initializable, Ownable2StepUpgradeable, ReentrancyGua
 
     function rebalance() external nonReentrant {
         if (systemOpsPaused) revert SystemOpsPaused();
-        // TARGET-CONFIRMED: entry cachePrice / final resetCache (ROUND18_ORACLE_CACHE.md).
-        _cacheOraclePrice();
         (uint64 windowStart, uint64 windowEnd) = rebalanceWindow(block.timestamp);
         if (block.timestamp < windowStart || block.timestamp >= windowEnd) revert OutOfRebalanceWindow();
         if (lastRebalanceTimestampSec != 0 && block.timestamp < uint256(lastRebalanceTimestampSec) + rebalanceFreqSec) {
             revert LastRebalanceTooRecent();
         }
+        // TARGET-CONFIRMED: pause, window and cooldown guards precede cachePrice; successful paths still
+        // cache before any reserve valuation and reset last (ControllerOraclePriorityProbe.t.sol).
+        _cacheOraclePrice();
 
         // Trace order: protocol-split fee balances settle before computeRebalanceVal; the plan transfers,
         // then AUM mints. See CONTROLLER_PROBES_2.md R2 and CODEX_REVIEW_PROBES.md Round 2 R2/AUM trace.

@@ -17,6 +17,19 @@ import urllib.request
 
 
 TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+PAIR_DEPOSIT_SELECTOR = "0x0176cb45"
+
+
+def calldata_address(calldata: str, word_index: int) -> str | None:
+    payload = calldata.removeprefix("0x")
+    start = 8 + word_index * 64
+    end = start + 64
+    if len(payload) < end:
+        return None
+    word = payload[start:end]
+    if any(character not in "0123456789abcdefABCDEF" for character in word):
+        return None
+    return "0x" + word[-40:].lower()
 
 
 def rpc(url: str, method: str, params: list[object], request_id: int) -> object:
@@ -63,6 +76,7 @@ def get_logs(
     start: int,
     end: int,
     request_id: int,
+    workers: int,
 ) -> tuple[list[dict[str, object]], int]:
     requests: list[tuple[str, list[object], int]] = []
     for topics in ([TRANSFER_TOPIC, router_topic], [TRANSFER_TOPIC, None, router_topic]):
@@ -82,13 +96,16 @@ def get_logs(
         )
         request_id += 1
     logs: list[dict[str, object]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(requests))) as executor:
-        futures = [executor.submit(rpc, url, method, params, rpc_id) for method, params, rpc_id in requests]
-        for future in futures:
-            result = future.result()
-            if not isinstance(result, list):
-                raise RuntimeError("eth_getLogs returned a non-list result")
-            logs.extend(result)
+    if workers == 1:
+        results = [rpc(url, method, params, rpc_id) for method, params, rpc_id in requests]
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(requests))) as executor:
+            futures = [executor.submit(rpc, url, method, params, rpc_id) for method, params, rpc_id in requests]
+            results = [future.result() for future in futures]
+    for result in results:
+        if not isinstance(result, list):
+            raise RuntimeError("eth_getLogs returned a non-list result")
+        logs.extend(result)
     return logs, request_id
 
 
@@ -104,7 +121,7 @@ def discover(args: argparse.Namespace) -> dict[str, object]:
         end = min(start + args.batch_size - 1, args.to_block)
         try:
             logs, request_id = get_logs(
-                args.rpc_url, router_topic, token_addresses, start, end, request_id
+                args.rpc_url, router_topic, token_addresses, start, end, request_id, args.workers
             )
         except RuntimeError as error:
             if args.batch_size <= 1_000:
@@ -132,6 +149,8 @@ def discover(args: argparse.Namespace) -> dict[str, object]:
             )
         print(f"scanned {start}-{end}; candidates={len(by_hash)}", file=sys.stderr)
         start = end + 1
+        if args.request_delay_sec:
+            time.sleep(args.request_delay_sec)
 
     rows: list[dict[str, object]] = []
     for tx_hash, row in sorted(by_hash.items(), key=lambda item: (item[1]["blockNumber"], item[0])):
@@ -145,6 +164,8 @@ def discover(args: argparse.Namespace) -> dict[str, object]:
         if to_address != router and not args.include_all_candidates:
             continue
         calldata = str(transaction.get("input") or "0x")
+        selector = calldata[:10]
+        recipient = calldata_address(calldata, 3) if selector == PAIR_DEPOSIT_SELECTOR else None
         rows.append(
             {
                 **({key: value for key, value in row.items() if key != "transferLogs"} if args.summary_only else row),
@@ -152,8 +173,10 @@ def discover(args: argparse.Namespace) -> dict[str, object]:
                 "from": str(transaction["from"]).lower(),
                 "to": to_address,
                 "topLevelToRouter": to_address == router,
-                "selector": calldata[:10],
+                "selector": selector,
                 "calldataBytes": max((len(calldata) - 2) // 2, 0),
+                "recipient": recipient,
+                "recipientIsNonzero": recipient not in (None, "0x0000000000000000000000000000000000000000"),
                 "status": int(str(receipt["status"]), 16),
             }
         )
@@ -176,6 +199,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--from-block", required=True, type=int)
     parser.add_argument("--to-block", required=True, type=int)
     parser.add_argument("--batch-size", type=int, default=50_000)
+    parser.add_argument("--workers", type=int, choices=range(1, 7), default=2)
+    parser.add_argument("--request-delay-sec", type=float, default=0.0)
     parser.add_argument("--token", action="append", required=True)
     parser.add_argument("--summary-only", action="store_true")
     parser.add_argument("--include-all-candidates", action="store_true")

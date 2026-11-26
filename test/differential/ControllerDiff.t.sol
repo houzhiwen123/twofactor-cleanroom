@@ -14,6 +14,10 @@ import {IPerpToken} from "../../src/interfaces/IPerpToken.sol";
 import {DiffBase} from "./DiffBase.sol";
 import {DiffFeePolicy} from "./DiffFeePolicy.sol";
 
+interface IDiffControllerOracle {
+    function FEED() external view returns (address);
+}
+
 contract ControllerDiffTest is DiffBase {
     using stdStorage for StdStorage;
 
@@ -117,6 +121,59 @@ contract ControllerDiffTest is DiffBase {
             )
         );
         _runWithoutSeedCheck("paused_zero_redeem", abi.encodeCall(PerpController.redeem2, (0, 0, 0)));
+        _assertNoDiffMismatches();
+    }
+
+    function testSourceReviewOracleFailurePriorityMatchesTarget() public {
+        _requireFork();
+        _resetDiffResults();
+        _setUserOpsPaused(false);
+        _setSystemOpsPaused(false);
+        _mockOracleFailure();
+
+        _runCallOnly("oracle_flash_mint", abi.encodeCall(PerpController.flashMint2, (1, 0, 0, 0)));
+        _runCallOnly("oracle_flash_redeem", abi.encodeCall(PerpController.flashRedeem2, (1, 0, 0)));
+        PerpController.BondInfo memory latest = target.latestBondInfo();
+        _runCallOnly(
+            "oracle_mint2",
+            abi.encodeCall(
+                PerpController.mint2,
+                (PerpController.TokenAmount(latest.srTranche, 1), PerpController.TokenAmount(latest.jrTranche, 0), 0, 0)
+            )
+        );
+        _runCallOnly("oracle_redeem2", abi.encodeCall(PerpController.redeem2, (1, 0, 0)));
+        _runCallOnly("oracle_rebalance", abi.encodeCall(PerpController.rebalance, ()));
+        _runCallOnly("oracle_upkeep", abi.encodeCall(PerpController.upkeep, ()));
+        _runCallOnly("oracle_rollover", abi.encodeCall(PerpController.rollover, ()));
+
+        _runCallOnly("oracle_zero_flash_mint", abi.encodeCall(PerpController.flashMint2, (0, 0, 0, 0)));
+        _runCallOnly(
+            "oracle_zero_mint2",
+            abi.encodeCall(
+                PerpController.mint2,
+                (PerpController.TokenAmount(address(0), 0), PerpController.TokenAmount(address(0), 0), 0, 0)
+            )
+        );
+
+        uint64 lastRebalance = target.lastRebalanceTimestampSec();
+        uint32 rebalanceFreq = target.rebalanceFreqSec();
+        uint32 rebalanceOffset = target.rebalanceWindowOffsetSec();
+        vm.warp(uint256(lastRebalance) + rebalanceFreq);
+        _runCallOnly("oracle_rebalance_ready", abi.encodeCall(PerpController.rebalance, ()));
+
+        vm.startPrank(targetOwner);
+        target.updateRebalanceWindow(rebalanceFreq, rebalanceOffset, 3_600);
+        local.updateRebalanceWindow(rebalanceFreq, rebalanceOffset, 3_600);
+        vm.stopPrank();
+        vm.warp(uint256(lastRebalance) + rebalanceFreq + 3_600);
+        _runCallOnly("oracle_rebalance_out_of_window", abi.encodeCall(PerpController.rebalance, ()));
+
+        _setUserOpsPaused(true);
+        _runCallOnly("oracle_paused_flash_mint", abi.encodeCall(PerpController.flashMint2, (1, 0, 0, 0)));
+        _setSystemOpsPaused(true);
+        _runCallOnly("oracle_paused_rebalance", abi.encodeCall(PerpController.rebalance, ()));
+        _runCallOnly("oracle_paused_upkeep", abi.encodeCall(PerpController.upkeep, ()));
+        _runCallOnly("oracle_paused_rollover", abi.encodeCall(PerpController.rollover, ()));
         _assertNoDiffMismatches();
     }
 
@@ -530,6 +587,21 @@ contract ControllerDiffTest is DiffBase {
         vm.stopPrank();
     }
 
+    function _setSystemOpsPaused(bool paused) private {
+        if (target.systemOpsPaused() == paused && local.systemOpsPaused() == paused) return;
+        vm.startPrank(targetKeeper);
+        target.pauseSystemOps(paused);
+        local.pauseSystemOps(paused);
+        vm.stopPrank();
+    }
+
+    function _mockOracleFailure() private {
+        address feed = IDiffControllerOracle(target.underlyingOracle()).FEED();
+        vm.mockCallRevert(
+            feed, abi.encodeWithSignature("latestRoundData()"), abi.encodeWithSignature("OracleCallFailure()")
+        );
+    }
+
     function _copyReserveState() private {
         _copyPerpReserve(targetSr, address(localSr));
         _copyPerpReserve(targetJr, address(localJr));
@@ -845,6 +917,35 @@ contract ControllerDiffTest is DiffBase {
         if (!_sameEvents(targetObs.events, localObs.events)) {
             _logEventDifference(caseName, targetObs.events, localObs.events);
         }
+    }
+
+    function _runCallOnly(string memory caseName, bytes memory input) private {
+        uint256 snapshot = vm.snapshotState();
+        vm.prank(USER);
+        (bool targetSuccess, bytes memory targetReturn) = address(target).call(input);
+        require(vm.revertToState(snapshot), "target call-only snapshot restore failed");
+
+        vm.prank(USER);
+        (bool localSuccess, bytes memory localReturn) = address(local).call(input);
+        require(vm.revertToState(snapshot), "local call-only snapshot restore failed");
+
+        (bool matched,) = _recordResult(
+            string.concat("controller_", caseName),
+            input,
+            Obs(targetSuccess, targetReturn),
+            Obs(localSuccess, localReturn),
+            false
+        );
+        emit log_string(string.concat(
+                "DIFF_CONTROLLER_CALL_ONLY case=",
+                caseName,
+                " result=",
+                matched ? "match" : "mismatch",
+                " target=",
+                targetSuccess ? "success" : _toHex(targetReturn),
+                " local=",
+                localSuccess ? "success" : _toHex(localReturn)
+            ));
     }
 
     function _execute(address controller, address sr, address jr, bool targetSide, bytes memory input)

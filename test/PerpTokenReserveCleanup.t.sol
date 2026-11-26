@@ -236,6 +236,46 @@ contract PerpTokenReserveCleanupTest is Test {
         assertEq(perp.trancheTokens().length, 0);
     }
 
+    function testRecoverTwoMatureRowsUsesTargetSwapPopAndSingleFinalUnderlyingSync() public {
+        (MockCleanupTranche a, MockCleanupTranche aj) = manager.createPair(bytes32(uint256(1)));
+        (MockCleanupTranche b, MockCleanupTranche bj) = manager.createPair(bytes32(uint256(2)));
+        (MockCleanupTranche c, MockCleanupTranche cj) = manager.createPair(bytes32(uint256(3)));
+        perp.registerTranche(address(a));
+        perp.registerTranche(address(b));
+        perp.registerTranche(address(c));
+        a.mint(address(perp), 100);
+        b.mint(address(perp), 200);
+        c.mint(address(perp), 300);
+        manager.setMature(bytes32(uint256(2)), true);
+        manager.setMature(bytes32(uint256(3)), true);
+
+        address[7] memory expectedTokens =
+            [address(a), address(aj), address(b), address(bj), address(c), address(cj), address(underlying)];
+        uint256[7] memory expectedBalances = [uint256(100), 0, 0, 0, 0, 0, 500];
+
+        vm.recordLogs();
+        assertTrue(perp.recover());
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        address[] memory remaining = perp.trancheTokens();
+        assertEq(remaining.length, 1);
+        assertEq(remaining[0], address(a));
+        assertEq(underlying.balanceOf(address(perp)), 500);
+
+        uint256 syncIndex;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter != address(perp) || logs[i].topics.length == 0 || logs[i].topics[0] != RESERVE_SYNCED) {
+                continue;
+            }
+            (address token, uint256 balance) = abi.decode(logs[i].data, (address, uint256));
+            assertLt(syncIndex, expectedTokens.length);
+            assertEq(token, expectedTokens[syncIndex], "sync token order");
+            assertEq(balance, expectedBalances[syncIndex], "sync balance order");
+            ++syncIndex;
+        }
+        assertEq(syncIndex, expectedTokens.length);
+    }
+
     function testRecoverPermissionAndZeroSupplyReserveValue() public {
         (MockCleanupTranche zero,) = manager.createPair(bytes32(uint256(1)));
         perp.registerTranche(address(zero));

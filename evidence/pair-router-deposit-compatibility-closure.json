@@ -5,6 +5,12 @@
     "transactionHash": "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
     "blockNumber": 52951098,
     "transactionIndex": 93,
+    "additionalNaturalDeposit": {
+      "transactionHash": "0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c",
+      "blockNumber": 52391821,
+      "transactionIndex": 97,
+      "recipient": "0x0000000000000000000000000000000000000000"
+    },
     "pairRouter": "0x97c521D21468022E205d8A57b2fcaeE33d6714d6",
     "usdVault": "0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3",
     "usdVaultImplementation": "0xF85EE52a320F2B8CF4E670cd40D8218519FDaACF"
@@ -30,7 +36,9 @@
     }
   },
   "unknown": {
-    "explicitRecipient": "No archived original successful PairRouter deposit with recipient != payer was available. Mutating the single natural vector caused Error(\"ERC20: transfer amount exceeds allowance\") before settlement, so recipient behavior remains unproven."
+    "explicitRecipient": "Two archived original successful PairRouter deposits were verified from public Base RPC and both encode recipient=address(0). Mutating the later natural vector caused Error(\"ERC20: transfer amount exceeds allowance\") before settlement, so nonzero-recipient behavior remains unproven.",
+    "verifiedNaturalDepositCount": 2,
+    "verifiedNaturalNonzeroRecipientCount": 0
   },
   "localCleanroom": {
     "pairRouterNonzeroMinUsdFromTrade": "InvalidParamDefn before asset pull",

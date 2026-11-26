@@ -139,7 +139,13 @@ contract PerpToken is ERC20, Ownable2Step {
     function recover() external onlyController returns (bool recovered) {
         address[] memory tokens = _trancheTokens;
         for (uint256 i; i < tokens.length; ++i) {
-            if (_recoverTranche(tokens[i])) recovered = true;
+            (bytes32 bondID, address senior, address junior) = _assertCanonicalTranche(tokens[i]);
+            if (_recoverTranche(bondID, senior, junior, true, false)) recovered = true;
+        }
+        // TARGET-CONFIRMED: pair balances are emitted in the original reserve-array order and
+        // multiple recoveries are followed by one final underlying sync.
+        if (recovered) {
+            emit ReserveSynced(underlying, IERC20(underlying).balanceOf(address(this)));
         }
     }
 
