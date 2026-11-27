@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "01700751e6e9cda54bf98a1d3d4d5fe43921672f",
+  "baseline_commit": "bd19f06b4611d5dcfcd233e59d1f98966f7209ca",
   "chain_id": 8453,
   "contracts": {
     "balancer": {
@@ -1661,9 +1661,9 @@
           ]
         },
         "functions": {
-          "exact_abi_matches": 27,
-          "exact_signature_matches": 28,
-          "local_count": 32,
+          "exact_abi_matches": 29,
+          "exact_signature_matches": 30,
+          "local_count": 34,
           "local_only": [
             "bondsManager()",
             "handleMint2TrancheIn(address)",
@@ -1675,15 +1675,13 @@
           ],
           "target_count": 31,
           "target_only": [
-            "init(string,string,address,address)",
-            "primeApproval(address)",
-            "revokeApproval(address)"
+            "init(string,string,address,address)"
           ]
         }
       },
       "implementation": "0x8e9ed1138060434e56a5f7965017391c93631529",
       "label": "Perp JR",
-      "local_artifact": "out/PerpToken.sol/PerpToken.json",
+      "local_artifact": "out/PerpJuniorToken.sol/PerpJuniorToken.json",
       "local_errors": [
         {
           "name": "ERC20InsufficientAllowance",
@@ -9002,11 +9000,39 @@
       "impact": "Read-only surface.",
       "local_function": "bondsManager()",
       "mapped_target_contracts": [
-        "perp_sr",
-        "perp_jr"
+        "perp_sr"
       ],
       "name": "bondsManager",
       "note": "Local public extension; absent from target Perp SR ABI.",
+      "outputs": "(address)",
+      "priority": "P2_READ",
+      "risk": "P0",
+      "selector": "0xcb5fae76",
+      "signature": "bondsManager()",
+      "state_mutability": "view",
+      "status": "LOCAL_ONLY",
+      "target_function": null
+    },
+    {
+      "contract": "local_extensions",
+      "contract_label": "PerpJuniorToken",
+      "coverage": {
+        "abi": "N/A",
+        "call_order": "N/A",
+        "errors": "N/A",
+        "events": "N/A",
+        "returns": "N/A"
+      },
+      "evidence": [
+        "out/PerpJuniorToken.sol/PerpJuniorToken.json"
+      ],
+      "impact": "Read-only surface.",
+      "local_function": "bondsManager()",
+      "mapped_target_contracts": [
+        "perp_jr"
+      ],
+      "name": "bondsManager",
+      "note": "Local public extension; absent from target Perp JR ABI.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
@@ -9032,11 +9058,39 @@
       "impact": "State-changing administrative or token surface.",
       "local_function": "handleMint2TrancheIn(address)",
       "mapped_target_contracts": [
-        "perp_sr",
-        "perp_jr"
+        "perp_sr"
       ],
       "name": "handleMint2TrancheIn",
       "note": "Local public extension; absent from target Perp SR ABI.",
+      "outputs": "()",
+      "priority": "P1_CONTROL",
+      "risk": "P0",
+      "selector": "0xd3bf1cb6",
+      "signature": "handleMint2TrancheIn(address)",
+      "state_mutability": "nonpayable",
+      "status": "LOCAL_ONLY",
+      "target_function": null
+    },
+    {
+      "contract": "local_extensions",
+      "contract_label": "PerpJuniorToken",
+      "coverage": {
+        "abi": "N/A",
+        "call_order": "N/A",
+        "errors": "N/A",
+        "events": "N/A",
+        "returns": "N/A"
+      },
+      "evidence": [
+        "out/PerpJuniorToken.sol/PerpJuniorToken.json"
+      ],
+      "impact": "State-changing administrative or token surface.",
+      "local_function": "handleMint2TrancheIn(address)",
+      "mapped_target_contracts": [
+        "perp_jr"
+      ],
+      "name": "handleMint2TrancheIn",
+      "note": "Local public extension; absent from target Perp JR ABI.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
@@ -9120,11 +9174,39 @@
       "impact": "Read-only surface.",
       "local_function": "isJunior()",
       "mapped_target_contracts": [
-        "perp_sr",
-        "perp_jr"
+        "perp_sr"
       ],
       "name": "isJunior",
       "note": "Local public extension; absent from target Perp SR ABI.",
+      "outputs": "(bool)",
+      "priority": "P2_READ",
+      "risk": "P0",
+      "selector": "0xd62ff9f0",
+      "signature": "isJunior()",
+      "state_mutability": "view",
+      "status": "LOCAL_ONLY",
+      "target_function": null
+    },
+    {
+      "contract": "local_extensions",
+      "contract_label": "PerpJuniorToken",
+      "coverage": {
+        "abi": "N/A",
+        "call_order": "N/A",
+        "errors": "N/A",
+        "events": "N/A",
+        "returns": "N/A"
+      },
+      "evidence": [
+        "out/PerpJuniorToken.sol/PerpJuniorToken.json"
+      ],
+      "impact": "Read-only surface.",
+      "local_function": "isJunior()",
+      "mapped_target_contracts": [
+        "perp_jr"
+      ],
+      "name": "isJunior",
+      "note": "Local public extension; absent from target Perp JR ABI.",
       "outputs": "(bool)",
       "priority": "P2_READ",
       "risk": "P0",
@@ -9150,11 +9232,39 @@
       "impact": "Read-only surface.",
       "local_function": "trancheTokens()",
       "mapped_target_contracts": [
-        "perp_sr",
-        "perp_jr"
+        "perp_sr"
       ],
       "name": "trancheTokens",
       "note": "Local public extension; absent from target Perp SR ABI.",
+      "outputs": "(address[])",
+      "priority": "P2_READ",
+      "risk": "P0",
+      "selector": "0x8c7521da",
+      "signature": "trancheTokens()",
+      "state_mutability": "view",
+      "status": "LOCAL_ONLY",
+      "target_function": null
+    },
+    {
+      "contract": "local_extensions",
+      "contract_label": "PerpJuniorToken",
+      "coverage": {
+        "abi": "N/A",
+        "call_order": "N/A",
+        "errors": "N/A",
+        "events": "N/A",
+        "returns": "N/A"
+      },
+      "evidence": [
+        "out/PerpJuniorToken.sol/PerpJuniorToken.json"
+      ],
+      "impact": "Read-only surface.",
+      "local_function": "trancheTokens()",
+      "mapped_target_contracts": [
+        "perp_jr"
+      ],
+      "name": "trancheTokens",
+      "note": "Local public extension; absent from target Perp JR ABI.",
       "outputs": "(address[])",
       "priority": "P2_READ",
       "risk": "P0",
@@ -9230,7 +9340,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
@@ -9256,7 +9370,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "allowance(address,address)",
@@ -9282,7 +9400,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "approve(address,uint256)",
@@ -9308,7 +9430,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "balanceOf(address)",
@@ -9334,7 +9460,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "bondDepositsForRollover(address,(bytes32,uint256)[])",
@@ -9360,7 +9490,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "burnFrom(address,uint256)",
@@ -9386,7 +9520,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "controller()",
@@ -9412,7 +9550,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "decimals()",
@@ -9438,7 +9580,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "handleTransferReservesIn((uint256,(address,uint256)[]))",
@@ -9464,7 +9610,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": null,
@@ -9490,7 +9640,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "logBalance(address)",
@@ -9516,7 +9670,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "maxTrancheCount()",
@@ -9542,7 +9700,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "mintTo(address,uint256)",
@@ -9568,7 +9730,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "name()",
@@ -9594,7 +9760,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
@@ -9620,7 +9790,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
@@ -9638,27 +9812,31 @@
       "contract": "perp_jr",
       "contract_label": "Perp JR",
       "coverage": {
-        "abi": "MISSING_LOCAL",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "abi": "MATCH",
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
-      "local_function": null,
+      "local_function": "primeApproval(address)",
       "name": "primeApproval",
-      "note": "Target public signature is absent from the local ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x397e327f",
       "signature": "primeApproval(address)",
       "state_mutability": "nonpayable",
-      "status": "UNIMPLEMENTED"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
@@ -9672,7 +9850,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "recover()",
@@ -9698,7 +9880,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "registerTranche(address)",
@@ -9724,7 +9910,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
@@ -9750,7 +9940,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "reserveData()",
@@ -9776,7 +9970,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "reserves()",
@@ -9794,27 +9992,31 @@
       "contract": "perp_jr",
       "contract_label": "Perp JR",
       "coverage": {
-        "abi": "MISSING_LOCAL",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "abi": "MATCH",
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
-      "local_function": null,
+      "local_function": "revokeApproval(address)",
       "name": "revokeApproval",
-      "note": "Target public signature is absent from the local ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x484685b0",
       "signature": "revokeApproval(address)",
       "state_mutability": "nonpayable",
-      "status": "UNIMPLEMENTED"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
@@ -9828,7 +10030,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "symbol()",
@@ -9854,7 +10060,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "totalSupply()",
@@ -9880,7 +10090,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transfer(address,uint256)",
@@ -9906,7 +10120,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferFrom(address,address,uint256)",
@@ -9932,7 +10150,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
@@ -9958,7 +10180,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "transferReservesTo(address,(uint256,(address,uint256)[]))",
@@ -9984,7 +10210,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "underlying()",
@@ -10010,7 +10240,11 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateController(address)",
@@ -15066,9 +15300,9 @@
   },
   "summary": {
     "all_status_counts_including_local_only": {
-      "EXACT_1_TO_1": 295,
-      "LOCAL_ONLY": 7,
-      "UNIMPLEMENTED": 21,
+      "EXACT_1_TO_1": 297,
+      "LOCAL_ONLY": 11,
+      "UNIMPLEMENTED": 19,
       "UNKNOWN": 79
     },
     "by_contract": {
@@ -15103,14 +15337,14 @@
         "UNKNOWN": 1
       },
       "local_extensions": {
-        "LOCAL_ONLY": 7
+        "LOCAL_ONLY": 11
       },
       "pair_router": {
         "UNKNOWN": 2
       },
       "perp_jr": {
-        "EXACT_1_TO_1": 17,
-        "UNIMPLEMENTED": 3,
+        "EXACT_1_TO_1": 19,
+        "UNIMPLEMENTED": 1,
         "UNKNOWN": 11
       },
       "perp_sr": {
@@ -15145,8 +15379,7 @@
     },
     "by_priority": {
       "P0_FUNDS": {
-        "EXACT_1_TO_1": 43,
-        "UNIMPLEMENTED": 2,
+        "EXACT_1_TO_1": 45,
         "UNKNOWN": 20
       },
       "P1_CONTROL": {
@@ -15165,8 +15398,8 @@
     },
     "target_function_rows": 395,
     "target_status_counts": {
-      "EXACT_1_TO_1": 295,
-      "UNIMPLEMENTED": 21,
+      "EXACT_1_TO_1": 297,
+      "UNIMPLEMENTED": 19,
       "UNKNOWN": 79
     }
   },
@@ -15180,17 +15413,18 @@
       "PairRouter": 7165,
       "PerpBalancer": 7378,
       "PerpController": 22461,
+      "PerpJuniorToken": 13255,
       "PerpToken": 12994,
       "PerpUsdSwapRouter": 2202,
       "Router": 7968,
       "UnderlyingPerpVault": 11806,
       "UsdVault": 18839
     },
-    "target_rpc_differentials": "Perp/USD Swap Router target fork matrix rerun 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
+    "target_rpc_differentials": "Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
     "tracked_suite_tests": {
       "failed": 0,
-      "note": "The tracked baseline is 371 tests: the prior 365-test Core Router baseline plus six PerpUsdSwapRouter regressions. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
-      "passed": 371,
+      "note": "The tracked baseline is 377 tests: the prior 371-test public-function baseline plus six Perp JR approval regressions. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+      "passed": 377,
       "skipped": 45
     },
     "underlying_vault_frozen_abi": "PASS",

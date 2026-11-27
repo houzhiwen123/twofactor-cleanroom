@@ -12,6 +12,7 @@ import {PerpController} from "../src/controller/PerpController.sol";
 import {GenesisSeeder} from "../src/deploy/GenesisSeeder.sol";
 import {IBondsManager} from "../src/interfaces/IBondsManager.sol";
 import {IUnderlyingPerpVault} from "../src/interfaces/IUnderlyingPerpVault.sol";
+import {PerpJuniorToken} from "../src/perp/PerpJuniorToken.sol";
 import {PerpToken} from "../src/perp/PerpToken.sol";
 import {FeePolicy} from "../src/policy/FeePolicy.sol";
 import {PerpBalancer} from "../src/policy/PerpBalancer.sol";
@@ -136,14 +137,8 @@ contract DeployGenesisLocal is Script {
             false,
             LOCAL_ADMIN
         );
-        d.perpJr = new PerpToken(
-            "Clean-room cbBTC Junior",
-            "cr-cbBTC-JR",
-            address(d.underlying),
-            address(d.manager),
-            address(0),
-            true,
-            LOCAL_ADMIN
+        d.perpJr = new PerpJuniorToken(
+            "Clean-room cbBTC Junior", "cr-cbBTC-JR", address(d.underlying), address(d.manager), address(0), LOCAL_ADMIN
         );
 
         PerpController controllerImplementation = new PerpController();

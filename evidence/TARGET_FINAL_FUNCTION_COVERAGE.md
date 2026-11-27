@@ -3,7 +3,7 @@
 ## Boundary
 
 - Chain / block: Base `8453` / `54,990,962`.
-- Clean-room baseline: `01700751e6e9cda54bf98a1d3d4d5fe43921672f`.
+- Clean-room baseline: `bd19f06b4611d5dcfcd233e59d1f98966f7209ca`.
 - Target functions come from exact-match Sourcify ABIs, except PairRouter, whose two selectors come from pinned runtime bytecode.
 - External tokens/oracles/DEX/CoW/Morpho and generic proxy fallback/admin surfaces are excluded.
 - ABI equality alone is never marked 1:1. `EXACT_1_TO_1` requires existing target/local runtime evidence.
@@ -12,8 +12,8 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 295 |
-| `UNIMPLEMENTED` | 21 |
+| `EXACT_1_TO_1` | 297 |
+| `UNIMPLEMENTED` | 19 |
 | `UNKNOWN` | 79 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
@@ -21,9 +21,9 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 ## Verification snapshot
 
 - Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.
-- Tracked suite baseline: `371 passed / 0 failed / 45 skipped`; this adds six Perp/USD Swap Router regressions to the prior 365-test Core Router baseline. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
+- Tracked suite baseline: `377 passed / 0 failed / 45 skipped`; this adds six Perp JR approval regressions to the prior 371-test public-function baseline. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
 - Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.
-- Perp/USD Swap Router target fork matrix: `10/10`; other contract statuses reuse their cited pinned evidence. The audit refreshes exact-match target ABIs and the target/local ABI ledger.
+- Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`; other contract statuses reuse their cited pinned evidence. The audit refreshes exact-match target ABIs and the target/local ABI ledger.
 
 ## Contract ABI, event and error comparison
 
@@ -36,7 +36,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | BondsManager | 39 / 40 | 6 / 7 | 21 / 21 |
 | Tranche | 19 / 19 | 4 / 4 | 11 / 11 |
 | Perp SR | 26 / 28 | 5 / 6 | 11 / 14 |
-| Perp JR | 27 / 31 | 5 / 6 | 11 / 14 |
+| Perp JR | 29 / 31 | 5 / 6 | 11 / 14 |
 | UnderlyingOracle | 8 / 8 | 0 / 0 | 4 / 4 |
 | USD Vault | 49 / 69 | 7 / 9 | 19 / 25 |
 | UnderlyingPerpVault (JR/SR shared) | 49 / 49 | 9 / 9 | 24 / 25 |
@@ -65,10 +65,8 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown. |
 | P0_FUNDS | `Perp JR.bondDepositsForRollover(address,(bytes32,uint256)[])` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | Rollover paths are covered, but the target UnexpectedAsset failure surface is absent locally. |
 | P0_FUNDS | `Perp JR.handleTransferReservesIn((uint256,(address,uint256)[]))` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | Happy-path transfer is covered, but the target UnexpectedAsset error surface is absent locally. |
-| P0_FUNDS | `Perp JR.primeApproval(address)` | `—` | Target public signature is absent from the local ABI. |
 | P0_FUNDS | `Perp JR.recover()` | `recover()` | Mature recovery is covered, but the complete target UnexpectedAsset failure surface is absent locally. |
 | P0_FUNDS | `Perp JR.registerTranche(address)` | `registerTranche(address)` | Registration paths are covered, but the target UnexpectedAsset error surface is absent locally. |
-| P0_FUNDS | `Perp JR.revokeApproval(address)` | `—` | Target public signature is absent from the local ABI. |
 | P0_FUNDS | `Perp JR.transferReservesTo(address,(uint256,(address,uint256)[]))` | `transferReservesTo(address,(uint256,(address,uint256)[]))` | Happy-path transfer is covered, but the target UnexpectedAsset error surface is absent locally. |
 | P0_FUNDS | `Perp SR.handleTransferReservesIn((uint256,(address,uint256)[]))` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | Happy-path transfer is covered, but the target UnexpectedAsset error surface is absent locally. |
 | P0_FUNDS | `Perp SR.recover()` | `recover()` | Mature recovery is covered, but the complete target UnexpectedAsset failure surface is absent locally. |
@@ -309,37 +307,37 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `acceptOwnership() / 0x79ba5097` | `acceptOwnership()` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `allowance(address,address) / 0xdd62ed3e` | `allowance(address,address)` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `approve(address,uint256) / 0x095ea7b3` | `approve(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `balanceOf(address) / 0x70a08231` | `balanceOf(address)` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `bondDepositsForRollover(address,(bytes32,uint256)[]) / 0xb57b3436` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `burnFrom(address,uint256) / 0x79cc6790` | `burnFrom(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `controller() / 0xf77c4791` | `controller()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `decimals() / 0x313ce567` | `decimals()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `handleTransferReservesIn((uint256,(address,uint256)[])) / 0x4bb279fb` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `init(string,string,address,address) / 0x0e07f854` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNIMPLEMENTED** |
-| `logBalance(address) / 0xdb067b1b` | `logBalance(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `maxTrancheCount() / 0x650c699a` | `maxTrancheCount()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `mintTo(address,uint256) / 0x449a52f8` | `mintTo(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `name() / 0x06fdde03` | `name()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `owner() / 0x8da5cb5b` | `owner()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `pendingOwner() / 0xe30c3978` | `pendingOwner()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `primeApproval(address) / 0x397e327f` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNIMPLEMENTED** |
-| `recover() / 0xce746024` | `recover()` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `registerTranche(address) / 0x4230cc0d` | `registerTranche(address)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `renounceOwnership() / 0x715018a6` | `renounceOwnership()` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `reserveData() / 0x289cc9c8` | `reserveData()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `reserves() / 0x75172a8b` | `reserves()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `revokeApproval(address) / 0x484685b0` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNIMPLEMENTED** |
-| `symbol() / 0x95d89b41` | `symbol()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `totalSupply() / 0x18160ddd` | `totalSupply()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `transfer(address,uint256) / 0xa9059cbb` | `transfer(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `transferFrom(address,address,uint256) / 0x23b872dd` | `transferFrom(address,address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `transferOwnership(address) / 0xf2fde38b` | `transferOwnership(address)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `transferReservesTo(address,(uint256,(address,uint256)[])) / 0x29e81bd0` | `transferReservesTo(address,(uint256,(address,uint256)[]))` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `underlying() / 0x6f307dc3` | `underlying()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
-| `updateController(address) / 0x06cb5b66` | `updateController(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md` | **EXACT_1_TO_1** |
+| `acceptOwnership() / 0x79ba5097` | `acceptOwnership()` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `allowance(address,address) / 0xdd62ed3e` | `allowance(address,address)` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `approve(address,uint256) / 0x095ea7b3` | `approve(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `balanceOf(address) / 0x70a08231` | `balanceOf(address)` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `bondDepositsForRollover(address,(bytes32,uint256)[]) / 0xb57b3436` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `burnFrom(address,uint256) / 0x79cc6790` | `burnFrom(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `controller() / 0xf77c4791` | `controller()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `decimals() / 0x313ce567` | `decimals()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `handleTransferReservesIn((uint256,(address,uint256)[])) / 0x4bb279fb` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `init(string,string,address,address) / 0x0e07f854` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNIMPLEMENTED** |
+| `logBalance(address) / 0xdb067b1b` | `logBalance(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `maxTrancheCount() / 0x650c699a` | `maxTrancheCount()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `mintTo(address,uint256) / 0x449a52f8` | `mintTo(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `name() / 0x06fdde03` | `name()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `owner() / 0x8da5cb5b` | `owner()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `pendingOwner() / 0xe30c3978` | `pendingOwner()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `primeApproval(address) / 0x397e327f` | `primeApproval(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `recover() / 0xce746024` | `recover()` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `registerTranche(address) / 0x4230cc0d` | `registerTranche(address)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `renounceOwnership() / 0x715018a6` | `renounceOwnership()` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `reserveData() / 0x289cc9c8` | `reserveData()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `reserves() / 0x75172a8b` | `reserves()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `revokeApproval(address) / 0x484685b0` | `revokeApproval(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `symbol() / 0x95d89b41` | `symbol()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `totalSupply() / 0x18160ddd` | `totalSupply()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `transfer(address,uint256) / 0xa9059cbb` | `transfer(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `transferFrom(address,address,uint256) / 0x23b872dd` | `transferFrom(address,address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `transferOwnership(address) / 0xf2fde38b` | `transferOwnership(address)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `transferReservesTo(address,(uint256,(address,uint256)[])) / 0x29e81bd0` | `transferReservesTo(address,(uint256,(address,uint256)[]))` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `underlying() / 0x6f307dc3` | `underlying()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
+| `updateController(address) / 0x06cb5b66` | `updateController(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 
 ### UnderlyingOracle
 
@@ -571,12 +569,16 @@ These functions are not target-compatibility claims.
 | Local contract | Function | Related target types |
 |---|---|---|
 | `PerpToken` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | perp_sr |
-| `PerpToken` | `bondsManager()` | perp_sr, perp_jr |
-| `PerpToken` | `handleMint2TrancheIn(address)` | perp_sr, perp_jr |
+| `PerpToken` | `bondsManager()` | perp_sr |
+| `PerpJuniorToken` | `bondsManager()` | perp_jr |
+| `PerpToken` | `handleMint2TrancheIn(address)` | perp_sr |
+| `PerpJuniorToken` | `handleMint2TrancheIn(address)` | perp_jr |
 | `UsdVault` | `init(string,string,address,address,address,address)` | usd_vault |
 | `UsdVault` | `initExecution(string,string,address,address,address,address,address,address,address)` | usd_vault |
-| `PerpToken` | `isJunior()` | perp_sr, perp_jr |
-| `PerpToken` | `trancheTokens()` | perp_sr, perp_jr |
+| `PerpToken` | `isJunior()` | perp_sr |
+| `PerpJuniorToken` | `isJunior()` | perp_jr |
+| `PerpToken` | `trancheTokens()` | perp_sr |
+| `PerpJuniorToken` | `trancheTokens()` | perp_jr |
 
 ## Interpretation
 

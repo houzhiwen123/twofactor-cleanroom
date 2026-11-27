@@ -20,7 +20,7 @@ from Crypto.Hash import keccak
 
 ROOT = Path(__file__).resolve().parents[1]
 PINNED_BLOCK = 54_990_962
-BASELINE_COMMIT = "01700751e6e9cda54bf98a1d3d4d5fe43921672f"
+BASELINE_COMMIT = "bd19f06b4611d5dcfcd233e59d1f98966f7209ca"
 
 EXACT = "EXACT_1_TO_1"
 LOCAL_ONLY = "LOCAL_ONLY"
@@ -82,7 +82,7 @@ TARGETS: dict[str, dict[str, Any]] = {
         "label": "Perp JR",
         "proxy": "0x8cd04668292dC32F519972495C179E4f02C0e8AB",
         "implementation": "0x8e9ed1138060434e56a5f7965017391c93631529",
-        "local_artifact": "out/PerpToken.sol/PerpToken.json",
+        "local_artifact": "out/PerpJuniorToken.sol/PerpJuniorToken.json",
         "risk": "P0",
     },
     "underlying_oracle": {
@@ -189,7 +189,14 @@ EVIDENCE: dict[str, list[str]] = {
     "bonds_manager": ["evidence/ROUND4_PROBES.md", "evidence/ROUND13_SYSTEM_GAPS.md"],
     "tranche": ["evidence/ROUND4_PROBES.md", "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md"],
     "perp_sr": ["evidence/ROUND7_PROBES.md", "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"],
-    "perp_jr": ["evidence/ROUND7_PROBES.md", "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"],
+    "perp_jr": [
+        "evidence/ROUND7_PROBES.md",
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
+        "evidence/target-perp-jr-approval-compatibility.json",
+        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
+        "test/PerpJuniorApproval.t.sol",
+    ],
     "underlying_oracle": ["evidence/ROUND18_ORACLE_CACHE.md", "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"],
     "usd_vault": [
         "evidence/USD_VAULT_PHASE1.md",
@@ -704,15 +711,16 @@ def build(abi_dir: Path) -> dict[str, Any]:
         "verification": {
             "offline_build_with_sizes": "PASS",
             "tracked_suite_tests": {
-                "passed": 371,
+                "passed": 377,
                 "failed": 0,
                 "skipped": 45,
-                "note": "The tracked baseline is 371 tests: the prior 365-test Core Router baseline plus six PerpUsdSwapRouter regressions. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+                "note": "The tracked baseline is 377 tests: the prior 371-test public-function baseline plus six Perp JR approval regressions. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
             },
             "runtime_bytes": {
                 "PerpController": 22461,
                 "PerpBalancer": 7378,
                 "PerpToken": 12994,
+                "PerpJuniorToken": 13255,
                 "UsdVault": 18839,
                 "UnderlyingPerpVault": 11806,
                 "PairRouter": 7165,
@@ -726,7 +734,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
             "underlying_vault_frozen_abi": "PASS",
             "forge_fmt_check": "PASS",
             "git_diff_check": "PASS",
-            "target_rpc_differentials": "Perp/USD Swap Router target fork matrix rerun 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
+            "target_rpc_differentials": "Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
         },
         "contracts": contracts,
         "functions": rows,
@@ -760,9 +768,9 @@ def markdown(report: dict[str, Any]) -> str:
             "## Verification snapshot",
             "",
             "- Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.",
-            "- Tracked suite baseline: `371 passed / 0 failed / 45 skipped`; this adds six Perp/USD Swap Router regressions to the prior 365-test Core Router baseline. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
+            "- Tracked suite baseline: `377 passed / 0 failed / 45 skipped`; this adds six Perp JR approval regressions to the prior 371-test public-function baseline. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
             "- Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.",
-            "- Perp/USD Swap Router target fork matrix: `10/10`; other contract statuses reuse their cited pinned evidence. The audit refreshes exact-match target ABIs and the target/local ABI ledger.",
+            "- Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`; other contract statuses reuse their cited pinned evidence. The audit refreshes exact-match target ABIs and the target/local ABI ledger.",
             "",
             "## Contract ABI, event and error comparison",
             "",
