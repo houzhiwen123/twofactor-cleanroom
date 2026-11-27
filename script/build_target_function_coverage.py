@@ -175,6 +175,8 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
         "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json",
     ],
     "fee_policy": [
         "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
@@ -234,6 +236,8 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
         "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
         "evidence/pair-router-redeem-entry-closure.json",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json",
     ],
     "core_router": [
         "evidence/TARGET_CORE_ROUTER_COMPATIBILITY.md",
@@ -383,10 +387,10 @@ EXACT_FUNCTIONS: dict[str, set[str] | str] = {
 
 FORCED_UNKNOWN: dict[str, dict[str, str]] = {
     "controller": {
-        "mint2": "Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path.",
+        "mint2": "Synthetic behavior is constrained, but a 5.33M-block OpFees-subset scan found no natural direct mint2 and the broader tranche-transfer scan stopped on public-RPC limits; the natural path remains unknown.",
     },
     "pair_router": {
-        "selector_0x0176cb45": "Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown.",
+        "selector_0x0176cb45": "Two successful natural deposits were revalidated and both encode recipient=0; a naturally authorized nonzero recipient and the exact Solidity signature remain unknown.",
         "selector_0xb2a72016": "The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown.",
     },
     "perp_sr": {

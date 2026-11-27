@@ -1,0 +1,44 @@
+{
+  "classification": "BOUNDED_PUBLIC_HISTORY_UNKNOWN",
+  "date": "2026-11-27",
+  "chainId": 8453,
+  "productionChanged": false,
+  "directMint2": {
+    "controller": "0x682F3a053B0260daD4EbEee3924B1618B330A200",
+    "selector": "0x4ae1f92d",
+    "range": {"fromBlock": 52900000, "toBlock": 58230811},
+    "completeOpFeesSubset": {
+      "transactions": 235,
+      "topLevelFlashMint2": 8,
+      "topLevelMint2": 0,
+      "rpcCalls": 343
+    },
+    "transferRoute": {
+      "reserveSampleBoundaries": 108,
+      "sampledTranches": 15,
+      "smokeBlocks": 50000,
+      "smokeTransferLogs": 18,
+      "smokeTransactions": 4,
+      "smokeMint2": 0,
+      "fullScanComplete": false,
+      "failure": "public archive RPC HTTP 403"
+    },
+    "freshOfficialEndpointCheck": {
+      "blocksRequested": 50000,
+      "coverage": false,
+      "failure": "HTTP 429 on first eth_getLogs"
+    },
+    "status": "UNKNOWN"
+  },
+  "pairRouterNonzeroRecipient": {
+    "router": "0x97c521D21468022E205d8A57b2fcaeE33d6714d6",
+    "selector": "0x0176cb45",
+    "successfulNaturalVectors": 2,
+    "nonzeroRecipientVectors": 0,
+    "vectors": [
+      {"transactionHash":"0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c","blockNumber":52391821,"transactionIndex":97,"recipient":"0x0000000000000000000000000000000000000000","receiptStatus":1},
+      {"transactionHash":"0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7","blockNumber":52951098,"transactionIndex":93,"recipient":"0x0000000000000000000000000000000000000000","receiptStatus":1}
+    ],
+    "status": "UNKNOWN"
+  }
+}

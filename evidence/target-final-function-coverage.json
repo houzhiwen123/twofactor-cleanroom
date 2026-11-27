@@ -5538,7 +5538,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
@@ -5570,7 +5572,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "availPerpJrLiquidity()",
@@ -5602,7 +5606,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "balancer()",
@@ -5634,7 +5640,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "collectedFeeBal(address)",
@@ -5666,7 +5674,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "computeDRs(((uint256,uint256,uint256),(uint256,uint256,uint256)),uint256,uint256)",
@@ -5698,7 +5708,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "feePolicy()",
@@ -5730,7 +5742,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "flashMint2(uint256,uint256,uint256,uint256)",
@@ -5762,7 +5776,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "flashRedeem2(uint256,uint256,uint256)",
@@ -5794,7 +5810,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "init(address,address,address)",
@@ -5826,7 +5844,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "issuer()",
@@ -5858,7 +5878,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "keeper()",
@@ -5890,7 +5912,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "lastRebalanceTimestampSec()",
@@ -5922,7 +5946,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "latestBondInfo()",
@@ -5954,7 +5980,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "minCleanupVal()",
@@ -5986,7 +6014,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "minMaturitySec()",
@@ -6018,12 +6048,14 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "mint2((address,uint256),(address,uint256),uint256,uint256)",
       "name": "mint2",
-      "note": "Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path.",
+      "note": "Synthetic behavior is constrained, but a 5.33M-block OpFees-subset scan found no natural direct mint2 and the broader tranche-transfer scan stopped on public-RPC limits; the natural path remains unknown.",
       "outputs": "(uint256,uint256,(uint256,uint256),(uint256,uint256))",
       "priority": "P0_FUNDS",
       "risk": "P0",
@@ -6050,7 +6082,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
@@ -6082,7 +6116,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "pauseSystemOps(bool)",
@@ -6114,7 +6150,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "pauseUserOps(bool)",
@@ -6146,7 +6184,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
@@ -6178,7 +6218,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "perpJr()",
@@ -6210,7 +6252,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "perpJrReservedUnderlyingAmt()",
@@ -6242,7 +6286,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "perpJrReservedUnderlyingPerc()",
@@ -6274,7 +6320,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "perpSr()",
@@ -6306,7 +6354,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "protocolFeeBals(address)",
@@ -6338,7 +6388,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "pullProtocolFees(address,address,uint256)",
@@ -6370,7 +6422,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "rebalance()",
@@ -6402,7 +6456,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "rebalanceFreqSec()",
@@ -6434,7 +6490,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "rebalanceWindow(uint256)",
@@ -6466,7 +6524,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "rebalanceWindowLengthSec()",
@@ -6498,7 +6558,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "rebalanceWindowOffsetSec()",
@@ -6530,7 +6592,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "redeem2(uint256,uint256,uint256)",
@@ -6562,7 +6626,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
@@ -6594,7 +6660,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "reservedPerpJrLiquidity()",
@@ -6626,7 +6694,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "resetUnderlyingOracle()",
@@ -6658,7 +6728,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "rollover()",
@@ -6690,7 +6762,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "setUnderlyingOracle()",
@@ -6722,7 +6796,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "systemDeviations()",
@@ -6754,7 +6830,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "systemOpsPaused()",
@@ -6786,7 +6864,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "systemReserveState()",
@@ -6818,7 +6898,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "targetPerpJrVM()",
@@ -6850,7 +6932,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "targetSystemRatio()",
@@ -6882,7 +6966,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
@@ -6914,7 +7000,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "underlying()",
@@ -6946,7 +7034,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "underlyingOracle()",
@@ -6978,7 +7068,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateDRTargets(uint256,uint256)",
@@ -7010,7 +7102,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateFeePolicy(address)",
@@ -7042,7 +7136,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateIssuer(address)",
@@ -7074,7 +7170,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateKeeper(address)",
@@ -7106,7 +7204,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateLiquidityThresholds(uint256,uint64)",
@@ -7138,7 +7238,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateMinCleanupVal(uint256)",
@@ -7170,7 +7272,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updatePerpBalancer(address)",
@@ -7202,7 +7306,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateRebalanceWindow(uint32,uint32,uint32)",
@@ -7234,7 +7340,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateRolloverEligibility(uint32)",
@@ -7266,7 +7374,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateValueCap(uint256)",
@@ -7298,7 +7408,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "upkeep()",
@@ -7330,7 +7442,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "userOpsPaused()",
@@ -7362,7 +7476,9 @@
         "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md"
+        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Read-only surface.",
       "local_function": "valueCap()",
@@ -9366,12 +9482,14 @@
         "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
         "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
-        "evidence/pair-router-redeem-entry-closure.json"
+        "evidence/pair-router-redeem-entry-closure.json",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "PairRouter fallback -> deposit(DepositParams)",
       "name": "selector_0x0176cb45",
-      "note": "Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown.",
+      "note": "Two successful natural deposits were revalidated and both encode recipient=0; a naturally authorized nonzero recipient and the exact Solidity signature remain unknown.",
       "outputs": "6 words observed",
       "priority": "P0_FUNDS",
       "risk": "P0",
@@ -9396,7 +9514,9 @@
         "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
         "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
-        "evidence/pair-router-redeem-entry-closure.json"
+        "evidence/pair-router-redeem-entry-closure.json",
+        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
+        "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "PairRouter fallback -> redeem(RedeemParams)",
