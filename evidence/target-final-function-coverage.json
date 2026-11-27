@@ -9426,7 +9426,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
@@ -9456,7 +9462,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "allowance(address,address)",
@@ -9486,7 +9498,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "approve(address,uint256)",
@@ -9516,7 +9534,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "balanceOf(address)",
@@ -9546,7 +9570,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "bondDepositsForRollover(address,(bytes32,uint256)[])",
@@ -9576,7 +9606,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "burnFrom(address,uint256)",
@@ -9606,7 +9642,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "controller()",
@@ -9636,7 +9678,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "decimals()",
@@ -9666,7 +9714,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "handleTransferReservesIn((uint256,(address,uint256)[]))",
@@ -9696,7 +9750,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": null,
@@ -9726,7 +9786,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "logBalance(address)",
@@ -9756,7 +9822,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "maxTrancheCount()",
@@ -9786,7 +9858,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "mintTo(address,uint256)",
@@ -9816,7 +9894,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "name()",
@@ -9846,7 +9930,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
@@ -9876,7 +9966,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
@@ -9906,7 +10002,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "primeApproval(address)",
@@ -9936,7 +10038,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "recover()",
@@ -9966,7 +10074,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "registerTranche(address)",
@@ -9996,7 +10110,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
@@ -10026,7 +10146,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "reserveData()",
@@ -10056,7 +10182,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "reserves()",
@@ -10086,7 +10218,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "revokeApproval(address)",
@@ -10116,7 +10254,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "symbol()",
@@ -10146,7 +10290,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "totalSupply()",
@@ -10176,7 +10326,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transfer(address,uint256)",
@@ -10206,7 +10362,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferFrom(address,address,uint256)",
@@ -10236,7 +10398,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
@@ -10266,7 +10434,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "transferReservesTo(address,(uint256,(address,uint256)[]))",
@@ -10296,7 +10470,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "underlying()",
@@ -10326,7 +10506,13 @@
         "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
         "evidence/target-perp-jr-approval-compatibility.json",
         "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol"
+        "test/PerpJuniorApproval.t.sol",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateController(address)",
@@ -10352,7 +10538,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
@@ -10378,7 +10570,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "allowance(address,address)",
@@ -10404,7 +10602,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "approve(address,uint256)",
@@ -10430,7 +10634,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "balanceOf(address)",
@@ -10456,7 +10666,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "burnFrom(address,uint256)",
@@ -10482,7 +10698,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "controller()",
@@ -10508,7 +10730,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "decimals()",
@@ -10534,7 +10762,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "handleTransferReservesIn((uint256,(address,uint256)[]))",
@@ -10560,7 +10794,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": null,
@@ -10586,7 +10826,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "logBalance(address)",
@@ -10612,7 +10858,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "maxTrancheCount()",
@@ -10638,7 +10890,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "mintTo(address,uint256)",
@@ -10664,7 +10922,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "name()",
@@ -10690,7 +10954,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
@@ -10716,7 +10986,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
@@ -10742,7 +11018,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "recover()",
@@ -10768,7 +11050,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "registerTranche(address)",
@@ -10794,7 +11082,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
@@ -10820,7 +11114,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "reserveData()",
@@ -10846,7 +11146,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "reserves()",
@@ -10872,7 +11178,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "symbol()",
@@ -10898,7 +11210,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "totalSupply()",
@@ -10924,7 +11242,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transfer(address,uint256)",
@@ -10950,7 +11274,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferFrom(address,address,uint256)",
@@ -10976,7 +11306,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
@@ -11002,7 +11338,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "transferReservesTo(address,(uint256,(address,uint256)[]))",
@@ -11028,7 +11370,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "underlying()",
@@ -11054,7 +11402,13 @@
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"
+        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
+        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
+        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
+        "evidence/perp-token-hardening-ledger.json",
+        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
+        "test/TargetCompatiblePerpReserveResearch.t.sol",
+        "test/PerpAssetFailureDivergence.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "updateController(address)",
