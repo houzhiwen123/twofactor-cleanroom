@@ -251,6 +251,12 @@ EVIDENCE: dict[str, list[str]] = {
 }
 
 FUNCTION_EVIDENCE_OVERRIDES: dict[tuple[str, str], list[str]] = {
+    ("bonds_manager", "createBond"): [
+        "evidence/ROUND4_PROBES.md",
+        "evidence/ROUND13_SYSTEM_GAPS.md",
+        "evidence/BONDS_MANAGER_BOND_CREATED_LAYOUT.md",
+        "evidence/bonds-manager-bond-created-layout.json",
+    ],
     ("inventory", "flashLoanAndCallBack"): [
         "evidence/ROUND19_INVENTORY.md",
         "evidence/ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md",
@@ -342,9 +348,6 @@ FORCED_UNKNOWN: dict[str, dict[str, str]] = {
     "pair_router": {
         "selector_0x0176cb45": "Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown.",
         "selector_0xb2a72016": "Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown.",
-    },
-    "bonds_manager": {
-        "createBond": "Return data is covered, but the local BondCreated indexed-event layout differs from the target ABI.",
     },
     "perp_sr": {
         "handleTransferReservesIn": "The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence.",

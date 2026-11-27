@@ -299,13 +299,11 @@
           "target_only": []
         },
         "events": {
-          "exact_abi_matches": 6,
+          "exact_abi_matches": 7,
           "exact_signature_matches": 7,
           "local_count": 7,
           "local_only": [],
-          "shared_signature_abi_mismatches": [
-            "BondCreated(bytes32,address,uint64,uint64,address,address,uint256)"
-          ],
+          "shared_signature_abi_mismatches": [],
           "target_count": 7,
           "target_only": []
         },
@@ -446,7 +444,7 @@
           "anonymous": false,
           "indexed": [
             true,
-            true,
+            false,
             false,
             false,
             false,
@@ -4742,26 +4740,28 @@
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
         "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/ROUND13_SYSTEM_GAPS.md",
+        "evidence/BONDS_MANAGER_BOND_CREATED_LAYOUT.md",
+        "evidence/bonds-manager-bond-created-layout.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "createBond(address,uint64,uint64)",
       "name": "createBond",
-      "note": "Return data is covered, but the local BondCreated indexed-event layout differs from the target ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "(bytes32,(address,uint64,bool,uint64,address,address,uint256,uint256,uint256,uint256))",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x5be3676a",
       "signature": "createBond(address,uint64,uint64)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
@@ -15373,10 +15373,10 @@
   },
   "summary": {
     "all_status_counts_including_local_only": {
-      "EXACT_1_TO_1": 302,
+      "EXACT_1_TO_1": 303,
       "LOCAL_ONLY": 11,
       "UNIMPLEMENTED": 19,
-      "UNKNOWN": 74
+      "UNKNOWN": 73
     },
     "by_contract": {
       "balancer": {
@@ -15387,8 +15387,8 @@
         "UNKNOWN": 8
       },
       "bonds_manager": {
-        "EXACT_1_TO_1": 27,
-        "UNKNOWN": 13
+        "EXACT_1_TO_1": 28,
+        "UNKNOWN": 12
       },
       "controller": {
         "EXACT_1_TO_1": 51,
@@ -15450,8 +15450,8 @@
     },
     "by_priority": {
       "P0_FUNDS": {
-        "EXACT_1_TO_1": 50,
-        "UNKNOWN": 15
+        "EXACT_1_TO_1": 51,
+        "UNKNOWN": 14
       },
       "P1_CONTROL": {
         "EXACT_1_TO_1": 54,
@@ -15469,9 +15469,9 @@
     },
     "target_function_rows": 395,
     "target_status_counts": {
-      "EXACT_1_TO_1": 302,
+      "EXACT_1_TO_1": 303,
       "UNIMPLEMENTED": 19,
-      "UNKNOWN": 74
+      "UNKNOWN": 73
     }
   },
   "verification": {

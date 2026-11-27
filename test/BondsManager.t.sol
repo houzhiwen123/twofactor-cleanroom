@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {Vm} from "forge-std/Vm.sol";
 import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
 import {IBondsManager} from "../src/interfaces/IBondsManager.sol";
 import {IPerpToken} from "../src/interfaces/IPerpToken.sol";
@@ -55,6 +56,43 @@ contract BondsManagerTest is Test {
         assertEq(jr.amount, 14_043_586_353);
         assertEq(manager.bondClaim(bondID), 250_003);
         assertEq(ITranche(bond.senior).decimals(), 8);
+    }
+
+    function testCreateBondEmitsTargetBondCreatedLayout() public {
+        uint64 ratio = 300_000_000_000_000_000;
+        uint64 maturity = uint64(block.timestamp + 100);
+
+        vm.recordLogs();
+        (bytes32 bondID, IBondsManager.BondData memory bond) = manager.createBond(address(underlying), ratio, maturity);
+        Vm.Log[] memory entries = vm.getRecordedLogs();
+
+        bytes32 expectedTopic0 = keccak256("BondCreated(bytes32,address,uint64,uint64,address,address,uint256)");
+        bool found;
+        for (uint256 i; i < entries.length; ++i) {
+            Vm.Log memory entry = entries[i];
+            if (entry.emitter != address(manager) || entry.topics.length == 0 || entry.topics[0] != expectedTopic0) {
+                continue;
+            }
+
+            found = true;
+            assertEq(entry.topics.length, 2, "only bondID is indexed");
+            assertEq(entry.topics[1], bondID, "indexed bondID");
+            (
+                address loggedUnderlying,
+                uint64 loggedRatio,
+                uint64 loggedMaturity,
+                address loggedSenior,
+                address loggedJunior,
+                uint256 loggedOpenPrice
+            ) = abi.decode(entry.data, (address, uint64, uint64, address, address, uint256));
+            assertEq(loggedUnderlying, address(underlying));
+            assertEq(loggedRatio, ratio);
+            assertEq(loggedMaturity, maturity);
+            assertEq(loggedSenior, bond.senior);
+            assertEq(loggedJunior, bond.junior);
+            assertEq(loggedOpenPrice, oracle.price());
+        }
+        assertTrue(found, "BondCreated was not emitted");
     }
 
     function testDepositRejectsAmountThatWouldMintZeroTotalTrancheWithoutMovingUnderlying() public {

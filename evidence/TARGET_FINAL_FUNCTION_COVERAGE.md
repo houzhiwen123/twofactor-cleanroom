@@ -12,9 +12,9 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 302 |
+| `EXACT_1_TO_1` | 303 |
 | `UNIMPLEMENTED` | 19 |
-| `UNKNOWN` | 74 |
+| `UNKNOWN` | 73 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
 
@@ -33,7 +33,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | FeePolicy | 20 / 20 | 3 / 3 | 10 / 10 |
 | PerpBalancer | 6 / 6 | 1 / 1 | 4 / 4 |
 | BondIssuer | 20 / 20 | 3 / 3 | 7 / 7 |
-| BondsManager | 39 / 40 | 6 / 7 | 21 / 21 |
+| BondsManager | 39 / 40 | 7 / 7 | 21 / 21 |
 | Tranche | 19 / 19 | 4 / 4 | 11 / 11 |
 | Perp SR | 26 / 28 | 5 / 6 | 11 / 14 |
 | Perp JR | 29 / 31 | 5 / 6 | 11 / 14 |
@@ -54,7 +54,6 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Priority | Target function | Local mapping | Why open |
 |---|---|---|---|
-| P0_FUNDS | `BondsManager.createBond(address,uint64,uint64)` | `createBond(address,uint64,uint64)` | Return data is covered, but the local BondCreated indexed-event layout differs from the target ABI. |
 | P0_FUNDS | `PerpController.mint2((address,uint256),(address,uint256),uint256,uint256)` | `mint2((address,uint256),(address,uint256),uint256,uint256)` | Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 16-word deposit layout)` | `PairRouter fallback -> deposit(DepositParams)` | Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown. |
@@ -210,7 +209,7 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `bondsData(bytes32) / 0x2123060a` | `bondsData(bytes32)` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **UNKNOWN** |
 | `computeBondID(address,address,uint64,uint64,uint256) / 0x33789b4f` | `computeBondID(address,address,uint64,uint64,uint256)` | CONFIRMED | N/A | N/A | N/A | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **EXACT_1_TO_1** |
 | `computeSettlement(uint64,uint256,uint256,uint256) / 0xf45ed65a` | `computeSettlement(uint64,uint256,uint256,uint256)` | CONFIRMED | N/A | N/A | N/A | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **EXACT_1_TO_1** |
-| `createBond(address,uint64,uint64) / 0x5be3676a` | `createBond(address,uint64,uint64)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **UNKNOWN** |
+| `createBond(address,uint64,uint64) / 0x5be3676a` | `createBond(address,uint64,uint64)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md`, `BONDS_MANAGER_BOND_CREATED_LAYOUT.md` | **EXACT_1_TO_1** |
 | `data(bytes32) / 0x0147fb0c` | `data(bytes32)` | CONFIRMED | N/A | N/A | N/A | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **EXACT_1_TO_1** |
 | `deposit(bytes32,uint256) / 0x1de26e16` | `deposit(bytes32,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **EXACT_1_TO_1** |
 | `init(address) / 0x19ab453c` | `init(address)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND4_PROBES.md`, `ROUND13_SYSTEM_GAPS.md` | **UNKNOWN** |

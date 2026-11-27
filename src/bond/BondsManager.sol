@@ -46,7 +46,7 @@ contract BondsManager is Initializable, Ownable2StepUpgradeable, ReentrancyGuard
 
     event BondCreated(
         bytes32 indexed bondID,
-        address indexed underlying_,
+        address underlying_,
         uint64 srTrancheRatio_,
         uint64 maturityDate_,
         address senior,
