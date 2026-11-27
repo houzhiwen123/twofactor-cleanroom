@@ -54,10 +54,10 @@ local Inventory/UsdVault focused suites passed `13/13`.
 ## Evidence boundary
 
 This closes the observed successful mint/redeem callback flows and the nine direct failure
-boundaries above. It does not claim target behavior for a deliberately reentrant nested flash loan,
-non-standard ERC-20 implementations, or callback states that cannot be produced through the public
-CoW/Morpho path. Those remain `UNKNOWN`; the clean-room implementation must not invent target
-semantics for them without a public reproducible vector.
+boundaries above. The deliberately reentrant nested flash-loan boundary was still `UNKNOWN` in
+Round 21; it is now superseded and closed by `INVENTORY_NESTED_LOAN_CLOSURE.md`. Non-standard ERC-20
+implementations and other callback states not produced through the public CoW/Morpho path remain
+outside this evidence boundary and must not be inferred.
 
 ## Reproduction
 

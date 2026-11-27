@@ -250,6 +250,14 @@ EVIDENCE: dict[str, list[str]] = {
     ],
 }
 
+FUNCTION_EVIDENCE_OVERRIDES: dict[tuple[str, str], list[str]] = {
+    ("inventory", "flashLoanAndCallBack"): [
+        "evidence/ROUND19_INVENTORY.md",
+        "evidence/ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md",
+        "evidence/INVENTORY_NESTED_LOAN_CLOSURE.md",
+    ],
+}
+
 
 # Exact status is evidence-driven. Exact ABI alone never enters this set.
 EXACT_FUNCTIONS: dict[str, set[str] | str] = {
@@ -354,9 +362,6 @@ FORCED_UNKNOWN: dict[str, dict[str, str]] = {
     "single_asset_router": {
         "depositUsd": "Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI.",
         "redeemUsd": "Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI.",
-    },
-    "inventory": {
-        "flashLoanAndCallBack": "Historical and direct boundaries match, but nested-loan LoanInFlight behavior is not reproduced by the local error ABI.",
     },
 }
 
@@ -637,7 +642,9 @@ def build(abi_dir: Path) -> dict[str, Any]:
                         target_function["state_mutability"],
                         "MISSING_LOCAL" if local_function is None else ("MATCH" if abi_equal else "MISMATCH"),
                     ),
-                    "evidence": EVIDENCE.get(key, []),
+                    "evidence": FUNCTION_EVIDENCE_OVERRIDES.get(
+                        (key, target_function["name"]), EVIDENCE.get(key, [])
+                    ),
                     "note": note,
                 }
             )
@@ -714,10 +721,10 @@ def build(abi_dir: Path) -> dict[str, Any]:
         "verification": {
             "offline_build_with_sizes": "PASS",
             "tracked_suite_tests": {
-                "passed": 379,
+                "passed": 380,
                 "failed": 0,
                 "skipped": 45,
-                "note": "Aggregate verification is the frozen 377-test baseline plus two newly added DEX regressions, both rerun in the 10/10 affected-suite pass. A fresh one-process full-suite build was stopped after the resource-heavy optimizer remained in compilation without test output; no production contract changed. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+                "note": "Aggregate verification is the frozen 377-test baseline plus two DEX regressions and one Inventory nested-loan regression. A fresh one-process full-suite build was stopped after the resource-heavy optimizer remained in compilation without test output. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
             },
             "runtime_bytes": {
                 "PerpController": 22461,
@@ -729,7 +736,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
                 "PairRouter": 7165,
                 "Router": 7968,
                 "PerpUsdSwapRouter": 2202,
-                "Inventory": 8359,
+                "Inventory": 8377,
             },
             "controller_storage_layout": "PASS (84/84)",
             "usd_vault_storage_layout": "PASS",
@@ -737,7 +744,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
             "underlying_vault_frozen_abi": "PASS",
             "forge_fmt_check": "PASS",
             "git_diff_check": "PASS",
-            "target_rpc_differentials": "DEX Strategy P0 closure 4/4 (28 invalid-pair selector observations, 256/256 new maxFillable vectors, zero-liquidity and bidirectional partial-fill branches); Perp asset-failure target fork matrix 11/11, Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
+            "target_rpc_differentials": "Inventory affected fork suites 14/14 across five historical replays, nine direct callback boundaries and three nested-loan cases; DEX Strategy P0 closure 4/4 (28 invalid-pair selector observations, 256/256 new maxFillable vectors, zero-liquidity and bidirectional partial-fill branches); Perp asset-failure target fork matrix 11/11, Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
             "dex_strategy_local_regressions": "10/10 affected Strategy and executable DEX lifecycle tests.",
             "perp_asset_failure_research_regressions": "9/9 research-only target-compatible tests.",
             "perp_asset_failure_local_regressions": "7/7 hardened-product tests and 42/42 affected Perp tests; no production contract changed.",
@@ -773,10 +780,10 @@ def markdown(report: dict[str, Any]) -> str:
             "",
             "## Verification snapshot",
             "",
-            "- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes. Production contracts are unchanged; a fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure.",
-            "- Aggregate tracked verification is `379 passed / 0 failed / 45 skipped`: the frozen 377-test baseline plus two new DEX regressions, both included in the affected `10/10` rerun. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
+            "- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes and Inventory is `8,377` bytes. The only production change is Inventory's target-confirmed nested-loan error selector; a fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure.",
+            "- Aggregate tracked verification is `380 passed / 0 failed / 45 skipped`: the frozen 377-test baseline, two DEX regressions and one new Inventory nested-loan regression. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
             "- Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.",
-            "- DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy, Perp and Controller sources remain unchanged.",
+            "- Inventory target/local fork verification: `14/14` across five historical replays, nine direct callback boundaries and three nested-loan cases in the affected suites; local Inventory unit suite: `11/11`. DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy, Perp and Controller sources remain unchanged.",
             "",
             "## Contract ABI, event and error comparison",
             "",

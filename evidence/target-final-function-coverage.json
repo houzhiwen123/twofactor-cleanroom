@@ -1494,15 +1494,13 @@
     "inventory": {
       "abi_comparison": {
         "errors": {
-          "exact_abi_matches": 6,
-          "exact_signature_matches": 6,
-          "local_count": 6,
+          "exact_abi_matches": 7,
+          "exact_signature_matches": 7,
+          "local_count": 7,
           "local_only": [],
           "shared_signature_abi_mismatches": [],
           "target_count": 7,
-          "target_only": [
-            "LoanInFlight()"
-          ]
+          "target_only": []
         },
         "events": {
           "exact_abi_matches": 0,
@@ -1537,6 +1535,11 @@
           "name": "InvalidParamDefn",
           "selector": "0xd126d255",
           "signature": "InvalidParamDefn()"
+        },
+        {
+          "name": "LoanInFlight",
+          "selector": "0xaa3a2c7c",
+          "signature": "LoanInFlight()"
         },
         {
           "name": "NoLoanInFlight",
@@ -8679,27 +8682,27 @@
       "contract_label": "Inventory",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
         "evidence/ROUND19_INVENTORY.md",
         "evidence/ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/INVENTORY_NESTED_LOAN_CLOSURE.md"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "flashLoanAndCallBack(address,address,uint256,bytes)",
       "name": "flashLoanAndCallBack",
-      "note": "Historical and direct boundaries match, but nested-loan LoanInFlight behavior is not reproduced by the local error ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x5678d216",
       "signature": "flashLoanAndCallBack(address,address,uint256,bytes)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "inventory",
@@ -15370,10 +15373,10 @@
   },
   "summary": {
     "all_status_counts_including_local_only": {
-      "EXACT_1_TO_1": 301,
+      "EXACT_1_TO_1": 302,
       "LOCAL_ONLY": 11,
       "UNIMPLEMENTED": 19,
-      "UNKNOWN": 75
+      "UNKNOWN": 74
     },
     "by_contract": {
       "balancer": {
@@ -15402,8 +15405,7 @@
         "UNKNOWN": 10
       },
       "inventory": {
-        "EXACT_1_TO_1": 18,
-        "UNKNOWN": 1
+        "EXACT_1_TO_1": 19
       },
       "local_extensions": {
         "LOCAL_ONLY": 11
@@ -15448,8 +15450,8 @@
     },
     "by_priority": {
       "P0_FUNDS": {
-        "EXACT_1_TO_1": 49,
-        "UNKNOWN": 16
+        "EXACT_1_TO_1": 50,
+        "UNKNOWN": 15
       },
       "P1_CONTROL": {
         "EXACT_1_TO_1": 54,
@@ -15467,9 +15469,9 @@
     },
     "target_function_rows": 395,
     "target_status_counts": {
-      "EXACT_1_TO_1": 301,
+      "EXACT_1_TO_1": 302,
       "UNIMPLEMENTED": 19,
-      "UNKNOWN": 75
+      "UNKNOWN": 74
     }
   },
   "verification": {
@@ -15481,7 +15483,7 @@
     "perp_asset_failure_local_regressions": "7/7 hardened-product tests and 42/42 affected Perp tests; no production contract changed.",
     "perp_asset_failure_research_regressions": "9/9 research-only target-compatible tests.",
     "runtime_bytes": {
-      "Inventory": 8359,
+      "Inventory": 8377,
       "PairRouter": 7165,
       "PerpBalancer": 7378,
       "PerpController": 22461,
@@ -15492,11 +15494,11 @@
       "UnderlyingPerpVault": 11806,
       "UsdVault": 18839
     },
-    "target_rpc_differentials": "DEX Strategy P0 closure 4/4 (28 invalid-pair selector observations, 256/256 new maxFillable vectors, zero-liquidity and bidirectional partial-fill branches); Perp asset-failure target fork matrix 11/11, Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
+    "target_rpc_differentials": "Inventory affected fork suites 14/14 across five historical replays, nine direct callback boundaries and three nested-loan cases; DEX Strategy P0 closure 4/4 (28 invalid-pair selector observations, 256/256 new maxFillable vectors, zero-liquidity and bidirectional partial-fill branches); Perp asset-failure target fork matrix 11/11, Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
     "tracked_suite_tests": {
       "failed": 0,
-      "note": "Aggregate verification is the frozen 377-test baseline plus two newly added DEX regressions, both rerun in the 10/10 affected-suite pass. A fresh one-process full-suite build was stopped after the resource-heavy optimizer remained in compilation without test output; no production contract changed. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
-      "passed": 379,
+      "note": "Aggregate verification is the frozen 377-test baseline plus two DEX regressions and one Inventory nested-loan regression. A fresh one-process full-suite build was stopped after the resource-heavy optimizer remained in compilation without test output. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+      "passed": 380,
       "skipped": 45
     },
     "underlying_vault_frozen_abi": "PASS",

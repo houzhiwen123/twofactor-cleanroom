@@ -104,10 +104,15 @@ contract InventoryUnitRouter {
     }
 
     function borrowerCallBack(bytes calldata data) external {
-        bool mismatch = abi.decode(data, (bool));
-        uint256 amountIn = mismatch ? amount - 1 : amount;
+        uint256 mode = abi.decode(data, (uint256));
+        if (mode == 2) {
+            inventory.flashLoanAndCallBack(inventory.lender(), address(usd), amount, bytes(""));
+            return;
+        }
+
+        uint256 amountIn = mode == 1 ? amount - 1 : amount;
         hook.provide(address(inventory), address(usd), underlying, amountIn, 40);
-        if (!mismatch) usd.mint(address(inventory), 150);
+        if (mode == 0) usd.mint(address(inventory), 150);
     }
 }
 
@@ -196,6 +201,26 @@ contract InventoryUnitTest is Test {
         assertEq(usd.balanceOf(address(inventory)), 0);
         assertEq(underlying.balanceOf(address(vault)), 1_000);
         assertEq(underlying.balanceOf(address(inventory)), 0);
+    }
+
+    function testNestedFlashLoanUsesDedicatedErrorAndRollsBack() public {
+        uint256 morphoBalanceBefore = usd.balanceOf(address(morpho));
+        uint256 vaultBalanceBefore = usd.balanceOf(address(vault));
+        uint256 allowanceBefore = usd.allowance(address(inventory), address(morpho));
+
+        vm.prank(address(router));
+        vm.expectRevert(Inventory.LoanInFlight.selector);
+        inventory.flashLoanAndCallBack(address(morpho), address(usd), 100, abi.encode(uint256(2)));
+
+        assertEq(usd.balanceOf(address(morpho)), morphoBalanceBefore);
+        assertEq(usd.balanceOf(address(vault)), vaultBalanceBefore);
+        assertEq(usd.balanceOf(address(inventory)), 0);
+        assertEq(usd.allowance(address(inventory), address(morpho)), allowanceBefore);
+
+        vm.prank(address(router));
+        inventory.flashLoanAndCallBack(address(morpho), address(usd), 100, abi.encode(false));
+        assertEq(usd.balanceOf(address(morpho)), morphoBalanceBefore);
+        assertEq(usd.balanceOf(address(vault)), vaultBalanceBefore + 150);
     }
 
     function testSignatureUsesErc20MarkersNotInventoryBalancesAndAllowsUint32Max() public view {

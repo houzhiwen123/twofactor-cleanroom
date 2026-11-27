@@ -12,18 +12,18 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 301 |
+| `EXACT_1_TO_1` | 302 |
 | `UNIMPLEMENTED` | 19 |
-| `UNKNOWN` | 75 |
+| `UNKNOWN` | 74 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
 
 ## Verification snapshot
 
-- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes. Production contracts are unchanged; a fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure.
-- Aggregate tracked verification is `379 passed / 0 failed / 45 skipped`: the frozen 377-test baseline plus two new DEX regressions, both included in the affected `10/10` rerun. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
+- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes and Inventory is `8,377` bytes. The only production change is Inventory's target-confirmed nested-loan error selector; a fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure.
+- Aggregate tracked verification is `380 passed / 0 failed / 45 skipped`: the frozen 377-test baseline, two DEX regressions and one new Inventory nested-loan regression. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
 - Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.
-- DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy, Perp and Controller sources remain unchanged.
+- Inventory target/local fork verification: `14/14` across five historical replays, nine direct callback boundaries and three nested-loan cases in the affected suites; local Inventory unit suite: `11/11`. DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy, Perp and Controller sources remain unchanged.
 
 ## Contract ABI, event and error comparison
 
@@ -46,7 +46,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | USD SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 3 |
 | Underlying SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 2 |
 | UniswapV3DexStrategy | 14 / 14 | 0 / 0 | 3 / 5 |
-| Inventory | 19 / 19 | 0 / 0 | 6 / 7 |
+| Inventory | 19 / 19 | 0 / 0 | 7 / 7 |
 
 PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN`. The JSON ledger preserves every target/local event signature, indexed layout, topic and error selector.
 
@@ -56,7 +56,6 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 |---|---|---|---|
 | P0_FUNDS | `BondsManager.createBond(address,uint64,uint64)` | `createBond(address,uint64,uint64)` | Return data is covered, but the local BondCreated indexed-event layout differs from the target ABI. |
 | P0_FUNDS | `PerpController.mint2((address,uint256),(address,uint256),uint256,uint256)` | `mint2((address,uint256),(address,uint256),uint256,uint256)` | Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path. |
-| P0_FUNDS | `Inventory.flashLoanAndCallBack(address,address,uint256,bytes)` | `flashLoanAndCallBack(address,address,uint256,bytes)` | Historical and direct boundaries match, but nested-loan LoanInFlight behavior is not reproduced by the local error ABI. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 16-word deposit layout)` | `PairRouter fallback -> deposit(DepositParams)` | Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown. |
 | P0_FUNDS | `Perp JR.bondDepositsForRollover(address,(bytes32,uint256)[])` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | The research-only artifact matches target trust in the supplied non-empty manager; production retains manager pinning as a deliberate hardened divergence. |
@@ -544,7 +543,7 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `composableCow() / 0x93504c52` | `composableCow()` | CONFIRMED | N/A | N/A | N/A | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **EXACT_1_TO_1** |
 | `cowRelayer() / 0x8faeeee0` | `cowRelayer()` | CONFIRMED | N/A | N/A | N/A | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **EXACT_1_TO_1** |
 | `cowRouter() / 0x302a83c6` | `cowRouter()` | CONFIRMED | N/A | N/A | N/A | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **EXACT_1_TO_1** |
-| `flashLoanAndCallBack(address,address,uint256,bytes) / 0x5678d216` | `flashLoanAndCallBack(address,address,uint256,bytes)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **UNKNOWN** |
+| `flashLoanAndCallBack(address,address,uint256,bytes) / 0x5678d216` | `flashLoanAndCallBack(address,address,uint256,bytes)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `INVENTORY_NESTED_LOAN_CLOSURE.md` | **EXACT_1_TO_1** |
 | `getTradeableOrder(address,address,bytes32,bytes,bytes) / 0xb8296fc4` | `getTradeableOrder(address,address,bytes32,bytes,bytes)` | CONFIRMED | N/A | N/A | N/A | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **EXACT_1_TO_1** |
 | `hooksTrampoline() / 0x81e6d3ce` | `hooksTrampoline()` | CONFIRMED | N/A | N/A | N/A | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **EXACT_1_TO_1** |
 | `isValidSignature(bytes32,bytes) / 0x1626ba7e` | `isValidSignature(bytes32,bytes)` | CONFIRMED | N/A | N/A | N/A | `ROUND19_INVENTORY.md`, `ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md`, `CORE_COMPATIBILITY_CLOSURE_20261126.md` | **EXACT_1_TO_1** |

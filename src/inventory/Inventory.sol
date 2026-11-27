@@ -25,6 +25,7 @@ contract Inventory {
 
     error InvalidOrder(string reason);
     error InvalidParamDefn();
+    error LoanInFlight();
     error NoLoanInFlight();
     error UnauthorizedCall();
     error UnexpectedLoanAmount();
@@ -89,7 +90,7 @@ contract Inventory {
         external
     {
         if (msg.sender != cowRouter || lender_ != lender) revert UnauthorizedCall();
-        if (_loanActive()) revert NoLoanInFlight();
+        if (_loanActive()) revert LoanInFlight();
 
         _setLoan(asset, amount, true);
         IMorphoFlashLoan(lender).flashLoan(asset, amount, callBackData);
