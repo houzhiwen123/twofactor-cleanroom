@@ -56,7 +56,7 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 |---|---|---|---|
 | P0_FUNDS | `PerpController.mint2((address,uint256),(address,uint256),uint256,uint256)` | `mint2((address,uint256),(address,uint256),uint256,uint256)` | Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 16-word deposit layout)` | `PairRouter fallback -> deposit(DepositParams)` | Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown. |
-| P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown. |
+| P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown. |
 | P0_FUNDS | `Perp JR.bondDepositsForRollover(address,(bytes32,uint256)[])` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | The research-only artifact matches target trust in the supplied non-empty manager; production retains manager pinning as a deliberate hardened divergence. |
 | P0_FUNDS | `Perp JR.handleTransferReservesIn((uint256,(address,uint256)[]))` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence. |
 | P0_FUNDS | `Perp JR.recover()` | `recover()` | The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence. |
@@ -476,8 +476,8 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `UNKNOWN (observed static 16-word deposit layout) / 0x0176cb45` | `PairRouter fallback -> deposit(DepositParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_PHASE2_REDEEM.md`, `PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
-| `UNKNOWN (observed static 15-word redeem layout) / 0xb2a72016` | `PairRouter fallback -> redeem(RedeemParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_PHASE2_REDEEM.md`, `PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md` | **UNKNOWN** |
+| `UNKNOWN (observed static 16-word deposit layout) / 0x0176cb45` | `PairRouter fallback -> deposit(DepositParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_PHASE2_REDEEM.md`, `PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md` | **UNKNOWN** |
+| `UNKNOWN (observed static 15-word redeem layout) / 0xb2a72016` | `PairRouter fallback -> redeem(RedeemParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_PHASE2_REDEEM.md`, `PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md` | **UNKNOWN** |
 
 ### Core Router
 

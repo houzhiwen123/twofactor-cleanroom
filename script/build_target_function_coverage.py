@@ -215,7 +215,10 @@ EVIDENCE: dict[str, list[str]] = {
     "pair_router": [
         "evidence/PAIR_ROUTER_PHASE1.md",
         "evidence/PAIR_ROUTER_PHASE2_REDEEM.md",
+        "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
+        "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
+        "evidence/pair-router-redeem-entry-closure.json",
     ],
     "core_router": [
         "evidence/TARGET_CORE_ROUTER_COMPATIBILITY.md",
@@ -369,7 +372,7 @@ FORCED_UNKNOWN: dict[str, dict[str, str]] = {
     },
     "pair_router": {
         "selector_0x0176cb45": "Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown.",
-        "selector_0xb2a72016": "Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown.",
+        "selector_0xb2a72016": "The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown.",
     },
     "perp_sr": {
         "handleTransferReservesIn": "The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence.",

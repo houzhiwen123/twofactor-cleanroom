@@ -9363,7 +9363,10 @@
       "evidence": [
         "evidence/PAIR_ROUTER_PHASE1.md",
         "evidence/PAIR_ROUTER_PHASE2_REDEEM.md",
-        "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md"
+        "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
+        "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
+        "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
+        "evidence/pair-router-redeem-entry-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "PairRouter fallback -> deposit(DepositParams)",
@@ -9390,12 +9393,15 @@
       "evidence": [
         "evidence/PAIR_ROUTER_PHASE1.md",
         "evidence/PAIR_ROUTER_PHASE2_REDEEM.md",
-        "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md"
+        "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
+        "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
+        "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
+        "evidence/pair-router-redeem-entry-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "PairRouter fallback -> redeem(RedeemParams)",
       "name": "selector_0xb2a72016",
-      "note": "Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown.",
+      "note": "The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown.",
       "outputs": "2 words observed",
       "priority": "P0_FUNDS",
       "risk": "P0",
