@@ -12,9 +12,9 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 303 |
+| `EXACT_1_TO_1` | 305 |
 | `UNIMPLEMENTED` | 19 |
-| `UNKNOWN` | 73 |
+| `UNKNOWN` | 71 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
 
@@ -43,7 +43,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | PairRouter | 0 / 2 | UNKNOWN | UNKNOWN |
 | Core Router | 6 / 6 | 0 / 0 | 3 / 3 |
 | Perp/USD Swap Router | 2 / 2 | 0 / 0 | 3 / 3 |
-| USD SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 3 |
+| USD SingleAssetRouter | 2 / 2 | 0 / 0 | 3 / 3 |
 | Underlying SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 2 |
 | UniswapV3DexStrategy | 14 / 14 | 0 / 0 | 3 / 5 |
 | Inventory | 19 / 19 | 0 / 0 | 7 / 7 |
@@ -66,8 +66,6 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | P0_FUNDS | `Perp SR.recover()` | `recover()` | The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence. |
 | P0_FUNDS | `Perp SR.registerTranche(address)` | `registerTranche(address)` | The research-only artifact matches target arbitrary-address registration; production retains canonical-tranche validation as a deliberate hardened divergence. |
 | P0_FUNDS | `Perp SR.transferReservesTo(address,(uint256,(address,uint256)[]))` | `transferReservesTo(address,(uint256,(address,uint256)[]))` | The research-only artifact matches target row auto-registration and downstream token failures; production retains canonical/registered checks as a deliberate hardened divergence. |
-| P0_FUNDS | `USD SingleAssetRouter.depositUsd(address,address,uint256,uint256,uint256,bool)` | `depositUsd(address,address,uint256,uint256,uint256,bool)` | Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI. |
-| P0_FUNDS | `USD SingleAssetRouter.redeemUsd(address,address,uint256,uint256,bool,bool)` | `redeemUsd(address,address,uint256,uint256,bool,bool)` | Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI. |
 
 ## Complete function ledger
 
@@ -503,8 +501,8 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `depositUsd(address,address,uint256,uint256,uint256,bool) / 0xce999bb0` | `depositUsd(address,address,uint256,uint256,uint256,bool)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUTER_DEX_PHASE1.md`, `TARGET_REAL_HOLDER_EXIT_REPLAY.md` | **UNKNOWN** |
-| `redeemUsd(address,address,uint256,uint256,bool,bool) / 0xbc944eae` | `redeemUsd(address,address,uint256,uint256,bool,bool)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUTER_DEX_PHASE1.md`, `TARGET_REAL_HOLDER_EXIT_REPLAY.md` | **UNKNOWN** |
+| `depositUsd(address,address,uint256,uint256,uint256,bool) / 0xce999bb0` | `depositUsd(address,address,uint256,uint256,uint256,bool)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUTER_DEX_PHASE1.md`, `SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md`, `single-asset-router-swap-unavailable-closure.json` | **EXACT_1_TO_1** |
+| `redeemUsd(address,address,uint256,uint256,bool,bool) / 0xbc944eae` | `redeemUsd(address,address,uint256,uint256,bool,bool)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUTER_DEX_PHASE1.md`, `TARGET_REAL_HOLDER_EXIT_REPLAY.md`, `SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md` | **EXACT_1_TO_1** |
 
 ### Underlying SingleAssetRouter
 

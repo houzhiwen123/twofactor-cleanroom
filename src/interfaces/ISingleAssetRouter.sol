@@ -3,6 +3,7 @@ pragma solidity 0.8.24;
 
 interface ISingleAssetRouter {
     error SlippageTooHigh();
+    error SwapUnavailable();
 
     function depositUsd(
         address vault,

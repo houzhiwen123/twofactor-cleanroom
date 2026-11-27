@@ -229,7 +229,14 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/probe-tests/PerpUsdSwapRouterTargetProbe.t.sol",
         "test/PerpUsdSwapRouter.t.sol",
     ],
-    "single_asset_router": ["evidence/ROUTER_DEX_PHASE1.md", "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md"],
+    "single_asset_router": [
+        "evidence/ROUTER_DEX_PHASE1.md",
+        "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md",
+        "evidence/SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md",
+        "evidence/single-asset-router-swap-unavailable-closure.json",
+        "evidence/probe-tests/SingleAssetRouterHealthTargetProbe.t.sol",
+        "test/SingleAssetRouter.t.sol",
+    ],
     "underlying_single_asset_router": [
         "evidence/UNDERLYING_SINGLE_ASSET_ROUTER_PHASE1.md",
         "evidence/UNDERLYING_SINGLE_ASSET_ROUTER_PHASE2.md",
@@ -261,6 +268,21 @@ FUNCTION_EVIDENCE_OVERRIDES: dict[tuple[str, str], list[str]] = {
         "evidence/ROUND19_INVENTORY.md",
         "evidence/ROUND21_INVENTORY_CALLBACK_BOUNDARIES.md",
         "evidence/INVENTORY_NESTED_LOAN_CLOSURE.md",
+    ],
+    ("single_asset_router", "depositUsd"): [
+        "evidence/ROUTER_DEX_PHASE1.md",
+        "evidence/SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md",
+        "evidence/single-asset-router-swap-unavailable-closure.json",
+        "evidence/probe-tests/SingleAssetRouterHealthTargetProbe.t.sol",
+        "test/SingleAssetRouter.t.sol",
+    ],
+    ("single_asset_router", "redeemUsd"): [
+        "evidence/ROUTER_DEX_PHASE1.md",
+        "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md",
+        "evidence/SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md",
+        "evidence/single-asset-router-swap-unavailable-closure.json",
+        "evidence/probe-tests/SingleAssetRouterHealthTargetProbe.t.sol",
+        "test/SingleAssetRouter.t.sol",
     ],
 }
 
@@ -361,10 +383,6 @@ FORCED_UNKNOWN: dict[str, dict[str, str]] = {
         "recover": "The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence.",
         "registerTranche": "The research-only artifact matches target arbitrary-address registration; production retains canonical-tranche validation as a deliberate hardened divergence.",
         "transferReservesTo": "The research-only artifact matches target row auto-registration and downstream token failures; production retains canonical/registered checks as a deliberate hardened divergence.",
-    },
-    "single_asset_router": {
-        "depositUsd": "Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI.",
-        "redeemUsd": "Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI.",
     },
 }
 

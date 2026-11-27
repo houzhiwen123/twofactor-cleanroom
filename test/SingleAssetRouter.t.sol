@@ -346,7 +346,7 @@ contract SingleAssetRouterTest is Test {
     function testHealthFlagAndRedeemUpkeepFailure() public {
         strategy.setHealthy(false);
         vm.prank(USER);
-        vm.expectRevert(bytes4(0xc9f488c6));
+        vm.expectRevert(ISingleAssetRouter.SwapUnavailable.selector);
         router.depositUsd(address(vault), address(strategy), 0, 0, 0, true);
 
         vm.prank(USER);
@@ -355,6 +355,14 @@ contract SingleAssetRouterTest is Test {
         strategy.setHealthy(true);
         vm.prank(USER);
         uint256 notes = router.depositUsd(address(vault), address(strategy), 100e6, 0, 0, true);
+
+        strategy.setHealthy(false);
+        vm.prank(USER);
+        vm.expectRevert(ISingleAssetRouter.SwapUnavailable.selector);
+        router.redeemUsd(address(vault), address(strategy), notes, 0, true, true);
+        assertEq(vault.balanceOf(USER), notes);
+
+        strategy.setHealthy(true);
         vault.setUpkeepReverts(true);
         vm.prank(USER);
         vm.expectRevert(bytes("NO_OP"));

@@ -52,7 +52,6 @@ contract SingleAssetRouter is ISingleAssetRouter, ReentrancyGuard {
     error InvalidReserveState();
 
     uint256 private constant WAD = 1e18;
-    bytes4 private constant UNHEALTHY_SELECTOR = 0xc9f488c6;
 
     function depositUsd(
         address vault,
@@ -176,7 +175,7 @@ contract SingleAssetRouter is ISingleAssetRouter, ReentrancyGuard {
     }
 
     function _checkHealth(address strategy, bool healthCheck) private view {
-        if (healthCheck && !IDexStrategy(strategy).isHealthy()) _revertSelector(UNHEALTHY_SELECTOR);
+        if (healthCheck && !IDexStrategy(strategy).isHealthy()) revert SwapUnavailable();
     }
 
     function _approveIfNeeded(IERC20 token, address spender, uint256 amount) private {
@@ -188,12 +187,5 @@ contract SingleAssetRouter is ISingleAssetRouter, ReentrancyGuard {
     function _refundDelta(IERC20 token, uint256 beforeBalance, address recipient) private {
         uint256 balance = token.balanceOf(address(this));
         if (balance > beforeBalance) token.safeTransfer(recipient, balance - beforeBalance);
-    }
-
-    function _revertSelector(bytes4 selector) private pure {
-        assembly ("memory-safe") {
-            mstore(0, selector)
-            revert(0, 4)
-        }
     }
 }

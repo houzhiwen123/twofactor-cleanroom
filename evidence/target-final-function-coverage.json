@@ -2356,18 +2356,16 @@
     "single_asset_router": {
       "abi_comparison": {
         "errors": {
-          "exact_abi_matches": 2,
-          "exact_signature_matches": 2,
-          "local_count": 4,
+          "exact_abi_matches": 3,
+          "exact_signature_matches": 3,
+          "local_count": 5,
           "local_only": [
             "InvalidReserveState()",
             "ReentrancyGuardReentrantCall()"
           ],
           "shared_signature_abi_mismatches": [],
           "target_count": 3,
-          "target_only": [
-            "SwapUnavailable()"
-          ]
+          "target_only": []
         },
         "events": {
           "exact_abi_matches": 0,
@@ -2415,6 +2413,11 @@
           "name": "SlippageTooHigh",
           "selector": "0x850c6f76",
           "signature": "SlippageTooHigh()"
+        },
+        {
+          "name": "SwapUnavailable",
+          "selector": "0xc9f488c6",
+          "signature": "SwapUnavailable()"
         }
       ],
       "local_events": [],
@@ -11120,52 +11123,59 @@
       "contract_label": "USD SingleAssetRouter",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
         "evidence/ROUTER_DEX_PHASE1.md",
-        "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md"
+        "evidence/SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md",
+        "evidence/single-asset-router-swap-unavailable-closure.json",
+        "evidence/probe-tests/SingleAssetRouterHealthTargetProbe.t.sol",
+        "test/SingleAssetRouter.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "depositUsd(address,address,uint256,uint256,uint256,bool)",
       "name": "depositUsd",
-      "note": "Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "(uint256)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0xce999bb0",
       "signature": "depositUsd(address,address,uint256,uint256,uint256,bool)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "single_asset_router",
       "contract_label": "USD SingleAssetRouter",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
         "evidence/ROUTER_DEX_PHASE1.md",
-        "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md"
+        "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md",
+        "evidence/SINGLE_ASSET_ROUTER_SWAP_UNAVAILABLE_CLOSURE.md",
+        "evidence/single-asset-router-swap-unavailable-closure.json",
+        "evidence/probe-tests/SingleAssetRouterHealthTargetProbe.t.sol",
+        "test/SingleAssetRouter.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "redeemUsd(address,address,uint256,uint256,bool,bool)",
       "name": "redeemUsd",
-      "note": "Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "(uint256)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0xbc944eae",
       "signature": "redeemUsd(address,address,uint256,uint256,bool,bool)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "tranche",
@@ -15373,10 +15383,10 @@
   },
   "summary": {
     "all_status_counts_including_local_only": {
-      "EXACT_1_TO_1": 303,
+      "EXACT_1_TO_1": 305,
       "LOCAL_ONLY": 11,
       "UNIMPLEMENTED": 19,
-      "UNKNOWN": 73
+      "UNKNOWN": 71
     },
     "by_contract": {
       "balancer": {
@@ -15427,7 +15437,7 @@
         "EXACT_1_TO_1": 2
       },
       "single_asset_router": {
-        "UNKNOWN": 2
+        "EXACT_1_TO_1": 2
       },
       "tranche": {
         "EXACT_1_TO_1": 15,
@@ -15450,8 +15460,8 @@
     },
     "by_priority": {
       "P0_FUNDS": {
-        "EXACT_1_TO_1": 51,
-        "UNKNOWN": 14
+        "EXACT_1_TO_1": 53,
+        "UNKNOWN": 12
       },
       "P1_CONTROL": {
         "EXACT_1_TO_1": 54,
@@ -15469,9 +15479,9 @@
     },
     "target_function_rows": 395,
     "target_status_counts": {
-      "EXACT_1_TO_1": 303,
+      "EXACT_1_TO_1": 305,
       "UNIMPLEMENTED": 19,
-      "UNKNOWN": 73
+      "UNKNOWN": 71
     }
   },
   "verification": {
