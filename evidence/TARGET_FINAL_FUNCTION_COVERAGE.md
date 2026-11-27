@@ -12,8 +12,8 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 287 |
-| `UNIMPLEMENTED` | 29 |
+| `EXACT_1_TO_1` | 293 |
+| `UNIMPLEMENTED` | 23 |
 | `UNKNOWN` | 79 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
@@ -21,7 +21,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 ## Verification snapshot
 
 - Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.
-- Full working-tree suite: `360 passed / 0 failed / 45 skipped`; this includes two tests from the user's pre-existing untracked `JrExposureScenario.t.sol`, so the tracked-suite baseline is `358 passed`.
+- Tracked suite plus the new Core Router: `365 passed / 0 failed / 45 skipped` across 49 test files; the user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
 - Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.
 - Target RPC differential suites were not rerun in this audit. Statuses reuse their cited pinned evidence; the audit itself refreshes exact-match target ABIs and the target/local ABI ledger.
 
@@ -41,7 +41,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | USD Vault | 49 / 69 | 7 / 9 | 19 / 25 |
 | UnderlyingPerpVault (JR/SR shared) | 49 / 49 | 9 / 9 | 24 / 25 |
 | PairRouter | 0 / 2 | UNKNOWN | UNKNOWN |
-| Core Router | 0 / 6 | 0 / 0 | 0 / 3 |
+| Core Router | 6 / 6 | 0 / 0 | 3 / 3 |
 | Perp/USD Swap Router | 0 / 2 | 0 / 0 | 0 / 3 |
 | USD SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 3 |
 | Underlying SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 2 |
@@ -56,12 +56,6 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 |---|---|---|---|
 | P0_FUNDS | `BondsManager.createBond(address,uint64,uint64)` | `createBond(address,uint64,uint64)` | Return data is covered, but the local BondCreated indexed-event layout differs from the target ABI. |
 | P0_FUNDS | `PerpController.mint2((address,uint256),(address,uint256),uint256,uint256)` | `mint2((address,uint256),(address,uint256),uint256,uint256)` | Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path. |
-| P0_FUNDS | `Core Router.flashMint2(address,uint256,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | `—` | Target public signature is absent from the local ABI. |
-| P0_FUNDS | `Core Router.flashRedeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | `—` | Target public signature is absent from the local ABI. |
-| P0_FUNDS | `Core Router.mint2(address,(address,uint256),(address,uint256),uint256,uint256,((uint256,uint256),(uint256,uint256)))` | `—` | Target public signature is absent from the local ABI. |
-| P0_FUNDS | `Core Router.redeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | `—` | Target public signature is absent from the local ABI. |
-| P0_FUNDS | `Core Router.redeem3(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | `—` | Target public signature is absent from the local ABI. |
-| P0_FUNDS | `Core Router.trancheAndMint(address,uint256,uint256,uint256,bool,bool,bool,((uint256,uint256),(uint256,uint256)))` | `—` | Target public signature is absent from the local ABI. |
 | P0_FUNDS | `UniswapV3DexStrategy.maxFillable(address,address,uint256,uint256)` | `maxFillable(address,address,uint256,uint256)` | Partial-fill search outside the locked vectors is not closed. |
 | P0_FUNDS | `UniswapV3DexStrategy.quote(address,address,uint256)` | `quote(address,address,uint256)` | Cross-initialized-tick and zero-liquidity semantics are not closed. |
 | P0_FUNDS | `UniswapV3DexStrategy.referencePrice(address,address)` | `referencePrice(address,address)` | Observed prices match, but the target UnrecognizedAsset failure selector is absent locally. |
@@ -501,12 +495,12 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `flashMint2(address,uint256,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0xd8d5146d` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi` | **UNIMPLEMENTED** |
-| `flashRedeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x63f2cfa0` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi` | **UNIMPLEMENTED** |
-| `mint2(address,(address,uint256),(address,uint256),uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x11ec5b3d` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi` | **UNIMPLEMENTED** |
-| `redeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x29311f51` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi` | **UNIMPLEMENTED** |
-| `redeem3(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x04ee8fce` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi` | **UNIMPLEMENTED** |
-| `trancheAndMint(address,uint256,uint256,uint256,bool,bool,bool,((uint256,uint256),(uint256,uint256))) / 0xfa31b684` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi` | **UNIMPLEMENTED** |
+| `flashMint2(address,uint256,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0xd8d5146d` | `flashMint2(address,uint256,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_CORE_ROUTER_COMPATIBILITY.md`, `target-core-router-compatibility.json`, `CoreRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
+| `flashRedeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x63f2cfa0` | `flashRedeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_CORE_ROUTER_COMPATIBILITY.md`, `target-core-router-compatibility.json`, `CoreRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
+| `mint2(address,(address,uint256),(address,uint256),uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x11ec5b3d` | `mint2(address,(address,uint256),(address,uint256),uint256,uint256,((uint256,uint256),(uint256,uint256)))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_CORE_ROUTER_COMPATIBILITY.md`, `target-core-router-compatibility.json`, `CoreRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
+| `redeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x29311f51` | `redeem2(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_CORE_ROUTER_COMPATIBILITY.md`, `target-core-router-compatibility.json`, `CoreRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
+| `redeem3(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256))) / 0x04ee8fce` | `redeem3(address,uint256,uint256,uint256,((uint256,uint256),(uint256,uint256)))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_CORE_ROUTER_COMPATIBILITY.md`, `target-core-router-compatibility.json`, `CoreRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
+| `trancheAndMint(address,uint256,uint256,uint256,bool,bool,bool,((uint256,uint256),(uint256,uint256))) / 0xfa31b684` | `trancheAndMint(address,uint256,uint256,uint256,bool,bool,bool,((uint256,uint256),(uint256,uint256)))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_CORE_ROUTER_COMPATIBILITY.md`, `target-core-router-compatibility.json`, `CoreRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
 
 ### Perp/USD Swap Router
 

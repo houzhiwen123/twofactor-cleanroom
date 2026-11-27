@@ -122,7 +122,7 @@ TARGETS: dict[str, dict[str, Any]] = {
         "label": "Core Router",
         "address": "0xE0940da48d4E16469F348173af5089AFD83FfF79",
         "implementation": "0xE0940da48d4E16469F348173af5089AFD83FfF79",
-        "local_artifact": None,
+        "local_artifact": "out/Router.sol/Router.json",
         "risk": "P0",
     },
     "perp_usd_swap_router": {
@@ -211,8 +211,10 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
     ],
     "core_router": [
-        "../app/index-Bu0MMCvA.js",
-        "PUBLIC_SOURCIFY_ABI:https://sourcify.dev/server/v2/contract/8453/0xE0940da48d4E16469F348173af5089AFD83FfF79?fields=abi",
+        "evidence/TARGET_CORE_ROUTER_COMPATIBILITY.md",
+        "evidence/target-core-router-compatibility.json",
+        "evidence/probe-tests/CoreRouterTargetProbe.t.sol",
+        "test/Router.t.sol",
     ],
     "perp_usd_swap_router": [
         "../app/index-Bu0MMCvA.js",
@@ -235,6 +237,7 @@ EVIDENCE: dict[str, list[str]] = {
 # Exact status is evidence-driven. Exact ABI alone never enters this set.
 EXACT_FUNCTIONS: dict[str, set[str] | str] = {
     "balancer": "*",
+    "core_router": "*",
     "underlying_oracle": "*",
     "underlying_vault": "*",
     "single_asset_router": "*",
@@ -697,11 +700,11 @@ def build(abi_dir: Path) -> dict[str, Any]:
         },
         "verification": {
             "offline_build_with_sizes": "PASS",
-            "full_worktree_tests": {
-                "passed": 360,
+            "tracked_suite_tests": {
+                "passed": 365,
                 "failed": 0,
                 "skipped": 45,
-                "note": "Includes two tests from the user's pre-existing untracked JrExposureScenario.t.sol; tracked-suite baseline is 358 passed.",
+                "note": "All 48 tracked test files plus the new Router.t.sol passed file-by-file. The prior tracked baseline was 358 tests; Router adds seven. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
             },
             "runtime_bytes": {
                 "PerpController": 22461,
@@ -710,6 +713,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
                 "UsdVault": 18839,
                 "UnderlyingPerpVault": 11806,
                 "PairRouter": 7165,
+                "Router": 7968,
                 "Inventory": 8359,
             },
             "controller_storage_layout": "PASS (84/84)",
@@ -752,7 +756,7 @@ def markdown(report: dict[str, Any]) -> str:
             "## Verification snapshot",
             "",
             "- Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.",
-            "- Full working-tree suite: `360 passed / 0 failed / 45 skipped`; this includes two tests from the user's pre-existing untracked `JrExposureScenario.t.sol`, so the tracked-suite baseline is `358 passed`.",
+            "- Tracked suite plus the new Core Router: `365 passed / 0 failed / 45 skipped` across 49 test files; the user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
             "- Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.",
             "- Target RPC differential suites were not rerun in this audit. Statuses reuse their cited pinned evidence; the audit itself refreshes exact-match target ABIs and the target/local ABI ledger.",
             "",
