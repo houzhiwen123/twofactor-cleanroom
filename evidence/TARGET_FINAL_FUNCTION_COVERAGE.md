@@ -12,18 +12,18 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 297 |
+| `EXACT_1_TO_1` | 301 |
 | `UNIMPLEMENTED` | 19 |
-| `UNKNOWN` | 79 |
+| `UNKNOWN` | 75 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
 
 ## Verification snapshot
 
-- Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.
-- Tracked suite baseline remains `377 passed / 0 failed / 45 skipped`; the research-only target-compatible matrix passes `9/9`, the hardened-product matrix passes `7/7`, and the affected Perp group passes `42/42`. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
+- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes. Production contracts are unchanged; a fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure.
+- Aggregate tracked verification is `379 passed / 0 failed / 45 skipped`: the frozen 377-test baseline plus two new DEX regressions, both included in the affected `10/10` rerun. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
 - Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.
-- Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Perp and Controller sources remain unchanged.
+- DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy, Perp and Controller sources remain unchanged.
 
 ## Contract ABI, event and error comparison
 
@@ -56,10 +56,6 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 |---|---|---|---|
 | P0_FUNDS | `BondsManager.createBond(address,uint64,uint64)` | `createBond(address,uint64,uint64)` | Return data is covered, but the local BondCreated indexed-event layout differs from the target ABI. |
 | P0_FUNDS | `PerpController.mint2((address,uint256),(address,uint256),uint256,uint256)` | `mint2((address,uint256),(address,uint256),uint256,uint256)` | Synthetic fork behavior is constrained, but no natural direct-mint2 history establishes the real usage path. |
-| P0_FUNDS | `UniswapV3DexStrategy.maxFillable(address,address,uint256,uint256)` | `maxFillable(address,address,uint256,uint256)` | Partial-fill search outside the locked vectors is not closed. |
-| P0_FUNDS | `UniswapV3DexStrategy.quote(address,address,uint256)` | `quote(address,address,uint256)` | Cross-initialized-tick and zero-liquidity semantics are not closed. |
-| P0_FUNDS | `UniswapV3DexStrategy.referencePrice(address,address)` | `referencePrice(address,address)` | Observed prices match, but the target UnrecognizedAsset failure selector is absent locally. |
-| P0_FUNDS | `UniswapV3DexStrategy.trade(address,address,uint256)` | `trade(address,address,uint256)` | Real-pool vectors match, but all invalid-pair and partial-fill branches are not closed. |
 | P0_FUNDS | `Inventory.flashLoanAndCallBack(address,address,uint256,bytes)` | `flashLoanAndCallBack(address,address,uint256,bytes)` | Historical and direct boundaries match, but nested-loan LoanInFlight behavior is not reproduced by the local error ABI. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 16-word deposit layout)` | `PairRouter fallback -> deposit(DepositParams)` | Deposit selector and natural zero-recipient path are known; nonzero recipient and exact Solidity signature remain unknown. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | Redeem selector and one natural path are known; exact Solidity signature and successful state-changing upkeep branch remain unknown. |
@@ -523,20 +519,20 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `isHealthy() / 0xe4020804` | `isHealthy()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `maxFillable(address,address,uint256,uint256) / 0xf5381e90` | `maxFillable(address,address,uint256,uint256)` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **UNKNOWN** |
-| `minLiquidity() / 0x252cf2d2` | `minLiquidity()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `pool() / 0x16f0115b` | `pool()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `poolFee() / 0x089fe6aa` | `poolFee()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `quote(address,address,uint256) / 0xb6466384` | `quote(address,address,uint256)` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **UNKNOWN** |
-| `referencePrice(address,address) / 0xe64b5b05` | `referencePrice(address,address)` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **UNKNOWN** |
-| `trade(address,address,uint256) / 0x5253baae` | `trade(address,address,uint256)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **UNKNOWN** |
-| `underlying() / 0x6f307dc3` | `underlying()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `underlyingIsToken0() / 0xb88d903c` | `underlyingIsToken0()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `underlyingUnit() / 0x53ceb01c` | `underlyingUnit()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `uniswapV3SwapCallback(int256,int256,bytes) / 0xfa461e33` | `uniswapV3SwapCallback(int256,int256,bytes)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `usd() / 0xd63a6ccd` | `usd()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
-| `usdUnit() / 0xc3f01a19` | `usdUnit()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md` | **EXACT_1_TO_1** |
+| `isHealthy() / 0xe4020804` | `isHealthy()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `maxFillable(address,address,uint256,uint256) / 0xf5381e90` | `maxFillable(address,address,uint256,uint256)` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `minLiquidity() / 0x252cf2d2` | `minLiquidity()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `pool() / 0x16f0115b` | `pool()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `poolFee() / 0x089fe6aa` | `poolFee()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `quote(address,address,uint256) / 0xb6466384` | `quote(address,address,uint256)` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `referencePrice(address,address) / 0xe64b5b05` | `referencePrice(address,address)` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `trade(address,address,uint256) / 0x5253baae` | `trade(address,address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `underlying() / 0x6f307dc3` | `underlying()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `underlyingIsToken0() / 0xb88d903c` | `underlyingIsToken0()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `underlyingUnit() / 0x53ceb01c` | `underlyingUnit()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `uniswapV3SwapCallback(int256,int256,bytes) / 0xfa461e33` | `uniswapV3SwapCallback(int256,int256,bytes)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `usd() / 0xd63a6ccd` | `usd()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
+| `usdUnit() / 0xc3f01a19` | `usdUnit()` | CONFIRMED | N/A | N/A | N/A | `ROUTER_DEX_PHASE1.md`, `ROUTER_DEX_PHASE2.md`, `DEX_STRATEGY_P0_CLOSURE.md` | **EXACT_1_TO_1** |
 
 ### Inventory
 

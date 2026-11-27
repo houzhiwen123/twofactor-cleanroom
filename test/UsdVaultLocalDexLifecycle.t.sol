@@ -222,6 +222,37 @@ contract UsdVaultLocalDexLifecycleTest is Test {
         assertEq(env.underlying.balanceOf(address(this)), actualBuy, "caller receives partial output");
     }
 
+    function testReversePartialPoolFillRefundsUnusedInputAndPreservesPreexistingDust() external {
+        Env memory env = _deployActivatedEnvironment();
+        uint256 sellAmt = 1e8;
+        uint256 spentAmt = sellAmt / 2;
+        uint256 strategyDust = 777;
+        (uint256 expectedBuy,) = env.pool.previewSwap(false, spentAmt);
+
+        env.pool.setMaxInputPerSwap(spentAmt);
+        env.underlying.mint(address(env.strategy), strategyDust);
+        env.underlying.mint(address(this), sellAmt);
+        env.underlying.approve(address(env.strategy), sellAmt);
+
+        uint256 callerUnderlyingBefore = env.underlying.balanceOf(address(this));
+        uint256 poolUnderlyingBefore = env.underlying.balanceOf(address(env.pool));
+        uint256 actualBuy = env.strategy.trade(address(env.underlying), address(env.usd), sellAmt);
+
+        assertEq(actualBuy, expectedBuy, "reverse partial execution output");
+        assertEq(
+            callerUnderlyingBefore - env.underlying.balanceOf(address(this)), spentAmt, "reverse unused input refunded"
+        );
+        assertEq(
+            env.underlying.balanceOf(address(env.pool)) - poolUnderlyingBefore,
+            spentAmt,
+            "reverse pool receives actual input only"
+        );
+        assertEq(
+            env.underlying.balanceOf(address(env.strategy)), strategyDust, "reverse preexisting strategy dust preserved"
+        );
+        assertEq(env.usd.balanceOf(address(this)), actualBuy, "reverse caller receives partial output");
+    }
+
     function testOracleAnchoredFloorRejectsAdverseSpotAndPreservesVaultState() external {
         Env memory env = _deployActivatedEnvironment();
         address marketMaker = address(0xA77AC);

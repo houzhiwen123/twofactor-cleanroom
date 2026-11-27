@@ -423,4 +423,64 @@ contract UniswapV3DexStrategyTest is Test {
         vm.expectRevert(UniswapV3DexStrategy.UnauthorizedCall.selector);
         strategy.uniswapV3SwapCallback(1, 0, bytes(""));
     }
+
+    function testTargetCompatibleInvalidPairAndZeroLiquidityBoundaries() public {
+        MockERC20 usd = new MockERC20("USD", "USD", 6);
+        MockERC20 underlying = new MockERC20("BTC", "BTC", 8);
+        MockStrategyPool pool = new MockStrategyPool(address(usd), address(underlying));
+        UniswapV3DexStrategy strategy = new UniswapV3DexStrategy(address(usd), address(underlying), address(pool), 1);
+
+        address unknown = address(0xBEEF);
+        address[7] memory sellTokens =
+            [address(usd), address(underlying), address(0), address(usd), unknown, address(underlying), unknown];
+        address[7] memory buyTokens =
+            [address(usd), address(underlying), address(usd), address(0), address(underlying), unknown, unknown];
+        for (uint256 i; i < sellTokens.length; ++i) {
+            _assertUnsupportedPairMatrix(strategy, sellTokens[i], buyTokens[i]);
+        }
+
+        pool.setLiquidity(0);
+        assertFalse(strategy.isHealthy());
+        assertEq(strategy.quote(address(usd), address(underlying), 1_000_000), 0);
+        (uint256 sellAmt, uint256 buyAmt) = strategy.maxFillable(address(usd), address(underlying), 1_000_000, 0);
+        assertEq(sellAmt, 1_000_000);
+        assertEq(buyAmt, 0);
+        (sellAmt, buyAmt) = strategy.maxFillable(address(usd), address(underlying), 0, 1);
+        assertEq(sellAmt, 0);
+        assertEq(buyAmt, 0);
+    }
+
+    function _assertUnsupportedPairMatrix(UniswapV3DexStrategy strategy, address sellToken, address buyToken) private {
+        bytes4[4] memory selectors = [
+            strategy.referencePrice.selector,
+            strategy.quote.selector,
+            strategy.maxFillable.selector,
+            strategy.trade.selector
+        ];
+        bytes4[4] memory observed;
+        (bool ok, bytes memory result) =
+            address(strategy).call(abi.encodeWithSelector(selectors[0], sellToken, buyToken));
+        assertFalse(ok);
+        observed[0] = _revertSelector(result);
+        (ok, result) = address(strategy).call(abi.encodeWithSelector(selectors[1], sellToken, buyToken, uint256(1)));
+        assertFalse(ok);
+        observed[1] = _revertSelector(result);
+        (ok, result) =
+            address(strategy).call(abi.encodeWithSelector(selectors[2], sellToken, buyToken, uint256(1), uint256(0)));
+        assertFalse(ok);
+        observed[2] = _revertSelector(result);
+        (ok, result) = address(strategy).call(abi.encodeWithSelector(selectors[3], sellToken, buyToken, uint256(0)));
+        assertFalse(ok);
+        observed[3] = _revertSelector(result);
+        for (uint256 i; i < observed.length; ++i) {
+            assertEq(bytes32(observed[i]), bytes32(UniswapV3DexStrategy.UnsupportedPair.selector));
+        }
+    }
+
+    function _revertSelector(bytes memory result) private pure returns (bytes4 selector) {
+        if (result.length < 4) return bytes4(0);
+        assembly ("memory-safe") {
+            selector := mload(add(result, 32))
+        }
+    }
 }
