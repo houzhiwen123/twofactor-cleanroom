@@ -3,7 +3,6 @@ pragma solidity 0.8.24;
 
 import {PerpBalancer} from "../../src/policy/PerpBalancer.sol";
 import {DiffBase} from "./DiffBase.sol";
-import {DiffAllowlist} from "./DiffAllowlist.sol";
 
 contract PlannerDiffTest is DiffBase {
     address private constant TARGET_BALANCER = 0x30333a6B8744a1203D060E108dDC8C155059aCbf;
@@ -25,7 +24,6 @@ contract PlannerDiffTest is DiffBase {
         uint256 reserved;
         uint256 available;
         uint256 rebalanceValue;
-        bool hasUnpaired;
     }
 
     PerpBalancer private localBalancer;
@@ -64,13 +62,7 @@ contract PlannerDiffTest is DiffBase {
         Scenario memory s = _scenario(seed);
         bytes memory input =
             abi.encodeWithSelector(PerpBalancer.computePerpJrLiquidity.selector, s.jr, s.state, s.reserved);
-        _compareCall(
-            "computePerpJrLiquidity",
-            TARGET_BALANCER,
-            address(localBalancer),
-            input,
-            DiffAllowlist.isAllowed(input, s.hasUnpaired)
-        );
+        _compareCall("computePerpJrLiquidity", TARGET_BALANCER, address(localBalancer), input, false);
     }
 
     function testFuzz_ComputeRolloverPolicy(bytes32 seed) public {
@@ -78,13 +70,7 @@ contract PlannerDiffTest is DiffBase {
         Scenario memory s = _scenario(seed);
         bytes memory input =
             abi.encodeWithSelector(PerpBalancer.computeRolloverPolicy.selector, s.state, s.unpaired, s.available);
-        _compareCall(
-            "computeRolloverPolicy",
-            TARGET_BALANCER,
-            address(localBalancer),
-            input,
-            DiffAllowlist.isAllowed(input, s.hasUnpaired)
-        );
+        _compareCall("computeRolloverPolicy", TARGET_BALANCER, address(localBalancer), input, false);
     }
 
     function testFuzz_ComputeBackupRolloverPolicy(bytes32 seed) public {
@@ -105,13 +91,7 @@ contract PlannerDiffTest is DiffBase {
         bytes memory input = abi.encodeWithSelector(
             PerpBalancer.computePerpSrRolloverPlan.selector, s.sr, s.jr, s.manager, s.minMaturity, s.reserved
         );
-        _compareCall(
-            "computePerpSrRolloverPlan",
-            TARGET_BALANCER,
-            address(localBalancer),
-            input,
-            DiffAllowlist.isAllowed(input, s.hasUnpaired)
-        );
+        _compareCall("computePerpSrRolloverPlan", TARGET_BALANCER, address(localBalancer), input, false);
     }
 
     function testSurvey_computeSystemRebalancePlan() public {
@@ -151,10 +131,8 @@ contract PlannerDiffTest is DiffBase {
             bytes32 seed = keccak256(abi.encode(i));
             Scenario memory s = _scenario(seed);
             bytes memory input = _surveyInput(selector, s);
-            bool isAllowlisted = DiffAllowlist.isAllowed(input, s.hasUnpaired);
             (Obs memory targetObs, Obs memory localObs) = diffCall(TARGET_BALANCER, address(localBalancer), input);
-            (bool matched, bool wasAllowlisted) =
-                _recordSurveyResult(functionName, input, targetObs, localObs, isAllowlisted);
+            (bool matched, bool wasAllowlisted) = _recordSurveyResult(functionName, input, targetObs, localObs, false);
             if (matched) {
                 ++matches;
             } else if (wasAllowlisted) {
@@ -263,7 +241,7 @@ contract PlannerDiffTest is DiffBase {
         _compareCall("round18_system_rebalance", TARGET_BALANCER, address(localBalancer), input, false);
     }
 
-    function test_Round18_UnpairedStaleRowsAreNarrowlyAllowlisted() public {
+    function test_Round18_UnpairedStaleRowsMatchTargetExactly() public {
         _requireFork();
         PerpBalancer.ReserveData memory sr = _round18SrReserves();
         PerpBalancer.ReserveData memory jr;
@@ -273,13 +251,7 @@ contract PlannerDiffTest is DiffBase {
             bytes memory input = abi.encodeWithSelector(
                 PerpBalancer.computePerpSrRolloverPlan.selector, sr, jr, MANAGER, MIN_MATURITY, 0
             );
-            _compareCall(
-                "round18_unpaired_stale_rows",
-                TARGET_BALANCER,
-                address(localBalancer),
-                input,
-                DiffAllowlist.isAllowed(input, true)
-            );
+            _compareCall("round18_unpaired_stale_rows", TARGET_BALANCER, address(localBalancer), input, false);
         }
     }
 
@@ -497,14 +469,6 @@ contract PlannerDiffTest is DiffBase {
 
         s.state = localBalancer.computePerpSrRolloverState(s.sr, s.minMaturity, s.manager);
         (,, s.unpaired) = localBalancer.computePerpJrLiquidity(s.jr, s.state, s.reserved);
-        s.hasUnpaired = _hasAnyUnpaired(s.unpaired);
-    }
-
-    function _hasAnyUnpaired(uint256[] memory values) private pure returns (bool) {
-        for (uint256 i; i < values.length; ++i) {
-            if (values[i] != 0) return true;
-        }
-        return false;
     }
 
     function _ratio(uint256 entropy) private pure returns (uint64) {

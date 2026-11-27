@@ -16,6 +16,11 @@ This round closes the four Planner discrepancy classes that were present in the 
 survey. It distinguishes exact compatibility from the one remaining, explicitly bounded evidence
 gap instead of treating every synthetic struct as a reachable protocol state.
 
+> **2026-11-27 update:** the bounded nonzero-`unpaired` gap documented below is now closed by
+> `TARGET_PLANNER_UNPAIRED_ALLOCATION_CLOSURE.md`. The current harness deletes `DiffAllowlist` and
+> reports 256/256 exact matches for both `computeRolloverPolicy` and
+> `computePerpSrRolloverPlan`. The historical tables remain here to preserve the discovery record.
+
 ## Harness corrections
 
 The original generator paired SR and JR rows by `bondID` and assigned an arbitrary `row.value`.
@@ -39,7 +44,7 @@ prevents invalid reserve structs from being counted as ordinary target incompati
 | `computeRolloverPolicy` excluded stale value | Excluded `unpaired` tranche units are removed from the stale transfer and their value is subtracted with ceiling conversion before recording `underlyingValRolled`. | Implemented the target-confirmed value subtraction. The later per-bond underlying split for nonzero `unpaired` remains bounded below. |
 | `computePerpSrRolloverPlan` | Normal paired states compose the corrected liquidity and policy rules exactly. | Zero unexplained differences in the final 256-vector survey. |
 
-## Remaining bounded evidence gap
+## Historical bounded evidence gap (closed later)
 
 When `unpaired > 0`, target `computeRolloverPolicy` applies an additional per-bond underlying
 allocation rounding rule. The public observations fix the stale tranche amounts and rolled value,
@@ -132,9 +137,10 @@ outputs are in `evidence/inventory_replay_diff_closure.log` and
 
 ## Final classification
 
-This round closes the ordinary paired-state Planner compatibility defects. It does **not** claim
-100% Planner equivalence: the nonzero-`unpaired` per-bond allocation rule remains a narrow,
-machine-detected evidence gap. It also did not claim full Controller equivalence at the time it
-was written. The later core compatibility closure fixes those four post-plan value-cap execution-
-path differences and the Controller matrix now reports 15 match, 0 mismatch, 0 allowlisted. The
-historical 11/4 table above is retained to preserve the order in which the defects were discovered.
+At the time of this report, the round closed the ordinary paired-state Planner compatibility
+defects but did **not** claim 100% Planner equivalence. The later
+`TARGET_PLANNER_UNPAIRED_ALLOCATION_CLOSURE.md` closes the nonzero-`unpaired` rule with 256/256
+exact direct-policy and 256/256 exact top-level-plan matches, and removes the allowlist. The later
+core compatibility closure also fixes the four post-plan value-cap execution-path differences; the
+Controller matrix now reports 15 match, 0 mismatch, 0 allowlisted. The historical tables above are
+retained to preserve the order in which the defects were discovered.

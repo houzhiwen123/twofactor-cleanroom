@@ -64,13 +64,11 @@ contract PlannerOrderRegressionTest is Test {
     }
 
     function test_UnpairedStaleRowsMatchTargetFullAndScaledBranches() public view {
-        // TARGET-CONFIRMED: insufficient liquidity scales the paired value, while sufficient
-        // liquidity returns the complete primary plan including every stale tranche.
+        // TARGET-CONFIRMED: insufficient liquidity scales the paired value and removes fully
+        // excluded stale rows, while sufficient liquidity returns the complete primary plan.
         PerpBalancer.RolloverExecution memory backup = _rolloverPlan(1_000);
         assertEq(backup.stale.underlyingAmt, 100);
-        assertEq(backup.stale.trancheAmts.length, 2);
-        _assertTokenAmount(backup.stale.trancheAmts[0], TOKEN_B, 0);
-        _assertTokenAmount(backup.stale.trancheAmts[1], TOKEN_A, 0);
+        assertEq(backup.stale.trancheAmts.length, 0);
         assertEq(backup.freshBondDepositAmts.length, 2);
         assertEq(backup.freshBondDepositAmts[0].bondID, bytes32(uint256(21)));
         assertEq(backup.freshBondDepositAmts[0].underlyingAmt, 99);

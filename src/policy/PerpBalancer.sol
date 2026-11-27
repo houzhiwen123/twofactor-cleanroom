@@ -207,15 +207,27 @@ contract PerpBalancer {
         if (underlyingAmtToDeploy <= underlyingAmtAvailable) return (underlyingAmtToDeploy, execution);
 
         uint256 rolledValue = rolloverState.totalStaleVal;
+        uint256 usedStaleRows;
         for (uint256 i; i < rolloverState.staleSrTrs.length; ++i) {
             ReserveTrancheData memory stale = rolloverState.staleSrTrs[i];
             uint256 excluded = unpairedStaleSrTrAmts[i] < stale.balance ? unpairedStaleSrTrAmts[i] : stale.balance;
             execution.stale.trancheAmts[i].amount = stale.balance - excluded;
+            if (execution.stale.trancheAmts[i].amount != 0) ++usedStaleRows;
             if (excluded != 0) {
                 uint256 excludedValue =
                     Math.mulDiv(excluded, stale.data.trancheClaim, stale.data.trancheSupply, Math.Rounding.Ceil);
+                if (excludedValue > stale.value) excludedValue = stale.value;
                 rolledValue = excludedValue < rolledValue ? rolledValue - excludedValue : 0;
             }
+        }
+        if (usedStaleRows != execution.stale.trancheAmts.length) {
+            TokenAmount[] memory compacted = new TokenAmount[](usedStaleRows);
+            uint256 compactedIndex;
+            for (uint256 i; i < execution.stale.trancheAmts.length; ++i) {
+                TokenAmount memory amount = execution.stale.trancheAmts[i];
+                if (amount.amount != 0) compacted[compactedIndex++] = amount;
+            }
+            execution.stale.trancheAmts = compacted;
         }
 
         uint256 rolledPerc = Math.mulDiv(rolledValue, 1e18, rolloverState.totalStaleVal);
