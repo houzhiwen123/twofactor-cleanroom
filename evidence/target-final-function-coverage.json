@@ -2283,17 +2283,13 @@
     "perp_usd_swap_router": {
       "abi_comparison": {
         "errors": {
-          "exact_abi_matches": 0,
-          "exact_signature_matches": 0,
-          "local_count": 0,
+          "exact_abi_matches": 3,
+          "exact_signature_matches": 3,
+          "local_count": 3,
           "local_only": [],
           "shared_signature_abi_mismatches": [],
           "target_count": 3,
-          "target_only": [
-            "SafeERC20FailedOperation(address)",
-            "SlippageTooHigh()",
-            "SwapUnavailable()"
-          ]
+          "target_only": []
         },
         "events": {
           "exact_abi_matches": 0,
@@ -2305,23 +2301,36 @@
           "target_only": []
         },
         "functions": {
-          "exact_abi_matches": 0,
-          "exact_signature_matches": 0,
-          "local_count": 0,
+          "exact_abi_matches": 2,
+          "exact_signature_matches": 2,
+          "local_count": 2,
           "local_only": [],
           "shared_signature_abi_mismatches": [],
           "target_count": 2,
-          "target_only": [
-            "swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool)",
-            "swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool)"
-          ]
+          "target_only": []
         }
       },
       "address": "0x1825A3df923A162fC57EE60A4CdE135157a26e06",
       "implementation": "0x1825A3df923A162fC57EE60A4CdE135157a26e06",
       "label": "Perp/USD Swap Router",
-      "local_artifact": null,
-      "local_errors": [],
+      "local_artifact": "out/PerpUsdSwapRouter.sol/PerpUsdSwapRouter.json",
+      "local_errors": [
+        {
+          "name": "SafeERC20FailedOperation",
+          "selector": "0x5274afe7",
+          "signature": "SafeERC20FailedOperation(address)"
+        },
+        {
+          "name": "SlippageTooHigh",
+          "selector": "0x850c6f76",
+          "signature": "SlippageTooHigh()"
+        },
+        {
+          "name": "SwapUnavailable",
+          "selector": "0xc9f488c6",
+          "signature": "SwapUnavailable()"
+        }
+      ],
       "local_events": [],
       "risk": "P0",
       "target_abi_sha256": "2bb1276074c6e1f9b30eb8342eed52c5d90a5dbb2fb3d1b85aa8bf98e156448a",
@@ -10747,53 +10756,57 @@
       "contract": "perp_usd_swap_router",
       "contract_label": "Perp/USD Swap Router",
       "coverage": {
-        "abi": "MISSING_LOCAL",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "abi": "MATCH",
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
-        "../app/index-Bu0MMCvA.js",
-        "PUBLIC_SOURCIFY_ABI:https://sourcify.dev/server/v2/contract/8453/0x1825A3df923A162fC57EE60A4CdE135157a26e06?fields=abi"
+        "evidence/TARGET_PERP_USD_SWAP_ROUTER_COMPATIBILITY.md",
+        "evidence/target-perp-usd-swap-router-compatibility.json",
+        "evidence/probe-tests/PerpUsdSwapRouterTargetProbe.t.sol",
+        "test/PerpUsdSwapRouter.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
-      "local_function": null,
+      "local_function": "swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool)",
       "name": "swapPerpToUsd",
-      "note": "Target public signature is absent from the local ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "(uint256)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x27544a94",
       "signature": "swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool)",
       "state_mutability": "nonpayable",
-      "status": "UNIMPLEMENTED"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_usd_swap_router",
       "contract_label": "Perp/USD Swap Router",
       "coverage": {
-        "abi": "MISSING_LOCAL",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "abi": "MATCH",
+        "call_order": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "events": "CONFIRMED",
+        "returns": "CONFIRMED"
       },
       "evidence": [
-        "../app/index-Bu0MMCvA.js",
-        "PUBLIC_SOURCIFY_ABI:https://sourcify.dev/server/v2/contract/8453/0x1825A3df923A162fC57EE60A4CdE135157a26e06?fields=abi"
+        "evidence/TARGET_PERP_USD_SWAP_ROUTER_COMPATIBILITY.md",
+        "evidence/target-perp-usd-swap-router-compatibility.json",
+        "evidence/probe-tests/PerpUsdSwapRouterTargetProbe.t.sol",
+        "test/PerpUsdSwapRouter.t.sol"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
-      "local_function": null,
+      "local_function": "swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool)",
       "name": "swapUsdToPerp",
-      "note": "Target public signature is absent from the local ABI.",
+      "note": "Existing fixed-state black-box/differential evidence covers this public entry.",
       "outputs": "(uint256)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0xfb2f117f",
       "signature": "swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool)",
       "state_mutability": "nonpayable",
-      "status": "UNIMPLEMENTED"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "single_asset_router",
@@ -15053,9 +15066,9 @@
   },
   "summary": {
     "all_status_counts_including_local_only": {
-      "EXACT_1_TO_1": 293,
+      "EXACT_1_TO_1": 295,
       "LOCAL_ONLY": 7,
-      "UNIMPLEMENTED": 23,
+      "UNIMPLEMENTED": 21,
       "UNKNOWN": 79
     },
     "by_contract": {
@@ -15106,7 +15119,7 @@
         "UNKNOWN": 10
       },
       "perp_usd_swap_router": {
-        "UNIMPLEMENTED": 2
+        "EXACT_1_TO_1": 2
       },
       "single_asset_router": {
         "UNKNOWN": 2
@@ -15132,8 +15145,8 @@
     },
     "by_priority": {
       "P0_FUNDS": {
-        "EXACT_1_TO_1": 41,
-        "UNIMPLEMENTED": 4,
+        "EXACT_1_TO_1": 43,
+        "UNIMPLEMENTED": 2,
         "UNKNOWN": 20
       },
       "P1_CONTROL": {
@@ -15152,8 +15165,8 @@
     },
     "target_function_rows": 395,
     "target_status_counts": {
-      "EXACT_1_TO_1": 293,
-      "UNIMPLEMENTED": 23,
+      "EXACT_1_TO_1": 295,
+      "UNIMPLEMENTED": 21,
       "UNKNOWN": 79
     }
   },
@@ -15168,15 +15181,16 @@
       "PerpBalancer": 7378,
       "PerpController": 22461,
       "PerpToken": 12994,
+      "PerpUsdSwapRouter": 2202,
       "Router": 7968,
       "UnderlyingPerpVault": 11806,
       "UsdVault": 18839
     },
-    "target_rpc_differentials": "NOT_RERUN; this audit reuses the cited pinned target evidence and reads exact-match target ABIs.",
+    "target_rpc_differentials": "Perp/USD Swap Router target fork matrix rerun 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
     "tracked_suite_tests": {
       "failed": 0,
-      "note": "All 48 tracked test files plus the new Router.t.sol passed file-by-file. The prior tracked baseline was 358 tests; Router adds seven. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
-      "passed": 365,
+      "note": "The tracked baseline is 371 tests: the prior 365-test Core Router baseline plus six PerpUsdSwapRouter regressions. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+      "passed": 371,
       "skipped": 45
     },
     "underlying_vault_frozen_abi": "PASS",

@@ -12,8 +12,8 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 293 |
-| `UNIMPLEMENTED` | 23 |
+| `EXACT_1_TO_1` | 295 |
+| `UNIMPLEMENTED` | 21 |
 | `UNKNOWN` | 79 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
@@ -21,9 +21,9 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 ## Verification snapshot
 
 - Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.
-- Tracked suite plus the new Core Router: `365 passed / 0 failed / 45 skipped` across 49 test files; the user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
+- Tracked suite baseline: `371 passed / 0 failed / 45 skipped`; this adds six Perp/USD Swap Router regressions to the prior 365-test Core Router baseline. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
 - Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.
-- Target RPC differential suites were not rerun in this audit. Statuses reuse their cited pinned evidence; the audit itself refreshes exact-match target ABIs and the target/local ABI ledger.
+- Perp/USD Swap Router target fork matrix: `10/10`; other contract statuses reuse their cited pinned evidence. The audit refreshes exact-match target ABIs and the target/local ABI ledger.
 
 ## Contract ABI, event and error comparison
 
@@ -42,7 +42,7 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | UnderlyingPerpVault (JR/SR shared) | 49 / 49 | 9 / 9 | 24 / 25 |
 | PairRouter | 0 / 2 | UNKNOWN | UNKNOWN |
 | Core Router | 6 / 6 | 0 / 0 | 3 / 3 |
-| Perp/USD Swap Router | 0 / 2 | 0 / 0 | 0 / 3 |
+| Perp/USD Swap Router | 2 / 2 | 0 / 0 | 3 / 3 |
 | USD SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 3 |
 | Underlying SingleAssetRouter | 2 / 2 | 0 / 0 | 2 / 2 |
 | UniswapV3DexStrategy | 14 / 14 | 0 / 0 | 3 / 5 |
@@ -74,8 +74,6 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | P0_FUNDS | `Perp SR.recover()` | `recover()` | Mature recovery is covered, but the complete target UnexpectedAsset failure surface is absent locally. |
 | P0_FUNDS | `Perp SR.registerTranche(address)` | `registerTranche(address)` | Registration paths are covered, but the target UnexpectedAsset error surface is absent locally. |
 | P0_FUNDS | `Perp SR.transferReservesTo(address,(uint256,(address,uint256)[]))` | `transferReservesTo(address,(uint256,(address,uint256)[]))` | Happy-path transfer is covered, but the target UnexpectedAsset error surface is absent locally. |
-| P0_FUNDS | `Perp/USD Swap Router.swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool)` | `—` | Target public signature is absent from the local ABI. |
-| P0_FUNDS | `Perp/USD Swap Router.swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool)` | `—` | Target public signature is absent from the local ABI. |
 | P0_FUNDS | `USD SingleAssetRouter.depositUsd(address,address,uint256,uint256,uint256,bool)` | `depositUsd(address,address,uint256,uint256,uint256,bool)` | Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI. |
 | P0_FUNDS | `USD SingleAssetRouter.redeemUsd(address,address,uint256,uint256,bool,bool)` | `redeemUsd(address,address,uint256,uint256,bool,bool)` | Natural output paths match, but the target SwapUnavailable failure selector is absent from the local ABI. |
 
@@ -506,8 +504,8 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool) / 0x27544a94` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0x1825A3df923A162fC57EE60A4CdE135157a26e06?fields=abi` | **UNIMPLEMENTED** |
-| `swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool) / 0xfb2f117f` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `index-Bu0MMCvA.js`, `0x1825A3df923A162fC57EE60A4CdE135157a26e06?fields=abi` | **UNIMPLEMENTED** |
+| `swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool) / 0x27544a94` | `swapPerpToUsd(address,address,address,address,address,uint256,uint256,bool,bool)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_PERP_USD_SWAP_ROUTER_COMPATIBILITY.md`, `target-perp-usd-swap-router-compatibility.json`, `PerpUsdSwapRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
+| `swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool) / 0xfb2f117f` | `swapUsdToPerp(address,address,address,address,address,uint256,uint256,bool,bool)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `TARGET_PERP_USD_SWAP_ROUTER_COMPATIBILITY.md`, `target-perp-usd-swap-router-compatibility.json`, `PerpUsdSwapRouterTargetProbe.t.sol` | **EXACT_1_TO_1** |
 
 ### USD SingleAssetRouter
 

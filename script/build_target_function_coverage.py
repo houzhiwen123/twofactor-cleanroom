@@ -129,7 +129,7 @@ TARGETS: dict[str, dict[str, Any]] = {
         "label": "Perp/USD Swap Router",
         "address": "0x1825A3df923A162fC57EE60A4CdE135157a26e06",
         "implementation": "0x1825A3df923A162fC57EE60A4CdE135157a26e06",
-        "local_artifact": None,
+        "local_artifact": "out/PerpUsdSwapRouter.sol/PerpUsdSwapRouter.json",
         "risk": "P0",
     },
     "single_asset_router": {
@@ -217,8 +217,10 @@ EVIDENCE: dict[str, list[str]] = {
         "test/Router.t.sol",
     ],
     "perp_usd_swap_router": [
-        "../app/index-Bu0MMCvA.js",
-        "PUBLIC_SOURCIFY_ABI:https://sourcify.dev/server/v2/contract/8453/0x1825A3df923A162fC57EE60A4CdE135157a26e06?fields=abi",
+        "evidence/TARGET_PERP_USD_SWAP_ROUTER_COMPATIBILITY.md",
+        "evidence/target-perp-usd-swap-router-compatibility.json",
+        "evidence/probe-tests/PerpUsdSwapRouterTargetProbe.t.sol",
+        "test/PerpUsdSwapRouter.t.sol",
     ],
     "single_asset_router": ["evidence/ROUTER_DEX_PHASE1.md", "evidence/TARGET_REAL_HOLDER_EXIT_REPLAY.md"],
     "underlying_single_asset_router": [
@@ -238,6 +240,7 @@ EVIDENCE: dict[str, list[str]] = {
 EXACT_FUNCTIONS: dict[str, set[str] | str] = {
     "balancer": "*",
     "core_router": "*",
+    "perp_usd_swap_router": "*",
     "underlying_oracle": "*",
     "underlying_vault": "*",
     "single_asset_router": "*",
@@ -701,10 +704,10 @@ def build(abi_dir: Path) -> dict[str, Any]:
         "verification": {
             "offline_build_with_sizes": "PASS",
             "tracked_suite_tests": {
-                "passed": 365,
+                "passed": 371,
                 "failed": 0,
                 "skipped": 45,
-                "note": "All 48 tracked test files plus the new Router.t.sol passed file-by-file. The prior tracked baseline was 358 tests; Router adds seven. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+                "note": "The tracked baseline is 371 tests: the prior 365-test Core Router baseline plus six PerpUsdSwapRouter regressions. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
             },
             "runtime_bytes": {
                 "PerpController": 22461,
@@ -714,6 +717,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
                 "UnderlyingPerpVault": 11806,
                 "PairRouter": 7165,
                 "Router": 7968,
+                "PerpUsdSwapRouter": 2202,
                 "Inventory": 8359,
             },
             "controller_storage_layout": "PASS (84/84)",
@@ -722,7 +726,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
             "underlying_vault_frozen_abi": "PASS",
             "forge_fmt_check": "PASS",
             "git_diff_check": "PASS",
-            "target_rpc_differentials": "NOT_RERUN; this audit reuses the cited pinned target evidence and reads exact-match target ABIs.",
+            "target_rpc_differentials": "Perp/USD Swap Router target fork matrix rerun 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
         },
         "contracts": contracts,
         "functions": rows,
@@ -756,9 +760,9 @@ def markdown(report: dict[str, Any]) -> str:
             "## Verification snapshot",
             "",
             "- Fresh offline build and runtime-size gate: `PASS`; PerpController runtime is `22,461` bytes.",
-            "- Tracked suite plus the new Core Router: `365 passed / 0 failed / 45 skipped` across 49 test files; the user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
+            "- Tracked suite baseline: `371 passed / 0 failed / 45 skipped`; this adds six Perp/USD Swap Router regressions to the prior 365-test Core Router baseline. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
             "- Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.",
-            "- Target RPC differential suites were not rerun in this audit. Statuses reuse their cited pinned evidence; the audit itself refreshes exact-match target ABIs and the target/local ABI ledger.",
+            "- Perp/USD Swap Router target fork matrix: `10/10`; other contract statuses reuse their cited pinned evidence. The audit refreshes exact-match target ABIs and the target/local ABI ledger.",
             "",
             "## Contract ABI, event and error comparison",
             "",
