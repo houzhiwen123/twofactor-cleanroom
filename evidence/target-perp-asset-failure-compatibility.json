@@ -4,6 +4,7 @@
   "chainId": 8453,
   "blockNumber": 54990962,
   "baselineCommit": "37e4b8183f1a31f6b84b012812b9ec2a1c1ad639",
+  "researchArtifactBaseline": "d59bbf468dcc4b51fd94eabe0a155505cc3ad824",
   "target": {
     "controller": "0x682F3a053B0260daD4EbEee3924B1618B330A200",
     "bondsManager": "0xe8c13955caED9c009fd2b335A10986407958fde3",
@@ -72,8 +73,23 @@
     "targetFailed": 0,
     "localRegression": "test/PerpAssetFailureDivergence.t.sol",
     "localPassed": 7,
-    "localFailed": 0
+    "localFailed": 0,
+    "affectedProductGroupPassed": 42,
+    "affectedProductGroupFailed": 0
+  },
+  "researchArtifact": {
+    "classification": "RESEARCH_ONLY_TARGET_COMPATIBILITY",
+    "scope": "closed Perp reserve-management and failure matrix only",
+    "contract": "research/contracts/TargetCompatiblePerpReserveResearch.sol",
+    "test": "test/TargetCompatiblePerpReserveResearch.t.sol",
+    "deploymentClass": "RESEARCH_ONLY_TARGET_COMPATIBILITY",
+    "runtimeBytes": 7155,
+    "contractSha256": "3f1889187e7a672aa915ea8b60664dee77c884b8defe69b92d349581bc3952e0",
+    "testSha256": "9195315a80cc7576b5faa709d26ee2e4176f1324c85aea32523c5dc5a53f2bfc",
+    "passed": 9,
+    "failed": 0,
+    "referencedByDeploymentScripts": false
   },
   "productionChanged": false,
-  "decisionRequired": "separate exact-research compatibility artifact versus retaining hardened product divergence"
+  "decision": "retain hardened production behavior and provide a separately named research-only target-compatible artifact"
 }

@@ -22,7 +22,8 @@ unexplained `UnexpectedAsset()` gap and not as `EXACT_1_TO_1`.
 | Perp JR proxy / implementation codehash | `0x3c1c15d9fd1529b7c8045877a581eb564b0797bb1d2e21453c140b0338f023b0` / `0xa34e6fcb0bf4e6b4ad9978a870df69fd9adb607f572e2cfad291c12c093d0ebb` |
 | BondsManager | `0xe8c13955caED9c009fd2b335A10986407958fde3` |
 | Underlying | `0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf` |
-| Local baseline | `37e4b8183f1a31f6b84b012812b9ec2a1c1ad639` |
+| Original evidence baseline | `37e4b8183f1a31f6b84b012812b9ec2a1c1ad639` |
+| Research-artifact baseline | `d59bbf468dcc4b51fd94eabe0a155505cc3ad824` |
 
 All target calls use a local Foundry fork backed by public read-only Base RPC. No wallet, private
 key, signature, broadcast, target storage mutation, `deal`, or target-account balance fabrication
@@ -83,16 +84,37 @@ forge test --match-path test/PerpAssetFailureDivergence.t.sol -vv
 Expected results:
 
 - target pinned matrix: `11 passed / 0 failed`;
-- local hardened-difference matrix: `7 passed / 0 failed`.
+- research-only target-compatible matrix: `9 passed / 0 failed`;
+- local hardened-difference matrix: `7 passed / 0 failed`;
+- affected production Perp group: `42 passed / 0 failed`.
 
-## Compatibility decision required
+## Research-artifact closure
 
-No production change is made by this evidence round. There are two legitimate but incompatible
-next choices:
+The compatibility decision is now implemented as two deliberately separate artifacts:
 
-1. **Exact research compatibility:** introduce a separately named target-compatible Perp artifact
-   that permits target-style registration and manager trust. It must not silently replace the
-   hardened production artifact.
+| Role | Artifact | Result |
+|---|---|---|
+| Target-behavior research | `research/contracts/TargetCompatiblePerpReserveResearch.sol` | reproduces the closed reserve-management matrix |
+| Research regression | `test/TargetCompatiblePerpReserveResearch.t.sol` | `9 passed / 0 failed` |
+| Hardened product | `src/perp/PerpToken.sol` and `src/perp/PerpJuniorToken.sol` | unchanged; retains canonical tranche/manager checks |
+
+The research contract carries the explicit marker
+`DEPLOYMENT_CLASS = RESEARCH_ONLY_TARGET_COMPATIBILITY`, is outside `src/`, and is not referenced by
+deployment scripts. Its runtime is `7,155` bytes in the current artifact. File hashes are:
+
+- research contract SHA-256: `3f1889187e7a672aa915ea8b60664dee77c884b8defe69b92d349581bc3952e0`;
+- research regression SHA-256: `9195315a80cc7576b5faa709d26ee2e4176f1324c85aea32523c5dc5a53f2bfc`.
+
+This closes the engineering decision without changing the public product ABI, Controller storage,
+or production reserve semantics. It does **not** claim that the research artifact reproduces the
+entire Perp token; its scope is only the closed reserve-management and failure matrix above.
+
+## Compatibility decision
+
+The project adopts both legitimate outcomes without conflating them:
+
+1. **Exact research compatibility:** the separately named research artifact permits target-style
+   registration and manager trust for controlled compatibility study.
 2. **Hardened product behavior:** retain the present canonical manager/tranche checks and document
    these functions as deliberate safety divergences from 2Factor.
 
