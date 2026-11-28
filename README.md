@@ -5,6 +5,12 @@ This repository is a behavioral reimplementation of the 2Factor protocol's Phase
 black-box test vectors. No target source was used. The work is research/experimental, unaudited, and
 not for mainnet use.
 
+> **Current classification:** [`docs/TARGET_VS_LOCAL_CLASSIFICATION_ZH.md`](docs/TARGET_VS_LOCAL_CLASSIFICATION_ZH.md)
+> separates target-confirmed 1:1 behavior, remaining target unknowns, deliberate local safety
+> divergences and local-only product code. The exhaustive machine-readable function ledger is
+> [`evidence/target-final-function-coverage.json`](evidence/target-final-function-coverage.json).
+> Older Phase/Round sections below are historical checkpoints and do not override the current ledger.
+
 ## Modules
 
 - `src/oracle/CachedOracle.sol`: Chainlink answer validation, optional sequencer checks, exact
