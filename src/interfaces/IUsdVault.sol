@@ -29,11 +29,20 @@ interface IUsdVault is IERC20 {
         uint256 tokenOutAmt;
     }
 
+    struct SwapTerms {
+        address tokenIn;
+        address tokenOut;
+        uint256 minTokenInAmt;
+        uint256 maxTokenOutAmt;
+    }
+
     event Deposit(uint256 usdAmtIn, uint256 perpSrAmtIn, uint256 notesMinted);
     event Redeem(uint256 notesAmt, uint256 usdAmtOut, uint256 perpSrAmtOut);
     event Rebalance(uint256 drBefore, uint256 underlyingPrice, uint256 rebalanceUsdVal, bool isMintingPerp);
 
     function MINIMUM_LIQUIDITY() external view returns (uint256);
+
+    function ONE() external view returns (uint256);
 
     function initDeposit(uint256 usdAmt) external returns (uint256 notesMinted);
 
@@ -98,6 +107,12 @@ interface IUsdVault is IERC20 {
     function usdOracle() external view returns (address);
 
     function isSwapper(address account) external view returns (bool);
+
+    function keeper() external view returns (address);
+
+    function oracleDeviationPerc() external view returns (int64);
+
+    function maxAcceptableTerms() external view returns (SwapTerms memory underlyingIn, SwapTerms memory usdIn);
 
     /// @dev BNB-DESIGN safety surface: lets governance revoke or rotate Inventory authorization.
     function updateSwapper(address account, bool authorized) external;

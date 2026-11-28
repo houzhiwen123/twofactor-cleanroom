@@ -5,7 +5,9 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
 import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IUsdVault} from "../interfaces/IUsdVault.sol";
@@ -41,6 +43,10 @@ interface IUsdVaultController {
 
     function underlyingOracle() external view returns (address);
 
+    function underlying() external view returns (address);
+
+    function perpSr() external view returns (address);
+
     function targetSystemRatio() external view returns (uint256);
 
     function flashMint2(
@@ -72,10 +78,19 @@ interface IUsdVaultDexStrategy {
 
 /// @notice Clean-room implementation of the evidence-backed USD Vault core paths.
 /// @dev Phase 5B preserves the target-observed split between authorized inventory swaps and the direct DEX fallback.
-contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, IUsdVault {
+contract UsdVault is
+    Initializable,
+    ERC20Upgradeable,
+    ReentrancyGuardUpgradeable,
+    OwnableUpgradeable,
+    PausableUpgradeable,
+    IUsdVault
+{
     using SafeERC20 for IERC20;
 
     error InvalidParamDefn();
+    error InvalidPerc();
+    error InvalidRange();
     error NoOp();
     error OpUnavailable(string reason);
     error SlippageTooHigh();
@@ -85,7 +100,8 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
 
     event SwapperUpdated(address indexed account, bool authorized);
 
-    uint256 private constant WAD = 1e18;
+    uint256 public constant override ONE = 1e18;
+    uint256 private constant WAD = ONE;
     uint256 private constant USD_UNIT = 1e6;
     uint256 private constant UNDERLYING_UNIT = 1e8;
     uint256 private constant INVENTORY_QUOTE_MARGIN_PERC = 1e16;
@@ -103,6 +119,16 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     uint64 private constant DEFAULT_MAX_UNDERLYING_DEVIATION_PERC = 50_000_000_000_000_000;
     uint64 private constant DEFAULT_MAX_FLASH_MINT_FEE_PERC = 5_000_000_000_000_000;
     uint64 private constant DEFAULT_MAX_FLASH_REDEEM_FEE_PERC = 5_000_000_000_000_000;
+    uint32 private constant TARGET_DEFAULT_REBALANCE_FREQ_SEC = 86_400;
+    uint32 private constant TARGET_DEFAULT_REBALANCE_OFFSET_SEC = 0;
+    uint96 private constant TARGET_DEFAULT_TARGET_DR = 1e18;
+    uint96 private constant TARGET_DEFAULT_EQ_DR_LOWER = 1e18;
+    uint96 private constant TARGET_DEFAULT_EQ_DR_UPPER = 1e18;
+    uint128 private constant TARGET_DEFAULT_MIN_OP_USD_VAL = 0;
+    uint32 private constant TARGET_DEFAULT_ACTIVE_REBALANCE_DELAY_SEC = 0;
+    uint64 private constant TARGET_DEFAULT_MAX_UNDERLYING_DEVIATION_PERC = 25_000_000_000_000_000;
+    uint64 private constant TARGET_DEFAULT_MAX_FLASH_FEE_PERC = 1_000_000_000_000_000;
+    int64 private constant TARGET_DEFAULT_ORACLE_DEVIATION_PERC = 1_500_000_000_000_000;
     uint256 public constant override MINIMUM_LIQUIDITY = 1e16;
 
     IERC20 private _usdToken;
@@ -127,6 +153,8 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     uint64 private _maxUnderlyingDeviationPerc;
     uint64 private _maxFlashMintFeePerc;
     uint64 private _maxFlashRedeemFeePerc;
+    address private _keeper;
+    int64 private _oracleDeviationPerc;
 
     struct RebalancePlan {
         uint256 maxRebalanceUnderlying;
@@ -147,13 +175,40 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         address underlyingOracle;
     }
 
+    modifier onlyKeeper() {
+        if (msg.sender != _keeper) revert UnauthorizedCall();
+        _;
+    }
+
     constructor() {
         _disableInitializers();
     }
 
+    /// @notice Target-compatible USD Vault initializer.
+    function init(
+        string calldata name_,
+        string calldata symbol_,
+        address usdToken_,
+        address perpController_,
+        address dexStrategy_
+    ) external initializer {
+        _initializeUpgradeableBase(name_, symbol_);
+        address underlyingToken_ = IUsdVaultController(perpController_).underlying();
+        address perpSrToken_ = IUsdVaultController(perpController_).perpSr();
+        IERC20Metadata(usdToken_).decimals();
+        IERC20Metadata(underlyingToken_).decimals();
+        _setCoreDependencies(usdToken_, perpSrToken_, underlyingToken_, perpController_);
+        _applyLocalDefaults();
+        _applyTargetDefaults();
+        _keeper = msg.sender;
+        IERC20(underlyingToken_).forceApprove(perpController_, type(uint256).max);
+        IERC20(perpSrToken_).forceApprove(perpController_, type(uint256).max);
+        _setDexStrategy(dexStrategy_);
+    }
+
     /// @notice Initializes the local proxy-compatible vault module.
     /// @dev LOCAL-CLEANROOM scaffolding, not a target-confirmed initializer ABI.
-    function init(
+    function initLocal(
         string calldata name_,
         string calldata symbol_,
         address usdToken_,
@@ -162,6 +217,7 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         address perpController_
     ) external initializer {
         _initializeCore(name_, symbol_, usdToken_, perpSrToken_, underlyingToken_, perpController_);
+        _keeper = msg.sender;
     }
 
     /// @notice Initializes a fresh local deployment with the phase-5B execution dependencies.
@@ -181,6 +237,7 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
             revert InvalidParamDefn();
         }
         _initializeCore(name_, symbol_, usdToken_, perpSrToken_, underlyingToken_, perpController_);
+        _keeper = msg.sender;
         _dexStrategy = dexStrategy_;
         _usdOracle = usdOracle_;
         _isSwapper[swapper_] = true;
@@ -198,13 +255,31 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
             usdToken_ == address(0) || perpSrToken_ == address(0) || underlyingToken_ == address(0)
                 || perpController_ == address(0)
         ) revert InvalidParamDefn();
+        _initializeUpgradeableBase(name_, symbol_);
+        _setCoreDependencies(usdToken_, perpSrToken_, underlyingToken_, perpController_);
+        _applyLocalDefaults();
+    }
+
+    function _initializeUpgradeableBase(string calldata name_, string calldata symbol_) private {
         __ERC20_init(name_, symbol_);
         __ReentrancyGuard_init();
         __Ownable_init(msg.sender);
+        __Pausable_init();
+    }
+
+    function _setCoreDependencies(
+        address usdToken_,
+        address perpSrToken_,
+        address underlyingToken_,
+        address perpController_
+    ) private {
         _usdToken = IERC20(usdToken_);
         _perpSrToken = IERC20(perpSrToken_);
         _underlyingToken = IERC20(underlyingToken_);
         _perpController = perpController_;
+    }
+
+    function _applyLocalDefaults() private {
         _rebalanceFreqSec = DEFAULT_REBALANCE_FREQ_SEC;
         _rebalanceOffsetSec = DEFAULT_REBALANCE_OFFSET_SEC;
         _maxDeploymentVelocityPerc = DEFAULT_MAX_DEPLOYMENT_VELOCITY_PERC;
@@ -217,6 +292,20 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         _maxUnderlyingDeviationPerc = DEFAULT_MAX_UNDERLYING_DEVIATION_PERC;
         _maxFlashMintFeePerc = DEFAULT_MAX_FLASH_MINT_FEE_PERC;
         _maxFlashRedeemFeePerc = DEFAULT_MAX_FLASH_REDEEM_FEE_PERC;
+    }
+
+    function _applyTargetDefaults() private {
+        _rebalanceFreqSec = TARGET_DEFAULT_REBALANCE_FREQ_SEC;
+        _rebalanceOffsetSec = TARGET_DEFAULT_REBALANCE_OFFSET_SEC;
+        _targetDR = TARGET_DEFAULT_TARGET_DR;
+        _minOpUsdVal = TARGET_DEFAULT_MIN_OP_USD_VAL;
+        _eqDRLower = TARGET_DEFAULT_EQ_DR_LOWER;
+        _activeRebalanceDelaySec = TARGET_DEFAULT_ACTIVE_REBALANCE_DELAY_SEC;
+        _eqDRUpper = TARGET_DEFAULT_EQ_DR_UPPER;
+        _maxUnderlyingDeviationPerc = TARGET_DEFAULT_MAX_UNDERLYING_DEVIATION_PERC;
+        _maxFlashMintFeePerc = TARGET_DEFAULT_MAX_FLASH_FEE_PERC;
+        _maxFlashRedeemFeePerc = TARGET_DEFAULT_MAX_FLASH_FEE_PERC;
+        _oracleDeviationPerc = TARGET_DEFAULT_ORACLE_DEVIATION_PERC;
     }
 
     function usdBalance() public view returns (uint256) {
@@ -307,11 +396,98 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         return _isSwapper[account];
     }
 
+    function keeper() external view returns (address) {
+        return _keeper;
+    }
+
+    function oracleDeviationPerc() external view returns (int64) {
+        return _oracleDeviationPerc;
+    }
+
     /// @notice BNB-DESIGN safety control for rotating or revoking inventory actors.
     function updateSwapper(address account, bool authorized) external onlyOwner {
         if (account == address(0)) revert InvalidParamDefn();
         _isSwapper[account] = authorized;
         emit SwapperUpdated(account, authorized);
+    }
+
+    function updateKeeper(address keeper_) external onlyOwner {
+        _keeper = keeper_;
+    }
+
+    function updateDexStrategy(address dexStrategy_) external onlyOwner {
+        _setDexStrategy(dexStrategy_);
+    }
+
+    function _setDexStrategy(address dexStrategy_) private {
+        if (!IUsdVaultDexStrategy(dexStrategy_).isHealthy()) revert OpUnavailable("strategy");
+        address previous = _dexStrategy;
+        if (previous != address(0)) {
+            _usdToken.forceApprove(previous, 0);
+            _underlyingToken.forceApprove(previous, 0);
+        }
+        _dexStrategy = dexStrategy_;
+        _usdToken.forceApprove(dexStrategy_, type(uint256).max);
+        _underlyingToken.forceApprove(dexStrategy_, type(uint256).max);
+    }
+
+    function updateHealthCheckParams(address usdOracle_, uint64 maxUsdDeviation, uint64 maxUnderlyingDeviation)
+        external
+        onlyOwner
+    {
+        if (maxUsdDeviation > WAD || maxUnderlyingDeviation > WAD) revert InvalidPerc();
+        if (usdOracle_ != address(0)) IUsdVaultPriceOracle(usdOracle_).getValidPrice();
+        _usdOracle = usdOracle_;
+        _maxUsdDeviationPerc = maxUsdDeviation;
+        _maxUnderlyingDeviationPerc = maxUnderlyingDeviation;
+    }
+
+    function updateOpLimits(uint128 minOpUsdVal_, uint64 maxFlashMintFee, uint64 maxFlashRedeemFee) external onlyOwner {
+        if (maxFlashMintFee >= WAD || maxFlashRedeemFee >= WAD) revert InvalidPerc();
+        _minOpUsdVal = minOpUsdVal_;
+        _maxFlashMintFeePerc = maxFlashMintFee;
+        _maxFlashRedeemFeePerc = maxFlashRedeemFee;
+    }
+
+    function updateSessionParams(uint32 freqSec, uint32 offsetSec, uint32 activeDelaySec, uint64 velocity)
+        external
+        onlyOwner
+    {
+        if (freqSec == 0 || offsetSec >= freqSec) revert InvalidParamDefn();
+        if (velocity > WAD) revert InvalidPerc();
+        _rebalanceFreqSec = freqSec;
+        _rebalanceOffsetSec = offsetSec;
+        _activeRebalanceDelaySec = activeDelaySec;
+        _maxDeploymentVelocityPerc = velocity;
+    }
+
+    function updateTargetDR(uint96 targetDR_, IUsdVault.Range calldata range) external onlyOwner {
+        if (range.lower > targetDR_ || targetDR_ > range.upper) revert InvalidRange();
+        _targetDR = targetDR_;
+        _eqDRLower = range.lower;
+        _eqDRUpper = range.upper;
+    }
+
+    function updateOracleDeviationPerc(int64 perc) external onlyOwner {
+        if (perc <= -int64(int256(WAD)) || perc >= int64(int256(WAD))) revert InvalidPerc();
+        _oracleDeviationPerc = perc;
+    }
+
+    function pause() external onlyKeeper {
+        _pause();
+    }
+
+    function unpause() external onlyKeeper {
+        _unpause();
+    }
+
+    function burn(uint256 amount) external {
+        _burn(msg.sender, amount);
+    }
+
+    function burnFrom(address account, uint256 amount) external {
+        _spendAllowance(account, msg.sender, amount);
+        _burn(account, amount);
     }
 
     function maxUsdDeviationPerc() external view returns (uint64) {
@@ -443,14 +619,14 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     }
 
     /// @notice Permissionless direct-DEX fallback after the active-session delay.
-    function rebalance() external nonReentrant {
+    function rebalance() external nonReentrant whenNotPaused {
         _executeDirectRebalance(true);
     }
 
     /// @notice Permissionless maintenance entry used by external automation.
     /// @dev In the target-implementation-observed redeem branch this settles idle underlying through the DEX without
     ///      consuming session capacity or emitting the direct-rebalance event.
-    function upkeep() external nonReentrant {
+    function upkeep() external nonReentrant whenNotPaused {
         ExecutionContext memory context = _loadExecutionContext(true);
         if (context.plan.isMintingPerp) revert NoOp();
 
@@ -471,7 +647,11 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
     }
 
     /// @notice Authorized inventory callback; external market settlement remains outside this Vault.
-    function swap(address tokenIn, address tokenOut, uint256 tokenInAmt, uint256 tokenOutAmt) external nonReentrant {
+    function swap(address tokenIn, address tokenOut, uint256 tokenInAmt, uint256 tokenOutAmt)
+        external
+        nonReentrant
+        whenNotPaused
+    {
         if (!_isSwapper[msg.sender]) revert UnauthorizedCall();
 
         bool isMintingPerp = tokenIn == address(_underlyingToken) && tokenOut == address(_usdToken);
@@ -501,16 +681,56 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         if (price == 0) return false;
 
         if (isMintingPerp) {
-            uint256 oracleUsdValue = Math.mulDiv(swapParams.tokenInAmt, price, UNDERLYING_UNIT);
-            uint256 rawUsdValue = oracleUsdValue / (WAD / USD_UNIT);
+            uint256 mintOracleUsdValue = Math.mulDiv(swapParams.tokenInAmt, price, UNDERLYING_UNIT);
+            uint256 rawUsdValue = mintOracleUsdValue / (WAD / USD_UNIT);
             uint256 maxUsdOut = Math.mulDiv(rawUsdValue, WAD + INVENTORY_QUOTE_MARGIN_PERC, WAD);
             return swapParams.tokenOutAmt <= maxUsdOut;
         }
 
-        uint256 oracleUsdValue = Math.mulDiv(swapParams.tokenOutAmt, price, UNDERLYING_UNIT);
-        uint256 minUsdValue = Math.mulDiv(oracleUsdValue, WAD - INVENTORY_QUOTE_MARGIN_PERC, WAD);
+        uint256 redeemOracleUsdValue = Math.mulDiv(swapParams.tokenOutAmt, price, UNDERLYING_UNIT);
+        uint256 minUsdValue = Math.mulDiv(redeemOracleUsdValue, WAD - INVENTORY_QUOTE_MARGIN_PERC, WAD);
         uint256 minUsdIn = minUsdValue / (WAD / USD_UNIT);
         return swapParams.tokenInAmt >= minUsdIn;
+    }
+
+    function maxAcceptableTerms()
+        external
+        view
+        returns (IUsdVault.SwapTerms memory underlyingIn, IUsdVault.SwapTerms memory usdIn)
+    {
+        underlyingIn.tokenIn = address(_underlyingToken);
+        underlyingIn.tokenOut = address(_usdToken);
+        usdIn.tokenIn = address(_usdToken);
+        usdIn.tokenOut = address(_underlyingToken);
+
+        uint256 maxRebalanceUnderlying;
+        uint256 underlyingPrice;
+        bool isMintingPerp;
+        (maxRebalanceUnderlying, underlyingPrice, isMintingPerp,,) = rebalanceCapacity();
+        if (maxRebalanceUnderlying == 0 || underlyingPrice == 0) return (underlyingIn, usdIn);
+
+        (bool active, bool sessionDirection, uint256 previewSessionBudgetUsdVal,) = _sessionCapacity();
+        if (active && sessionDirection != isMintingPerp) return (underlyingIn, usdIn);
+        uint256 sessionCapacityUnderlying = Math.mulDiv(previewSessionBudgetUsdVal, UNDERLYING_UNIT, underlyingPrice);
+        maxRebalanceUnderlying = Math.min(maxRebalanceUnderlying, sessionCapacityUnderlying);
+        if (maxRebalanceUnderlying == 0) return (underlyingIn, usdIn);
+
+        uint256 rebalanceUsdVal = Math.mulDiv(maxRebalanceUnderlying, underlyingPrice, UNDERLYING_UNIT);
+        if (rebalanceUsdVal < _minOpUsdVal) return (underlyingIn, usdIn);
+        int256 deviation = int256(_oracleDeviationPerc);
+
+        if (isMintingPerp) {
+            uint256 upperFactor = uint256(int256(WAD) + deviation);
+            underlyingIn.minTokenInAmt = maxRebalanceUnderlying;
+            underlyingIn.maxTokenOutAmt = Math.mulDiv(rebalanceUsdVal, upperFactor, WAD) / (WAD / USD_UNIT);
+        } else {
+            uint256 netUnderlying = Math.mulDiv(maxRebalanceUnderlying, WAD - _maxFlashRedeemFeePerc, WAD);
+            uint256 lowerFactor = uint256(int256(WAD) - deviation);
+            uint256 minUsdVal = Math.mulDiv(netUnderlying, underlyingPrice, UNDERLYING_UNIT);
+            minUsdVal = Math.mulDiv(minUsdVal, lowerFactor, WAD);
+            usdIn.minTokenInAmt = minUsdVal / (WAD / USD_UNIT);
+            usdIn.maxTokenOutAmt = netUnderlying;
+        }
     }
 
     function _executeInventoryMint(ExecutionContext memory context, uint256 underlyingIn, uint256 usdOut) private {
@@ -737,7 +957,12 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         notesMinted = Math.mulDiv(depositValue, totalSupply(), getTVL());
     }
 
-    function deposit(uint256 usdMax, uint256 perpSrMax) external nonReentrant returns (uint256 notesMinted) {
+    function deposit(uint256 usdMax, uint256 perpSrMax)
+        external
+        nonReentrant
+        whenNotPaused
+        returns (uint256 notesMinted)
+    {
         // TARGET-CONFIRMED for a positive and zero-input direct deposit on a
         // synthetic local proxy of the public target implementation: the
         // configured strategy is checked before quote calculation or token
@@ -769,7 +994,12 @@ contract UsdVault is Initializable, ERC20Upgradeable, ReentrancyGuardUpgradeable
         perpSrAmtOut = Math.mulDiv(notesAmt, perpSrBalance(), notesSupply);
     }
 
-    function redeem(uint256 notesAmt) external nonReentrant returns (uint256 usdAmtOut, uint256 perpSrAmtOut) {
+    function redeem(uint256 notesAmt)
+        external
+        nonReentrant
+        whenNotPaused
+        returns (uint256 usdAmtOut, uint256 perpSrAmtOut)
+    {
         (usdAmtOut, perpSrAmtOut) = computeRedemptionAmts(notesAmt);
         _burn(msg.sender, notesAmt);
 

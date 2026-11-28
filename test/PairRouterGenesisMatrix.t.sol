@@ -94,7 +94,7 @@ contract PairRouterGenesisMatrixTest is Test {
                 new ERC1967Proxy(
                     address(usdImplementation),
                     abi.encodeCall(
-                        UsdVault.init,
+                        UsdVault.initLocal,
                         ("Fresh USD Vault", "fUSD", address(usd), address(sr), address(underlying), address(controller))
                     )
                 )

@@ -12,18 +12,17 @@
 
 | Status | Count |
 |---|---:|
-| `EXACT_1_TO_1` | 305 |
-| `UNIMPLEMENTED` | 19 |
-| `UNKNOWN` | 71 |
+| `EXACT_1_TO_1` | 326 |
+| `UNKNOWN` | 69 |
 
 The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.
 
 ## Verification snapshot
 
-- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes and Inventory is `8,377` bytes. The only production change is Inventory's target-confirmed nested-loan error selector; a fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure.
-- Aggregate tracked verification is `380 passed / 0 failed / 45 skipped`: the frozen 377-test baseline, two DEX regressions and one new Inventory nested-loan regression. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
+- Runtime-size artifact gate: `PASS`; PerpController runtime is unchanged at `22,461` bytes, USD Vault is `22,716` bytes, PerpToken is `14,594` bytes, PerpJuniorToken is `14,746` bytes and Inventory is `8,377` bytes. A fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure; the changed production contracts were built with sizes successfully.
+- Aggregate tracked verification is `395 passed / 0 failed / 45 skipped`: the frozen 380-test baseline plus 15 new management-function closure tests. The 101 affected pre-existing USD Vault, PairRouter, Inventory and Perp regressions were rerun in isolated groups with zero failures. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.
 - Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.
-- Inventory target/local fork verification: `14/14` across five historical replays, nine direct callback boundaries and three nested-loan cases in the affected suites; local Inventory unit suite: `11/11`. DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy, Perp and Controller sources remain unchanged.
+- Management-function closure: target runtime `5/5`, local regression `8/8`, and historical target/local terms `2/2`; all are exact. Inventory target/local fork verification: `14/14` across five historical replays, nine direct callback boundaries and three nested-loan cases in the affected suites; local Inventory unit suite: `11/11`. DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy and Controller sources remain unchanged.
 
 ## Contract ABI, event and error comparison
 
@@ -35,10 +34,10 @@ The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natu
 | BondIssuer | 20 / 20 | 3 / 3 | 7 / 7 |
 | BondsManager | 39 / 40 | 7 / 7 | 21 / 21 |
 | Tranche | 19 / 19 | 4 / 4 | 11 / 11 |
-| Perp SR | 26 / 28 | 5 / 6 | 11 / 14 |
-| Perp JR | 29 / 31 | 5 / 6 | 11 / 14 |
+| Perp SR | 28 / 28 | 6 / 6 | 13 / 14 |
+| Perp JR | 31 / 31 | 6 / 6 | 13 / 14 |
 | UnderlyingOracle | 8 / 8 | 0 / 0 | 4 / 4 |
-| USD Vault | 49 / 69 | 7 / 9 | 19 / 25 |
+| USD Vault | 66 / 69 | 9 / 9 | 23 / 25 |
 | UnderlyingPerpVault (JR/SR shared) | 49 / 49 | 9 / 9 | 24 / 25 |
 | PairRouter | 0 / 2 | UNKNOWN | UNKNOWN |
 | Core Router | 6 / 6 | 0 / 0 | 3 / 3 |
@@ -272,9 +271,9 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `balanceOf(address) / 0x70a08231` | `balanceOf(address)` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `burnFrom(address,uint256) / 0x79cc6790` | `burnFrom(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `controller() / 0xf77c4791` | `controller()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
-| `decimals() / 0x313ce567` | `decimals()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **UNKNOWN** |
+| `decimals() / 0x313ce567` | `decimals()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `handleTransferReservesIn((uint256,(address,uint256)[])) / 0x4bb279fb` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **UNKNOWN** |
-| `init(string,string,address,address) / 0x0e07f854` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **UNIMPLEMENTED** |
+| `init(string,string,address,address) / 0x0e07f854` | `init(string,string,address,address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `logBalance(address) / 0xdb067b1b` | `logBalance(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `maxTrancheCount() / 0x650c699a` | `maxTrancheCount()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `mintTo(address,uint256) / 0x449a52f8` | `mintTo(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md` | **EXACT_1_TO_1** |
@@ -306,9 +305,9 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `bondDepositsForRollover(address,(bytes32,uint256)[]) / 0xb57b3436` | `bondDepositsForRollover(address,(bytes32,uint256)[])` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
 | `burnFrom(address,uint256) / 0x79cc6790` | `burnFrom(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `controller() / 0xf77c4791` | `controller()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
-| `decimals() / 0x313ce567` | `decimals()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
+| `decimals() / 0x313ce567` | `decimals()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `handleTransferReservesIn((uint256,(address,uint256)[])) / 0x4bb279fb` | `handleTransferReservesIn((uint256,(address,uint256)[]))` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNKNOWN** |
-| `init(string,string,address,address) / 0x0e07f854` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **UNIMPLEMENTED** |
+| `init(string,string,address,address) / 0x0e07f854` | `init(string,string,address,address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `logBalance(address) / 0xdb067b1b` | `logBalance(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `maxTrancheCount() / 0x650c699a` | `maxTrancheCount()` | CONFIRMED | N/A | N/A | N/A | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
 | `mintTo(address,uint256) / 0x449a52f8` | `mintTo(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `ROUND7_PROBES.md`, `TARGET_FINAL_COMPATIBILITY_CLOSURE.md`, `TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md` | **EXACT_1_TO_1** |
@@ -349,13 +348,13 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
 | `MINIMUM_LIQUIDITY() / 0xba9a7a56` | `MINIMUM_LIQUIDITY()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
-| `ONE() / 0xc2ee3a08` | `—` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `ONE() / 0xc2ee3a08` | `ONE()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `activeRebalanceDelaySec() / 0x134ec9d7` | `activeRebalanceDelaySec()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `allowance(address,address) / 0xdd62ed3e` | `allowance(address,address)` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `approve(address,uint256) / 0x095ea7b3` | `approve(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `balanceOf(address) / 0x70a08231` | `balanceOf(address)` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
-| `burn(uint256) / 0x42966c68` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `burnFrom(address,uint256) / 0x79cc6790` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `burn(uint256) / 0x42966c68` | `burn(uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `burnFrom(address,uint256) / 0x79cc6790` | `burnFrom(address,uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `computeMintAmt(uint256,uint256) / 0x33bce7f7` | `computeMintAmt(uint256,uint256)` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `computeRedemptionAmts(uint256) / 0xef98f884` | `computeRedemptionAmts(uint256)` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `decimals() / 0x313ce567` | `decimals()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
@@ -363,12 +362,12 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `dexStrategy() / 0x3db7cbb5` | `dexStrategy()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `eqDRRange() / 0xea10f2fb` | `eqDRRange()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNKNOWN** |
 | `getTVL() / 0x97b3fcaa` | `getTVL()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
-| `init(string,string,address,address,address) / 0x78f3ae74` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `init(string,string,address,address,address) / 0x78f3ae74` | `init(string,string,address,address,address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `initDeposit(uint256) / 0x4d8dcc7a` | `initDeposit(uint256)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `isAcceptable((address,address,uint256,uint256)) / 0x4ef8e2d2` | `isAcceptable((address,address,uint256,uint256))` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `isSwapper(address) / 0xb64230ba` | `isSwapper(address)` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
-| `keeper() / 0xaced1661` | `—` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `maxAcceptableTerms() / 0xf37e531a` | `—` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `keeper() / 0xaced1661` | `keeper()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `maxAcceptableTerms() / 0xf37e531a` | `maxAcceptableTerms()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `maxDeploymentVelocityPerc() / 0x00a72ad7` | `maxDeploymentVelocityPerc()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `maxFlashMintFeePerc() / 0x7f66989b` | `maxFlashMintFeePerc()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `maxFlashRedeemFeePerc() / 0x2704dae5` | `maxFlashRedeemFeePerc()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
@@ -376,10 +375,10 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `maxUsdDeviationPerc() / 0xa34c0080` | `maxUsdDeviationPerc()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `minOpUsdVal() / 0x9ce558dd` | `minOpUsdVal()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `name() / 0x06fdde03` | `name()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
-| `oracleDeviationPerc() / 0x812d6ad5` | `—` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `oracleDeviationPerc() / 0x812d6ad5` | `oracleDeviationPerc()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `owner() / 0x8da5cb5b` | `owner()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNKNOWN** |
-| `pause() / 0x8456cb59` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `paused() / 0x5c975abb` | `—` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `pause() / 0x8456cb59` | `pause()` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `paused() / 0x5c975abb` | `paused()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `perpController() / 0x5a502764` | `perpController()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `perpSr() / 0x1cbe1565` | `perpSr()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `perpSrBalance() / 0x77b2ad30` | `perpSrBalance()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
@@ -403,15 +402,15 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | `underlying() / 0x6f307dc3` | `underlying()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `underlyingBalance() / 0x59356c5c` | `underlyingBalance()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `underlyingUnitAmt() / 0x084b6512` | `underlyingUnitAmt()` | UNKNOWN_OR_PARTIAL | N/A | UNKNOWN_OR_PARTIAL | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNKNOWN** |
-| `unpause() / 0x3f4ba83a` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `updateDexStrategy(address) / 0xe67d01ff` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `updateHealthCheckParams(address,uint64,uint64) / 0x25be85c4` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `updateKeeper(address) / 0x97790217` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `updateOpLimits(uint128,uint64,uint64) / 0x3e392177` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `updateOracleDeviationPerc(int64) / 0x2b7573e5` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
-| `updateSessionParams(uint32,uint32,uint32,uint64) / 0x7cebfa45` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `unpause() / 0x3f4ba83a` | `unpause()` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `updateDexStrategy(address) / 0xe67d01ff` | `updateDexStrategy(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `updateHealthCheckParams(address,uint64,uint64) / 0x25be85c4` | `updateHealthCheckParams(address,uint64,uint64)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `updateKeeper(address) / 0x97790217` | `updateKeeper(address)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `updateOpLimits(uint128,uint64,uint64) / 0x3e392177` | `updateOpLimits(uint128,uint64,uint64)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `updateOracleDeviationPerc(int64) / 0x2b7573e5` | `updateOracleDeviationPerc(int64)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
+| `updateSessionParams(uint32,uint32,uint32,uint64) / 0x7cebfa45` | `updateSessionParams(uint32,uint32,uint32,uint64)` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `updateSwapper(address,bool) / 0x064da6f5` | `updateSwapper(address,bool)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNKNOWN** |
-| `updateTargetDR(uint96,(uint96,uint96)) / 0x45c57816` | `—` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **UNIMPLEMENTED** |
+| `updateTargetDR(uint96,(uint96,uint96)) / 0x45c57816` | `updateTargetDR(uint96,(uint96,uint96))` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `upkeep() / 0x2cf4704a` | `upkeep()` | CONFIRMED | CONFIRMED | CONFIRMED | CONFIRMED | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `usd() / 0xd63a6ccd` | `usd()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
 | `usdBalance() / 0x048e1399` | `usdBalance()` | CONFIRMED | N/A | N/A | N/A | `USD_VAULT_PHASE1.md`, `USD_VAULT_PHASE2_MINT_DEPOSIT.md`, `USD_VAULT_PHASE3_SESSION_CAPACITY.md` | **EXACT_1_TO_1** |
@@ -565,8 +564,8 @@ These functions are not target-compatibility claims.
 | `PerpJuniorToken` | `bondsManager()` | perp_jr |
 | `PerpToken` | `handleMint2TrancheIn(address)` | perp_sr |
 | `PerpJuniorToken` | `handleMint2TrancheIn(address)` | perp_jr |
-| `UsdVault` | `init(string,string,address,address,address,address)` | usd_vault |
 | `UsdVault` | `initExecution(string,string,address,address,address,address,address,address,address)` | usd_vault |
+| `UsdVault` | `initLocal(string,string,address,address,address,address)` | usd_vault |
 | `PerpToken` | `isJunior()` | perp_sr |
 | `PerpJuniorToken` | `isJunior()` | perp_jr |
 | `PerpToken` | `trancheTokens()` | perp_sr |

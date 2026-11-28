@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {Ownable2StepUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol";
 import {IBondsManager} from "../interfaces/IBondsManager.sol";
 import {IPerpToken} from "../interfaces/IPerpToken.sol";
 import {ITranche} from "../interfaces/ITranche.sol";
 import {PerpBalancer} from "../policy/PerpBalancer.sol";
 
-contract PerpToken is ERC20, Ownable2Step {
+contract PerpToken is Initializable, ERC20Upgradeable, Ownable2StepUpgradeable {
     using SafeERC20 for IERC20;
 
     error UnauthorizedCall();
@@ -26,7 +28,7 @@ contract PerpToken is ERC20, Ownable2Step {
 
     uint256 private constant MAX_TRANCHES = 50;
 
-    address public immutable underlying;
+    address public underlying;
     address public immutable bondsManager;
     address public controller;
     bool public immutable isJunior;
@@ -47,15 +49,47 @@ contract PerpToken is ERC20, Ownable2Step {
         address controller_,
         bool isJunior_,
         address owner_
-    ) ERC20(name_, symbol_) Ownable(owner_) {
-        underlying = underlying_;
+    ) {
         bondsManager = bondsManager_;
-        controller = controller_;
         isJunior = isJunior_;
+        _initializeToken(name_, symbol_, underlying_, controller_, owner_);
     }
 
-    function decimals() public pure override returns (uint8) {
-        return 8;
+    /// @notice Target-compatible proxy initializer.
+    /// @dev The implementation constructor still fixes the clean-room BondsManager and SR/JR variant.
+    function init(string calldata name_, string calldata symbol_, address underlying_, address controller_)
+        external
+        initializer
+    {
+        _initializeFields(name_, symbol_, underlying_, controller_, msg.sender);
+    }
+
+    function _initializeToken(
+        string memory name_,
+        string memory symbol_,
+        address underlying_,
+        address controller_,
+        address owner_
+    ) private initializer {
+        _initializeFields(name_, symbol_, underlying_, controller_, owner_);
+    }
+
+    function _initializeFields(
+        string memory name_,
+        string memory symbol_,
+        address underlying_,
+        address controller_,
+        address owner_
+    ) private onlyInitializing {
+        __ERC20_init(name_, symbol_);
+        __Ownable_init(owner_);
+        __Ownable2Step_init();
+        underlying = underlying_;
+        controller = controller_;
+    }
+
+    function decimals() public view override returns (uint8) {
+        return IERC20Metadata(underlying).decimals();
     }
 
     function updateController(address controller_) external onlyOwner {

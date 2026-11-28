@@ -29,6 +29,8 @@ EXPECTED_STORAGE = [
     ("_maxUnderlyingDeviationPerc", "10", 8, "uint64"),
     ("_maxFlashMintFeePerc", "10", 16, "uint64"),
     ("_maxFlashRedeemFeePerc", "10", 24, "uint64"),
+    ("_keeper", "11", 0, "address"),
+    ("_oracleDeviationPerc", "11", 20, "int64"),
 ]
 
 
@@ -51,7 +53,7 @@ def main() -> int:
         print(f"Actual:   {actual}", file=sys.stderr)
         return 1
 
-    print("UsdVault storage layout preserves slots 0-7 and appends phase-5B execution dependencies and guard limits.")
+    print("UsdVault storage layout preserves slots 0-10 and appends target management state in slot 11.")
     return 0
 
 

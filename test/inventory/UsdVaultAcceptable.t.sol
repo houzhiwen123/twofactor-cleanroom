@@ -48,7 +48,7 @@ contract UsdVaultAcceptableTest is Test {
         ERC1967Proxy proxy = new ERC1967Proxy(
             address(implementation),
             abi.encodeCall(
-                UsdVault.init,
+                UsdVault.initLocal,
                 ("USD Vault", "USDV", address(usd), address(perp), address(underlying), address(controller))
             )
         );

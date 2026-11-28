@@ -298,7 +298,7 @@ contract UsdVaultMintDepositTest is Test {
         UsdVaultMintHarness implementation = new UsdVaultMintHarness();
         ERC1967Proxy proxy = new ERC1967Proxy(
             address(implementation),
-            abi.encodeCall(UsdVault.init, (TARGET_NAME, TARGET_SYMBOL, usd, perp, underlying, controller))
+            abi.encodeCall(UsdVault.initLocal, (TARGET_NAME, TARGET_SYMBOL, usd, perp, underlying, controller))
         );
         result = UsdVaultMintHarness(address(proxy));
     }

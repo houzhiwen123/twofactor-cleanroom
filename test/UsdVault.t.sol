@@ -209,7 +209,7 @@ contract UsdVaultTest is Test {
 
     function testInitializerCannotBeReused() public {
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        vault.init(TARGET_NAME, TARGET_SYMBOL, address(usd), address(perpSr), address(1), address(2));
+        vault.initLocal(TARGET_NAME, TARGET_SYMBOL, address(usd), address(perpSr), address(1), address(2));
     }
 
     function testFuzzQuoteUsesExactFloorRounding(uint256 notesIn) public view {
@@ -229,7 +229,7 @@ contract UsdVaultTest is Test {
         ERC1967Proxy proxy = new ERC1967Proxy(
             address(implementation),
             abi.encodeCall(
-                UsdVault.init,
+                UsdVault.initLocal,
                 (TARGET_NAME, TARGET_SYMBOL, usdToken, perpSrToken, address(localUnderlying), address(localController))
             )
         );

@@ -243,7 +243,7 @@ contract UsdVaultRebalanceCapacityTest is Test {
         ERC1967Proxy proxy = new ERC1967Proxy(
             address(implementation),
             abi.encodeCall(
-                UsdVault.init,
+                UsdVault.initLocal,
                 (
                     "cbBTC Senior USDC Keeper",
                     "cbBTC-Sr-USDC-Keeper",

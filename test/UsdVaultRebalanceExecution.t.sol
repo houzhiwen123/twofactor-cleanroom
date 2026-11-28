@@ -707,7 +707,7 @@ contract UsdVaultRebalanceExecutionTest is Test {
 
         UsdVault implementation = new UsdVault();
         bytes memory initData = abi.encodeCall(
-            UsdVault.init,
+            UsdVault.initLocal,
             (
                 "USD Senior Vault",
                 "USD-SR",

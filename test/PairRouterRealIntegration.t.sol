@@ -313,7 +313,7 @@ contract PairRouterRealIntegrationTest is Test {
                 new ERC1967Proxy(
                     address(usdImplementation),
                     abi.encodeCall(
-                        UsdVault.init,
+                        UsdVault.initLocal,
                         (
                             "Integrated USD Vault",
                             "iUSD",
