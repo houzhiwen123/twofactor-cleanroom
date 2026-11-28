@@ -332,12 +332,12 @@ contract UsdVault is
         return address(_perpSrToken);
     }
 
-    function usdUnitAmt() external pure returns (uint256) {
-        return USD_UNIT;
+    function usdUnitAmt() external view returns (uint96) {
+        return uint96(USD_UNIT);
     }
 
-    function underlyingUnitAmt() external pure returns (uint256) {
-        return UNDERLYING_UNIT;
+    function underlyingUnitAmt() external view returns (uint96) {
+        return uint96(UNDERLYING_UNIT);
     }
 
     function perpController() external view returns (address) {
@@ -372,8 +372,8 @@ contract UsdVault is
         return _targetDR;
     }
 
-    function eqDRRange() external view returns (IUsdVault.Range memory) {
-        return IUsdVault.Range({lower: _eqDRLower, upper: _eqDRUpper});
+    function eqDRRange() external view returns (uint96 lower, uint96 upper) {
+        return (_eqDRLower, _eqDRUpper);
     }
 
     function minOpUsdVal() external view returns (uint128) {

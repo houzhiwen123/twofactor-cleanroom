@@ -107,6 +107,41 @@ contract FeePolicyTest is Test {
         assertEq(policy.perpJrAUMFeePerc(), 1e18 - 1);
     }
 
+    function testAdminSetterBoundariesAndLocalCurveHardening() public {
+        policy.updateProtocolFeeConfig(1e18, address(0));
+        assertEq(policy.protocolMaxOpFeePerc(), 1e18);
+        assertEq(policy.protocolFeeCollector(), address(0));
+        vm.expectRevert(FeePolicy.InvalidPerc.selector);
+        policy.updateProtocolFeeConfig(uint64(1e18 + 1), address(this));
+
+        FeePolicy.Debasement memory valid = FeePolicy.Debasement(1, FeePolicy.Range(0, 1e18));
+        policy.updateRebalanceParams(valid, valid);
+        FeePolicy.Debasement memory zeroLag = FeePolicy.Debasement(0, FeePolicy.Range(0, 1e18));
+        vm.expectRevert(FeePolicy.InvalidParamDefn.selector);
+        policy.updateRebalanceParams(zeroLag, valid);
+        FeePolicy.Debasement memory reversed = FeePolicy.Debasement(1, FeePolicy.Range(2, 1));
+        vm.expectRevert(FeePolicy.InvalidRange.selector);
+        policy.updateRebalanceParams(reversed, valid);
+        FeePolicy.Debasement memory over = FeePolicy.Debasement(1, FeePolicy.Range(0, 1e18 + 1));
+        vm.expectRevert(FeePolicy.InvalidPerc.selector);
+        policy.updateRebalanceParams(over, valid);
+
+        FeePolicy.Curve memory flat = FeePolicy.Curve({
+            p1: FeePolicy.Point(0, 0), p2: FeePolicy.Point(1, 0), p3: FeePolicy.Point(2, 0), p4: FeePolicy.Point(3, 0)
+        });
+        FeePolicy.Fees memory fees = FeePolicy.Fees({
+            subDRUp: flat, subDRDown: flat, vmDRUp: flat, vmDRDown: flat, basePerc: 0, flashBasePerc: 0
+        });
+        fees.subDRUp.p1.y = 1e18 + 1;
+        vm.expectRevert(FeePolicy.InvalidPerc.selector);
+        policy.updateFeeParams(fees, fees);
+
+        fees.subDRUp.p1.y = 0;
+        fees.basePerc = uint64(1e18 + 1);
+        vm.expectRevert(FeePolicy.InvalidPerc.selector);
+        policy.updateFeeParams(fees, fees);
+    }
+
     function testRejectsUnsafeEndpointExtrapolationBeforeItCanDisableFeeComputation() public {
         FeePolicy.Curve memory safe = FeePolicy.Curve({
             p1: FeePolicy.Point(0, 0),

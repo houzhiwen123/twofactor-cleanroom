@@ -394,8 +394,35 @@ contract BondsManager is Initializable, Ownable2StepUpgradeable, ReentrancyGuard
         });
     }
 
-    function bondsData(bytes32 bondID) external view returns (BondData memory) {
-        return _getBond(bondID);
+    function bondsData(bytes32 bondID)
+        external
+        view
+        returns (
+            address underlying,
+            uint64 srTrancheRatio,
+            bool isMature,
+            uint64 maturityDate,
+            address senior,
+            address junior,
+            uint256 openPrice,
+            uint256 underlyingBal,
+            uint256 srClaim,
+            uint256 jrClaim
+        )
+    {
+        BondData memory bond = _getBond(bondID);
+        return (
+            bond.underlying,
+            bond.srTrancheRatio,
+            bond.isMature,
+            bond.maturityDate,
+            bond.senior,
+            bond.junior,
+            bond.openPrice,
+            bond.underlyingBal,
+            bond.srClaim,
+            bond.jrClaim
+        );
     }
 
     function data(bytes32 bondID) external view returns (BondData memory) {

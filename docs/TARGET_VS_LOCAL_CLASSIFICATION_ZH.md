@@ -15,27 +15,28 @@
 
 ## 2. 当前总数
 
-版本快照：本地提交 `54ed1c3f1bcc1c0b52b3c6069e2406bf41f0a67b`，目标主参考区块 Base
+本轮基线：本地提交 `e973d2330902ccd13bc632dc64277f8447018845`，目标主参考区块 Base
 `54,990,962`。
 
 | 分类 | 数量 | 含义 |
 |---|---:|---|
-| `EXACT_1_TO_1` | 326 | 目标公开函数已有 ABI 和运行行为证据，本地实现按覆盖向量精确一致 |
-| `UNKNOWN` | 69 | 目标有该入口，但仍有 ABI、成功/失败分支、事件、调用顺序或自然历史证据缺口 |
+| `EXACT_1_TO_1` | 373 | 目标公开函数已有 ABI 和运行行为证据，本地实现按覆盖向量精确一致 |
+| `CONFIRMED_DIVERGENCE` | 19 | 目标行为已经查清，但生产实现故意保留更严格的安全/部署规则 |
+| `UNKNOWN` | 3 | 仍缺自然历史或原始 Solidity 签名，不能猜测 |
 | 目标公开函数合计 | 395 | 本轮覆盖审计的目标函数总数 |
 | `LOCAL_ONLY` | 11 | 本地公开扩展，目标 ABI 中没有，不计入 395 个目标函数 |
 | `UNIMPLEMENTED` | 0 | 已知目标函数中已无完全缺失的入口 |
 
-按目标公开函数计算，当前精确行为覆盖率为 `326 / 395 = 82.5%`。这只是**公开函数行为覆盖率**，
+按目标公开函数计算，当前精确行为覆盖率为 `373 / 395 = 94.4%`。这只是**公开函数行为覆盖率**，
 不能直接等同于上线准备度或安全审计完成度。
 
 按资金风险分类：
 
 | 风险层 | 已精确验证 | 未闭环 | 覆盖率 |
 |---|---:|---:|---:|
-| P0：直接影响资产 | 53 | 12 | 81.5% |
-| P1：权限和配置 | 68 | 39 | 63.6% |
-| P2：只读接口 | 205 | 18 | 91.9% |
+| P0：直接影响资产 | 53 | 9 项确认差异、3 项未知 | 81.5% 精确 |
+| P1：权限和配置 | 97 | 10 项确认差异、0 项未知 | 90.7% 精确 |
+| P2：只读接口 | 223 | 0 | 100% |
 
 机器可读的逐函数依据是 `evidence/target-final-function-coverage.json`；本文件是它的中文解释，
 不替代该 JSON。
@@ -48,6 +49,7 @@
 | `目标部分已知` | 已有一部分历史或 synthetic-fork 证据，但仍缺自然路径、边界或完整 ABI | 不可以 |
 | `本地安全增强` | 已知目标更宽松，本地生产代码故意提前拒绝危险输入 | 不可以；这是有意差异 |
 | `本地产品设计` | 目标公开协议中没有，或目标的私有运维实现不可观察 | 不可以 |
+| `确认差异` | 目标行为已经由固定 fork 证明，但生产实现选择不同规则 | 不可以；但不再是未知 |
 | `RESEARCH_ONLY` | 为研究目标宽松行为而写的隔离实现，不进入生产路径 | 只用于说明目标，不代表生产一致 |
 | `UNKNOWN` | 没有足够公开证据 | 不可以猜测 |
 
@@ -64,62 +66,44 @@
 | UnderlyingOracle | cbBTC 价格读取与缓存 | 8 / 8 | 目标公开函数全部已验证 | 无公开函数缺口 |
 | UnderlyingSingleAssetRouter | JR/SR 单币存取路由 | 2 / 2 | 目标公开函数全部已验证 | 无公开函数缺口 |
 | UnderlyingPerpVault | cbBTC+Perp JR/SR 通用 Vault | 49 / 49 | 目标公开函数全部已验证 | 无公开函数缺口 |
-| PerpController | 协议中枢：mint/redeem、Funding、rollover、upkeep、cap | 51 / 58 | 核心运行路径大部分已验证 | 自然历史 `mint2`；初始化/所有权入口的完整分支 |
-| USD Vault | USDC+Perp SR Vault、session、调仓和管理 | 62 / 69 | 用户和管理核心大部分已验证 | 3 个 getter ABI、所有权入口、`updateSwapper` |
-| BondsManager | Bond 创建、存入、提前赎回、到期结算 | 28 / 40 | 核心资产路径已验证 | 管理入口、所有权入口、`bondsData` 返回 ABI |
-| BondIssuer | 定时发行与到期清理 | 12 / 20 | 发行/维护核心已验证 | 初始化、配置和所有权完整分支 |
-| FeePolicy | 动态费率、Funding 金额、AUM/协议费 | 10 / 20 | 核心计算函数已验证 | 初始化、曲线/费用配置 setter 和所有权完整分支 |
-| Perp JR | JR 份额及储备篮子 | 21 / 31 | 常规路径已验证 | 5 个资金入口为有意安全差异；另有所有权入口缺口 |
-| Perp SR | SR 份额及储备篮子 | 19 / 28 | 常规路径已验证 | 4 个资金入口为有意安全差异；另有所有权入口缺口 |
-| Tranche | 每期 Senior/Junior ERC20 份额 | 15 / 19 | ERC20 和主要 Bond 路径已验证 | 初始化和所有权完整分支 |
+| PerpController | 协议中枢：mint/redeem、Funding、rollover、upkeep、cap | 56 / 58 | 1 项确认差异 | 仅自然历史 `mint2` 仍未知；`init` 为已知部署差异 |
+| USD Vault | USDC+Perp SR Vault、session、调仓和管理 | 68 / 69 | 1 项确认差异 | `updateSwapper(0, true)` 目标允许、本地拒绝 |
+| BondsManager | Bond 创建、存入、提前赎回、到期结算 | 35 / 40 | 5 项确认差异 | 零地址、未注册 oracle、移除后清理规则为生产加固 |
+| BondIssuer | 定时发行与到期清理 | 19 / 20 | 1 项确认差异 | setter 已精确；`init` 使用本地安全/部署默认值 |
+| FeePolicy | 动态费率、Funding 金额、AUM/协议费 | 18 / 20 | 2 项确认差异 | `init` 配置与危险曲线拒绝规则为本地设计 |
+| Perp JR | JR 份额及储备篮子 | 26 / 31 | 5 项确认差异 | 生产保留 manager/tranche 合法性检查 |
+| Perp SR | SR 份额及储备篮子 | 24 / 28 | 4 项确认差异 | 同上 |
+| Tranche | 每期 Senior/Junior ERC20 份额 | 19 / 19 | 全部目标公开函数已验证 | 名称、符号、动态 decimals 和初始化边界已补齐 |
 | PairRouter | JR/SR 或 USD/Perp 成对入口 | 0 / 2 | 运行行为大部分已复原，但没有可确认的目标 Solidity ABI | 原始函数签名、非零 recipient 自然交易、部分自然 upkeep 状态 |
 
 “目标公开函数全部已验证”只表示该模块在覆盖表中的所有目标函数行均为 `EXACT_1_TO_1`；不表示
 它与目标拥有相同的内部合约拆分、存储槽或字节码。
 
-## 5. 目前真正影响资金的 12 个未知/差异入口
+## 5. 目前只剩 3 个真正 UNKNOWN
 
 | 模块 | 数量 | 入口 | 当前真实情况 |
 |---|---:|---|---|
 | Controller | 1 | `mint2(...)` | synthetic-fork 边界已测；5.33M 区块的 OpFees 交易子集中没有顶层真实向量，更广的 transfer 扫描受公开 RPC 限制，不能标成完整 1:1 |
 | PairRouter | 2 | 观察到的 16-word deposit、15-word redeem selector | calldata 和大量运行行为已解码；原始 Solidity 签名及指定非零 recipient 的自然向量仍未知 |
-| Perp JR | 5 | `bondDepositsForRollover`、`handleTransferReservesIn`、`recover`、`registerTranche`、`transferReservesTo` | 研究实现可复现目标的宽松行为；生产实现故意增加 manager/tranche 合法性检查 |
-| Perp SR | 4 | `handleTransferReservesIn`、`recover`、`registerTranche`、`transferReservesTo` | 同上，生产实现选择更严格的资产检查 |
 
-后两组不是“我们不知道怎么写”，而是**目标兼容与生产安全发生冲突**：
+Perp SR/JR 的 9 个宽松资产入口已经移到 `CONFIRMED_DIVERGENCE`，不是 UNKNOWN：
 
 - `RESEARCH_ONLY` 版本用于证明目标怎样运行；
 - 生产 `PerpToken` 保留更严格的 canonical manager/tranche 校验；
 - 因此生产代码不能声称这些入口 1:1，但也不应为了数字好看而删除安全保护。
 
-## 6. 其余 57 个 UNKNOWN 是什么
+## 6. 管理与 ABI 第一优先已经闭环
 
-这些缺口不会都直接影响普通用户资金，主要分为两类。
+固定 fork 新增了所有权 `2/2`、setter `4/4`、initializer `6/6` 探针，并修复四个 ABI：
 
-### 6.1 权限、初始化和配置入口：39 项
+- BondsManager `bondsData(bytes32)`：十个展开返回字段；
+- USD Vault `eqDRRange()`：两个展开的 `uint96`；
+- USD Vault `underlyingUnitAmt()`、`usdUnitAmt()`：`view uint96`；
+- Tranche 名称、符号、低 16 位 Bond ID 和动态 decimals；
+- 36 个所有权函数；
+- 11 个精确 setter/initializer 行，另有 10 个已确认生产差异。
 
-| 模块 | 未闭环入口 |
-|---|---|
-| BondIssuer | `init`、`updateBondConfig`、`updateIssuanceTimingConfig` 及所有权转移/放弃流程 |
-| BondsManager | `init`、资产/issuer 增删、`updateOracle` 及所有权流程 |
-| Controller | `init` 及所有权流程 |
-| FeePolicy | `init`、AUM/协议费/曲线/Funding 参数更新及所有权流程 |
-| Perp SR/JR | 所有权接受、转移和放弃的完整目标事件/错误优先级 |
-| Tranche | `init` 及所有权转移/放弃流程 |
-| USD Vault | `updateSwapper` 及所有权转移/放弃流程 |
-
-这里不少入口很可能使用标准 OpenZeppelin 行为，但“看起来一样”不等于已经做完目标黑盒取证，所以仍
-保留 `UNKNOWN`。
-
-### 6.2 只读返回与 ABI：18 项
-
-主要是各模块的 `owner()`、`pendingOwner()`，以及以下结构/类型差异：
-
-- BondsManager `bondsData(bytes32)`：目标返回展开字段，本地 ABI 返回 tuple struct；
-- USD Vault `eqDRRange()`：目标返回两个 `uint96`，本地返回一个 tuple；
-- USD Vault `underlyingUnitAmt()`、`usdUnitAmt()`：目标是 `view uint96`，本地是 `pure uint256`。
-
-它们通常不改变资产，但会影响严格 ABI 兼容、前端生成和第三方集成。
+详细证据见 `evidence/TARGET_ADMIN_ABI_CLOSURE.md`。
 
 ## 7. 明确属于我们自己设计的链上代码
 
@@ -177,11 +161,10 @@ USD Vault 的公开管理行为现在已经大范围对齐目标，但早期本�
 
 如果目标仍是尽量接近 2Factor，顺序应为：
 
-1. 先处理 12 个 P0 资金入口，但不要为追求数字而移除 PerpToken 的生产安全保护；
-2. 闭环 FeePolicy、Controller、Bond 层的初始化和管理员配置入口；
-3. 修正 USD Vault 三个 getter 与 BondsManager `bondsData` 的精确 ABI；
-4. 最后补标准所有权函数的目标事件和错误优先级；
-5. 1:1 证据闭环后，再单独推进生产前端、Signer、多签治理、监控和外部安全审计。
+1. 对剩余 3 个 UNKNOWN 继续做有上限的自然历史取证；没有公开证据就保留 UNKNOWN；
+2. 不为追求百分比移除 19 个已确认的生产安全差异；
+3. 完成全量回归、尺寸、存储、ABI 和部署生命周期验收；
+4. 冻结审计候选版本，再推进生产前端、Signer、多签治理、监控和外部安全审计。
 
 ## 12. 权威资料顺序
 

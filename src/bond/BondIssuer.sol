@@ -49,8 +49,7 @@ contract BondIssuer is Initializable, Ownable2StepUpgradeable, ReentrancyGuardUp
     }
 
     function updateBondConfig(uint64 srTrancheRatio_, uint32 maxMaturitySec_) external onlyOwner {
-        if (srTrancheRatio_ > WAD) revert InvalidPerc();
-        if (maxMaturitySec_ == 0) revert InvalidParamDefn();
+        if (srTrancheRatio_ >= WAD) revert InvalidPerc();
         srTrancheRatio = srTrancheRatio_;
         maxMaturitySec = maxMaturitySec_;
     }
@@ -59,7 +58,7 @@ contract BondIssuer is Initializable, Ownable2StepUpgradeable, ReentrancyGuardUp
         external
         onlyOwner
     {
-        if (minIssueTimeIntervalSec_ == 0 || issueWindowOffsetSec_ >= minIssueTimeIntervalSec_) {
+        if (minIssueTimeIntervalSec_ == 0 || issueWindowOffsetSec_ > minIssueTimeIntervalSec_) {
             revert InvalidParamDefn();
         }
         minIssueTimeIntervalSec = minIssueTimeIntervalSec_;

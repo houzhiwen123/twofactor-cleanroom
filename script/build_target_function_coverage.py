@@ -23,6 +23,7 @@ PINNED_BLOCK = 54_990_962
 BASELINE_COMMIT = "bd19f06b4611d5dcfcd233e59d1f98966f7209ca"
 
 EXACT = "EXACT_1_TO_1"
+CONFIRMED_DIVERGENCE = "CONFIRMED_DIVERGENCE"
 LOCAL_ONLY = "LOCAL_ONLY"
 UNKNOWN = "UNKNOWN"
 UNIMPLEMENTED = "UNIMPLEMENTED"
@@ -177,19 +178,33 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
         "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
         "evidence/natural-history-mandatory-gaps-closure.json",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
     ],
     "fee_policy": [
         "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
         "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
         "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
     ],
     "balancer": [
         "evidence/PLANNER_COMPATIBILITY_CLOSURE.md",
         "evidence/TARGET_PLANNER_UNPAIRED_ALLOCATION_CLOSURE.md",
     ],
-    "bond_issuer": ["evidence/ROUND10_PROBES.md", "evidence/ROUND13_SYSTEM_GAPS.md"],
-    "bonds_manager": ["evidence/ROUND4_PROBES.md", "evidence/ROUND13_SYSTEM_GAPS.md"],
-    "tranche": ["evidence/ROUND4_PROBES.md", "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md"],
+    "bond_issuer": [
+        "evidence/ROUND10_PROBES.md",
+        "evidence/ROUND13_SYSTEM_GAPS.md",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+    ],
+    "bonds_manager": [
+        "evidence/ROUND4_PROBES.md",
+        "evidence/ROUND13_SYSTEM_GAPS.md",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+    ],
+    "tranche": [
+        "evidence/ROUND4_PROBES.md",
+        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+    ],
     "perp_sr": [
         "evidence/ROUND7_PROBES.md",
         "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
@@ -203,6 +218,7 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/target-management-functions-closure.json",
         "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
         "test/UsdVaultManagement.t.sol",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
     ],
     "perp_jr": [
         "evidence/ROUND7_PROBES.md",
@@ -221,6 +237,7 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/target-management-functions-closure.json",
         "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
         "test/UsdVaultManagement.t.sol",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
     ],
     "underlying_oracle": ["evidence/ROUND18_ORACLE_CACHE.md", "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md"],
     "usd_vault": [
@@ -235,6 +252,7 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
         "test/differential/UsdVaultManagementDifferential.t.sol",
         "test/UsdVaultManagement.t.sol",
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
     ],
     "underlying_vault": [
         "evidence/UNDERLYING_PERP_VAULT_PHASE1.md",
@@ -333,50 +351,56 @@ EXACT_FUNCTIONS: dict[str, set[str] | str] = {
     "underlying_single_asset_router": "*",
     "inventory": "*",
     "controller": {
-        "availPerpJrLiquidity", "balancer", "collectedFeeBal", "computeDRs", "feePolicy",
+        "acceptOwnership", "availPerpJrLiquidity", "balancer", "collectedFeeBal", "computeDRs", "feePolicy",
         "flashMint2", "flashRedeem2", "issuer", "keeper", "lastRebalanceTimestampSec",
         "latestBondInfo", "minCleanupVal", "minMaturitySec", "pauseSystemOps", "pauseUserOps",
         "perpJr", "perpJrReservedUnderlyingAmt", "perpJrReservedUnderlyingPerc", "perpSr",
-        "protocolFeeBals", "pullProtocolFees", "rebalance", "rebalanceFreqSec", "rebalanceWindow",
+        "owner", "pendingOwner", "protocolFeeBals", "pullProtocolFees", "rebalance", "rebalanceFreqSec", "rebalanceWindow",
         "rebalanceWindowLengthSec", "rebalanceWindowOffsetSec", "redeem2", "reservedPerpJrLiquidity",
         "resetUnderlyingOracle", "rollover", "setUnderlyingOracle", "systemDeviations", "systemOpsPaused",
         "systemReserveState", "targetPerpJrVM", "targetSystemRatio", "underlying", "underlyingOracle",
         "updateDRTargets", "updateFeePolicy", "updateIssuer", "updateKeeper", "updateLiquidityThresholds",
         "updateMinCleanupVal", "updatePerpBalancer", "updateRebalanceWindow", "updateRolloverEligibility",
-        "updateValueCap", "upkeep", "userOpsPaused", "valueCap",
+        "renounceOwnership", "transferOwnership", "updateValueCap", "upkeep", "userOpsPaused", "valueCap",
     },
     "fee_policy": {
-        "computeOpFees", "computeRebalanceVal", "perpJrAUMFeePerc", "perpJrDebasement",
+        "acceptOwnership", "computeOpFees", "computeRebalanceVal", "owner", "pendingOwner", "perpJrAUMFeePerc", "perpJrDebasement",
         "perpJrFees", "perpSrAUMFeePerc", "perpSrDebasement", "perpSrFees",
-        "protocolFeeCollector", "protocolMaxOpFeePerc",
+        "protocolFeeCollector", "protocolMaxOpFeePerc", "renounceOwnership", "transferOwnership",
+        "updateAumFeePerc", "updateProtocolFeeConfig", "updateRebalanceParams",
     },
     "bond_issuer": {
-        "activeBondIDs", "bondsManager", "cleanupMature", "issue", "issueWindowOffsetSec",
+        "acceptOwnership", "activeBondIDs", "bondsManager", "cleanupMature", "issue", "issueWindowOffsetSec",
         "lastIssueWindowTimestamp", "latestBondID", "latestBondInfo", "maxMaturitySec",
-        "minIssueTimeIntervalSec", "srTrancheRatio", "underlying",
+        "minIssueTimeIntervalSec", "owner", "pendingOwner", "renounceOwnership", "srTrancheRatio",
+        "transferOwnership", "underlying", "updateBondConfig", "updateIssuanceTimingConfig",
     },
     "bonds_manager": {
-        "assetAt", "assetCount", "assetPrice", "bondClaim", "bondsData", "computeBondID",
+        "acceptOwnership", "assetAt", "assetCount", "assetPrice", "bondClaim", "bondsData", "computeBondID",
         "computeSettlement", "createBond", "data", "deposit", "isMature", "isValidBond",
         "isValidTranche", "jrTranche", "mature", "maturityDate", "oracleOf", "oracles",
-        "redeem", "redeemAll", "redeemImmature", "redeemMature", "secondsToMaturity",
-        "srTranche", "trancheData", "trancheImpl", "tranches", "tryMature", "underlying",
+        "owner", "pendingOwner", "redeem", "redeemAll", "redeemImmature", "redeemMature", "removeIssuer",
+        "renounceOwnership", "secondsToMaturity",
+        "srTranche", "trancheData", "trancheImpl", "tranches", "transferOwnership", "tryMature", "underlying",
     },
     "tranche": {
-        "allowance", "approve", "balanceOf", "bondID", "burn", "data", "decimals", "isSenior",
-        "manager", "mint", "name", "symbol", "totalSupply", "transfer", "transferFrom",
+        "allowance", "approve", "balanceOf", "bondID", "burn", "data", "decimals", "init", "isSenior",
+        "manager", "mint", "name", "owner", "renounceOwnership", "symbol", "totalSupply", "transfer",
+        "transferFrom", "transferOwnership",
     },
     "perp_sr": {
-        "allowance", "approve", "balanceOf", "burnFrom", "controller", "decimals",
+        "acceptOwnership", "allowance", "approve", "balanceOf", "burnFrom", "controller", "decimals",
         "handleTransferReservesIn", "init", "logBalance", "maxTrancheCount", "mintTo", "name",
-        "recover", "registerTranche", "reserveData", "reserves", "symbol", "totalSupply",
-        "transfer", "transferFrom", "transferReservesTo", "underlying", "updateController",
+        "owner", "pendingOwner", "recover", "registerTranche", "renounceOwnership", "reserveData", "reserves",
+        "symbol", "totalSupply", "transfer", "transferFrom", "transferOwnership", "transferReservesTo",
+        "underlying", "updateController",
     },
     "perp_jr": {
-        "allowance", "approve", "balanceOf", "bondDepositsForRollover", "burnFrom", "controller",
+        "acceptOwnership", "allowance", "approve", "balanceOf", "bondDepositsForRollover", "burnFrom", "controller",
         "decimals", "handleTransferReservesIn", "init", "logBalance", "maxTrancheCount", "mintTo", "name",
-        "primeApproval", "recover", "registerTranche", "reserveData", "reserves", "revokeApproval",
-        "symbol", "totalSupply", "transfer", "transferFrom", "transferReservesTo", "underlying",
+        "owner", "pendingOwner", "primeApproval", "recover", "registerTranche", "renounceOwnership",
+        "reserveData", "reserves", "revokeApproval", "symbol", "totalSupply", "transfer", "transferFrom",
+        "transferOwnership", "transferReservesTo", "underlying",
         "updateController",
     },
     "usd_vault": {
@@ -388,16 +412,53 @@ EXACT_FUNCTIONS: dict[str, set[str] | str] = {
         "maxUsdDeviationPerc", "minOpUsdVal", "name", "perpController", "perpSr", "perpSrBalance",
         "oracleDeviationPerc", "pause", "paused", "rebalance", "rebalanceCapacity", "rebalanceFreqSec",
         "rebalanceOffsetSec", "redeem",
-        "sessionBudgetUsdVal", "sessionCapacity", "sessionIsMintingPerp", "sessionOpenedAtSec", "swap",
+        "owner", "renounceOwnership", "sessionBudgetUsdVal", "sessionCapacity", "sessionIsMintingPerp", "sessionOpenedAtSec", "swap",
         "symbol", "targetDR", "totalSupply", "transfer", "transferFrom", "underlying", "underlyingBalance",
         "underlyingUnitAmt", "unpause", "updateDexStrategy", "updateHealthCheckParams", "updateKeeper",
         "updateOpLimits", "updateOracleDeviationPerc", "updateSessionParams", "updateTargetDR", "upkeep", "usd",
-        "usdBalance", "usdOracle", "usdUnitAmt",
+        "transferOwnership", "usdBalance", "usdOracle", "usdUnitAmt",
     },
     "dex_strategy": {
         "isHealthy", "maxFillable", "minLiquidity", "pool", "poolFee", "quote", "referencePrice",
         "trade", "underlying", "underlyingIsToken0", "underlyingUnit", "uniswapV3SwapCallback", "usd",
         "usdUnit",
+    },
+}
+
+
+CONFIRMED_DIVERGENCES: dict[str, dict[str, str]] = {
+    "bond_issuer": {
+        "init": "Target accepts zero dependencies and initializes ratio/maturity/offset to zero; production rejects zero dependencies and installs configured operating defaults.",
+    },
+    "bonds_manager": {
+        "init": "Target accepts a zero tranche implementation; production rejects it.",
+        "addAsset": "Target accepts address(0); production rejects it.",
+        "addIssuer": "Target accepts address(0); production rejects it.",
+        "removeAsset": "Target retains the removed asset's oracle mapping; production clears stale oracle state.",
+        "updateOracle": "Target writes an oracle for an unregistered asset; production requires prior asset registration.",
+    },
+    "controller": {
+        "init": "Target accepts zero dependencies and starts with bootstrap defaults; production validates dependencies and installs the local deployment profile.",
+    },
+    "fee_policy": {
+        "init": "Target starts with shared 30-lag defaults and makes the initializer caller the fee collector; production starts with the locally configured policy profile.",
+        "updateFeeParams": "Target accepts curve impacts above WAD and a rising left edge; production rejects configurations that can make endpoint extrapolation unsafe.",
+    },
+    "usd_vault": {
+        "updateSwapper": "Target can authorize address(0) as a swapper; production rejects the zero address.",
+    },
+    "perp_sr": {
+        "handleTransferReservesIn": "Research code matches the target downstream-failure surface; production retains canonical-manager validation.",
+        "recover": "Research code matches the target poisoned-row behavior; production prevents that state.",
+        "registerTranche": "Research code matches target arbitrary-address registration; production requires a canonical tranche.",
+        "transferReservesTo": "Research code matches target auto-registration and token failures; production retains canonical/registered checks.",
+    },
+    "perp_jr": {
+        "bondDepositsForRollover": "Research code matches target trust in a supplied non-empty manager; production pins the manager.",
+        "handleTransferReservesIn": "Research code matches the target downstream-failure surface; production retains canonical-manager validation.",
+        "recover": "Research code matches the target poisoned-row behavior; production prevents that state.",
+        "registerTranche": "Research code matches target arbitrary-address registration; production requires a canonical tranche.",
+        "transferReservesTo": "Research code matches target auto-registration and token failures; production retains canonical/registered checks.",
     },
 }
 
@@ -409,19 +470,6 @@ FORCED_UNKNOWN: dict[str, dict[str, str]] = {
     "pair_router": {
         "selector_0x0176cb45": "Two successful natural deposits were revalidated and both encode recipient=0; a naturally authorized nonzero recipient and the exact Solidity signature remain unknown.",
         "selector_0xb2a72016": "The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown.",
-    },
-    "perp_sr": {
-        "handleTransferReservesIn": "The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence.",
-        "recover": "The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence.",
-        "registerTranche": "The research-only artifact matches target arbitrary-address registration; production retains canonical-tranche validation as a deliberate hardened divergence.",
-        "transferReservesTo": "The research-only artifact matches target row auto-registration and downstream token failures; production retains canonical/registered checks as a deliberate hardened divergence.",
-    },
-    "perp_jr": {
-        "bondDepositsForRollover": "The research-only artifact matches target trust in the supplied non-empty manager; production retains manager pinning as a deliberate hardened divergence.",
-        "handleTransferReservesIn": "The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence.",
-        "recover": "The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence.",
-        "registerTranche": "The research-only artifact matches target arbitrary-address registration; production retains canonical-tranche validation as a deliberate hardened divergence.",
-        "transferReservesTo": "The research-only artifact matches target row auto-registration and downstream token failures; production retains canonical/registered checks as a deliberate hardened divergence.",
     },
 }
 
@@ -513,6 +561,10 @@ def is_exact_function(contract: str, name: str) -> bool:
     return configured == "*" or name in configured
 
 
+def confirmed_divergence(contract: str, name: str) -> str | None:
+    return CONFIRMED_DIVERGENCES.get(contract, {}).get(name)
+
+
 P0_FUNDS_NAMES = {
     "flashMint2", "flashRedeem2", "mint2", "redeem2", "rebalance", "rollover", "upkeep",
     "pullProtocolFees", "deposit", "redeem", "depositUsd", "redeemUsd", "depositUnderlying",
@@ -555,6 +607,14 @@ def dimensions(status: str, mutability: str, abi_status: str | None = None) -> d
             "events": "N/A" if view else "CONFIRMED",
             "errors": "N/A" if view else "CONFIRMED",
             "call_order": "N/A" if view else "CONFIRMED",
+        }
+    if status == CONFIRMED_DIVERGENCE:
+        return {
+            "abi": abi_status or "MATCH",
+            "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+            "events": "N/A" if view else "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+            "errors": "N/A" if view else "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+            "call_order": "N/A" if view else "TARGET_CONFIRMED_LOCAL_DIFFERENT",
         }
     if status == LOCAL_ONLY:
         return {key: "N/A" for key in ("abi", "returns", "events", "errors", "call_order")}
@@ -670,6 +730,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
                     and target_function["state_mutability"] == local_function["state_mutability"]
                 )
                 forced = FORCED_UNKNOWN.get(key, {}).get(target_function["name"])
+                divergence = confirmed_divergence(key, target_function["name"])
                 if not abi_equal:
                     status = UNKNOWN
                     note = (
@@ -677,6 +738,9 @@ def build(abi_dir: Path) -> dict[str, Any]:
                         f"target {target_function['state_mutability']} {target_function['outputs']} vs "
                         f"local {local_function['state_mutability']} {local_function['outputs']}."
                     )
+                elif divergence:
+                    status = CONFIRMED_DIVERGENCE
+                    note = divergence
                 elif forced:
                     status = UNKNOWN
                     note = forced
@@ -781,17 +845,17 @@ def build(abi_dir: Path) -> dict[str, Any]:
         "verification": {
             "offline_build_with_sizes": "PASS",
             "tracked_suite_tests": {
-                "passed": 395,
+                "passed": 508,
                 "failed": 0,
-                "skipped": 45,
-                "note": "Aggregate verification is the frozen 380-test baseline plus 15 new management-function closure tests (5 target-runtime probes, 8 local regressions and 2 historical target/local differentials). The 101 affected pre-existing USD Vault, PairRouter, Inventory and Perp regressions were also rerun in isolated groups with zero failures. A fresh one-process full-suite build was stopped after the resource-heavy optimizer remained in compilation without test output. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
+                "skipped": 0,
+                "note": "All 508 discovered tests across 71 test contracts passed in seven disjoint groups. The eight DIFF_SURVEY-gated Planner/Policy tests were rerun with DIFF_SURVEY=1. A one-process forge test compilation hits a Solc 0.8.24 Yul stack-depth exception when all test contracts are compiled together; production build --sizes and every disjoint test group compile and pass.",
             },
             "runtime_bytes": {
                 "PerpController": 22461,
                 "PerpBalancer": 7378,
                 "PerpToken": 14594,
                 "PerpJuniorToken": 14746,
-                "UsdVault": 22716,
+                "UsdVault": 22673,
                 "UnderlyingPerpVault": 11806,
                 "PairRouter": 7165,
                 "Router": 7968,
@@ -836,12 +900,12 @@ def markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "The two mandatory evidence gaps remain `UNKNOWN`: PairRouter deposit with a natural nonzero recipient, and the natural-history direct `mint2` usage path.",
+            "Three rows remain `UNKNOWN`: the two PairRouter runtime selectors lack verified Solidity signatures, and direct `mint2` still lacks a natural-history top-level transaction. Confirmed production hardening differences are reported separately as `CONFIRMED_DIVERGENCE`, not hidden inside `UNKNOWN`.",
             "",
             "## Verification snapshot",
             "",
-            "- Runtime-size artifact gate: `PASS`; PerpController runtime is unchanged at `22,461` bytes, USD Vault is `22,716` bytes, PerpToken is `14,594` bytes, PerpJuniorToken is `14,746` bytes and Inventory is `8,377` bytes. A fresh one-process full build remained in the resource-heavy optimizer and was stopped without a compiler/test failure; the changed production contracts were built with sizes successfully.",
-            "- Aggregate tracked verification is `395 passed / 0 failed / 45 skipped`: the frozen 380-test baseline plus 15 new management-function closure tests. The 101 affected pre-existing USD Vault, PairRouter, Inventory and Perp regressions were rerun in isolated groups with zero failures. This is not represented as a fresh one-process full-suite run. The user's pre-existing untracked `JrExposureScenario.t.sol` was preserved and not rerun in this change.",
+            "- Runtime-size artifact gate: `PASS`; PerpController runtime is `22,461` bytes, USD Vault is `22,673` bytes, PerpToken is `14,594` bytes, PerpJuniorToken is `14,746` bytes and Inventory is `8,377` bytes. Production `forge build --skip test --sizes` succeeds.",
+            "- Aggregate verification is `508 passed / 0 failed / 0 skipped` across 71 test contracts in seven disjoint groups. The eight normally gated Planner/Policy survey tests were rerun with `DIFF_SURVEY=1`. A one-process `forge test` compile is not claimed: Solc 0.8.24 raises a Yul stack-depth exception only when every test contract is compiled in one unit; each disjoint group and the production build compile successfully.",
             "- Controller storage layout: `84/84`; USD Vault and Underlying Vault layouts, frozen Underlying Vault ABI, `forge fmt --check`, and `git diff --check`: `PASS`.",
             "- Management-function closure: target runtime `5/5`, local regression `8/8`, and historical target/local terms `2/2`; all are exact. Inventory target/local fork verification: `14/14` across five historical replays, nine direct callback boundaries and three nested-loan cases in the affected suites; local Inventory unit suite: `11/11`. DEX Strategy P0 target fork matrix: `4/4` (28 invalid selectors, 256/256 new `maxFillable` vectors, zero-liquidity and bidirectional partial-fill branches); affected local regressions: `10/10`. Perp asset-failure target fork matrix: `11/11`; isolated research artifact: `9/9`; hardened product: `7/7`; Perp JR approval target fork matrix: `3/3`; Perp/USD Swap Router target fork matrix: `10/10`. Production Strategy and Controller sources remain unchanged.",
             "",
@@ -883,6 +947,21 @@ def markdown(report: dict[str, Any]) -> str:
         lines.append(
             f"| {row['priority']} | `{row['contract_label']}.{row['signature']}` | `{local}` | {row['note']} |"
         )
+    divergence_rows = [row for row in report["functions"] if row["status"] == CONFIRMED_DIVERGENCE]
+    lines.extend(
+        [
+            "",
+            "## Confirmed target/local divergences",
+            "",
+            "These are no longer evidence gaps. Target behavior is known, but production intentionally differs.",
+            "",
+            "| Target function | Local mapping | Confirmed difference |",
+            "|---|---|---|",
+        ]
+    )
+    for row in divergence_rows:
+        local = row.get("local_function") or "—"
+        lines.append(f"| `{row['contract_label']}.{row['signature']}` | `{local}` | {row['note']} |")
     lines.extend(["", "## Complete function ledger", ""])
     for contract, config in TARGETS.items():
         contract_rows = [row for row in report["functions"] if row["contract"] == contract]

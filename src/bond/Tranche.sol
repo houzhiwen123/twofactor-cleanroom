@@ -5,6 +5,7 @@ import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/
 import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {IBondsManager} from "../interfaces/IBondsManager.sol";
 
 contract Tranche is Initializable, ERC20Upgradeable, OwnableUpgradeable {
@@ -19,16 +20,19 @@ contract Tranche is Initializable, ERC20Upgradeable, OwnableUpgradeable {
         _disableInitializers();
     }
 
-    function init(address manager_, bytes32 bondID_, address underlying, uint64, bool isSenior_) external initializer {
-        string memory baseName = IERC20Metadata(underlying).name();
+    function init(address manager_, bytes32 bondID_, address underlying, uint64 maturity, bool isSenior_)
+        external
+        initializer
+    {
         string memory baseSymbol = IERC20Metadata(underlying).symbol();
+        string memory baseName = IERC20Metadata(underlying).name();
+        string memory shortBondID = Strings.toHexString(uint16(uint256(bondID_)), 2);
         _manager = manager_;
         _bondID = bondID_;
         _isSenior = isSenior_;
-        _tokenDecimals = IERC20Metadata(underlying).decimals();
         __ERC20_init(
-            string.concat(baseName, isSenior_ ? " Senior" : " Junior"),
-            string.concat(baseSymbol, isSenior_ ? "-SR" : "-JR")
+            string.concat(baseName, isSenior_ ? " Senior " : " Junior ", Strings.toString(maturity), " ", shortBondID),
+            string.concat(baseSymbol, isSenior_ ? "-SR-" : "-JR-", shortBondID)
         );
         __Ownable_init(manager_);
     }
@@ -42,7 +46,7 @@ contract Tranche is Initializable, ERC20Upgradeable, OwnableUpgradeable {
     }
 
     function decimals() public view override returns (uint8) {
-        return _tokenDecimals;
+        return IERC20Metadata(IBondsManager(_manager).data(_bondID).underlying).decimals();
     }
 
     function bondID() external view returns (bytes32) {

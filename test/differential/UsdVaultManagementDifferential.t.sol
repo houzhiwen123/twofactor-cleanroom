@@ -131,7 +131,8 @@ contract UsdVaultManagementDifferentialTest is Test {
             target.activeRebalanceDelaySec(),
             target.maxDeploymentVelocityPerc()
         );
-        local.updateTargetDR(target.targetDR(), target.eqDRRange());
+        (uint96 targetLower, uint96 targetUpper) = target.eqDRRange();
+        local.updateTargetDR(target.targetDR(), IUsdVault.Range({lower: targetLower, upper: targetUpper}));
         local.updateOpLimits(target.minOpUsdVal(), target.maxFlashMintFeePerc(), target.maxFlashRedeemFeePerc());
         local.updateOracleDeviationPerc(target.oracleDeviationPerc());
         local.setSessionState(

@@ -308,13 +308,11 @@
           "target_only": []
         },
         "functions": {
-          "exact_abi_matches": 39,
+          "exact_abi_matches": 40,
           "exact_signature_matches": 40,
           "local_count": 40,
           "local_only": [],
-          "shared_signature_abi_mismatches": [
-            "bondsData(bytes32)"
-          ],
+          "shared_signature_abi_mismatches": [],
           "target_count": 40,
           "target_only": []
         }
@@ -3367,18 +3365,14 @@
           "target_only": []
         },
         "functions": {
-          "exact_abi_matches": 66,
+          "exact_abi_matches": 69,
           "exact_signature_matches": 69,
           "local_count": 71,
           "local_only": [
             "initExecution(string,string,address,address,address,address,address,address,address)",
             "initLocal(string,string,address,address,address,address)"
           ],
-          "shared_signature_abi_mismatches": [
-            "eqDRRange()",
-            "underlyingUnitAmt()",
-            "usdUnitAmt()"
-          ],
+          "shared_signature_abi_mismatches": [],
           "target_count": 69,
           "target_only": []
         }
@@ -3998,26 +3992,29 @@
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
       "name": "acceptOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P1",
       "selector": "0x79ba5097",
       "signature": "acceptOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bond_issuer",
@@ -4102,26 +4099,29 @@
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "init(address,address)",
       "name": "init",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target accepts zero dependencies and initializes ratio/maturity/offset to zero; production rejects zero dependencies and installs configured operating defaults.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P1",
       "selector": "0xf09a4016",
       "signature": "init(address,address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "bond_issuer",
@@ -4310,78 +4310,87 @@
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P1",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bond_issuer",
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
       "name": "pendingOwner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P1",
       "selector": "0xe30c3978",
       "signature": "pendingOwner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bond_issuer",
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P1",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bond_issuer",
@@ -4414,26 +4423,29 @@
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P1",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bond_issuer",
@@ -4466,130 +4478,145 @@
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateBondConfig(uint64,uint32)",
       "name": "updateBondConfig",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P1",
       "selector": "0x4eda3a3c",
       "signature": "updateBondConfig(uint64,uint32)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bond_issuer",
       "contract_label": "BondIssuer",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND10_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateIssuanceTimingConfig(uint32,uint32)",
       "name": "updateIssuanceTimingConfig",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P1",
       "selector": "0x370a1f85",
       "signature": "updateIssuanceTimingConfig(uint32,uint32)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
       "name": "acceptOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x79ba5097",
       "signature": "acceptOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "addAsset(address)",
       "name": "addAsset",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target accepts address(0); production rejects it.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x298410e5",
       "signature": "addAsset(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "addIssuer(address)",
       "name": "addIssuer",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target accepts address(0); production rejects it.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x20694db0",
       "signature": "addIssuer(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "bonds_manager",
@@ -4699,27 +4726,30 @@
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
-        "abi": "MISMATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "abi": "MATCH",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "bondsData(bytes32)",
       "name": "bondsData",
-      "note": "Input selector exists locally, but output or mutability differs: target view (address,uint64,bool,uint64,address,address,uint256,uint256,uint256,uint256) vs local view ((address,uint64,bool,uint64,address,address,uint256,uint256,uint256,uint256)).",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address,uint64,bool,uint64,address,address,uint256,uint256,uint256,uint256)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x2123060a",
       "signature": "bondsData(bytes32)",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
@@ -4858,26 +4888,29 @@
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "init(address)",
       "name": "init",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target accepts a zero tranche implementation; production rejects it.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x19ab453c",
       "signature": "init(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "bonds_manager",
@@ -5092,52 +5125,58 @@
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
       "name": "pendingOwner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0xe30c3978",
       "signature": "pendingOwner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
@@ -5248,78 +5287,87 @@
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "removeAsset(address)",
       "name": "removeAsset",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target retains the removed asset's oracle mapping; production clears stale oracle state.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x4a5e42b1",
       "signature": "removeAsset(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "removeIssuer(address)",
       "name": "removeIssuer",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x47bc7093",
       "signature": "removeIssuer(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
@@ -5456,26 +5504,29 @@
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "bonds_manager",
@@ -5534,60 +5585,58 @@
       "contract_label": "BondsManager",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/ROUND13_SYSTEM_GAPS.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateOracle(address,address)",
       "name": "updateOracle",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target writes an oracle for an unregistered asset; production requires prior asset registration.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x83d998ae",
       "signature": "updateOracle(address,address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "controller",
       "contract_label": "PerpController",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/CONTROLLER_PROBES.md",
-        "evidence/CONTROLLER_PROBES_2.md",
-        "evidence/ROUND6_PROBES.md",
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
-        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
-        "evidence/natural-history-mandatory-gaps-closure.json"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
       "name": "acceptOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x79ba5097",
       "signature": "acceptOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "controller",
@@ -5832,34 +5881,29 @@
       "contract_label": "PerpController",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/CONTROLLER_PROBES.md",
-        "evidence/CONTROLLER_PROBES_2.md",
-        "evidence/ROUND6_PROBES.md",
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
-        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
-        "evidence/natural-history-mandatory-gaps-closure.json"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "init(address,address,address)",
       "name": "init",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target accepts zero dependencies and starts with bootstrap defaults; production validates dependencies and installs the local deployment profile.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x184b9559",
       "signature": "init(address,address,address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "controller",
@@ -6104,34 +6148,29 @@
       "contract_label": "PerpController",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/CONTROLLER_PROBES.md",
-        "evidence/CONTROLLER_PROBES_2.md",
-        "evidence/ROUND6_PROBES.md",
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
-        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
-        "evidence/natural-history-mandatory-gaps-closure.json"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "controller",
@@ -6206,34 +6245,29 @@
       "contract_label": "PerpController",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/CONTROLLER_PROBES.md",
-        "evidence/CONTROLLER_PROBES_2.md",
-        "evidence/ROUND6_PROBES.md",
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
-        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
-        "evidence/natural-history-mandatory-gaps-closure.json"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
       "name": "pendingOwner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0xe30c3978",
       "signature": "pendingOwner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "controller",
@@ -6648,34 +6682,29 @@
       "contract_label": "PerpController",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/CONTROLLER_PROBES.md",
-        "evidence/CONTROLLER_PROBES_2.md",
-        "evidence/ROUND6_PROBES.md",
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
-        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
-        "evidence/natural-history-mandatory-gaps-closure.json"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "controller",
@@ -6988,34 +7017,29 @@
       "contract_label": "PerpController",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/CONTROLLER_PROBES.md",
-        "evidence/CONTROLLER_PROBES_2.md",
-        "evidence/ROUND6_PROBES.md",
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_DIRECT_MINT2_ARCHIVED_COVERAGE.md",
-        "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
-        "evidence/natural-history-mandatory-gaps-closure.json"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "controller",
@@ -8134,27 +8158,29 @@
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
       "name": "acceptOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x79ba5097",
       "signature": "acceptOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
@@ -8215,81 +8241,87 @@
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "init()",
       "name": "init",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target starts with shared 30-lag defaults and makes the initializer caller the fee collector; production starts with the locally configured policy profile.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xe1c7392a",
       "signature": "init()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
       "name": "pendingOwner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0xe30c3978",
       "signature": "pendingOwner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
@@ -8512,162 +8544,174 @@
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateAumFeePerc(uint64,uint64)",
       "name": "updateAumFeePerc",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x7c30dac0",
       "signature": "updateAumFeePerc(uint64,uint64)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateFeeParams((((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),uint64,uint64),(((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),uint64,uint64))",
       "name": "updateFeeParams",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target accepts curve impacts above WAD and a rising left edge; production rejects configurations that can make endpoint extrapolation unsafe.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x9258a65e",
       "signature": "updateFeeParams((((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),uint64,uint64),(((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),((uint256,uint256),(uint256,uint256),(uint256,uint256),(uint256,uint256)),uint64,uint64))",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateProtocolFeeConfig(uint64,address)",
       "name": "updateProtocolFeeConfig",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xd0128eb2",
       "signature": "updateProtocolFeeConfig(uint64,address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "fee_policy",
       "contract_label": "FeePolicy",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/TARGET_EXIT_FEE_DIFFERENTIAL.md",
-        "evidence/FEE_POLICY_SEMANTICS_MATRIX.md",
-        "evidence/CORE_COMPATIBILITY_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateRebalanceParams((uint64,(uint256,uint256)),(uint64,(uint256,uint256)))",
       "name": "updateRebalanceParams",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x92505b25",
       "signature": "updateRebalanceParams((uint64,(uint256,uint256)),(uint64,(uint256,uint256)))",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "inventory",
@@ -9570,40 +9614,29 @@
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
-        "evidence/target-perp-jr-approval-compatibility.json",
-        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
       "name": "acceptOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x79ba5097",
       "signature": "acceptOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
@@ -9730,10 +9763,10 @@
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -9756,14 +9789,14 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "bondDepositsForRollover(address,(bytes32,uint256)[])",
       "name": "bondDepositsForRollover",
-      "note": "The research-only artifact matches target trust in the supplied non-empty manager; production retains manager pinning as a deliberate hardened divergence.",
+      "note": "Research code matches target trust in a supplied non-empty manager; production pins the manager.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0xb57b3436",
       "signature": "bondDepositsForRollover(address,(bytes32,uint256)[])",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_jr",
@@ -9890,10 +9923,10 @@
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -9916,14 +9949,14 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "handleTransferReservesIn((uint256,(address,uint256)[]))",
       "name": "handleTransferReservesIn",
-      "note": "The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence.",
+      "note": "Research code matches the target downstream-failure surface; production retains canonical-manager validation.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x4bb279fb",
       "signature": "handleTransferReservesIn((uint256,(address,uint256)[]))",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_jr",
@@ -10130,80 +10163,58 @@
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
-        "evidence/target-perp-jr-approval-compatibility.json",
-        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
-        "evidence/target-perp-jr-approval-compatibility.json",
-        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
       "name": "pendingOwner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0xe30c3978",
       "signature": "pendingOwner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
@@ -10250,10 +10261,10 @@
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -10276,24 +10287,24 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "recover()",
       "name": "recover",
-      "note": "The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence.",
+      "note": "Research code matches the target poisoned-row behavior; production prevents that state.",
       "outputs": "(bool)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0xce746024",
       "signature": "recover()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_jr",
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -10316,54 +10327,43 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "registerTranche(address)",
       "name": "registerTranche",
-      "note": "The research-only artifact matches target arbitrary-address registration; production retains canonical-tranche validation as a deliberate hardened divergence.",
+      "note": "Research code matches target arbitrary-address registration; production requires a canonical tranche.",
       "outputs": "(bool)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x4230cc0d",
       "signature": "registerTranche(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_jr",
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
-        "evidence/target-perp-jr-approval-compatibility.json",
-        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
@@ -10650,50 +10650,39 @@
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_JR_APPROVAL_COMPATIBILITY.md",
-        "evidence/target-perp-jr-approval-compatibility.json",
-        "evidence/probe-tests/PerpJuniorApprovalTargetProbe.t.sol",
-        "test/PerpJuniorApproval.t.sol",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_jr",
       "contract_label": "Perp JR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -10716,14 +10705,14 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "transferReservesTo(address,(uint256,(address,uint256)[]))",
       "name": "transferReservesTo",
-      "note": "The research-only artifact matches target row auto-registration and downstream token failures; production retains canonical/registered checks as a deliberate hardened divergence.",
+      "note": "Research code matches target auto-registration and token failures; production retains canonical/registered checks.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x29e81bd0",
       "signature": "transferReservesTo(address,(uint256,(address,uint256)[]))",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_jr",
@@ -10810,36 +10799,29 @@
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "acceptOwnership()",
       "name": "acceptOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x79ba5097",
       "signature": "acceptOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_sr",
@@ -11062,10 +11044,10 @@
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -11084,14 +11066,14 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "handleTransferReservesIn((uint256,(address,uint256)[]))",
       "name": "handleTransferReservesIn",
-      "note": "The research-only artifact matches the closed target downstream-failure matrix; production retains canonical-manager validation as a deliberate hardened divergence.",
+      "note": "Research code matches the target downstream-failure surface; production retains canonical-manager validation.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x4bb279fb",
       "signature": "handleTransferReservesIn((uint256,(address,uint256)[]))",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_sr",
@@ -11278,82 +11260,68 @@
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_sr",
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "pendingOwner()",
       "name": "pendingOwner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0xe30c3978",
       "signature": "pendingOwner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_sr",
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -11372,24 +11340,24 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "recover()",
       "name": "recover",
-      "note": "The research-only artifact matches the closed target poisoned-row matrix; production prevents that state as a deliberate hardened divergence.",
+      "note": "Research code matches the target poisoned-row behavior; production prevents that state.",
       "outputs": "(bool)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0xce746024",
       "signature": "recover()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_sr",
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -11408,50 +11376,43 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "registerTranche(address)",
       "name": "registerTranche",
-      "note": "The research-only artifact matches target arbitrary-address registration; production retains canonical-tranche validation as a deliberate hardened divergence.",
+      "note": "Research code matches target arbitrary-address registration; production requires a canonical tranche.",
       "outputs": "(bool)",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x4230cc0d",
       "signature": "registerTranche(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_sr",
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_sr",
@@ -11674,46 +11635,39 @@
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND7_PROBES.md",
-        "evidence/TARGET_FINAL_COMPATIBILITY_CLOSURE.md",
-        "evidence/TARGET_PERP_ASSET_FAILURE_COMPATIBILITY.md",
-        "evidence/PERP_TOKEN_HARDENING_LEDGER.md",
-        "evidence/perp-token-hardening-ledger.json",
-        "evidence/probe-tests/PerpUnexpectedAssetTargetProbe.t.sol",
-        "test/TargetCompatiblePerpReserveResearch.t.sol",
-        "test/PerpAssetFailureDivergence.t.sol",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "perp_sr",
       "contract_label": "Perp SR",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
         "evidence/ROUND7_PROBES.md",
@@ -11732,14 +11686,14 @@
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
       "local_function": "transferReservesTo(address,(uint256,(address,uint256)[]))",
       "name": "transferReservesTo",
-      "note": "The research-only artifact matches target row auto-registration and downstream token failures; production retains canonical/registered checks as a deliberate hardened divergence.",
+      "note": "Research code matches target auto-registration and token failures; production retains canonical/registered checks.",
       "outputs": "()",
       "priority": "P0_FUNDS",
       "risk": "P0",
       "selector": "0x29e81bd0",
       "signature": "transferReservesTo(address,(uint256,(address,uint256)[]))",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "perp_sr",
@@ -12115,26 +12069,29 @@
       "contract_label": "Tranche",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "init(address,bytes32,address,uint64,bool)",
       "name": "init",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x78b3c2e1",
       "signature": "init(address,bytes32,address,uint64,bool)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "tranche",
@@ -12245,52 +12202,58 @@
       "contract_label": "Tranche",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "tranche",
       "contract_label": "Tranche",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "tranche",
@@ -12401,26 +12364,29 @@
       "contract_label": "Tranche",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/ROUND4_PROBES.md",
-        "evidence/TARGET_CORE_SOURCE_COVERAGE_CLOSURE_20261126.md"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "underlying_oracle",
@@ -14513,36 +14479,30 @@
       "contract": "usd_vault",
       "contract_label": "USD Vault",
       "coverage": {
-        "abi": "MISMATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "abi": "MATCH",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "eqDRRange()",
       "name": "eqDRRange",
-      "note": "Input selector exists locally, but output or mutability differs: target view (uint96,uint96) vs local view ((uint96,uint96)).",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(uint96,uint96)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0xea10f2fb",
       "signature": "eqDRRange()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "usd_vault",
@@ -15074,35 +15034,29 @@
       "contract_label": "USD Vault",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "owner()",
       "name": "owner",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(address)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x8da5cb5b",
       "signature": "owner()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "usd_vault",
@@ -15459,35 +15413,29 @@
       "contract_label": "USD Vault",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "renounceOwnership()",
       "name": "renounceOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x715018a6",
       "signature": "renounceOwnership()",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "usd_vault",
@@ -15844,35 +15792,29 @@
       "contract_label": "USD Vault",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "CONFIRMED",
+        "events": "CONFIRMED",
+        "errors": "CONFIRMED",
+        "call_order": "CONFIRMED"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "State-changing administrative or token surface.",
       "local_function": "transferOwnership(address)",
       "name": "transferOwnership",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0xf2fde38b",
       "signature": "transferOwnership(address)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "usd_vault",
@@ -15948,36 +15890,30 @@
       "contract": "usd_vault",
       "contract_label": "USD Vault",
       "coverage": {
-        "abi": "MISMATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "abi": "MATCH",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "underlyingUnitAmt()",
       "name": "underlyingUnitAmt",
-      "note": "Input selector exists locally, but output or mutability differs: target view (uint96) vs local pure (uint256).",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(uint96)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x084b6512",
       "signature": "underlyingUnitAmt()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     },
     {
       "contract": "usd_vault",
@@ -16229,35 +16165,29 @@
       "contract_label": "USD Vault",
       "coverage": {
         "abi": "MATCH",
-        "call_order": "UNKNOWN_OR_PARTIAL",
-        "errors": "UNKNOWN_OR_PARTIAL",
-        "events": "UNKNOWN_OR_PARTIAL",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "returns": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "events": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "errors": "TARGET_CONFIRMED_LOCAL_DIFFERENT",
+        "call_order": "TARGET_CONFIRMED_LOCAL_DIFFERENT"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Deployment, pause, configuration, or compatibility surface.",
       "local_function": "updateSwapper(address,bool)",
       "name": "updateSwapper",
-      "note": "Signature matches, but current evidence does not close return/error/event/order behavior for every relevant branch.",
+      "note": "Target can authorize address(0) as a swapper; production rejects the zero address.",
       "outputs": "()",
       "priority": "P1_CONTROL",
       "risk": "P0",
       "selector": "0x064da6f5",
       "signature": "updateSwapper(address,bool)",
       "state_mutability": "nonpayable",
-      "status": "UNKNOWN"
+      "status": "CONFIRMED_DIVERGENCE"
     },
     {
       "contract": "usd_vault",
@@ -16438,66 +16368,62 @@
       "contract": "usd_vault",
       "contract_label": "USD Vault",
       "coverage": {
-        "abi": "MISMATCH",
-        "call_order": "N/A",
-        "errors": "UNKNOWN_OR_PARTIAL",
+        "abi": "MATCH",
+        "returns": "CONFIRMED",
         "events": "N/A",
-        "returns": "UNKNOWN_OR_PARTIAL"
+        "errors": "N/A",
+        "call_order": "N/A"
       },
       "evidence": [
-        "evidence/USD_VAULT_PHASE1.md",
-        "evidence/USD_VAULT_PHASE2_MINT_DEPOSIT.md",
-        "evidence/USD_VAULT_PHASE3_SESSION_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE4_REBALANCE_CAPACITY.md",
-        "evidence/USD_VAULT_PHASE5A_REAL_REBALANCE.md",
-        "evidence/USD_VAULT_DIRECT_REBALANCE_UPKEEP.md",
-        "evidence/TARGET_MANAGEMENT_FUNCTIONS_CLOSURE.md",
-        "evidence/target-management-functions-closure.json",
-        "evidence/probe-tests/TargetManagementFunctionsProbe.t.sol",
-        "test/differential/UsdVaultManagementDifferential.t.sol",
-        "test/UsdVaultManagement.t.sol"
+        "evidence/TARGET_ADMIN_ABI_CLOSURE.md",
+        "evidence/target-admin-abi-closure.json",
+        "evidence/probe-tests/TargetOwnershipMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetAdminSetterMatrixProbe.t.sol",
+        "evidence/probe-tests/TargetInitializerMatrixProbe.t.sol"
       ],
       "impact": "Read-only surface.",
       "local_function": "usdUnitAmt()",
       "name": "usdUnitAmt",
-      "note": "Input selector exists locally, but output or mutability differs: target view (uint96) vs local pure (uint256).",
+      "note": "Pinned target fork evidence and the corresponding local regression close this entry exactly.",
       "outputs": "(uint96)",
       "priority": "P2_READ",
       "risk": "P0",
       "selector": "0x07e773d7",
       "signature": "usdUnitAmt()",
       "state_mutability": "view",
-      "status": "UNKNOWN"
+      "status": "EXACT_1_TO_1"
     }
   ],
   "pinned_block": 54990962,
-  "schema": "target-function-coverage/v1",
+  "schema": "target-function-coverage/v2",
   "scope": {
     "excluded": "External cbBTC/USDC, Chainlink, Uniswap, CoW, Morpho, generic proxy fallback/admin surfaces and frontend/off-chain Keeper code.",
     "included": "Current protocol-owned core, vault, router, strategy and inventory contract types at the pinned deployment version.",
-    "status_rule": "ABI equality is necessary but not sufficient for EXACT_1_TO_1; behavior evidence is required."
+    "status_rule": "EXACT_1_TO_1 requires matching ABI and runtime evidence; CONFIRMED_DIVERGENCE means target behavior is known but production intentionally differs."
   },
   "summary": {
     "all_status_counts_including_local_only": {
-      "EXACT_1_TO_1": 326,
+      "CONFIRMED_DIVERGENCE": 19,
+      "EXACT_1_TO_1": 373,
       "LOCAL_ONLY": 11,
-      "UNKNOWN": 69
+      "UNKNOWN": 3
     },
     "by_contract": {
       "balancer": {
         "EXACT_1_TO_1": 6
       },
       "bond_issuer": {
-        "EXACT_1_TO_1": 12,
-        "UNKNOWN": 8
+        "CONFIRMED_DIVERGENCE": 1,
+        "EXACT_1_TO_1": 19
       },
       "bonds_manager": {
-        "EXACT_1_TO_1": 28,
-        "UNKNOWN": 12
+        "CONFIRMED_DIVERGENCE": 5,
+        "EXACT_1_TO_1": 35
       },
       "controller": {
-        "EXACT_1_TO_1": 51,
-        "UNKNOWN": 7
+        "CONFIRMED_DIVERGENCE": 1,
+        "EXACT_1_TO_1": 56,
+        "UNKNOWN": 1
       },
       "core_router": {
         "EXACT_1_TO_1": 6
@@ -16506,8 +16432,8 @@
         "EXACT_1_TO_1": 14
       },
       "fee_policy": {
-        "EXACT_1_TO_1": 10,
-        "UNKNOWN": 10
+        "CONFIRMED_DIVERGENCE": 2,
+        "EXACT_1_TO_1": 18
       },
       "inventory": {
         "EXACT_1_TO_1": 19
@@ -16519,12 +16445,12 @@
         "UNKNOWN": 2
       },
       "perp_jr": {
-        "EXACT_1_TO_1": 21,
-        "UNKNOWN": 10
+        "CONFIRMED_DIVERGENCE": 5,
+        "EXACT_1_TO_1": 26
       },
       "perp_sr": {
-        "EXACT_1_TO_1": 19,
-        "UNKNOWN": 9
+        "CONFIRMED_DIVERGENCE": 4,
+        "EXACT_1_TO_1": 24
       },
       "perp_usd_swap_router": {
         "EXACT_1_TO_1": 2
@@ -16533,8 +16459,7 @@
         "EXACT_1_TO_1": 2
       },
       "tranche": {
-        "EXACT_1_TO_1": 15,
-        "UNKNOWN": 4
+        "EXACT_1_TO_1": 19
       },
       "underlying_oracle": {
         "EXACT_1_TO_1": 8
@@ -16546,22 +16471,22 @@
         "EXACT_1_TO_1": 49
       },
       "usd_vault": {
-        "EXACT_1_TO_1": 62,
-        "UNKNOWN": 7
+        "CONFIRMED_DIVERGENCE": 1,
+        "EXACT_1_TO_1": 68
       }
     },
     "by_priority": {
       "P0_FUNDS": {
+        "CONFIRMED_DIVERGENCE": 9,
         "EXACT_1_TO_1": 53,
-        "UNKNOWN": 12
+        "UNKNOWN": 3
       },
       "P1_CONTROL": {
-        "EXACT_1_TO_1": 68,
-        "UNKNOWN": 39
+        "CONFIRMED_DIVERGENCE": 10,
+        "EXACT_1_TO_1": 97
       },
       "P2_READ": {
-        "EXACT_1_TO_1": 205,
-        "UNKNOWN": 18
+        "EXACT_1_TO_1": 223
       }
     },
     "required_unknowns_preserved": {
@@ -16570,8 +16495,9 @@
     },
     "target_function_rows": 395,
     "target_status_counts": {
-      "EXACT_1_TO_1": 326,
-      "UNKNOWN": 69
+      "CONFIRMED_DIVERGENCE": 19,
+      "EXACT_1_TO_1": 373,
+      "UNKNOWN": 3
     }
   },
   "verification": {
@@ -16592,17 +16518,19 @@
       "PerpUsdSwapRouter": 2202,
       "Router": 7968,
       "UnderlyingPerpVault": 11806,
-      "UsdVault": 22716
+      "UsdVault": 22673
     },
     "target_rpc_differentials": "Management-function closure: 5/5 fresh target-runtime probes and 2/2 historical maxAcceptableTerms target/local differentials. Inventory affected fork suites 14/14 across five historical replays, nine direct callback boundaries and three nested-loan cases; DEX Strategy P0 closure 4/4 (28 invalid-pair selector observations, 256/256 new maxFillable vectors, zero-liquidity and bidirectional partial-fill branches); Perp asset-failure target fork matrix 11/11, Perp JR approval target fork matrix 3/3 and Perp/USD Swap Router target fork matrix 10/10; other contract statuses reuse their cited pinned evidence and exact-match target ABIs.",
     "tracked_suite_tests": {
+      "passed": 508,
       "failed": 0,
-      "note": "Aggregate verification is the frozen 380-test baseline plus 15 new management-function closure tests (5 target-runtime probes, 8 local regressions and 2 historical target/local differentials). The 101 affected pre-existing USD Vault, PairRouter, Inventory and Perp regressions were also rerun in isolated groups with zero failures. A fresh one-process full-suite build was stopped after the resource-heavy optimizer remained in compilation without test output. The user's pre-existing untracked JrExposureScenario.t.sol was preserved and not rerun in this change.",
-      "passed": 395,
-      "skipped": 45
+      "skipped": 0,
+      "note": "All 508 discovered tests across 71 test contracts passed in seven disjoint groups. The eight DIFF_SURVEY-gated Planner/Policy tests were rerun with DIFF_SURVEY=1. A one-process forge test compilation hits a Solc 0.8.24 Yul stack-depth exception when all test contracts are compiled together; production build --sizes and every disjoint test group compile and pass."
     },
     "underlying_vault_frozen_abi": "PASS",
     "underlying_vault_storage_layout": "PASS",
-    "usd_vault_storage_layout": "PASS"
-  }
+    "usd_vault_storage_layout": "PASS",
+    "admin_abi_closure_target_probes": "PASS: ownership 2/2, setter 4/4, initializer 6/6 at Base block 54,990,962."
+  },
+  "admin_abi_closure_base": "e973d2330902ccd13bc632dc64277f8447018845"
 }

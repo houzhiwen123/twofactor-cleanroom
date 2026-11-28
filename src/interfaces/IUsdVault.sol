@@ -71,9 +71,9 @@ interface IUsdVault is IERC20 {
 
     function perpSr() external view returns (address);
 
-    function usdUnitAmt() external pure returns (uint256);
+    function usdUnitAmt() external view returns (uint96);
 
-    function underlyingUnitAmt() external pure returns (uint256);
+    function underlyingUnitAmt() external view returns (uint96);
 
     function perpController() external view returns (address);
 
@@ -96,7 +96,7 @@ interface IUsdVault is IERC20 {
 
     function targetDR() external view returns (uint96);
 
-    function eqDRRange() external view returns (Range memory);
+    function eqDRRange() external view returns (uint96 lower, uint96 upper);
 
     function minOpUsdVal() external view returns (uint128);
 

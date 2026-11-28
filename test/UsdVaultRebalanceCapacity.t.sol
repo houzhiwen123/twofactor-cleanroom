@@ -50,9 +50,9 @@ contract UsdVaultRebalanceCapacityTest is Test {
 
     function testDefaultCapacityConfigMatchesVersionLockedTarget() public {
         Env memory env = _deploy(80_248_101_897_110_000_000_000);
-        IUsdVault.Range memory range = env.vault.eqDRRange();
-        assertEq(range.lower, 1_022_000_000_000_000_000);
-        assertEq(range.upper, 1_033_000_000_000_000_000);
+        (uint96 lower, uint96 upper) = env.vault.eqDRRange();
+        assertEq(lower, 1_022_000_000_000_000_000);
+        assertEq(upper, 1_033_000_000_000_000_000);
         assertEq(env.vault.minOpUsdVal(), 50e18);
         assertEq(env.vault.activeRebalanceDelaySec(), 3_600);
     }

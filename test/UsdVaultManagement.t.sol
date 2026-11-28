@@ -115,9 +115,9 @@ contract UsdVaultManagementTest is Test {
         assertEq(vault.activeRebalanceDelaySec(), 0);
         assertEq(vault.maxDeploymentVelocityPerc(), 0.33e18);
         assertEq(vault.targetDR(), WAD);
-        IUsdVault.Range memory range = vault.eqDRRange();
-        assertEq(range.lower, WAD);
-        assertEq(range.upper, WAD);
+        (uint96 lower, uint96 upper) = vault.eqDRRange();
+        assertEq(lower, WAD);
+        assertEq(upper, WAD);
         assertEq(vault.oracleDeviationPerc(), 1.5e15);
         assertEq(usd.allowance(address(vault), address(dex)), type(uint256).max);
         assertEq(underlying.allowance(address(vault), address(dex)), type(uint256).max);
@@ -133,6 +133,26 @@ contract UsdVaultManagementTest is Test {
         assertEq(usdIn.tokenOut, address(underlying));
         assertEq(usdIn.minTokenInAmt, 0);
         assertEq(usdIn.maxTokenOutAmt, 0);
+    }
+
+    function testTargetGetterAbiReturnsExpandedUint96Values() public view {
+        (bool rangeOk, bytes memory rangeData) = address(vault).staticcall(abi.encodeWithSignature("eqDRRange()"));
+        assertTrue(rangeOk);
+        assertEq(rangeData.length, 64);
+        (uint96 lower, uint96 upper) = abi.decode(rangeData, (uint96, uint96));
+        assertEq(lower, WAD);
+        assertEq(upper, WAD);
+
+        (bool usdOk, bytes memory usdData) = address(vault).staticcall(abi.encodeWithSignature("usdUnitAmt()"));
+        assertTrue(usdOk);
+        assertEq(usdData.length, 32);
+        assertEq(abi.decode(usdData, (uint96)), 1e6);
+
+        (bool underlyingOk, bytes memory underlyingData) =
+            address(vault).staticcall(abi.encodeWithSignature("underlyingUnitAmt()"));
+        assertTrue(underlyingOk);
+        assertEq(underlyingData.length, 32);
+        assertEq(abi.decode(underlyingData, (uint96)), 1e8);
     }
 
     function testTargetInitializerReplayIsRejected() public {
@@ -179,9 +199,9 @@ contract UsdVaultManagementTest is Test {
         assertEq(vault.activeRebalanceDelaySec(), 30);
         assertEq(vault.maxDeploymentVelocityPerc(), 40);
         assertEq(vault.targetDR(), 100);
-        IUsdVault.Range memory range = vault.eqDRRange();
-        assertEq(range.lower, 90);
-        assertEq(range.upper, 110);
+        (uint96 lower, uint96 upper) = vault.eqDRRange();
+        assertEq(lower, 90);
+        assertEq(upper, 110);
         assertEq(vault.oracleDeviationPerc(), 66);
 
         vm.expectRevert(UsdVault.UnauthorizedCall.selector);

@@ -41,6 +41,8 @@ interface IBondsManager {
         external
         returns (bytes32 bondID, BondData memory bondData);
 
+    function data(bytes32 bondID) external view returns (BondData memory);
+
     function deposit(bytes32 bondID, uint256 underlyingAmt)
         external
         returns (TokenAmount memory srTrAmt, TokenAmount memory jrTrAmt);

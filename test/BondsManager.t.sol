@@ -37,6 +37,27 @@ contract BondsManagerTest is Test {
         manager.addIssuer(address(this));
     }
 
+    function testLocalAdminHardeningRemainsExplicitTargetDivergence() public {
+        vm.expectRevert(BondsManager.InvalidParamDefn.selector);
+        manager.addAsset(address(0));
+
+        address extraAsset = address(0xA551);
+        address extraOracle = address(0x0A11CE);
+        manager.addAsset(extraAsset);
+        manager.updateOracle(extraAsset, extraOracle);
+        manager.removeAsset(extraAsset);
+        assertEq(manager.oracles(extraAsset), address(0), "local removal clears stale oracle");
+
+        vm.expectRevert(BondsManager.UnexpectedAsset.selector);
+        manager.updateOracle(address(0xDEAD), extraOracle);
+
+        vm.expectRevert(BondsManager.InvalidParamDefn.selector);
+        manager.addIssuer(address(0));
+
+        vm.expectRevert(BondsManager.UnknownIssuer.selector);
+        manager.removeIssuer(address(0xDEAD));
+    }
+
     function testBondIdAndDepositConstructionVector() public {
         uint64 ratio = 300_000_000_000_000_000;
         uint64 maturity = uint64(block.timestamp + 100);
@@ -93,6 +114,42 @@ contract BondsManagerTest is Test {
             assertEq(loggedOpenPrice, oracle.price());
         }
         assertTrue(found, "BondCreated was not emitted");
+    }
+
+    function testBondsDataUsesTargetExpandedReturnLayout() public {
+        uint64 ratio = 300_000_000_000_000_000;
+        uint64 maturity = uint64(block.timestamp + 100);
+        (bytes32 bondID, IBondsManager.BondData memory expected) =
+            manager.createBond(address(underlying), ratio, maturity);
+
+        (bool ok, bytes memory data) =
+            address(manager).staticcall(abi.encodeWithSelector(bytes4(keccak256("bondsData(bytes32)")), bondID));
+        assertTrue(ok);
+        assertEq(data.length, 10 * 32, "ten expanded ABI words");
+
+        (
+            address returnedUnderlying,
+            uint64 returnedRatio,
+            bool returnedMature,
+            uint64 returnedMaturity,
+            address returnedSenior,
+            address returnedJunior,
+            uint256 returnedOpenPrice,
+            uint256 returnedUnderlyingBal,
+            uint256 returnedSrClaim,
+            uint256 returnedJrClaim
+        ) = abi.decode(data, (address, uint64, bool, uint64, address, address, uint256, uint256, uint256, uint256));
+
+        assertEq(returnedUnderlying, expected.underlying);
+        assertEq(returnedRatio, expected.srTrancheRatio);
+        assertEq(returnedMature, expected.isMature);
+        assertEq(returnedMaturity, expected.maturityDate);
+        assertEq(returnedSenior, expected.senior);
+        assertEq(returnedJunior, expected.junior);
+        assertEq(returnedOpenPrice, expected.openPrice);
+        assertEq(returnedUnderlyingBal, expected.underlyingBal);
+        assertEq(returnedSrClaim, expected.srClaim);
+        assertEq(returnedJrClaim, expected.jrClaim);
     }
 
     function testDepositRejectsAmountThatWouldMintZeroTotalTrancheWithoutMovingUnderlying() public {
