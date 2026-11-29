@@ -45,26 +45,17 @@
     "eventRule": "two pair syncs per original row, then one final underlying sync",
     "localFocusedTests": "9/9"
   },
-  "pairRouterRecipient": {
-    "classification": "UNKNOWN_NO_NATURAL_NONZERO_RECIPIENT_VECTOR",
+  "pairRouterDepositLayout": {
+    "classification": "TARGET_CONFIRMED_RUNTIME_LAYOUT",
     "depositSelector": "0x0176cb45",
-    "successfulNaturalVectors": 2,
-    "nonzeroRecipientVectors": 0,
-    "vectors": [
-      {
-        "transactionHash": "0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c",
-        "blockNumber": 52391821,
-        "transactionIndex": 97,
-        "recipient": "0x0000000000000000000000000000000000000000"
-      },
-      {
-        "transactionHash": "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
-        "blockNumber": 52951098,
-        "transactionIndex": 93,
-        "recipient": "0x0000000000000000000000000000000000000000"
-      }
-    ],
-    "productionChange": "none"
+    "successfulNaturalVectors": 5,
+    "staticLayout": "address,address,address,uint256[12],bool",
+    "word3": "usdIn",
+    "word5": "usdToTrade",
+    "recipientParameter": false,
+    "settlement": "msg.sender",
+    "naturalDirectUsdTransaction": "0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac",
+    "productionChange": "corrected target-selector decoder and direct-USD execution"
   },
   "gates": {
     "controllerRuntimeBytes": 22461,

@@ -16,7 +16,10 @@ contract PairRouterDepositClosureProbe is Test {
     bytes4 private constant INVALID_PARAM_DEFN = 0xd126d255;
 
     bytes32 private constant TX_HASH = 0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7;
+    bytes32 private constant DUAL_INPUT_TX_HASH =
+        0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac;
     address private constant USER = 0xd7dAAA0648d72AFd2470e5B68B3Cf1c9Fd88c92b;
+    address private constant DUAL_INPUT_USER = 0x5d13C850F3E8eB925B8aB73155b8d8b610e16E5a;
     address private constant ROUTER = 0x97c521D21468022E205d8A57b2fcaeE33d6714d6;
     address private constant USD_VAULT = 0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3;
     address private constant JR_VAULT = 0xebEe489B84C1b3408838A87A691A4370aED139DB;
@@ -32,9 +35,9 @@ contract PairRouterDepositClosureProbe is Test {
         address usdVault;
         address underlyingVault;
         address strategy;
-        address recipient;
+        uint256 usdIn;
         uint256 underlyingIn;
-        uint256 minUsdFromTrade;
+        uint256 usdToTrade;
         uint256 underlyingToTrade;
         uint256 srUnderlyingIn;
         uint256 jrUnderlyingIn;
@@ -54,16 +57,16 @@ contract PairRouterDepositClosureProbe is Test {
     /// @dev This is intentionally a small discriminating matrix, not a scan.
     /// Each attempt begins at the identical historical pre-state and no target
     /// balance, allowance, or storage word is manufactured.
-    function testProbeMinUsdFromTradeDomainAndAtomicity() public {
+    function testProbeUsdToTradeCannotExceedUsdInputAndIsAtomic() public {
         uint256[8] memory values = [uint256(0), 1, 5, 6, 3_671, 3_672, 4_059, 4_060];
         for (uint256 i; i < values.length; ++i) {
             uint256 snapshot = vm.snapshot();
             DepositArgs memory args = _historicalArgs();
-            args.minUsdFromTrade = values[i];
+            args.usdToTrade = values[i];
             bytes32 beforeState = _fingerprint();
             (bool ok, bytes memory ret) = _call(args);
             bytes4 selector = _selector(ret);
-            emit log_named_uint("minUsdFromTrade", values[i]);
+            emit log_named_uint("usdToTrade", values[i]);
             emit log_named_uint("ok", ok ? 1 : 0);
             emit log_named_bytes32("selector", bytes32(selector));
             if (!ok) assertEq(_fingerprint(), beforeState, "target failure must be atomic");
@@ -73,18 +76,18 @@ contract PairRouterDepositClosureProbe is Test {
 
     /// @dev Varies the trade amount as well as the candidate minimum. This
     /// separates a field-level validation rule from an output-comparison rule.
-    function testProbeMinUsdFromTradeAcrossTradeAmounts() public {
+    function testProbeUsdToTradeAcrossUnderlyingTradeAmounts() public {
         uint256[3] memory tradeAmounts = [uint256(0), 1, 6];
         uint256[3] memory minimums = [uint256(1), 1, type(uint256).max];
         for (uint256 i; i < tradeAmounts.length; ++i) {
             uint256 snapshot = vm.snapshot();
             DepositArgs memory args = _historicalArgs();
             args.underlyingToTrade = tradeAmounts[i];
-            args.minUsdFromTrade = minimums[i];
+            args.usdToTrade = minimums[i];
             bytes32 beforeState = _fingerprint();
             (bool ok, bytes memory ret) = _call(args);
             emit log_named_uint("tradeAmount", tradeAmounts[i]);
-            emit log_named_uint("minUsdFromTrade", minimums[i]);
+            emit log_named_uint("usdToTrade", minimums[i]);
             emit log_named_uint("ok", ok ? 1 : 0);
             emit log_named_bytes32("selector", bytes32(_selector(ret)));
             if (!ok) assertEq(_fingerprint(), beforeState, "target failure must be atomic");
@@ -118,6 +121,64 @@ contract PairRouterDepositClosureProbe is Test {
         assertFalse(enabledOk, "router health guard must reject false");
         assertEq(_fingerprint(), beforeEnabled, "router health failure must be atomic");
         vm.revertTo(snapshot);
+    }
+
+    /// @dev Natural successful target transaction at its exact pre-state. It
+    /// proves word 3 is USD input, word 5 is USD sold for underlying, and the
+    /// target settles both notes plus all refunds to msg.sender.
+    function testReplayNaturalDualInputDepositLayoutAndSettlement() public {
+        vm.createSelectFork(vm.envOr("BASE_RPC_URL", string("https://mainnet.base.org")), DUAL_INPUT_TX_HASH);
+        DepositArgs memory args = DepositArgs({
+            usdVault: USD_VAULT,
+            underlyingVault: JR_VAULT,
+            strategy: STRATEGY,
+            usdIn: 14_290_000,
+            underlyingIn: 0,
+            usdToTrade: 13_646_177,
+            underlyingToTrade: 0,
+            srUnderlyingIn: 3_631,
+            jrUnderlyingIn: 16_189,
+            minUsdNotes: 3_097_996_197_444_061_778,
+            minUnderlyingNotes: 172_365_844_265_162,
+            minSubDr: 1_043_777_906_469_404_499,
+            maxSubDr: 1_054_268_136_685_177_408,
+            minVmDr: 0,
+            maxVmDr: type(uint256).max,
+            healthCheck: true
+        });
+        address misdecodedRecipient = address(uint160(args.usdIn));
+        uint256 userUsdBefore = IERC20(USDC).balanceOf(DUAL_INPUT_USER);
+        uint256 userUnderlyingBefore = IERC20(CBBTC).balanceOf(DUAL_INPUT_USER);
+        uint256 userUsdNotesBefore = IERC20(USD_VAULT).balanceOf(DUAL_INPUT_USER);
+        uint256 userJrNotesBefore = IERC20(JR_VAULT).balanceOf(DUAL_INPUT_USER);
+        uint256 candidateUsdNotesBefore = IERC20(USD_VAULT).balanceOf(misdecodedRecipient);
+        uint256 candidateJrNotesBefore = IERC20(JR_VAULT).balanceOf(misdecodedRecipient);
+
+        vm.prank(DUAL_INPUT_USER);
+        (bool ok, bytes memory ret) = ROUTER.call(abi.encodePacked(DEPOSIT_SELECTOR, abi.encode(args)));
+        assertTrue(ok, "natural dual-input replay must succeed");
+        (
+            uint256 usdNotes,
+            uint256 jrNotes,
+            uint256 underlyingRefund,
+            uint256 usdRefund,
+            uint256 srRefund,
+            uint256 jrRefund
+        ) = abi.decode(ret, (uint256, uint256, uint256, uint256, uint256, uint256));
+        assertEq(usdNotes, 3_115_505_797_682_734_554);
+        assertEq(jrNotes, 173_340_040_757_196);
+        assertEq(underlyingRefund, 1);
+        assertEq(usdRefund, 370);
+        assertEq(srRefund, 0);
+        assertEq(jrRefund, 0);
+        assertEq(IERC20(USDC).balanceOf(DUAL_INPUT_USER), userUsdBefore - args.usdIn + usdRefund);
+        assertEq(IERC20(CBBTC).balanceOf(DUAL_INPUT_USER), userUnderlyingBefore + underlyingRefund);
+        assertEq(IERC20(USD_VAULT).balanceOf(DUAL_INPUT_USER), userUsdNotesBefore + usdNotes);
+        assertEq(IERC20(JR_VAULT).balanceOf(DUAL_INPUT_USER), userJrNotesBefore + jrNotes);
+        assertEq(IERC20(USD_VAULT).balanceOf(misdecodedRecipient), candidateUsdNotesBefore);
+        assertEq(IERC20(JR_VAULT).balanceOf(misdecodedRecipient), candidateJrNotesBefore);
+        assertEq(IERC20(USDC).balanceOf(ROUTER), 0);
+        assertEq(IERC20(CBBTC).balanceOf(ROUTER), 0);
     }
 
     /// @dev SYNTHETIC-FORK only. The proxy uses public target implementation
@@ -170,9 +231,9 @@ contract PairRouterDepositClosureProbe is Test {
             usdVault: USD_VAULT,
             underlyingVault: JR_VAULT,
             strategy: STRATEGY,
-            recipient: address(0),
+            usdIn: 0,
             underlyingIn: 60_000,
-            minUsdFromTrade: 0,
+            usdToTrade: 0,
             underlyingToTrade: 6,
             srUnderlyingIn: 13_194,
             jrUnderlyingIn: 46_799,

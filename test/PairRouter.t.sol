@@ -183,9 +183,12 @@ contract PairUnderlyingVaultMock is ERC20 {
     }
 
     function deposit(uint256 underlyingMax, uint256 jrMax) external returns (uint256 notesMinted) {
-        if (underlyingMax != 0) underlyingToken.transferFrom(msg.sender, address(this), underlyingMax);
+        // The target vault treats both inputs as maxima. In the locked
+        // PairRouter vectors the JR side consumes no underlying, so the
+        // offered remainder stays on the Router and is refunded.
+        underlyingMax;
         if (jrMax != 0) jrToken.transferFrom(msg.sender, address(this), jrMax);
-        notesMinted = underlyingMax + jrMax;
+        notesMinted = jrMax;
         _mint(msg.sender, notesMinted);
     }
 
@@ -209,6 +212,7 @@ contract PairStrategyMock is IDexStrategy {
     uint256 public usdPerUnderlying = 1_000;
     uint256 public fillNumerator = 1;
     uint256 public fillDenominator = 1;
+    uint256 public usdBuyAmountOverride;
 
     constructor(MockERC20 usd_, MockERC20 underlying_) {
         usdToken = usd_;
@@ -223,6 +227,10 @@ contract PairStrategyMock is IDexStrategy {
         require(denominator != 0 && numerator <= denominator, "fill");
         fillNumerator = numerator;
         fillDenominator = denominator;
+    }
+
+    function setUsdBuyAmountOverride(uint256 value) external {
+        usdBuyAmountOverride = value;
     }
 
     function usd() external view returns (address) {
@@ -289,6 +297,7 @@ contract PairStrategyMock is IDexStrategy {
             return sellAmt * usdPerUnderlying;
         }
         if (sellToken == address(usdToken) && buyToken == address(underlyingToken)) {
+            if (usdBuyAmountOverride != 0) return usdBuyAmountOverride;
             return sellAmt / usdPerUnderlying;
         }
         revert("unsupported pair");
@@ -296,6 +305,25 @@ contract PairStrategyMock is IDexStrategy {
 }
 
 contract PairRouterTest is Test {
+    struct TargetDepositParams {
+        address usdVault;
+        address underlyingVault;
+        address strategy;
+        uint256 usdIn;
+        uint256 underlyingIn;
+        uint256 usdToTrade;
+        uint256 underlyingToTrade;
+        uint256 srUnderlyingIn;
+        uint256 jrUnderlyingIn;
+        uint256 minUsdNotes;
+        uint256 minUnderlyingNotes;
+        uint256 minSubDr;
+        uint256 maxSubDr;
+        uint256 minVmDr;
+        uint256 maxVmDr;
+        bool healthCheck;
+    }
+
     MockERC20 private underlying;
     MockERC20 private usd;
     MockERC20 private sr;
@@ -322,9 +350,12 @@ contract PairRouterTest is Test {
         strategy = new PairStrategyMock(usd, underlying);
         router = new PairRouter();
         underlying.mint(USER, 60_000);
+        usd.mint(USER, 14_290_000);
         usd.mint(address(strategy), 1_000_000_000);
         vm.prank(USER);
         underlying.approve(address(router), type(uint256).max);
+        vm.prank(USER);
+        usd.approve(address(router), type(uint256).max);
         usdVault.mintNotes(USER, 10_000);
         jrVault.mintNotes(USER, 10_000);
         vm.startPrank(USER);
@@ -357,6 +388,45 @@ contract PairRouterTest is Test {
         assertEq(usd.balanceOf(address(router)), 0);
         assertEq(sr.balanceOf(address(router)), 0);
         assertEq(jr.balanceOf(address(router)), 0);
+    }
+
+    function testTargetSelectorDecodesUsdInputInsteadOfRecipientAndSettlesCaller() public {
+        strategy.setUsdBuyAmountOverride(19_821);
+        TargetDepositParams memory params = TargetDepositParams({
+            usdVault: address(usdVault),
+            underlyingVault: address(jrVault),
+            strategy: address(strategy),
+            usdIn: 14_290_000,
+            underlyingIn: 0,
+            usdToTrade: 13_646_177,
+            underlyingToTrade: 0,
+            srUnderlyingIn: 3_631,
+            jrUnderlyingIn: 16_189,
+            minUsdNotes: 0,
+            minUnderlyingNotes: 0,
+            minSubDr: 0,
+            maxSubDr: type(uint256).max,
+            minVmDr: 0,
+            maxVmDr: type(uint256).max,
+            healthCheck: true
+        });
+        address misdecodedRecipient = address(uint160(params.usdIn));
+
+        vm.prank(USER);
+        (bool ok, bytes memory result) = address(router).call(abi.encodePacked(TARGET_SELECTOR, abi.encode(params)));
+        assertTrue(ok);
+        (uint256 usdNotes, uint256 jrNotes, uint256 underlyingRefund, uint256 usdRefund,,) =
+            abi.decode(result, (uint256, uint256, uint256, uint256, uint256, uint256));
+        assertGt(usdNotes, 0);
+        assertGt(jrNotes, 0);
+        assertEq(underlyingRefund, 1);
+        assertEq(usdRefund, 388);
+        assertEq(usdVault.balanceOf(misdecodedRecipient), 0);
+        assertEq(jrVault.balanceOf(misdecodedRecipient), 0);
+        assertEq(usdVault.balanceOf(USER), 10_000 + usdNotes);
+        assertEq(jrVault.balanceOf(USER), 10_000 + jrNotes);
+        assertEq(underlying.balanceOf(address(router)), 0);
+        assertEq(usd.balanceOf(address(router)), 0);
     }
 
     function testInclusiveOutputAndDeviationBounds() public {

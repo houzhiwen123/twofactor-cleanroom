@@ -107,7 +107,7 @@
   },
   "remaining_unknowns": [
     "Controller.mint2 natural-history top-level use",
-    "PairRouter selector 0x0176cb45 original Solidity signature and natural nonzero recipient",
+    "PairRouter selector 0x0176cb45 original Solidity signature",
     "PairRouter selector 0xb2a72016 original Solidity signature"
   ]
 }

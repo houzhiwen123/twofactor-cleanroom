@@ -71,9 +71,11 @@ This baseline includes those two generated files. Their only report-level change
 are the ephemeral loopback port and the parent revision recorded before the
 candidate commit; neither adds wallet, signing, or broadcast capability.
 
-## Known evidence limit
+## Superseded PairRouter evidence limit
 
-The bounded archive has no natural successful PairRouter call whose original
-calldata uses a nonzero recipient and whose original payer approval remains
-valid. Recipient settlement is therefore **UNKNOWN**. The candidate does not
-claim a target-compatible explicit-recipient rule.
+This baseline originally treated calldata word 3 as a possible recipient. The
+later natural dual-input replay at block `57,014,359` proved that word is the
+USDC input amount and that the target deposit layout has no recipient argument;
+notes and refunds settle to `msg.sender`. See
+`PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md`. Only the original Solidity
+function name/signature remains **UNKNOWN**.

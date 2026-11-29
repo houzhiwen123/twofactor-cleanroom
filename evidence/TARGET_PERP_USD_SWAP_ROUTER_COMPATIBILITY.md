@@ -45,4 +45,4 @@ forge test --offline --match-path test/PerpUsdSwapRouter.t.sol -vv
 
 ## Evidence limits
 
-The closure proves this stateless Router's composition behavior against controlled dependencies and pinned target bytecode. It does not claim that an arbitrary caller-supplied Controller, token or DEX is safe, and it does not change the separately retained PairRouter nonzero-recipient or natural direct-`mint2` unknowns.
+The closure proves this stateless Router's composition behavior against controlled dependencies and pinned target bytecode. It does not claim that an arbitrary caller-supplied Controller, token or DEX is safe. Later PairRouter evidence closed the former recipient question by proving the target layout has no recipient word; natural direct-`mint2` use and the PairRouter's original Solidity signatures remain unknown.

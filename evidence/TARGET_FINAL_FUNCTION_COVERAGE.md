@@ -55,7 +55,7 @@ PairRouter has no verified ABI; its two runtime selectors are listed as `UNKNOWN
 | Priority | Target function | Local mapping | Why open |
 |---|---|---|---|
 | P0_FUNDS | `PerpController.mint2((address,uint256),(address,uint256),uint256,uint256)` | `mint2((address,uint256),(address,uint256),uint256,uint256)` | Synthetic behavior is constrained, but a 5.33M-block OpFees-subset scan found no natural direct mint2 and the broader tranche-transfer scan stopped on public-RPC limits; the natural path remains unknown. |
-| P0_FUNDS | `PairRouter.UNKNOWN (observed static 16-word deposit layout)` | `PairRouter fallback -> deposit(DepositParams)` | Two successful natural deposits were revalidated and both encode recipient=0; a naturally authorized nonzero recipient and the exact Solidity signature remain unknown. |
+| P0_FUNDS | `PairRouter.UNKNOWN (observed static 16-word deposit layout)` | `PairRouter fallback -> target deposit layout` | Five natural deposits and an exact transaction-index replay establish the static 3-address + 12-uint256 + bool layout, direct USD input/trade path, caller settlement and six returns; only the original Solidity name/signature remains unknown. |
 | P0_FUNDS | `PairRouter.UNKNOWN (observed static 15-word redeem layout)` | `PairRouter fallback -> redeem(RedeemParams)` | The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown. |
 
 ## Confirmed target/local divergences
@@ -493,7 +493,7 @@ These are no longer evidence gaps. Target behavior is known, but production inte
 
 | Target function / selector | Local function | Return | Event | Error | Order | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| `UNKNOWN (observed static 16-word deposit layout) / 0x0176cb45` | `PairRouter fallback -> deposit(DepositParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_PHASE2_REDEEM.md`, `PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md` | **UNKNOWN** |
+| `UNKNOWN (observed static 16-word deposit layout) / 0x0176cb45` | `PairRouter fallback -> _targetDeposit(TargetDepositParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md`, `PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md` | **UNKNOWN** |
 | `UNKNOWN (observed static 15-word redeem layout) / 0xb2a72016` | `PairRouter fallback -> redeem(RedeemParams)` | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | UNKNOWN_OR_PARTIAL | `PAIR_ROUTER_PHASE1.md`, `PAIR_ROUTER_PHASE2_REDEEM.md`, `PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md` | **UNKNOWN** |
 
 ### Core Router

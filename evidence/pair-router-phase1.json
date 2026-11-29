@@ -3,12 +3,13 @@
   "labels": {
     "target_confirmed": [
       "historical selector 0x0176cb45",
-      "static argument layout: 4 addresses, 11 uint256, 1 bool",
+      "static argument layout: 3 addresses, 12 uint256, 1 bool",
       "six-word return layout",
       "inclusive final-note outputs and DR bounds",
       "atomic failure boundaries",
-      "zero recipient resolves to caller",
-      "minUsdFromTrade=0 succeeds while bounded positive values revert InvalidParamDefn atomically",
+      "deposit layout has no recipient and settles msg.sender",
+      "word 3 is usdIn and word 5 is usdToTrade",
+      "natural direct-USD input/trade path",
       "healthCheck=false skips Router-level health only; downstream USD Vault health remains active"
     ],
     "local_cleanroom": [
@@ -18,7 +19,6 @@
     ],
     "unknown": [
       "exact Solidity signature",
-      "natural successful explicit-recipient settlement with original payer allowance",
       "target internal call order",
       "redeem path",
       "zero-genesis behavior",
@@ -48,7 +48,7 @@
   },
   "local_tests": {
     "path": "test/PairRouter.t.sol",
-    "passed": 6,
+    "passed": 21,
     "failed": 0
   },
   "local_measurements": {

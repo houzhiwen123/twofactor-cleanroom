@@ -11,7 +11,6 @@ contract PairRouterTargetProbe is Test {
     bytes4 private constant INVALID_PARAM_DEFN_SELECTOR = 0xd126d255;
     bytes4 private constant OP_UNAVAILABLE_SELECTOR = 0xf0b62b3b;
     bytes4 private constant ROUTER_UNHEALTHY_SELECTOR = 0xc9f488c6;
-    bytes4 private constant ERROR_STRING_SELECTOR = 0x08c379a0;
 
     bytes32 private constant TX_HASH = 0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7;
     address private constant USER = 0xd7dAAA0648d72AFd2470e5B68B3Cf1c9Fd88c92b;
@@ -34,9 +33,9 @@ contract PairRouterTargetProbe is Test {
         address usdVault;
         address underlyingVault;
         address strategy;
-        address recipient;
+        uint256 usdIn;
         uint256 underlyingIn;
-        uint256 minUsdFromTrade;
+        uint256 usdToTrade;
         uint256 underlyingToTrade;
         uint256 srUnderlyingIn;
         uint256 jrUnderlyingIn;
@@ -86,17 +85,16 @@ contract PairRouterTargetProbe is Test {
         _assertRouterEmpty();
     }
 
-    /// @notice In this locked natural vector, minUsdFromTrade is a reserved
-    /// parameter rather than an executable trade floor. It must remain zero.
-    function testMinUsdTradeOutNonzeroRevertsInvalidParamAtomically() public {
+    /// @notice With usdIn=0, a positive usdToTrade exceeds the supplied input.
+    function testUsdToTradeExceedingUsdInputRevertsInvalidParamAtomically() public {
         DepositArgs memory args = _historicalArgs();
-        args.minUsdFromTrade = 4_060;
+        args.usdToTrade = 4_060;
         _assertRevertSelectorAtomic(args, INVALID_PARAM_DEFN_SELECTOR);
     }
 
-    function testMinUsdTradeOutOneAlsoRevertsInvalidParamAtomically() public {
+    function testUsdToTradeOneWithZeroInputAlsoRevertsInvalidParamAtomically() public {
         DepositArgs memory args = _historicalArgs();
-        args.minUsdFromTrade = 1;
+        args.usdToTrade = 1;
         _assertRevertSelectorAtomic(args, INVALID_PARAM_DEFN_SELECTOR);
     }
 
@@ -166,29 +164,11 @@ contract PairRouterTargetProbe is Test {
         _assertRevertAtomic(args);
     }
 
-    function testZeroRecipientMeansCaller() public {
+    function testUnderlyingOnlyVectorSettlesCallerAndLeavesNoNotesDust() public {
         (bool ok,) = _call(_historicalArgs());
         assertTrue(ok);
         assertEq(IERC20(USD_VAULT).balanceOf(ROUTER), 0);
         assertEq(IERC20(JR_VAULT).balanceOf(ROUTER), 0);
-    }
-
-    /// @notice This is intentionally a bounded negative result, not evidence
-    /// about recipient semantics: changing only recipient invalidates the
-    /// natural payer's original USDC allowance before Router settlement.
-    function testExplicitRecipientMutationIsInconclusiveWithoutNaturalAllowance() public {
-        address recipient = address(0xBEEF);
-        DepositArgs memory args = _historicalArgs();
-        args.recipient = recipient;
-        uint256[6] memory beforeBalances = _trackedBalances();
-        (bool ok, bytes memory ret) = _call(args);
-        assertFalse(ok);
-        assertEq(_selector(ret), ERROR_STRING_SELECTOR);
-        emit log_named_bytes("explicit-recipient mutated-call reason", ret);
-        uint256[6] memory afterBalances = _trackedBalances();
-        for (uint256 i; i < beforeBalances.length; ++i) {
-            assertEq(afterBalances[i], beforeBalances[i]);
-        }
     }
 
     /// @notice false bypasses the Router-level check only. The downstream
@@ -218,9 +198,9 @@ contract PairRouterTargetProbe is Test {
             usdVault: USD_VAULT,
             underlyingVault: JR_VAULT,
             strategy: STRATEGY,
-            recipient: address(0),
+            usdIn: 0,
             underlyingIn: 60_000,
-            minUsdFromTrade: 0,
+            usdToTrade: 0,
             underlyingToTrade: 6,
             srUnderlyingIn: 13_194,
             jrUnderlyingIn: 46_799,

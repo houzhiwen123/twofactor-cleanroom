@@ -74,7 +74,7 @@
 | Perp JR | JR 份额及储备篮子 | 26 / 31 | 5 项确认差异 | 生产保留 manager/tranche 合法性检查 |
 | Perp SR | SR 份额及储备篮子 | 24 / 28 | 4 项确认差异 | 同上 |
 | Tranche | 每期 Senior/Junior ERC20 份额 | 19 / 19 | 全部目标公开函数已验证 | 名称、符号、动态 decimals 和初始化边界已补齐 |
-| PairRouter | JR/SR 或 USD/Perp 成对入口 | 0 / 2 | 运行行为大部分已复原，但没有可确认的目标 Solidity ABI | 原始函数签名、非零 recipient 自然交易、部分自然 upkeep 状态 |
+| PairRouter | JR/SR 或 USD/Perp 成对入口 | 0 / 2 | 两个 selector 的主要运行行为已复原；deposit 已确认 3 地址 + 12 数值 + bool、双输入路径和 caller 结算，但目标 Solidity ABI 名称仍未知 | 两个原始函数签名、部分自然 upkeep 状态 |
 
 “目标公开函数全部已验证”只表示该模块在覆盖表中的所有目标函数行均为 `EXACT_1_TO_1`；不表示
 它与目标拥有相同的内部合约拆分、存储槽或字节码。
@@ -84,7 +84,7 @@
 | 模块 | 数量 | 入口 | 当前真实情况 |
 |---|---:|---|---|
 | Controller | 1 | `mint2(...)` | synthetic-fork 边界已测；5.33M 区块的 OpFees 交易子集中没有顶层真实向量，更广的 transfer 扫描受公开 RPC 限制，不能标成完整 1:1 |
-| PairRouter | 2 | 观察到的 16-word deposit、15-word redeem selector | calldata 和大量运行行为已解码；原始 Solidity 签名及指定非零 recipient 的自然向量仍未知 |
+| PairRouter | 2 | 观察到的 16-word deposit、15-word redeem selector | calldata 和大量运行行为已解码；deposit 不含 recipient，Notes/退款结算给调用者；仅原始 Solidity 函数名/签名仍未知 |
 
 Perp SR/JR 的 9 个宽松资产入口已经移到 `CONFIRMED_DIVERGENCE`，不是 UNKNOWN：
 

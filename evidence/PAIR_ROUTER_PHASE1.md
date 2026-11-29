@@ -21,6 +21,8 @@ Evidence labels:
 | Chain | Base (`8453`) |
 | Historical transaction | `0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7` |
 | Block / transaction index | `52,951,098` / `93` |
+| Natural direct-USD transaction | `0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac` |
+| Direct-USD block / transaction index | `57,014,359` / `3` |
 | Target router | `0x97c521D21468022E205d8A57b2fcaeE33d6714d6` |
 | Target selector | `0x0176cb45` |
 | Target USD Vault | `0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3` |
@@ -34,12 +36,12 @@ The exact Solidity function name and parameter types remain **UNKNOWN**.
 
 ## Target-confirmed observations
 
-The calldata contains four addresses, eleven `uint256` values and one boolean. The observed logical
+The calldata contains three addresses, twelve `uint256` values and one boolean. The observed logical
 inputs are:
 
 ```text
-usdVault, underlyingVault, strategy, recipient,
-underlyingIn, minUsdFromTrade, underlyingToTrade,
+usdVault, underlyingVault, strategy,
+usdIn, underlyingIn, usdToTrade, underlyingToTrade,
 srUnderlyingIn, jrUnderlyingIn,
 minUsdNotes, minUnderlyingNotes,
 minSubDr, maxSubDr, minVmDr, maxVmDr,
@@ -65,16 +67,19 @@ Observed values were:
 | SR refund | `0` |
 | JR refund | `0` |
 
-The original Phase 1 wording is superseded by
+The original Phase 1 interpretation is superseded by
 `PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md`. The corrected target observations are:
 
-- `minUsdFromTrade=0` succeeds on the locked natural vector. Each tested positive value
-  (`1`, `5`, `6`, `3,671`, `3,672`, `4,059`, `4,060`) reverts atomically with
-  `InvalidParamDefn()` before asset movement. It is therefore not a proved executable
-  post-trade floor on this entry point.
+- ABI word 3 is `usdIn`, not an address-valued recipient. ABI word 5 is `usdToTrade`, not
+  `minUsdFromTrade`. Earlier probes changed word 5 while `usdIn=0`, so the bounded positive
+  values correctly reverted because the requested USD sale exceeded the supplied USD.
+- The natural direct-USD vector pulls `14,290,000` USDC, trades `13,646,177` USDC for `19,821`
+  cbBTC units, flash-mints from `3,631` / `16,189` cbBTC units, and returns both Notes plus all
+  residual assets to `msg.sender`.
 - DR bounds and final-note minima remain inclusive in the observed ranges; a one-unit tighter
   bound reverts atomically.
-- `recipient=0` means the caller.
+- There is no recipient word in the observed deposit layout. All five bounded natural deposits
+  settle Notes/refunds to the caller; the exact transaction-index replay fixes this behavior.
 - `healthCheck=true` fails at the Router-level health boundary (`0xc9f488c6`) when health is
   false. `healthCheck=false` skips that Router-level check, but a positive route later reaches
   USD Vault, which independently rejects the unhealthy strategy with
@@ -84,27 +89,28 @@ The original Phase 1 wording is superseded by
   its configured strategy reports false. This proves the direct-Vault guard, but is not a
   natural user-balance vector.
 
-Changing the historical call's recipient to a nonzero address is **inconclusive**: the natural
-payer's USDC allowance no longer covers that modified call, so it reverts before recipient
-settlement. There is no claim that an explicit recipient receives notes or refunds.
+The previous “nonzero recipient” question was based on a wrong type interpretation and is closed,
+not left UNKNOWN. The original Solidity function name and tuple-vs-flat signature remain UNKNOWN.
 
 ## Local clean-room implementation
 
-`src/router/PairRouter.sol` implements only the proven deposit flow:
+The target-selector compatibility fallback in `src/router/PairRouter.sol` implements the proven
+deposit flow:
 
-1. Pull the caller's underlying amount and snapshot all four router token balances before the pull.
-2. Reject nonzero `minUsdFromTrade` with `InvalidParamDefn()`, then optionally check the
-   Router-level `strategy.isHealthy()` and trade `underlyingToTrade` for USD.
+1. Validate the shared Controller/Vault dependencies and optionally check health before asset pull.
+2. Pull caller USD and/or underlying; trade `usdToTrade` and/or `underlyingToTrade` in the stated direction.
 3. Flash-mint SR/JR from the controller for the two requested underlying amounts.
-4. Deposit USD + SR into the USD Vault and JR into the underlying/JR Vault.
+4. Deposit the remaining USD + SR into the USD Vault and the remaining underlying + JR into the JR Vault.
 5. Enforce minimum note outputs and inclusive post-operation `subDR`/`vmDR` bounds.
-6. Transfer notes and every positive token delta to the recipient, leaving no router dust.
+6. Transfer actual Notes and residual token balances to `msg.sender`, leaving no router dust.
 7. Revert the whole transaction on any failed check, so inputs, notes, vault balances and refunds
    roll back together.
 
-The typed entry point is local API convenience. Calls using the locked target selector are handled
-by the fallback and ABI-decoded using the observed static layout. The implementation deliberately
-does not add a redeem route, an admin role, a persistent session, or a new storage layout.
+The typed `deposit(DepositParams)` entry point remains a local-only convenience extension with its
+legacy recipient/minimum field names. Calls using the locked target selector are handled by the
+fallback and decoded with the corrected target layout. The implementation deliberately
+does not add an admin role, persistent session, or new storage layout; the separately evidenced
+redeem selector path is unchanged by this deposit correction.
 
 ## Regression coverage
 
@@ -113,7 +119,7 @@ does not add a redeem route, an admin role, a persistent session, or a new stora
 - six-word selector return and zero router dust;
 - inclusive final-note minimum and DR-bound success;
 - minimum-output plus one atomic rollback;
-- nonzero `minUsdFromTrade` uses target `InvalidParamDefn()` and rolls back;
+- exact target-selector direct-USD layout and caller settlement;
 - Router-level health selector propagation; and
 - invalid allocation rollback.
 
@@ -123,20 +129,17 @@ Run:
 forge test --match-path test/PairRouter.t.sol -vv
 ```
 
-The local suite passes **6/6**. The target probe remains separately reproducible only with an
-archive-capable Base endpoint; the public endpoint used during this turn did not complete the
-fork replay. That is an execution-environment limitation, not a new compatibility claim.
+The focused local suite passes **21/21**. The natural direct-USD target replay passes **1/1** on
+an archive-capable public Base endpoint.
 
 ## Explicit unknowns and next probe
 
 - exact target Solidity signature behind `0x0176cb45`;
-- natural successful explicit-recipient vector with the payer's original allowance;
-- target call order inside the router (public trace filters did not expose it);
-- target redeem path and its return tuple;
+- whether the original ABI used one static tuple or flat parameters;
 - zero-supply/zero-reserve behavior;
 - unsupported vault/strategy/token combinations;
 - exact fee and session accounting outside the observed deposit vector.
 
-The next bounded PairRouter evidence task is a natural successful explicit-recipient vector whose
-original calldata and payer allowance both survive replay. Until one is available, recipient
-semantics stay **UNKNOWN** rather than being filled in from a modified transaction.
+The remaining PairRouter ABI task is metadata-only recovery of the original function names and
+tuple-vs-flat signatures. Runtime recipient semantics are no longer an open item because the
+observed target layout has no recipient field.

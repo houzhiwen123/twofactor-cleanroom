@@ -2,10 +2,10 @@
 
 ## Verdict
 
-Two target-compatibility questions remain **UNKNOWN** after bounded public Base discovery:
+This earlier bounded report left two questions open. Later evidence closed the PairRouter item, so
+only one natural-history question remains **UNKNOWN**:
 
-1. no natural top-level Controller `mint2` transaction was established; and
-2. no natural successful PairRouter deposit with a nonzero recipient was established.
+1. no natural top-level Controller `mint2` transaction was established.
 
 These are evidence-availability limits, not claims that either behavior is impossible. No local
 synthetic vector is promoted to natural history, and no production behavior changes in this
@@ -53,26 +53,21 @@ Conclusion: natural direct `mint2` remains **UNKNOWN**. Reopen only with a repro
 transaction hash or a user-authorized public archival/indexed source capable of completing the
 fixed transfer scan.
 
-## PairRouter nonzero recipient
+## PairRouter fourth word — superseded and closed
 
-The bounded natural archive contains two successful top-level deposits with selector
-`0x0176cb45`. Both public transactions and receipts were re-read on 2026-11-27:
+The original report treated ABI word 3 as a recipient. A later completed bounded scan found five
+successful deposits, including this direct-USD vector:
 
-| Transaction | Block / index | Recipient word |
+| Transaction | Block / index | Word 3 / word 5 |
 |---|---:|---|
-| `0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c` | `52,391,821 / 97` | zero address |
-| `0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7` | `52,951,098 / 93` | zero address |
+| `0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac` | `57,014,359 / 3` | `usdIn=14,290,000` / `usdToTrade=13,646,177` |
 
-Both receipts have status `1`; both calldata payloads are 516 bytes. A prior mutation to nonzero
-recipient failed earlier on the original payer's allowance, so it does not establish settlement
-ownership.
-
-Conclusion: natural nonzero-recipient behavior remains **UNKNOWN**. Reopen only with an original
-successful public transaction whose fourth ABI word is nonzero and whose transaction-prestate
-approval is naturally valid.
+Receipt transfers, full trace and exact pre-state replay prove the static layout is three addresses,
+twelve uint256 and one bool. There is no recipient parameter; Notes/refunds settle `msg.sender`.
+See `PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md`.
 
 ## Stop decision
 
 No new broad scan is started. Cycling providers or converting the 5.33M-block request into more
 than 53,000 free-tier log queries would violate the bounded investigation scope. The coverage
-ledger keeps both rows visible as `UNKNOWN`, with the completed negative subsets stated exactly.
+ledger keeps natural direct `mint2` visible as `UNKNOWN`; the PairRouter runtime item is closed.

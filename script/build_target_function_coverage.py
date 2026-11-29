@@ -265,6 +265,7 @@ EVIDENCE: dict[str, list[str]] = {
         "evidence/PAIR_ROUTER_PHASE2_REDEEM.md",
         "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
+        "evidence/pair-router-natural-deposit-vectors.json",
         "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
         "evidence/pair-router-redeem-entry-closure.json",
         "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
@@ -468,7 +469,7 @@ FORCED_UNKNOWN: dict[str, dict[str, str]] = {
         "mint2": "Synthetic behavior is constrained, but a 5.33M-block OpFees-subset scan found no natural direct mint2 and the broader tranche-transfer scan stopped on public-RPC limits; the natural path remains unknown.",
     },
     "pair_router": {
-        "selector_0x0176cb45": "Two successful natural deposits were revalidated and both encode recipient=0; a naturally authorized nonzero recipient and the exact Solidity signature remain unknown.",
+        "selector_0x0176cb45": "Five natural deposits and an exact transaction-index replay establish the static 3-address + 12-uint256 + bool layout, direct USD input/trade path, caller settlement and six returns; only the original Solidity name/signature remains unknown.",
         "selector_0xb2a72016": "The 15-word layout, natural path, partial fills, and successful state-changing upkeep behavior match exactly; only the original Solidity name/signature and natural successful-upkeep reachability remain unknown.",
     },
 }
@@ -481,7 +482,7 @@ MANUAL_PAIR_FUNCTIONS = [
         "selector": "0x0176cb45",
         "state_mutability": "unknown",
         "outputs": "6 words observed",
-        "local_function": "PairRouter fallback -> deposit(DepositParams)",
+        "local_function": "PairRouter fallback -> _targetDeposit(TargetDepositParams)",
     },
     {
         "name": "selector_0xb2a72016",
@@ -812,7 +813,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
             by_priority[row["priority"]][row["status"]] += 1
 
     required_unknowns = {
-        "pair_router_nonzero_recipient": any(
+        "pair_router_original_signature": any(
             row["contract"] == "pair_router" and row["name"] == "selector_0x0176cb45" and row["status"] == UNKNOWN
             for row in rows
         ),
@@ -857,7 +858,7 @@ def build(abi_dir: Path) -> dict[str, Any]:
                 "PerpJuniorToken": 14746,
                 "UsdVault": 22673,
                 "UnderlyingPerpVault": 11806,
-                "PairRouter": 7165,
+                "PairRouter": 10106,
                 "Router": 7968,
                 "PerpUsdSwapRouter": 2202,
                 "Inventory": 8377,
@@ -1025,7 +1026,7 @@ def validate(report: dict[str, Any]) -> None:
             if evidence_path.startswith("evidence/") or evidence_path.startswith("out/"):
                 assert (ROOT / evidence_path).exists(), evidence_path
     assert report["summary"]["required_unknowns_preserved"] == {
-        "pair_router_nonzero_recipient": True,
+        "pair_router_original_signature": True,
         "natural_direct_mint2": True,
     }
     for contract, config in TARGETS.items():

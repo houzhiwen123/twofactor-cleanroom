@@ -1,4 +1,4 @@
-# Target final compatibility closure — Oracle priority, double recover and PairRouter recipient
+# Target final compatibility closure — Oracle priority, double recover and PairRouter layout
 
 ## Scope and safety
 
@@ -56,21 +56,19 @@ row. `PerpToken.recover()` now suppresses per-row underlying syncs and emits one
 sync after the loop. `test/PerpTokenReserveCleanup.t.sol` passes **9/9**, including the new exact
 two-row event and swap-pop regression.
 
-## 3. PairRouter natural nonzero recipient — still UNKNOWN
+## 3. PairRouter deposit layout — corrected by later natural evidence
 
-The bounded evidence archive contains two natural successful top-level deposit calls with selector
-`0x0176cb45`. `script/check_pair_router_recipient_vectors.py` re-read both transactions and receipts
-from a public Base RPC and decoded the fourth ABI word:
+The earlier review misread ABI word 3 as a recipient. A later completed bounded scan found the
+natural direct-USD transaction below and proved that word is `usdIn`:
 
-| Transaction | Block / index | Natural recipient |
+| Transaction | Block / index | `usdIn` / `usdToTrade` |
 |---|---:|---|
-| `0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c` | `52,391,821 / 97` | zero address |
-| `0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7` | `52,951,098 / 93` | zero address |
+| `0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac` | `57,014,359 / 3` | `14,290,000 / 13,646,177` |
 
-Therefore no natural nonzero-recipient vector is available in the bounded evidence. The existing
-mutated call fails earlier on payer allowance and does not prove settlement ownership. The correct
-conclusion remains **UNKNOWN**, not “unsupported” and not “recipient equals payer”. No production
-recipient behavior was changed.
+The receipt and exact pre-state replay show Notes and all refunds go to `msg.sender`; there is no
+recipient word in the target deposit layout. This section is superseded by
+`PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md`. Only the original Solidity name/signature remains
+UNKNOWN, and the production target-selector fallback has been corrected.
 
 ## Verification
 

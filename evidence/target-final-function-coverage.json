@@ -9560,15 +9560,16 @@
         "evidence/PAIR_ROUTER_PHASE2_REDEEM.md",
         "evidence/PAIR_ROUTER_PHASE3_PARTIAL_FILL_UPKEEP.md",
         "evidence/PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE.md",
+        "evidence/pair-router-natural-deposit-vectors.json",
         "evidence/PAIR_ROUTER_REDEEM_ENTRY_CLOSURE.md",
         "evidence/pair-router-redeem-entry-closure.json",
         "evidence/NATURAL_HISTORY_MANDATORY_GAPS_CLOSURE.md",
         "evidence/natural-history-mandatory-gaps-closure.json"
       ],
       "impact": "Moves, prices, authorizes, recovers, or settles user/protocol assets.",
-      "local_function": "PairRouter fallback -> deposit(DepositParams)",
+      "local_function": "PairRouter fallback -> _targetDeposit(TargetDepositParams)",
       "name": "selector_0x0176cb45",
-      "note": "Two successful natural deposits were revalidated and both encode recipient=0; a naturally authorized nonzero recipient and the exact Solidity signature remain unknown.",
+      "note": "Five natural deposits and an exact transaction-index replay establish the static 3-address + 12-uint256 + bool layout, direct USD input/trade path, caller settlement and six returns; only the original Solidity name/signature remains unknown.",
       "outputs": "6 words observed",
       "priority": "P0_FUNDS",
       "risk": "P0",
@@ -16491,7 +16492,7 @@
     },
     "required_unknowns_preserved": {
       "natural_direct_mint2": true,
-      "pair_router_nonzero_recipient": true
+      "pair_router_original_signature": true
     },
     "target_function_rows": 395,
     "target_status_counts": {
@@ -16510,7 +16511,7 @@
     "perp_asset_failure_research_regressions": "9/9 research-only target-compatible tests.",
     "runtime_bytes": {
       "Inventory": 8377,
-      "PairRouter": 7165,
+      "PairRouter": 10106,
       "PerpBalancer": 7378,
       "PerpController": 22461,
       "PerpJuniorToken": 14746,

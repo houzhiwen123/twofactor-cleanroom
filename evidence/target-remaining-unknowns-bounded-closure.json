@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "date": "2026-11-29",
-  "baselineCommit": "9a7a57c16464c9bc5b4e051cea11ebda5dbbb012",
+  "baselineCommit": "3f244ab63cce627fc159e1a1a49462155f2d6949",
   "classification": "PUBLIC_BASE_READ_ONLY_BOUNDED_EVIDENCE",
   "safety": {
     "wallet": false,
@@ -17,55 +17,39 @@
     "block": 54990962,
     "runtimeCodehash": "0x487610478a620be27092ff42bf2dea6bfc08275af635abdc27245329f9801218",
     "metadata": {
-      "runtimeTail": "a2646970667358221220f0c14121d0f6a697abbd033d134ffb820a7e62d02a4ef42121df63657d1c00be64736f6c63430008230033",
       "compilerMarker": "0.8.35",
-      "multihash": "1220f0c14121d0f6a697abbd033d134ffb820a7e62d02a4ef42121df63657d1c00be",
       "cidV0": "QmeYTULhppG2wuCD88zEWmVgLBCo5eXV2eY9epfk9UnmEd",
       "abiRetrieved": false,
-      "gatewayAttempts": [
-        {"gateway": "ipfs.io", "result": "TIMEOUT"},
-        {"gateway": "dweb.link", "result": "TIMEOUT"},
-        {"gateway": "w3s.link", "result": "TIMEOUT"}
-      ]
+      "gatewayAttempts": ["ipfs.io", "dweb.link", "w3s.link", "Pinata", "Filebase", "NFT.Storage"],
+      "sourcifyMatch": false
     },
     "deposit": {
       "selector": "0x0176cb45",
-      "successfulNaturalVectors": 2,
-      "nonzeroRecipientVectors": 0,
-      "vectors": [
-        {
-          "transactionHash": "0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c",
-          "blockNumber": 52391821,
-          "transactionIndex": 97,
-          "calldataBytes": 516,
-          "recipient": "0x0000000000000000000000000000000000000000",
-          "receiptStatus": 1
-        },
-        {
-          "transactionHash": "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
-          "blockNumber": 52951098,
-          "transactionIndex": 93,
-          "calldataBytes": 516,
-          "recipient": "0x0000000000000000000000000000000000000000",
-          "receiptStatus": 1
-        }
-      ],
-      "broaderTransferQuery": {
-        "fromBlock": 52000000,
-        "toBlock": 58230811,
-        "noteContracts": [
-          "0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3",
-          "0xebEe489B84C1b3408838A87A691A4370aED139DB"
-        ],
-        "topicFrom": "0x00000000000000000000000097c521d21468022e205d8a57b2fcaee33d6714d6",
-        "complete": false,
-        "failure": "OFFICIAL_PUBLIC_RPC_HTTP_429"
+      "staticLayout": "address,address,address,uint256[12],bool",
+      "word3": "usdIn",
+      "word5": "usdToTrade",
+      "recipientParameter": false,
+      "settlement": "msg.sender",
+      "boundedRange": {"fromBlock": 52000000, "toBlock": 58230811, "complete": true},
+      "successfulNaturalVectors": 5,
+      "directUsdVectors": 1,
+      "naturalDirectUsdTransaction": {
+        "transactionHash": "0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac",
+        "blockNumber": 57014359,
+        "transactionIndex": 3,
+        "usdIn": 14290000,
+        "usdToTrade": 13646177,
+        "usdNotes": "3115505797682734554",
+        "jrNotes": "173340040757196",
+        "underlyingRefund": 1,
+        "usdRefund": 370
       },
-      "originalSoliditySignature": "UNKNOWN",
-      "naturalNonzeroRecipient": "UNKNOWN"
+      "runtimeBehavior": "TARGET_CONFIRMED",
+      "originalSoliditySignature": "UNKNOWN"
     },
     "redeem": {
       "selector": "0xb2a72016",
+      "runtimeBehavior": "TARGET_CONFIRMED_BOUNDED",
       "originalSoliditySignature": "UNKNOWN"
     }
   },
@@ -80,16 +64,15 @@
       "topLevelMint2": 0,
       "rpcCalls": 343
     },
-    "transferRoute": {
-      "sampledTranches": 15,
-      "smokeBlocks": 50000,
-      "smokeMint2": 0,
-      "complete": false,
-      "failure": "PUBLIC_ARCHIVE_RPC_HTTP_403_OR_429"
-    },
+    "transferRouteComplete": false,
     "naturalTopLevelUsage": "UNKNOWN"
   },
-  "productionChanged": false,
-  "finalUnknownCount": 3,
+  "remainingUnknownCount": 3,
+  "remainingUnknowns": [
+    "PairRouter deposit original Solidity name/signature",
+    "PairRouter redeem original Solidity name/signature",
+    "natural top-level Controller mint2 use"
+  ],
+  "productionChanged": true,
   "report": "evidence/TARGET_REMAINING_UNKNOWNS_BOUNDED_CLOSURE.md"
 }

@@ -49,4 +49,4 @@ forge test --offline --match-path test/Router.t.sol -vv
 
 ## Evidence limits
 
-This closure establishes the Router's own stateless composition behavior against controlled dependencies and pinned target bytecode. It does not change the separately recorded `UNKNOWN` status of natural direct Controller `mint2` prevalence or PairRouter nonzero-recipient settlement.
+This closure establishes the Router's own stateless composition behavior against controlled dependencies and pinned target bytecode. Later PairRouter evidence closed the former recipient question by proving the target layout has no recipient word. Natural direct Controller `mint2` prevalence and the PairRouter's original Solidity signatures remain `UNKNOWN`.

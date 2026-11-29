@@ -2,25 +2,38 @@
   "phase": "PAIR_ROUTER_DEPOSIT_COMPATIBILITY_CLOSURE",
   "version": {
     "chainId": 8453,
-    "transactionHash": "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
-    "blockNumber": 52951098,
-    "transactionIndex": 93,
-    "additionalNaturalDeposit": {
-      "transactionHash": "0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c",
-      "blockNumber": 52391821,
-      "transactionIndex": 97,
-      "recipient": "0x0000000000000000000000000000000000000000"
-    },
     "pairRouter": "0x97c521D21468022E205d8A57b2fcaeE33d6714d6",
     "usdVault": "0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3",
-    "usdVaultImplementation": "0xF85EE52a320F2B8CF4E670cd40D8218519FDaACF"
+    "jrVault": "0xebEe489B84C1b3408838A87A691A4370aED139DB",
+    "strategy": "0xE0fC0566ADCD6b83149874619A1FAFdF3345144f",
+    "naturalDirectUsdDeposit": {
+      "transactionHash": "0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac",
+      "blockNumber": 57014359,
+      "transactionIndex": 3,
+      "caller": "0x5d13C850F3E8eB925B8aB73155b8d8b610e16E5a"
+    }
   },
   "targetConfirmed": {
-    "minUsdFromTrade": {
-      "success": [0],
-      "atomicInvalidParamDefn": [1, 5, 6, 3671, 3672, 4059, 4060, "type(uint256).max"],
-      "tradeAmountsChecked": [0, 1, 6],
-      "selector": "0xd126d255"
+    "staticLayout": {
+      "types": "address,address,address,uint256[12],bool",
+      "word3": "usdIn",
+      "word5": "usdToTrade",
+      "recipientParameter": false,
+      "settlement": "msg.sender"
+    },
+    "directUsdVector": {
+      "usdIn": 14290000,
+      "underlyingIn": 0,
+      "usdToTrade": 13646177,
+      "underlyingBought": 19821,
+      "srUnderlyingIn": 3631,
+      "jrUnderlyingIn": 16189,
+      "usdNotes": "3115505797682734554",
+      "jrNotes": "173340040757196",
+      "underlyingRefund": 1,
+      "usdRefund": 370,
+      "srRefund": 0,
+      "jrRefund": 0
     },
     "healthPriority": {
       "routerHealthCheckTrueWhenFalse": "0xc9f488c6",
@@ -28,20 +41,19 @@
       "downstreamError": "OpUnavailable(\"strategy\")"
     }
   },
-  "syntheticFork": {
-    "targetUsdVaultDirectDepositWithUnhealthyStrategy": {
-      "inputs": [[0, 0], [1, 1]],
-      "selector": "0xf0b62b3b",
-      "error": "OpUnavailable(\"strategy\")"
-    }
+  "correctedPriorInterpretation": {
+    "word3WasMisreadAs": "recipient",
+    "word5WasMisreadAs": "minUsdFromTrade",
+    "positiveWord5WithZeroWord3": "usdToTrade exceeded usdIn and reverted InvalidParamDefn"
   },
   "unknown": {
-    "explicitRecipient": "Two archived original successful PairRouter deposits were verified from public Base RPC and both encode recipient=address(0). Mutating the later natural vector caused Error(\"ERC20: transfer amount exceeds allowance\") before settlement, so nonzero-recipient behavior remains unproven.",
-    "verifiedNaturalDepositCount": 2,
-    "verifiedNaturalNonzeroRecipientCount": 0
+    "originalSolidityNameAndSignature": true,
+    "tupleVersusFlatParameters": true
   },
   "localCleanroom": {
-    "pairRouterNonzeroMinUsdFromTrade": "InvalidParamDefn before asset pull",
-    "usdVaultConfiguredStrategyHealth": "OpUnavailable(\"strategy\") before quote or transfer"
+    "targetSelectorFallback": "corrected target static layout and caller settlement",
+    "typedDepositParams": "LOCAL_ONLY convenience API retaining recipient/minUsdFromTrade fields",
+    "focusedTests": "21/21 PASS",
+    "naturalForkReplay": "1/1 PASS"
   }
 }

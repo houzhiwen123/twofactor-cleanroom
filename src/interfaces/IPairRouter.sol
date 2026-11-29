@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// @notice Minimal two-vault entry point supported by the fixed historical PairRouter evidence.
-/// @dev The deployed target selector is retained by PairRouter's compatibility fallback. This
-///      interface names the same static argument layout for clean-room callers and tests.
+/// @notice Local typed convenience API for the two-vault PairRouter.
+/// @dev The deployed target selector is retained by PairRouter's compatibility fallback and uses
+///      a separately decoded 3-address + 12-uint256 + bool layout. This local struct intentionally
+///      retains the older recipient extension and is not a target ABI claim.
 interface IPairRouter {
     struct DepositParams {
         address usdVault;

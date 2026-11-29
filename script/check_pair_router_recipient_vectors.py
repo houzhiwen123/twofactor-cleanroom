@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Verify recipient words in the archived natural PairRouter deposit vectors."""
+"""Verify the corrected static layout of natural PairRouter deposit vectors.
+
+The historical file name is retained so older evidence commands keep working.
+Word three is a uint256 USD input, not an address-valued recipient.
+"""
 
 from __future__ import annotations
 
@@ -7,13 +11,16 @@ import argparse
 import json
 import sys
 
-from scan_pair_router_transfers import PAIR_DEPOSIT_SELECTOR, calldata_address, rpc
+from scan_pair_router_transfers import PAIR_DEPOSIT_SELECTOR, calldata_word, rpc
 
 
 ROUTER = "0x97c521d21468022e205d8a57b2fcaee33d6714d6"
 DEFAULT_HASHES = (
     "0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c",
     "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
+    "0x0207d15ffae77295be006823bea466e5679bf989811ca86857561e766316b0da",
+    "0x4bbc45acaac6617d28c7c13feaa79b14aa8243c9a611ca224ed853e2d80640fa",
+    "0x32132f8b4bac7260ff0f7948c55b2eb6de167777b07ae946a7b2e8e466ced4ac",
 )
 
 
@@ -29,7 +36,8 @@ def verify(rpc_url: str, hashes: list[str]) -> dict[str, object]:
             raise RuntimeError(f"missing public transaction or receipt: {tx_hash}")
         calldata = str(transaction.get("input") or "0x")
         selector = calldata[:10]
-        recipient = calldata_address(calldata, 3) if selector == PAIR_DEPOSIT_SELECTOR else None
+        usd_input = calldata_word(calldata, 3) if selector == PAIR_DEPOSIT_SELECTOR else None
+        usd_to_trade = calldata_word(calldata, 5) if selector == PAIR_DEPOSIT_SELECTOR else None
         to_address = str(transaction.get("to") or "").lower()
         if to_address != ROUTER or selector != PAIR_DEPOSIT_SELECTOR or int(str(receipt["status"]), 16) != 1:
             raise RuntimeError(f"not a successful natural PairRouter deposit: {tx_hash}")
@@ -42,13 +50,13 @@ def verify(rpc_url: str, hashes: list[str]) -> dict[str, object]:
                 "to": to_address,
                 "selector": selector,
                 "calldataBytes": max((len(calldata) - 2) // 2, 0),
-                "recipient": recipient,
-                "recipientIsNonzero": recipient not in (None, "0x0000000000000000000000000000000000000000"),
+                "usdInput": usd_input,
+                "usdToTrade": usd_to_trade,
                 "status": 1,
             }
         )
 
-    nonzero = sum(bool(vector["recipientIsNonzero"]) for vector in vectors)
+    direct_usd = sum(int(vector["usdInput"] or 0) != 0 for vector in vectors)
     return {
         "classification": "PUBLIC_BASE_READ_ONLY_NATURAL_VECTORS",
         "chainId": 8453,
@@ -56,10 +64,10 @@ def verify(rpc_url: str, hashes: list[str]) -> dict[str, object]:
         "depositSelector": PAIR_DEPOSIT_SELECTOR,
         "vectors": vectors,
         "successfulNaturalVectorCount": len(vectors),
-        "nonzeroRecipientCount": nonzero,
-        "recipientConclusion": (
-            "TARGET-CONFIRMED_NONZERO_VECTOR_FOUND" if nonzero else "UNKNOWN_NO_NATURAL_NONZERO_RECIPIENT_VECTOR"
-        ),
+        "directUsdInputCount": direct_usd,
+        "staticLayout": "address,address,address,uint256[12],bool",
+        "settlement": "MSG_SENDER_NO_RECIPIENT_WORD",
+        "layoutConclusion": "TARGET_CONFIRMED_WORD3_IS_USD_INPUT",
     }
 
 

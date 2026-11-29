@@ -20,7 +20,7 @@ TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 PAIR_DEPOSIT_SELECTOR = "0x0176cb45"
 
 
-def calldata_address(calldata: str, word_index: int) -> str | None:
+def calldata_word(calldata: str, word_index: int) -> int | None:
     payload = calldata.removeprefix("0x")
     start = 8 + word_index * 64
     end = start + 64
@@ -29,7 +29,7 @@ def calldata_address(calldata: str, word_index: int) -> str | None:
     word = payload[start:end]
     if any(character not in "0123456789abcdefABCDEF" for character in word):
         return None
-    return "0x" + word[-40:].lower()
+    return int(word, 16)
 
 
 def rpc(url: str, method: str, params: list[object], request_id: int) -> object:
@@ -165,7 +165,8 @@ def discover(args: argparse.Namespace) -> dict[str, object]:
             continue
         calldata = str(transaction.get("input") or "0x")
         selector = calldata[:10]
-        recipient = calldata_address(calldata, 3) if selector == PAIR_DEPOSIT_SELECTOR else None
+        usd_input = calldata_word(calldata, 3) if selector == PAIR_DEPOSIT_SELECTOR else None
+        usd_to_trade = calldata_word(calldata, 5) if selector == PAIR_DEPOSIT_SELECTOR else None
         rows.append(
             {
                 **({key: value for key, value in row.items() if key != "transferLogs"} if args.summary_only else row),
@@ -175,8 +176,8 @@ def discover(args: argparse.Namespace) -> dict[str, object]:
                 "topLevelToRouter": to_address == router,
                 "selector": selector,
                 "calldataBytes": max((len(calldata) - 2) // 2, 0),
-                "recipient": recipient,
-                "recipientIsNonzero": recipient not in (None, "0x0000000000000000000000000000000000000000"),
+                "usdInput": usd_input,
+                "usdToTrade": usd_to_trade,
                 "status": int(str(receipt["status"]), 16),
             }
         )

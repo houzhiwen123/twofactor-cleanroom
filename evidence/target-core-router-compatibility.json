@@ -43,7 +43,7 @@
   },
   "localRuntimeBytes": 7968,
   "preservedUnknowns": [
-    "PairRouter natural nonzero recipient behavior",
+    "PairRouter original Solidity signatures",
     "natural-history direct Controller mint2 usage path"
   ]
 }
