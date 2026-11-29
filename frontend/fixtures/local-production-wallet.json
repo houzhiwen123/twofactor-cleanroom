@@ -26,9 +26,9 @@
   },
   "portfolioNarrowOverflow": false,
   "historyObservation": {
-    "classification": "LOCAL-CLEANROOM HISTORY / TARGET-DERIVED CANDIDATE",
+    "classification": "LOCAL-CLEANROOM HISTORY / TARGET-BLACK-BOX FORMULA",
     "metrics": [
-      "9.00%",
+      "9.56%",
       "9.94%"
     ],
     "allPointCount": 11,

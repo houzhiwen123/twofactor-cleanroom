@@ -185,13 +185,18 @@ Raw response bodies, user addresses, transaction hashes, cookies, and wallet dat
 The local connected Portfolio now follows the observed table and summary layout, but calculates
 claims and USD values only from the local clean-room Controller reserve state and Oracle price.
 
-`npm run target-chart-analyze` derives the current public chart semantics without reading target
-source or bundles. For the frozen snapshot, the Senior seven-day SR-USD-index return annualizes to
-`9.619699...%` and exactly reproduces the rendered `9.62%`. The current `9.00%` APY is only a
-one-snapshot candidate, and exact Junior seven-day aggregation and range cutoffs remain `UNKNOWN`.
-The local `/api/history` endpoint accepts only explicitly classified local clean-room history and
-keeps those candidate labels visible. See `../evidence/TARGET_FRONTEND_CONNECTED_DATA.md` and
-`../evidence/TARGET_FRONTEND_CHART_SEMANTICS.md`.
+`npm run target-chart-analyze` derives the public chart semantics without reading target source or
+bundles. The Senior current APY is daily compounding over 365.25 days and matched seven controlled
+positive, negative, zero, and rounding-discriminating states. Junior 7D exposure is a time-weighted
+piecewise-constant mean over seven days and matched five controlled states. The 1M/3M/6M/1Y ranges
+use inclusive JavaScript calendar cutoffs anchored to the latest history event; ALL has no cutoff.
+
+The separate natural-holder Portfolio observation used two public addresses with real non-zero
+positions and a read-only provider. Perp JR, Perp SR, and one mature fixed-term JR tranche all
+matched the target BTC/USD display from frozen integer inputs and the public Oracle price. The one
+remaining sub-branch is partial-holder tranche claim division: the available mature holder owns the
+whole observed tranche supply, so that vector cannot distinguish floor from ceil for a partial
+holder. See `../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md`.
 
 ## Read-only failure-state matrix
 

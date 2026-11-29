@@ -2,11 +2,11 @@ const DAY_SECONDS = 86_400;
 const YEAR_DAYS = 365.25;
 
 export const HISTORY_RANGES = Object.freeze({
-  "1W": 7 * DAY_SECONDS,
-  "1M": 30 * DAY_SECONDS,
-  "3M": 90 * DAY_SECONDS,
-  "6M": 180 * DAY_SECONDS,
-  "1Y": 365 * DAY_SECONDS,
+  "1W": Object.freeze({ days: 7 }),
+  "1M": Object.freeze({ months: 1 }),
+  "3M": Object.freeze({ months: 3 }),
+  "6M": Object.freeze({ months: 6 }),
+  "1Y": Object.freeze({ years: 1 }),
   ALL: null
 });
 
@@ -25,11 +25,16 @@ export function normalizeHistoryEvents(events) {
 
 export function filterHistoryRange(events, range, asOfTimestamp) {
   const normalized = normalizeHistoryEvents(events);
-  const seconds = HISTORY_RANGES[range] ?? null;
-  if (seconds === null || normalized.length === 0) return normalized;
-  const asOf = numeric(asOfTimestamp) ?? Number(normalized.at(-1).blockTimestamp);
-  const cutoff = asOf - seconds;
-  return normalized.filter((entry) => Number(entry.blockTimestamp) > cutoff && Number(entry.blockTimestamp) <= asOf);
+  const duration = HISTORY_RANGES[range] ?? null;
+  if (duration === null || normalized.length === 0) return normalized;
+  void asOfTimestamp;
+  const asOf = Number(normalized.at(-1).blockTimestamp);
+  const cutoffDate = new Date(asOf * 1000);
+  if (duration.days) cutoffDate.setDate(cutoffDate.getDate() - duration.days);
+  if (duration.months) cutoffDate.setMonth(cutoffDate.getMonth() - duration.months);
+  if (duration.years) cutoffDate.setFullYear(cutoffDate.getFullYear() - duration.years);
+  const cutoff = Math.floor(cutoffDate.getTime() / 1000);
+  return normalized.filter((entry) => Number(entry.blockTimestamp) >= cutoff && Number(entry.blockTimestamp) <= asOf);
 }
 
 export function juniorExposureMultiple(event) {
@@ -42,7 +47,9 @@ export function seniorFundingApyPercent(event) {
   const reserve = numeric(event?.perpSrReserveValue);
   if (value === null || reserve === null || reserve <= 0) return null;
   const direction = event.isPerpSrPayer ? -1 : 1;
-  return direction * value / reserve * YEAR_DAYS * 100;
+  const dailyRate = direction * value / reserve;
+  if (dailyRate <= -1) return -100;
+  return (Math.pow(1 + dailyRate, YEAR_DAYS) - 1) * 100;
 }
 
 export function seniorUsdIndex(event) {
@@ -79,12 +86,29 @@ export function trailingJuniorExposure(events, asOfTimestamp, windowSeconds = 7 
   const normalized = normalizeHistoryEvents(events);
   if (normalized.length === 0) return null;
   const asOf = numeric(asOfTimestamp) ?? Number(normalized.at(-1).blockTimestamp);
-  const selected = normalized.filter((entry) => {
+  const windowStart = asOf - windowSeconds;
+  const stateAtWindowStart = normalized.filter((entry) => Number(entry.blockTimestamp) <= windowStart).at(-1);
+  let exposure = juniorExposureMultiple(stateAtWindowStart);
+  let cursor = windowStart;
+  let weightedExposureSeconds = 0;
+  let coveredSeconds = 0;
+  for (const entry of normalized.filter((value) => {
+    const timestamp = Number(value.blockTimestamp);
+    return timestamp > windowStart && timestamp <= asOf;
+  })) {
     const timestamp = Number(entry.blockTimestamp);
-    return timestamp > asOf - windowSeconds && timestamp <= asOf;
-  }).map(juniorExposureMultiple).filter((value) => value !== null);
-  if (selected.length === 0) return null;
-  return selected.reduce((total, value) => total + value, 0) / selected.length;
+    if (exposure !== null) {
+      weightedExposureSeconds += exposure * (timestamp - cursor);
+      coveredSeconds += timestamp - cursor;
+    }
+    exposure = juniorExposureMultiple(entry);
+    cursor = timestamp;
+  }
+  if (exposure !== null) {
+    weightedExposureSeconds += exposure * (asOf - cursor);
+    coveredSeconds += asOf - cursor;
+  }
+  return coveredSeconds === 0 ? null : weightedExposureSeconds / coveredSeconds;
 }
 
 export function buildAssetHistory(events, range, asOfTimestamp) {
@@ -102,8 +126,4 @@ export function formatExposure(value) {
 
 export function formatPercent(value) {
   return value === null || !Number.isFinite(value) ? "—" : `${value.toFixed(2)}%`;
-}
-
-export function formatRoundedFundingPercent(value) {
-  return value === null || !Number.isFinite(value) ? "—" : `${Math.round(value).toFixed(2)}%`;
 }

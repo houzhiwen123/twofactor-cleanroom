@@ -20,6 +20,16 @@ const sourceFiles = [
   "fixtures/target-live-visual-baseline.json",
   "fixtures/target-connected-data-observations.json",
   "fixtures/target-chart-semantics.json",
+  "fixtures/target-apy-rounding-probes.json",
+  "fixtures/target-chart-formula-probes.json",
+  "fixtures/target-range-boundary-probes.json",
+  "fixtures/target-range-boundary-probes-march.json",
+  "fixtures/target-range-boundary-probes-month-end.json",
+  "fixtures/target-natural-portfolio-observations.json",
+  "fixtures/target-natural-portfolio-scan.json",
+  "fixtures/target-natural-portfolio-rounding.json",
+  "fixtures/target-natural-portfolio/perp-holder.png",
+  "fixtures/target-natural-portfolio/tranche-holder.png",
   "fixtures/target-public-route-observations.json",
   "fixtures/visual-parity-report.json",
   "src/app.js",
@@ -30,11 +40,14 @@ const sourceFiles = [
   "scripts/capture-target-visual-baseline.mjs",
   "scripts/observe-target-connected-data.mjs",
   "scripts/analyze-target-chart-semantics.mjs",
+  "scripts/analyze-target-natural-portfolio.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
   "tests/production-wallet-report.mjs",
   "tests/target-connected-data-evidence.mjs",
   "tests/chart-data.mjs",
+  "tests/target-metric-portfolio-evidence.mjs",
+  "../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md",
   "runtime.mjs",
   "server.mjs",
   "styles.css",
@@ -44,7 +57,19 @@ const sourceFiles = [
 const sourceHashes = {};
 for (const relative of sourceFiles) sourceHashes[relative] = sha256(await readFile(resolve(frontendRoot, relative)));
 
-const [abi, quoteReport, failureReport, routeReport, targetRoutes, visualReport, targetConnectedData, targetChartSemantics] = await Promise.all([
+const [
+  abi,
+  quoteReport,
+  failureReport,
+  routeReport,
+  targetRoutes,
+  visualReport,
+  targetConnectedData,
+  targetChartSemantics,
+  targetApy,
+  targetChartProbes,
+  targetNaturalPortfolio
+] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
   readJson("fixtures/local-failure-state-matrix.json"),
@@ -52,7 +77,10 @@ const [abi, quoteReport, failureReport, routeReport, targetRoutes, visualReport,
   readJson("fixtures/target-public-route-observations.json"),
   readJson("fixtures/visual-parity-report.json"),
   readJson("fixtures/target-connected-data-observations.json"),
-  readJson("fixtures/target-chart-semantics.json")
+  readJson("fixtures/target-chart-semantics.json"),
+  readJson("fixtures/target-apy-rounding-probes.json"),
+  readJson("fixtures/target-chart-formula-probes.json"),
+  readJson("fixtures/target-natural-portfolio-rounding.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -113,7 +141,10 @@ const report = {
     targetSyntheticConnectedStates: 1,
     targetChartEvents: targetChartSemantics.publicInputs.eventCount,
     targetChartExactDisplayMatches: targetChartSemantics.derived.seniorSevenDayMatchesDisplay ? 1 : 0,
-    targetChartCandidateDisplayMatches: targetChartSemantics.derived.seniorFundingCandidateMatchesDisplay ? 1 : 0
+    targetChartCurrentApyExactMatches: targetApy.observations.filter((entry) => entry.observed.current === entry.compoundedFormatted36525).length,
+    targetJuniorSevenDayExactMatches: targetChartProbes.exposureObservations.length,
+    targetRangeBoundaryExactStates: 12,
+    targetNaturalPortfolioExactRows: targetNaturalPortfolio.positions.filter((entry) => entry.displayMatches).length
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

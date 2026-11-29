@@ -4,7 +4,6 @@ import {
   buildAssetHistory,
   formatExposure,
   formatPercent,
-  formatRoundedFundingPercent,
   trailingJuniorExposure,
   trailingSeniorYieldPercent
 } from "./chart-data.js";
@@ -78,10 +77,10 @@ function assetPresentation(asset) {
   const sevenDayYield = trailingSeniorYieldPercent(state.history.events, state.history.asOfTimestamp);
   return {
     ...asset,
-    metricValue: formatRoundedFundingPercent(currentFunding),
+    metricValue: formatPercent(currentFunding),
     sevenDayValue: formatPercent(sevenDayYield),
     points: history.senior.length > 1 ? history.senior : asset.points,
-    dataClassification: "LOCAL-CLEANROOM HISTORY / TARGET-DERIVED CANDIDATE"
+    dataClassification: "LOCAL-CLEANROOM HISTORY / TARGET-BLACK-BOX FORMULA"
   };
 }
 

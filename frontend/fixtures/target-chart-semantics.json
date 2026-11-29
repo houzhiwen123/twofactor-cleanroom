@@ -20,24 +20,25 @@
     "currentUnderlyingPrice": "58345601603980000000000"
   },
   "derived": {
-    "seniorFundingApyRawPercent": 8.616493675073173,
-    "seniorFundingWholePercentCandidate": "9.00%",
-    "seniorFundingCandidateMatchesDisplay": true,
-    "seniorSevenDayEventCount": 7,
-    "seniorSevenDayStartTimestamp": "1795370465",
+    "seniorFundingApyCompoundedPercent": 8.99750160292001,
+    "seniorFundingFormatted": "9.00%",
+    "seniorFundingMatchesDisplay": true,
+    "seniorSevenDayEventCount": 8,
+    "seniorSevenDayStartTimestamp": "1795284065",
     "seniorSevenDayEndTimestamp": "1795888865",
     "seniorSevenDayCompoundedPercent": 9.619699936667093,
     "seniorSevenDayFormatted": "9.62%",
     "seniorSevenDayMatchesDisplay": true,
     "juniorCurrentExposure": 1.3333595543691377,
-    "juniorSevenDayAverageExposure": 1.3330457964738383,
+    "juniorSevenDayTimeWeightedExposure": 1.3330345124926055,
     "juniorCurrentFormatted": "1.33x",
     "juniorSevenDayFormatted": "1.33x"
   },
   "evidenceGrades": {
     "juniorPerpJrVmMapping": "TARGET-DERIVED/MULTI-POINT-FIELD-MAPPING",
     "seniorSevenDayYield": "TARGET-DERIVED/EXACT-DISPLAY-MATCH",
-    "seniorCurrentApy": "SUPPORTED-CANDIDATE/ONE-SNAPSHOT-NOT-UNIQUE",
-    "rangeBoundaries": "OBSERVED-CONTROLS/EXACT-CUTOFF-UNKNOWN"
+    "seniorCurrentApy": "TARGET-BLACK-BOX/SEVEN-STATE-EXACT",
+    "juniorSevenDayAggregation": "TARGET-BLACK-BOX/FIVE-STATE-TIME-WEIGHTED-EXACT",
+    "rangeBoundaries": "TARGET-BLACK-BOX/THREE-ASOF-INCLUSIVE-CALENDAR"
   }
 }

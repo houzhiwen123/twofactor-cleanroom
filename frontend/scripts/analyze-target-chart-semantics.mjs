@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 import {
   filterHistoryRange,
   formatPercent,
-  formatRoundedFundingPercent,
   juniorExposureMultiple,
   seniorFundingApyPercent,
   trailingJuniorExposure,
@@ -61,9 +60,9 @@ const report = {
     currentUnderlyingPrice: tokens.perpSr.underlyingPrice
   },
   derived: {
-    seniorFundingApyRawPercent: currentFunding,
-    seniorFundingWholePercentCandidate: formatRoundedFundingPercent(currentFunding),
-    seniorFundingCandidateMatchesDisplay: formatRoundedFundingPercent(currentFunding) === metric(seniorRoute, "APY"),
+    seniorFundingApyCompoundedPercent: currentFunding,
+    seniorFundingFormatted: formatPercent(currentFunding),
+    seniorFundingMatchesDisplay: formatPercent(currentFunding) === metric(seniorRoute, "APY"),
     seniorSevenDayEventCount: selectedSevenDay.length,
     seniorSevenDayStartTimestamp: selectedSevenDay[0]?.blockTimestamp || null,
     seniorSevenDayEndTimestamp: selectedSevenDay.at(-1)?.blockTimestamp || null,
@@ -71,21 +70,22 @@ const report = {
     seniorSevenDayFormatted: formatPercent(sevenDayYield),
     seniorSevenDayMatchesDisplay: formatPercent(sevenDayYield) === metric(seniorRoute, "7D ANNUALIZED YIELD"),
     juniorCurrentExposure: juniorCurrent,
-    juniorSevenDayAverageExposure: juniorSevenDay,
+    juniorSevenDayTimeWeightedExposure: juniorSevenDay,
     juniorCurrentFormatted: juniorCurrent === null ? "—" : `${juniorCurrent.toFixed(2)}x`,
     juniorSevenDayFormatted: juniorSevenDay === null ? "—" : `${juniorSevenDay.toFixed(2)}x`
   },
   evidenceGrades: {
     juniorPerpJrVmMapping: "TARGET-DERIVED/MULTI-POINT-FIELD-MAPPING",
     seniorSevenDayYield: "TARGET-DERIVED/EXACT-DISPLAY-MATCH",
-    seniorCurrentApy: "SUPPORTED-CANDIDATE/ONE-SNAPSHOT-NOT-UNIQUE",
-    rangeBoundaries: "OBSERVED-CONTROLS/EXACT-CUTOFF-UNKNOWN"
+    seniorCurrentApy: "TARGET-BLACK-BOX/SEVEN-STATE-EXACT",
+    juniorSevenDayAggregation: "TARGET-BLACK-BOX/FIVE-STATE-TIME-WEIGHTED-EXACT",
+    rangeBoundaries: "TARGET-BLACK-BOX/THREE-ASOF-INCLUSIVE-CALENDAR"
   }
 };
 
 assert.equal(report.derived.seniorSevenDayMatchesDisplay, true);
-assert.equal(report.derived.seniorFundingCandidateMatchesDisplay, true);
+assert.equal(report.derived.seniorFundingMatchesDisplay, true);
 assert.equal(report.derived.juniorCurrentFormatted, report.targetDisplay.juniorCurrentExposure);
 assert.equal(report.derived.juniorSevenDayFormatted, report.targetDisplay.juniorSevenDayExposure);
 await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`);
-console.log(`target chart semantics: ${events.length} events, 7D=${report.derived.seniorSevenDayFormatted}, current candidate=${report.derived.seniorFundingWholePercentCandidate}`);
+console.log(`target chart semantics: ${events.length} events, 7D=${report.derived.seniorSevenDayFormatted}, current=${report.derived.seniorFundingFormatted}`);
