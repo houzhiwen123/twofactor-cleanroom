@@ -8,6 +8,7 @@ was broadcast.
 
 | File | Contents |
 |---|---|
+| AUDIT_CANDIDATE_ACCEPTANCE_20261129.md, audit-candidate-acceptance-20261129.json | Current audit-candidate gate at commit `20a776d`: 414 grouped local passes, all RPC-gated target probes and surveys resolved, 483 total passing invocations, runtime/layout/ABI/format checks, and explicit preservation of 19 confirmed divergences plus 3 UNKNOWN target rows |
 | reviewer_fork_versions.log | Full proxy / implementation addresses and codehashes at both blocks |
 | CONTROLLER_PROBES.md, CONTROLLER_PROBES_2.md | flashMint2/flashRedeem2/mint2, fees, pause, valueCap, JR liquidity, rebalance (raw OBS records) |
 | ROLLOVER_PROBES.md, analyze_rollover_allocation.py | Rollover selection, funding, standard allocation (35 cases), backup branch |
