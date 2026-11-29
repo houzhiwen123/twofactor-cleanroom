@@ -26,6 +26,7 @@ export const READ_ONLY_ABI = Object.freeze({
   transport: Object.freeze({
     endpoints: Object.freeze([
       Object.freeze({ method: "GET", path: "/api/config" }),
+      Object.freeze({ method: "GET", path: "/api/history" }),
       Object.freeze({ method: "GET", path: "/api/runtime" }),
       Object.freeze({ method: "POST", path: "/api/quote" })
     ]),
@@ -81,6 +82,13 @@ export const READ_ONLY_ABI = Object.freeze({
     ]),
     disconnectedFields: Object.freeze(["connected", "classification", "reason"])
   }),
+  history: Object.freeze({
+    connectedFields: Object.freeze(["connected", "classification", "asOfTimestamp", "events"]),
+    eventFields: Object.freeze([
+      "blockTimestamp", "subDR", "vmDR", "perpJrVM", "perpSrReserveValue", "perpJrReserveValue",
+      "perpSrPrice", "perpJrPrice", "underlyingPrice", "rebalanceValue", "isPerpSrPayer"
+    ])
+  }),
   dom: Object.freeze({
     tradeCard: "trade-card",
     amountInput: "amount-input",
@@ -114,6 +122,36 @@ export function requireLoopbackRpc(value) {
     throw new Error("frontend runtime RPC must use HTTP(S)");
   }
   return url.toString();
+}
+
+export async function readHistorySnapshot({ historyPath } = {}) {
+  if (!historyPath) return { connected: false, classification: "LOCAL-CLEANROOM", reason: "HISTORY_NOT_CONFIGURED" };
+  let payload;
+  try {
+    payload = JSON.parse(await readFile(historyPath, "utf8"));
+  } catch (error) {
+    if (error?.code === "ENOENT") return { connected: false, classification: "LOCAL-CLEANROOM", reason: "HISTORY_NOT_FOUND" };
+    throw error;
+  }
+  if (!String(payload.classification || "").startsWith("LOCAL-CLEANROOM")) {
+    throw new Error("refusing history not classified LOCAL-CLEANROOM");
+  }
+  if (payload.schemaVersion !== 1 || !Array.isArray(payload.events)) throw new Error("invalid local history schema");
+  const fields = READ_ONLY_ABI.history.eventFields;
+  const events = payload.events.map((entry, index) => {
+    if (!entry || typeof entry !== "object") throw new Error(`invalid local history event ${index}`);
+    for (const field of fields) {
+      if (!(field in entry)) throw new Error(`local history event ${index} missing ${field}`);
+    }
+    const numericFields = fields.filter((field) => field !== "isPerpSrPayer");
+    if (numericFields.some((field) => !/^\d+$/.test(String(entry[field]))) || typeof entry.isPerpSrPayer !== "boolean") {
+      throw new Error(`invalid local history event ${index} types`);
+    }
+    return Object.fromEntries(fields.map((field) => [field, entry[field]]));
+  }).sort((left, right) => Number(left.blockTimestamp) - Number(right.blockTimestamp));
+  const asOfTimestamp = String(payload.asOfTimestamp || events.at(-1)?.blockTimestamp || "0");
+  if (!/^\d+$/.test(asOfTimestamp)) throw new Error("invalid local history asOfTimestamp");
+  return { connected: true, classification: String(payload.classification), asOfTimestamp, events };
 }
 
 export function decodeWords(value) {

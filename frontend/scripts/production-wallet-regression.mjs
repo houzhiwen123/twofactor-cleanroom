@@ -20,6 +20,16 @@ const contracts = {
 };
 const delay = (milliseconds) => new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+const historyTimestamps = [1_000_000, ...Array.from({ length: 10 }, (_, index) => 6_184_000 + index * 86_400)];
+const historyEvents = historyTimestamps.map((blockTimestamp, index) => ({
+  blockTimestamp: String(blockTimestamp),
+  subDR: "1050000000000000000", vmDR: "1000000000000000000",
+  perpJrVM: String(1_330_000_000_000_000_000n + BigInt(index) * 500_000_000_000_000n),
+  perpSrReserveValue: "100000000", perpJrReserveValue: "300000000",
+  perpSrPrice: String(10_000_000_000_000n + BigInt(index) * 2_600_000_000n),
+  perpJrPrice: "10000000000000", underlyingPrice: "82000000000000000000000",
+  rebalanceValue: String(20_000 + index * 500), isPerpSrPayer: false
+}));
 
 async function freePort() {
   return await new Promise((resolvePort, reject) => {
@@ -109,6 +119,15 @@ const server = createHttpServer(async (request, response) => {
       vaults: {
         junior: { tvl: "0", paused: false }, senior: { tvl: "0", paused: false }, usd: { tvl: "0", paused: null }
       }
+    });
+    return;
+  }
+  if (pathname === "/api/history") {
+    json({
+      connected: true,
+      classification: "LOCAL-CLEANROOM/HISTORY-FIXTURE",
+      asOfTimestamp: String(historyTimestamps.at(-1) + 100),
+      events: historyEvents
     });
     return;
   }
@@ -241,6 +260,28 @@ try {
   const portfolioNarrowOverflow = await client.evaluate(`document.documentElement.scrollWidth > innerWidth + 1`);
   assert.equal(portfolioNarrowOverflow, false);
   const portfolioNarrowImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1440, screenHeight: 1000 });
+  await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/senior` });
+  await waitFor(client, `document.querySelector('[data-product="senior"] .chart-card')?.dataset.historyClassification?.startsWith("LOCAL-CLEANROOM")`);
+  const historyObservation = await client.evaluate(`(() => {
+    const chart = document.querySelector('[data-product="senior"] .chart-card');
+    const allPoints = chart.querySelector('polyline').getAttribute('points');
+    [...chart.querySelectorAll('[data-action="range"]')].find((node) => node.dataset.value === '1M').click();
+    const monthPoints = document.querySelector('[data-product="senior"] .chart-card polyline').getAttribute('points');
+    return {
+      classification: document.querySelector('[data-product="senior"] .chart-card').dataset.historyClassification,
+      metrics: [...document.querySelectorAll('[data-product="senior"] .metric-grid strong')].map((node) => node.innerText),
+      allPointCount: allPoints.trim().split(/\\s+/).length,
+      monthPointCount: monthPoints.trim().split(/\\s+/).length,
+      changed: allPoints !== monthPoints,
+      horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+    };
+  })()`);
+  assert.equal(historyObservation.changed, true);
+  assert.equal(historyObservation.allPointCount, historyEvents.length);
+  assert.equal(historyObservation.monthPointCount, historyEvents.length - 1);
+  assert.equal(historyObservation.horizontalOverflow, false);
+  assert(historyObservation.metrics.every((entry) => entry.endsWith("%")));
   await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(resolve(dirname(reportPath), "production-wallet-desktop.png"), desktopImage);
   await writeFile(resolve(dirname(reportPath), "production-wallet-narrow.png"), narrowImage);
@@ -255,6 +296,7 @@ try {
     narrowOverflow,
     portfolioObservation,
     portfolioNarrowOverflow,
+    historyObservation,
     screenshots: {
       desktop: { file: "production-wallet-desktop.png", sha256: sha256(desktopImage) },
       narrow: { file: "production-wallet-narrow.png", sha256: sha256(narrowImage) },

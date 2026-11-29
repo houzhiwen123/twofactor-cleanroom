@@ -25,10 +25,21 @@
     "horizontalOverflow": false
   },
   "portfolioNarrowOverflow": false,
+  "historyObservation": {
+    "classification": "LOCAL-CLEANROOM HISTORY / TARGET-DERIVED CANDIDATE",
+    "metrics": [
+      "9.00%",
+      "9.94%"
+    ],
+    "allPointCount": 11,
+    "monthPointCount": 10,
+    "changed": true,
+    "horizontalOverflow": false
+  },
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "25033bb1638091539db79758aac75fa1ea7a90cd667187b5996de73c033ef77e"
+      "sha256": "0efa89be7cc0f3c89e72a9e38acc1ab18aa35ab0e784c7c53cacf892fb087ca1"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",

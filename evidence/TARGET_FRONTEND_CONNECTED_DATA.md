@@ -67,12 +67,14 @@ hashes, raw response bodies, cookies and wallet data are not stored.
 - Senior exposes `1M`, `3M`, `6M`, `1Y`, `ALL`.
 - Dashboard rendered eight large chart canvases in the observed desktop state.
 - The public rebalance response contained the historical inputs needed for JR VM, DR and funding
-  series. It did not itself prove every client-side aggregation or tooltip formula.
+  series. The follow-up derivation in `TARGET_FRONTEND_CHART_SEMANTICS.md` exactly reconstructs the
+  observed Senior 7-day value for this snapshot and bounds the remaining formula uncertainty.
 
 ## Remaining UNKNOWN
 
 - Exact non-zero connected Portfolio rounding for every class and fixed-term tranche.
-- Exact Senior APY aggregation and every range-filter boundary.
+- Senior current-APY smoothing/rounding beyond the one-snapshot candidate, Junior 7-day aggregation,
+  and every exact range-filter boundary.
 - WalletConnect session establishment and post-signature target screens.
 - Connected Keeper deposit/withdraw modals and capacity-dependent states.
 

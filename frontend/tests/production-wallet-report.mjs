@@ -14,6 +14,11 @@ assert.equal(report.portfolioObservation.evidence, "TARGET-OBSERVED/SYNTHETIC-RE
 assert(report.portfolioObservation.text.includes("$164,000.00"));
 assert(report.portfolioObservation.text.includes("2.00000 BTC"));
 assert(report.portfolioObservation.text.includes("No fixed-term tranches"));
+assert.equal(report.historyObservation.changed, true);
+assert.equal(report.historyObservation.allPointCount, 11);
+assert.equal(report.historyObservation.monthPointCount, 10);
+assert.match(report.historyObservation.classification, /^LOCAL-CLEANROOM/);
+assert.equal(report.historyObservation.horizontalOverflow, false);
 for (const method of ["eth_call", "eth_estimateGas", "eth_sendTransaction", "eth_getTransactionReceipt"]) {
   assert(report.observation.methods.includes(method), `missing ${method}`);
 }

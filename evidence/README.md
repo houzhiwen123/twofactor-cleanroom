@@ -8,6 +8,7 @@ was broadcast.
 
 | File | Contents |
 |---|---|
+| TARGET_FRONTEND_CONNECTED_DATA.md, TARGET_FRONTEND_CHART_SEMANTICS.md, ../frontend/fixtures/target-connected-data-observations.json, ../frontend/fixtures/target-chart-semantics.json | Public rendered-UI and sanitized public-data evidence for wallet entry, read-only connected Portfolio, chart controls and 79 rebalance events; exact observed Senior 7-day display reconstruction, bounded current-APY candidate and explicit range/Junior-aggregation UNKNOWNs |
 | AUDIT_CANDIDATE_ACCEPTANCE_20261129.md, audit-candidate-acceptance-20261129.json | Current audit-candidate gate at commit `20a776d`: 414 grouped local passes, all RPC-gated target probes and surveys resolved, 483 total passing invocations, runtime/layout/ABI/format checks, and explicit preservation of 19 confirmed divergences plus 3 UNKNOWN target rows |
 | target-divergence-decisions.json, ../docs/TARGET_DIVERGENCE_DECISIONS_ZH.md, ../script/check_target_divergence_decisions.py | Machine-checked CTO decision register for every non-exact target row: retain 18 safety hardenings, use the user-approved pinned target live FeePolicy profile, preserve 3 bounded UNKNOWNs, and block strict whole-protocol 1:1 claims |
 | ../config/fee-policy-2factor-live-54990962.json | Approved production FeePolicy profile pinned to target block 54,990,962: zero base/flash/AUM/protocol fee, exact SR/JR dynamic curves and lag-168 Funding bounds; governance collector remains a deployment role |

@@ -21,6 +21,10 @@ assert.equal(routes["/senior"].canvases.length, 1);
 assert(routes["/dash"].canvases.length >= 8);
 assert.deepEqual(routes["/junior"].rangeLabels, ["BACKTEST", "LIVE", "1M", "3M", "6M", "1Y", "ALL"]);
 assert.deepEqual(routes["/senior"].rangeLabels, ["1M", "3M", "6M", "1Y", "ALL"]);
+for (const path of ["/junior", "/senior"]) {
+  assert.deepEqual(routes[path].rangeStates.map((entry) => entry.range), ["1M", "3M", "6M", "1Y", "ALL"]);
+  assert(routes[path].rangeStates.every((entry) => entry.chart.found && entry.canvasSha256 && entry.canvasDataBytes > 0));
+}
 
 const requiredEndpoints = [
   "/2factor/base/bonds",
@@ -36,6 +40,9 @@ const requiredEndpoints = [
 ];
 const requestPaths = new Set(report.publicRequests.filter((entry) => entry.origin === "https://api.2factor.finance").map((entry) => new URL(entry.url.replace("?<redacted>", "")).pathname));
 for (const endpoint of requiredEndpoints) assert(requestPaths.has(endpoint), `missing target endpoint ${endpoint}`);
+const publicRpcResults = report.publicRequests.flatMap((entry) => entry.publicRpcResults || []);
+assert(publicRpcResults.length > 0);
+assert(publicRpcResults.every((entry) => /^0x[0-9a-f]{8}$/i.test(entry.selector) && /^0x[0-9a-f]{40}$/i.test(entry.to)));
 
 const events = report.publicRequests.find((entry) => entry.url.endsWith("/rebalance-events") && Array.isArray(entry.publicProtocolData))?.publicProtocolData;
 assert(Array.isArray(events) && events.length > 0);

@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { decodeReserveTokens, decodeWords, previewLocalQuote, readFrontendConfig, readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
+import { decodeReserveTokens, decodeWords, previewLocalQuote, readFrontendConfig, readHistorySnapshot, readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
 
 const word = (value) => BigInt(value).toString(16).padStart(64, "0");
 const temp = await mkdtemp(join(tmpdir(), "twofactor-frontend-runtime-"));
 const manifestPath = join(temp, "deployment.json");
+const historyPath = join(temp, "history.json");
 const contracts = {
   controller: "0x0000000000000000000000000000000000000001",
   perpSr: "0x0000000000000000000000000000000000000002",
@@ -31,6 +32,24 @@ await writeFile(manifestPath, JSON.stringify({
   roles: { admin: keeper, keeper },
   preview: { classification: "SYNTHETIC-LOCAL", quoteActor: keeper, persistentTransactionsDisabled: true },
   contracts
+}));
+await writeFile(historyPath, JSON.stringify({
+  schemaVersion: 1,
+  classification: "LOCAL-CLEANROOM/HISTORY-FIXTURE",
+  asOfTimestamp: "200",
+  events: ["100", "200"].map((blockTimestamp, index) => ({
+    blockTimestamp,
+    subDR: "1000000000000000000",
+    vmDR: "1000000000000000000",
+    perpJrVM: String(1_330_000_000_000_000_000n + BigInt(index)),
+    perpSrReserveValue: "100000000",
+    perpJrReserveValue: "300000000",
+    perpSrPrice: String(10_000_000_000_000n + BigInt(index)),
+    perpJrPrice: "10000000000000",
+    underlyingPrice: "82000000000000000000000",
+    rebalanceValue: "25000",
+    isPerpSrPayer: false
+  }))
 }));
 
 const fetchImpl = async (_url, options) => {
@@ -99,6 +118,18 @@ try {
   const transactionConfig = await readFrontendConfig({ manifestPath, transactionMode: "enabled" });
   assert.equal(transactionConfig.transactionMode, "enabled");
   assert.equal(transactionConfig.chainId, 8453);
+
+  const history = await readHistorySnapshot({ historyPath });
+  assert.equal(history.connected, true);
+  assert.equal(history.events.length, 2);
+  assert.equal(history.asOfTimestamp, "200");
+  assert.deepEqual(await readHistorySnapshot(), { connected: false, classification: "LOCAL-CLEANROOM", reason: "HISTORY_NOT_CONFIGURED" });
+  await writeFile(historyPath, JSON.stringify({
+    schemaVersion: 1,
+    classification: "TARGET-PUBLIC/NOT-LOCAL-CLEANROOM",
+    events: history.events
+  }));
+  await assert.rejects(readHistorySnapshot({ historyPath }), /refusing history not classified LOCAL-CLEANROOM/);
 
   const snapshot = await readRuntimeSnapshot({ manifestPath, fetchImpl });
   assert.equal(snapshot.connected, true);

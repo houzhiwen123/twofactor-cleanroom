@@ -1,7 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
-import { previewLocalQuote, readFrontendConfig, readRuntimeSnapshot } from "./runtime.mjs";
+import { previewLocalQuote, readFrontendConfig, readHistorySnapshot, readRuntimeSnapshot } from "./runtime.mjs";
 
 const root = new URL(".", import.meta.url).pathname;
 const port = Number(process.env.PORT || 4173);
@@ -80,6 +80,23 @@ createServer(async (request, response) => {
         connected: false,
         classification: "LOCAL-CLEANROOM",
         reason: "RUNTIME_READ_FAILED",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+    return;
+  }
+  if (pathname === "/api/history") {
+    if (request.method !== "GET") {
+      sendJson(response, 405, { error: "METHOD_NOT_ALLOWED" });
+      return;
+    }
+    try {
+      sendJson(response, 200, await readHistorySnapshot({ historyPath: process.env.FRONTEND_HISTORY_FILE }));
+    } catch (error) {
+      sendJson(response, 503, {
+        connected: false,
+        classification: "LOCAL-CLEANROOM",
+        reason: "HISTORY_READ_FAILED",
         error: error instanceof Error ? error.message : String(error)
       });
     }

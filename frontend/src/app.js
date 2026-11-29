@@ -1,5 +1,13 @@
 import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
 import { BASE_CHAIN, buildExecutionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
+import {
+  buildAssetHistory,
+  formatExposure,
+  formatPercent,
+  formatRoundedFundingPercent,
+  trailingJuniorExposure,
+  trailingSeniorYieldPercent
+} from "./chart-data.js";
 
 const app = document.querySelector("#app");
 const walletClient = createWalletClient(globalThis.ethereum);
@@ -16,6 +24,7 @@ let state = {
   quoteLoading: false,
   quoteNonce: 0,
   runtime: { connected: false, loading: true, reason: "LOADING" },
+  history: { connected: false, loading: true, reason: "LOADING", events: [] },
   config: { connected: false, loading: true, transactionMode: "preview", reason: "LOADING" },
   wallet: { status: walletClient ? "disconnected" : "unavailable", account: null, chainId: null, balances: null, error: null },
   slippageBps: "50",
@@ -48,6 +57,32 @@ function sparkline(points, tone = "violet") {
     <polyline class="line" points="${coords}"/>
     <circle class="last" cx="${coords.split(" ").at(-1).split(",")[0]}" cy="${coords.split(" ").at(-1).split(",")[1]}" r="6"/>
   </svg>`;
+}
+
+function assetPresentation(asset) {
+  if (!state.history.connected || state.history.events.length < 2) return asset;
+  const history = buildAssetHistory(state.history.events, state.chartRange, state.history.asOfTimestamp);
+  if (asset.slug === "junior") {
+    const current = history.junior.at(-1) ?? null;
+    const sevenDay = trailingJuniorExposure(state.history.events, state.history.asOfTimestamp);
+    return {
+      ...asset,
+      metricValue: formatExposure(current),
+      sevenDayValue: formatExposure(sevenDay),
+      chartTarget: asset.chartTarget,
+      points: history.junior.length > 1 ? history.junior : asset.points,
+      dataClassification: "LOCAL-CLEANROOM HISTORY / TARGET-DERIVED CANDIDATE"
+    };
+  }
+  const currentFunding = history.senior.at(-1) ?? null;
+  const sevenDayYield = trailingSeniorYieldPercent(state.history.events, state.history.asOfTimestamp);
+  return {
+    ...asset,
+    metricValue: formatRoundedFundingPercent(currentFunding),
+    sevenDayValue: formatPercent(sevenDayYield),
+    points: history.senior.length > 1 ? history.senior : asset.points,
+    dataClassification: "LOCAL-CLEANROOM HISTORY / TARGET-DERIVED CANDIDATE"
+  };
 }
 
 function transactionModeEnabled() {
@@ -102,7 +137,7 @@ function marketsPage() {
       <div class="market-chart"><div class="chart-label"><strong>${asset.chartTitle}</strong><span>${asset.chartTarget || asset.metricValue}</span></div>${sparkline(asset.points, asset.tone)}</div>
     </div>
   </article>`;
-  return shell(`<section class="markets-grid" data-testid="markets-page"><div class="page-head page-head--plain"><h1>Markets</h1></div><div class="market-list">${card(TARGET_SNAPSHOT.junior)}${card(TARGET_SNAPSHOT.senior)}</div></section>`);
+  return shell(`<section class="markets-grid" data-testid="markets-page"><div class="page-head page-head--plain"><h1>Markets</h1></div><div class="market-list">${card(assetPresentation(TARGET_SNAPSHOT.junior))}${card(assetPresentation(TARGET_SNAPSHOT.senior))}</div></section>`);
 }
 
 function tradeContext(asset) {
@@ -263,14 +298,14 @@ function tradeCard(asset) {
 }
 
 function assetPage() {
-  const asset = assetForRoute(state.route);
+  const asset = assetPresentation(assetForRoute(state.route));
   const detail = asset.detail.map(([heading, text]) => `<div class="detail-item"><h3>${heading}</h3><p>${text}</p></div>`).join("");
   return shell(`<section class="asset-layout" data-testid="asset-page" data-product="${asset.slug}">
     <div class="asset-heading asset-heading--${asset.tone}"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><h1>${asset.title}</h1></div>
     <div class="asset-main">
       <div class="asset-callout asset-callout--${asset.tone}"><span>👉</span><p>${asset.callout || asset.description}</p></div>
       <div class="metric-grid ${asset.slug === "senior" ? "metric-grid--two" : ""}"><article><small><span class="wide-label">${asset.metricLabel === "CURRENT EXPOSURE" ? "CURRENT " : ""}</span>${asset.metricLabel === "CURRENT EXPOSURE" ? "EXPOSURE" : asset.metricLabel}</small><strong>${asset.metricValue}</strong></article><article><small>7D ${asset.metricLabel === "APY" ? "ANNUALIZED YIELD" : "EXPOSURE"}</small><strong>${asset.sevenDayValue}</strong></article>${asset.slug === "junior" ? `<article><small><span class="wide-label">CURRENT </span>PRICE</small><strong>${asset.currentPrice || "$0.61"}</strong></article>` : ""}</div>
-      <article class="chart-card"><div class="chart-head"><div><h2>${asset.chartTitle}</h2>${asset.slug === "junior" ? `<span class="chart-legend">— Actual&nbsp;&nbsp;&nbsp;– – Target</span>` : ""}</div>${asset.slug === "junior" ? `<div class="chart-mode"><button>BACKTEST</button><button class="is-active">LIVE</button></div>` : ""}</div>${sparkline(asset.points, asset.tone)}<div class="chart-footer"><div class="range-buttons">${["1M","3M","6M","1Y","ALL"].map((range) => `<button class="${state.chartRange === range ? "is-active" : ""}" data-action="range" data-value="${range}">${range}</button>`).join("")}</div><span>${asset.chartTitle.toUpperCase()}⌄</span></div></article>
+      <article class="chart-card" data-history-classification="${esc(asset.dataClassification || "TARGET-PUBLIC-SNAPSHOT")}"><div class="chart-head"><div><h2>${asset.chartTitle}</h2>${asset.slug === "junior" ? `<span class="chart-legend">— Actual&nbsp;&nbsp;&nbsp;– – Target</span>` : ""}</div>${asset.slug === "junior" ? `<div class="chart-mode"><button>BACKTEST</button><button class="is-active">LIVE</button></div>` : ""}</div>${sparkline(asset.points, asset.tone)}<div class="chart-footer"><div class="range-buttons">${["1M","3M","6M","1Y","ALL"].map((range) => `<button class="${state.chartRange === range ? "is-active" : ""}" data-action="range" data-value="${range}">${range}</button>`).join("")}</div><span>${asset.chartTitle.toUpperCase()}⌄</span></div></article>
       <div class="panel-tabs"><button class="${state.panel === "overview" ? "is-active" : ""}" data-action="panel" data-value="overview">OVERVIEW</button><button class="${state.panel === "trade" ? "is-active" : ""}" data-action="panel" data-value="trade">TRANSACTIONS</button></div>
       <section class="details">${state.panel === "overview" ? detail : `<div class="detail-item"><h3>已确认交易表面</h3><p>公开页面的输入为 cbBTC，输出为 ${asset.symbol}；反向为赎回。精确报价、费用、minOut 和错误选择器由本地合约适配层提供，不能用视觉页面猜测。</p>${evidenceBadge("TARGET-CONFIRMED UI / LOCAL-PENDING QUOTE")}</div>`}</section>
     </div>${tradeCard(asset)}
@@ -488,6 +523,17 @@ async function hydrateRuntime() {
   render();
 }
 
+async function hydrateHistory() {
+  try {
+    const response = await fetch("/api/history", { headers: { accept: "application/json" } });
+    const payload = await response.json();
+    state.history = { ...payload, loading: false, events: Array.isArray(payload.events) ? payload.events : [] };
+  } catch (error) {
+    state.history = { connected: false, loading: false, reason: "HISTORY_ENDPOINT_UNAVAILABLE", events: [], error: String(error) };
+  }
+  render();
+}
+
 async function hydrateConfig() {
   try {
     const response = await fetch("/api/config", { headers: { accept: "application/json" } });
@@ -689,4 +735,5 @@ walletClient?.on("chainChanged", (chainHex) => {
 });
 render();
 hydrateRuntime();
+hydrateHistory();
 hydrateConfig();

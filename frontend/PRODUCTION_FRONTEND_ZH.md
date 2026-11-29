@@ -14,6 +14,7 @@
 - `fixtures/local-production-wallet.json`：模拟钱包的授权、提交和确认全过程。
 - `fixtures/target-live-visual-baseline.json`：2026-11-29 只读抓取的当前官网 8 路由、桌面/手机结构与截图哈希；
 - `fixtures/visual-parity-report.json`：当前官网与本地实现的逐路由结构差分。
+- `fixtures/target-chart-semantics.json`：79 条公开 rebalance 记录的图表字段和收益口径推导。
 
 ## 1:1 的准确边界
 
@@ -40,8 +41,14 @@ USD Value，以及 Fixed-term Tranches 表。本地页面已经采用相同结�
 本地 clean-room Controller、Perp 储备和本地 Oracle，不读取目标用户数据。
 
 目标公开页面还确认使用 Bonds、Perp、Controller、reserve tranches、transactions 和
-rebalance-events 等公开数据接口。非零目标账户的逐单位取整、Senior APY 的完整聚合、
-WalletConnect 会话、签名后的目标页面和连接态 Keeper 表单仍标为 `UNKNOWN`。
+rebalance-events 等公开数据接口。当前快照的 Senior 7 天年化收益已用公开数据精确重建：
+SR 美元指数为 `perpSrPrice × underlyingPrice`，再按首末点真实时间间隔用 365.25 天复利年化，
+得到 `9.619699...%`，页面显示 `9.62%`。当前 `9.00% APY` 只能由最新 Funding 候选值经整百分比
+显示解释，尚无第二状态排除其他平滑/取整规则，因此仍明确标为候选。
+
+本地新增 `/api/history`，只接受明确标记为 `LOCAL-CLEANROOM` 的本地历史文件。页面可以据此
+显示本地 Junior/Senior 曲线和范围切换，但不会把目标生产历史冒充为用户自己的数据。Junior
+7 天聚合与范围边界的精确目标语义仍标 `UNKNOWN`。
 
 ## 两种运行模式
 
@@ -97,6 +104,7 @@ WalletConnect 会话、签名后的目标页面和连接态 Keeper 表单仍标�
 - 10 个失败状态；
 - 6 类交易计划（Direct/Vault/Router × Mint/Redeem）；
 - 浏览器内完整模拟钱包流程：授权、提交、确认；
+- 本地历史数据的 Junior/Senior 指标、1M/ALL 范围切换及图表点数；
 - 全部页面无横向溢出。
 
 运行：

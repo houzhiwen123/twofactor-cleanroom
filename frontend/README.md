@@ -179,14 +179,19 @@ available. This established the connected zero-position Portfolio layout without
 broadcasting anything.
 
 The resulting `fixtures/target-connected-data-observations.json` also records sanitized public data
-semantics for Bonds, Perps, Controller state, reserve tranches, transactions, and rebalance history.
+semantics for Bonds, Perps, Controller state, reserve tranches, transactions, and rebalance history,
+plus active range controls and version-locked chart-canvas hashes.
 Raw response bodies, user addresses, transaction hashes, cookies, and wallet data are not stored.
 The local connected Portfolio now follows the observed table and summary layout, but calculates
 claims and USD values only from the local clean-room Controller reserve state and Oracle price.
 
-Exact non-zero target rounding, Senior APY aggregation, WalletConnect sessions, post-signature
-screens, and connected Keeper forms remain `UNKNOWN`. See
-`../evidence/TARGET_FRONTEND_CONNECTED_DATA.md`.
+`npm run target-chart-analyze` derives the current public chart semantics without reading target
+source or bundles. For the frozen snapshot, the Senior seven-day SR-USD-index return annualizes to
+`9.619699...%` and exactly reproduces the rendered `9.62%`. The current `9.00%` APY is only a
+one-snapshot candidate, and exact Junior seven-day aggregation and range cutoffs remain `UNKNOWN`.
+The local `/api/history` endpoint accepts only explicitly classified local clean-room history and
+keeps those candidate labels visible. See `../evidence/TARGET_FRONTEND_CONNECTED_DATA.md` and
+`../evidence/TARGET_FRONTEND_CHART_SEMANTICS.md`.
 
 ## Read-only failure-state matrix
 

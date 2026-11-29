@@ -8,6 +8,7 @@
     "decodeWords",
     "previewLocalQuote",
     "readFrontendConfig",
+    "readHistorySnapshot",
     "readRuntimeSnapshot",
     "requireLoopbackRpc"
   ],
@@ -36,6 +37,7 @@
     "transport": {
       "endpoints": [
         { "method": "GET", "path": "/api/config" },
+        { "method": "GET", "path": "/api/history" },
         { "method": "GET", "path": "/api/runtime" },
         { "method": "POST", "path": "/api/quote" }
       ],
@@ -90,6 +92,13 @@
         "keeperTasks"
       ],
       "disconnectedFields": ["connected", "classification", "reason"]
+    },
+    "history": {
+      "connectedFields": ["connected", "classification", "asOfTimestamp", "events"],
+      "eventFields": [
+        "blockTimestamp", "subDR", "vmDR", "perpJrVM", "perpSrReserveValue", "perpJrReserveValue",
+        "perpSrPrice", "perpJrPrice", "underlyingPrice", "rebalanceValue", "isPerpSrPayer"
+      ]
     },
     "dom": {
       "tradeCard": "trade-card",

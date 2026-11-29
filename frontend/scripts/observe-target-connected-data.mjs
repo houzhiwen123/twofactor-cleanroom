@@ -105,13 +105,25 @@ function requestSemantics(request) {
   try {
     const payload = JSON.parse(request.postData);
     const entries = Array.isArray(payload) ? payload : [payload];
-    return entries.map((entry) => ({
-      jsonrpc: entry?.jsonrpc || null,
-      method: entry?.method || null,
-      operationName: entry?.operationName || null,
-      queryName: typeof entry?.query === "string" ? entry.query.match(/(?:query|mutation)\s+([A-Za-z0-9_]+)/)?.[1] || null : null,
-      parameterCount: Array.isArray(entry?.params) ? entry.params.length : entry?.variables ? Object.keys(entry.variables).length : 0
-    }));
+    return entries.map((entry) => {
+      const ethCall = entry?.method === "eth_call" && entry?.params?.[0] && typeof entry.params[0] === "object"
+        ? {
+            id: entry.id ?? null,
+            to: entry.params[0].to || null,
+            selector: typeof entry.params[0].data === "string" ? entry.params[0].data.slice(0, 10) : null,
+            calldataBytes: typeof entry.params[0].data === "string" ? Math.max(0, (entry.params[0].data.length - 2) / 2) : 0,
+            blockTag: typeof entry.params[1] === "string" ? entry.params[1] : entry.params[1]?.blockHash || null
+          }
+        : null;
+      return {
+        jsonrpc: entry?.jsonrpc || null,
+        method: entry?.method || null,
+        operationName: entry?.operationName || null,
+        queryName: typeof entry?.query === "string" ? entry.query.match(/(?:query|mutation)\s+([A-Za-z0-9_]+)/)?.[1] || null : null,
+        parameterCount: Array.isArray(entry?.params) ? entry.params.length : entry?.variables ? Object.keys(entry.variables).length : 0,
+        ethCall
+      };
+    });
   } catch {
     return [{ bodySha256: sha256(request.postData), bodyBytes: Buffer.byteLength(request.postData) }];
   }
@@ -173,6 +185,23 @@ function publicProtocolData(url, value) {
   return null;
 }
 
+function publicRpcResults(url, semantics, value) {
+  if (new URL(url).pathname !== "/rpc/base" || !Array.isArray(semantics)) return null;
+  const responses = new Map((Array.isArray(value) ? value : [value]).map((entry) => [String(entry?.id), entry]));
+  return semantics.filter((entry) => entry.ethCall).map((entry) => {
+    const result = responses.get(String(entry.ethCall.id))?.result;
+    const hex = typeof result === "string" && result.startsWith("0x") ? result.slice(2) : "";
+    const words = [];
+    for (let offset = 0; offset < Math.min(hex.length, 64 * 8); offset += 64) words.push(`0x${hex.slice(offset, offset + 64)}`);
+    return {
+      ...entry.ethCall,
+      resultBytes: hex.length / 2,
+      resultWords: words,
+      resultSha256: hex ? sha256(Buffer.from(hex, "hex")) : null
+    };
+  });
+}
+
 function observationExpression() {
   return `(() => {
     const text = (node) => node?.innerText?.trim() || '';
@@ -229,6 +258,71 @@ async function waitForRoute(client, path, timeoutMs = 30_000) {
     await delay(100);
   }
   throw new Error(`timed out waiting for ${path}`);
+}
+
+async function visibleOverlayTexts(client) {
+  return await client.evaluate(`(() => [...new Set([...document.querySelectorAll('body *')].filter((node) => {
+    const style = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    const text = node.innerText?.trim() || '';
+    return text && text.length <= 500 && rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden'
+      && style.display !== 'none' && (style.position === 'absolute' || style.position === 'fixed');
+  }).map((node) => node.innerText.trim()))].sort())()`);
+}
+
+async function probePrimaryChart(client) {
+  const rect = await client.evaluate(`(() => {
+    const canvas = [...document.querySelectorAll('canvas')].find((node) => {
+      const value = node.getBoundingClientRect();
+      return value.width > 240 && value.height > 100;
+    });
+    if (!canvas) return null;
+    const value = canvas.getBoundingClientRect();
+    return { x: value.x, y: value.y, width: value.width, height: value.height };
+  })()`);
+  if (!rect) return { found: false, samples: [] };
+  const baseline = new Set(await visibleOverlayTexts(client));
+  const samples = [];
+  for (const fraction of [0.03, 0.17, 0.33, 0.5, 0.67, 0.83, 0.97]) {
+    await client.send("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      x: rect.x + rect.width * fraction,
+      y: rect.y + rect.height * 0.5
+    });
+    await delay(120);
+    const overlays = await visibleOverlayTexts(client);
+    samples.push({ fraction, addedOverlayTexts: overlays.filter((entry) => !baseline.has(entry)) });
+  }
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
+  return { found: true, rect, samples };
+}
+
+async function probeAssetRanges(client, path) {
+  const ranges = ["1M", "3M", "6M", "1Y", "ALL"];
+  const states = [];
+  for (const range of ranges) {
+    const clicked = await client.evaluate(`(() => {
+      const button = [...document.querySelectorAll('button')].find((node) => node.innerText.trim() === ${JSON.stringify(range)});
+      if (!button) return false;
+      button.click();
+      return true;
+    })()`);
+    if (!clicked) continue;
+    await delay(350);
+    const canvasDataUrl = await client.evaluate(`document.querySelector('canvas')?.toDataURL('image/png') || null`);
+    states.push({
+      range,
+      path,
+      active: await client.evaluate(`(() => {
+        const button = [...document.querySelectorAll('button')].find((node) => node.innerText.trim() === ${JSON.stringify(range)});
+        return button ? { className: button.className, ariaPressed: button.getAttribute('aria-pressed') } : null;
+      })()`),
+      canvasSha256: canvasDataUrl ? sha256(canvasDataUrl) : null,
+      canvasDataBytes: canvasDataUrl ? Buffer.byteLength(canvasDataUrl) : 0,
+      chart: await probePrimaryChart(client)
+    });
+  }
+  return states;
 }
 
 let client;
@@ -299,6 +393,7 @@ try {
           const parsed = JSON.parse(decoded);
           record.responseShape = jsonShape(parsed);
           record.publicProtocolData = publicProtocolData(request.url.replace("?<redacted>", ""), parsed);
+          record.publicRpcResults = publicRpcResults(request.url.replace("?<redacted>", ""), request.semantics, parsed);
         } catch {}
       } catch {}
     }
@@ -312,7 +407,9 @@ try {
     await client.send("Page.navigate", { url: `${targetUrl}${path}` });
     await waitForRoute(client, path);
     await delay(2500);
-    routeObservations.push(await client.evaluate(observationExpression()));
+    const observation = await client.evaluate(observationExpression());
+    if (path === "/junior" || path === "/senior") observation.rangeStates = await probeAssetRanges(client, path);
+    routeObservations.push(observation);
   }
 
   await client.send("Page.navigate", { url: `${targetUrl}/junior` });
