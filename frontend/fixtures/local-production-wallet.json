@@ -19,14 +19,28 @@
     "horizontalOverflow": false
   },
   "narrowOverflow": false,
+  "portfolioObservation": {
+    "text": "Portfolio\n$164,000.00\nTOTAL USD VALUE\n2.00000 BTC\nTOTAL BTC CLAIMS\nCLASS\tBALANCE\tBTC CLAIM\tUSD VALUE\n\ncbBTC-Jr\n\t1\t1.00000\t$82,000.00\n\ncbBTC-Sr\n\t1\t1.00000\t$82,000.00\n▱\nFixed-term Tranches\n\nThe table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.\n\nCLASS\tMATURITY\tID\tBALANCE\tBTC CLAIM\tUSD VALUE\nNo fixed-term tranches",
+    "evidence": "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER",
+    "horizontalOverflow": false
+  },
+  "portfolioNarrowOverflow": false,
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "14ad6b50563bc8e6e428bfe9a797f2f6e693ebf1fa9eacaa1f80bce8bd2f0b12"
+      "sha256": "25033bb1638091539db79758aac75fa1ea7a90cd667187b5996de73c033ef77e"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",
       "sha256": "8b12cc95ce2c570b0dfbb64214b43414a1b5bf6371a75fbe57ea40f5d4626845"
+    },
+    "portfolioDesktop": {
+      "file": "production-wallet-portfolio-desktop.png",
+      "sha256": "ac30e1b8d684d057337f9ccd4277a1739c166ab5bf68e86522dd83f096f044a6"
+    },
+    "portfolioNarrow": {
+      "file": "production-wallet-portfolio-narrow.png",
+      "sha256": "caae1151825709960a9020735c76c3a5cf6f2b08752c4c0a08fe996909dbd2f3"
     }
   }
 }

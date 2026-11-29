@@ -15,7 +15,8 @@ const contracts = {
   srVault: "0x0000000000000000000000000000000000000005",
   usdVault: "0x0000000000000000000000000000000000000006",
   underlyingRouter: "0x0000000000000000000000000000000000000007",
-  underlying: "0x0000000000000000000000000000000000000008"
+  underlying: "0x0000000000000000000000000000000000000008",
+  underlyingOracle: "0x0000000000000000000000000000000000000009"
 };
 const keeper = "0x00000000000000000000000000000000000000a1";
 const reserveResult = `0x${word(32)}${word(100_000_000)}${word(64)}${word(1)}${word(BigInt(contracts.srVault))}${word(50_000_000)}`;
@@ -43,6 +44,8 @@ const fetchImpl = async (_url, options) => {
     if (to === contracts.controller && data === "0xf44cd123") result = `0x${word(1_053_565_000_000_000_000n)}${word(1_000_000_000_000_000_000n)}`;
     if (to === contracts.controller && data === "0x917b7b42") result = `0x${word(0)}`;
     if (to === contracts.controller && data === "0x282e21b1") result = `0x${word(0)}`;
+    if (to === contracts.controller && data === "0xf1238945") result = `0x${word(123_000_000n)}${word(246_000_000n)}${word(0n)}${word(456_000_000n)}${word(912_000_000n)}${word(1_333_333_333_333_333_333n)}${word(224n)}${word(288n)}`;
+    if (to === contracts.underlyingOracle && data === "0x27c17194") result = `0x${word(82_000n * 10n ** 18n)}`;
     if (to === contracts.perpSr && data === "0x18160ddd") result = `0x${word(123_000_000n)}`;
     if (to === contracts.perpJr && data === "0x18160ddd") result = `0x${word(456_000_000n)}`;
     if ((to === contracts.perpSr || to === contracts.perpJr) && data === "0x75172a8b") result = reserveResult;
@@ -107,6 +110,9 @@ try {
   assert.equal(snapshot.state.systemOpsPaused, false);
   assert.equal(snapshot.state.srTotalSupply, "123000000");
   assert.equal(snapshot.state.jrTotalSupply, "456000000");
+  assert.equal(snapshot.state.srReserveValue, "246000000");
+  assert.equal(snapshot.state.jrReserveValue, "912000000");
+  assert.equal(snapshot.state.underlyingPriceWad, "82000000000000000000000");
   assert.equal(snapshot.reserves.senior.underlyingBal, "100000000");
   assert.equal(snapshot.vaults.junior.tvl, "800000000");
   assert.equal(snapshot.vaults.usd.keeper, null);

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "d521b0ad4e7b5b7866e4af1ec34c71263ceec293",
+  "repositoryHead": "70f55e6c929824e3781fc2572cb05b932c76582f",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -112,7 +112,10 @@
     "routeStates": 16,
     "targetPublicRoutes": 4,
     "targetLiveVisualStates": 16,
-    "visualDifferentialStates": 16
+    "visualDifferentialStates": 16,
+    "targetConnectedDataRoutes": 4,
+    "targetPublicDataRequests": 166,
+    "targetSyntheticConnectedStates": 1
   },
   "unknownStates": [
     "Connected Portfolio balances and position layout",
@@ -121,27 +124,30 @@
     "Wallet-specific activity and capacity behavior"
   ],
   "sourceHashes": {
-    "abi/read-only-abi.lock.json": "b79b464211e1eb441d218d9a70c6c54bf4b48c9edca270c6fc46eeb1d11f1fb1",
-    "fixtures/local-browser-layout.json": "7548c91fa47ca8dcfe46f0e2cb95fc838027a9244839ca930287a53b993a46f0",
+    "abi/read-only-abi.lock.json": "575844ea17cb4a375c3f9d110634fb7efc42caa6feaf798bc4b3cfe9d13dcd68",
+    "fixtures/local-browser-layout.json": "bbbebbf09df177d8dba81b2e8962a7ab451afdd95d52ea62decdddd515c9f0ba",
     "fixtures/local-failure-state-matrix.json": "3f4361bdfd8590b74bb84c52146594a688c6ffd42cfe82fa52b84ecc65043b2c",
-    "fixtures/local-public-route-matrix.json": "ea424905a943c37f4861c88b827b4dd49a24dde2864d9ac1b0f9a11f2d5578a2",
-    "fixtures/local-production-wallet.json": "d8ff35e07a12753c22b6d51f25163185c17eb017cf818f69f4cee573fe24a819",
+    "fixtures/local-public-route-matrix.json": "7e1fe06e61a2f00c2383a92532026d33ecb48bf2f9a946d2de607123f031d29e",
+    "fixtures/local-production-wallet.json": "2475ab878e3095483ef3f5ce1a6f5be287521c5b65a7cb3ad5bb44d46f057597",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
     "fixtures/target-live-visual-baseline.json": "6305c66b633c881c2db2547793c0f7fde93b8baf0d2849219ec5ea3bcc1cc42d",
+    "fixtures/target-connected-data-observations.json": "566aee54430040cb37436670a6670bc18a074a91d72cacc550bf119c907087a1",
     "fixtures/target-public-route-observations.json": "ee53036a2f2d4301ea621347d070adb81394b44d26b87bc120a38b751acbbef5",
     "fixtures/visual-parity-report.json": "6b1e2450ab75f47ccba5189fef91c3ff19a6bc0a4611811551de1e8d43103f39",
-    "src/app.js": "8614d4c8299ff502817065c0590de667e05505b3dfd5a257d61230ccc616b613",
+    "src/app.js": "e1e4740e87b4857174db6aa26e2cc3bd33aca3f302da3c3ea2313d8527c60f6e",
     "src/model.js": "03dcb3efdb228fb703642e2ced21365d9340049fb0058e50cca15f7e8ada5790",
     "src/wallet.js": "c9ec92766145bcabd915ef30f7e9eb02597d0865135574ea60162688155cffdf",
-    "scripts/production-wallet-regression.mjs": "e7d7527d94e19c6bc2d7d60fc30a7bee6d77597075816269473ef7f072d6eb15",
+    "scripts/production-wallet-regression.mjs": "c65d84ba1d6e4b1e52572cf58245ab45717c2bd4c7d4331e3ec975930422ae07",
     "scripts/capture-target-visual-baseline.mjs": "a0e4309774187652c82f1506bdfa2fd88d76036445c27d0867bdade0dc94f155",
+    "scripts/observe-target-connected-data.mjs": "019d85a47ce74c960b8833d5738d03eb89494cc0656f97c4f9821028eb3dc6be",
     "scripts/visual-parity-regression.mjs": "8066f6069ecde67f5190f38d9a98d6e1d8921db7d45fcd9eac57b0dcf5a0e6ae",
     "tests/transactions.mjs": "426c17585b9fad6b84e4d4a1c4fd73028ce40a81a9541941dde7d9bd12e07a95",
-    "tests/production-wallet-report.mjs": "cde9f3201f0d8ea64ef3c8c9d548601962c94a06420f41ab93f05653484a74ed",
-    "runtime.mjs": "f591813502e0d30f537b7e619bed3ab2f2e73dc1577c668a99b86852be81bb38",
+    "tests/production-wallet-report.mjs": "e4196afd2295b02ff4b3891a211993226dc500d1d890411d45eb81bb7a0d28d4",
+    "tests/target-connected-data-evidence.mjs": "f359ca87897949fb18e1c5566892664195f94a6141b711ba68d6c8b3f72746ca",
+    "runtime.mjs": "4bc184f31419f1d40fb02e5206443ad549b320fe0d6fa0cd3eb5581b669a7ea2",
     "server.mjs": "8a73f866e52fcab93339d101d2dc69cbc5d31a434172b4430224af19e5a48577",
-    "styles.css": "e2135f668f5efefd108d490b88ef8dd964312056840b29bd67303f8ef649a8d9",
-    "package.json": "782e65bb1b1629442d9824ef7ed30949bba1bd8fdf0377d0e974f94790d6f296",
-    "README.md": "b2e227588bddc3222d494535da85d4c1b72181c710c677944581993f47911107"
+    "styles.css": "034a7944bbe20cb550c8fba704aecefef97c731f97902c86e4e2e827e90fe7d6",
+    "package.json": "4801eb0d1104f1e438ed763fca768411f7fcff515bc62eca1d9877c8b72be794",
+    "README.md": "deaed2b2b15594e8ce72dcf21a71dba8703fa3bca320cc3d205f942430b93c33"
   }
 }

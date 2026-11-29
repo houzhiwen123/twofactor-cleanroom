@@ -282,16 +282,26 @@ function portfolioPage() {
     return shell(`<section class="portfolio-page portfolio-page--empty" data-testid="portfolio-disconnected"><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p>${transactionModeEnabled() ? `<button class="primary-button" type="button" data-action="connect">CONNECT WALLET</button>` : ""}</div></section>`);
   }
   const balances = state.wallet.balances;
-  const cards = balances
+  const runtime = state.runtime.connected ? state.runtime.state : null;
+  const claim = (balance, reserveValue, supply) => {
+    const denominator = BigInt(supply || 0);
+    return denominator === 0n ? 0n : BigInt(balance || 0) * BigInt(reserveValue || 0) / denominator;
+  };
+  const jrClaim = balances && runtime ? claim(balances.perpJr, runtime.jrReserveValue, runtime.jrTotalSupply) : 0n;
+  const srClaim = balances && runtime ? claim(balances.perpSr, runtime.srReserveValue, runtime.srTotalSupply) : 0n;
+  const totalClaim = jrClaim + srClaim;
+  const usdValue = (btcClaim) => runtime ? btcClaim * BigInt(runtime.underlyingPriceWad) / 100_000_000n : 0n;
+  const totalUsd = usdValue(totalClaim);
+  const formatBtc = (value) => (Number(value) / 100_000_000).toFixed(5);
+  const formatUsd = (value) => `$${(Number(value / 10n ** 14n) / 10_000).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const valueCell = (value, formatter) => value === 0n ? "-" : formatter(value);
+  const rows = balances
     ? [
-      ["cbBTC", balances.underlying, 8],
-      ["cbBTC Junior", balances.perpJr, 8],
-      ["cbBTC Senior", balances.perpSr, 8],
-      ["Junior Vault Notes", balances.jrVault, 18],
-      ["Senior Vault Notes", balances.srVault, 18]
-    ].map(([label, value, decimals]) => `<article><small>${label}</small><strong>${formatUnits(value, decimals)}</strong></article>`).join("")
-    : `<article class="portfolio-loading"><small>WALLET BALANCES</small><strong>LOADING…</strong></article>`;
-  return shell(`<section class="portfolio-page" data-testid="portfolio-connected"><div class="portfolio-title"><div><h1>Portfolio</h1><p>${esc(state.wallet.account)}</p></div><button class="ghost-button" type="button" data-action="refresh-balances">REFRESH</button></div><section class="portfolio-grid">${cards}</section><small class="research-caption">LOCAL-CLEANROOM WALLET STATE · no target user data is mirrored</small></section>`);
+      ["jr", "cbBTC-Jr", balances.perpJr, jrClaim],
+      ["sr", "cbBTC-Sr", balances.perpSr, srClaim]
+    ].map(([tone, label, balance, btcClaim]) => `<tr><td><span class="portfolio-asset portfolio-asset--${tone}"><i></i><b>${label}</b></span></td><td>${formatUnits(balance, 8)}</td><td>${valueCell(btcClaim, formatBtc)}</td><td>${valueCell(usdValue(btcClaim), formatUsd)}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="portfolio-loading">Loading wallet balances…</td></tr>`;
+  return shell(`<section class="portfolio-page portfolio-page--connected" data-testid="portfolio-connected" data-evidence="TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER"><h1>Portfolio</h1><div class="portfolio-summary"><strong>${balances && runtime ? formatUsd(totalUsd) : "$0.00"}</strong><small>TOTAL USD VALUE</small><b>${balances && runtime ? `${formatBtc(totalClaim)} BTC` : "0.00000 BTC"}</b><small>TOTAL BTC CLAIMS</small></div><div class="portfolio-holdings"><table><thead><tr><th>CLASS</th><th>BALANCE</th><th>BTC CLAIM</th><th>USD VALUE</th></tr></thead><tbody>${rows}</tbody></table></div><section class="portfolio-tranches"><h2><span>▱</span> Fixed-term Tranches</h2><p>The table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.</p><div class="portfolio-holdings"><table><thead><tr><th>CLASS</th><th>MATURITY</th><th>ID</th><th>BALANCE</th><th>BTC CLAIM</th><th>USD VALUE</th></tr></thead><tbody><tr><td colspan="6" class="portfolio-none">No fixed-term tranches</td></tr></tbody></table></div></section></section>`);
 }
 
 function metric(label, value, wide = false) {

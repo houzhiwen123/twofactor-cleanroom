@@ -9,11 +9,13 @@ export const READ_SELECTORS = Object.freeze({
   routerDepositUnderlying: "0x13297e55",
   routerRedeemUnderlying: "0x62c73c62",
   getTvl: "0x97b3fcaa",
+  getValidPrice: "0x27c17194",
   keeper: "0xaced1661",
   paused: "0x5c975abb",
   reserves: "0x75172a8b",
   systemOpsPaused: "0x282e21b1",
   systemDeviations: "0xf44cd123",
+  systemReserveState: "0xf1238945",
   totalSupply: "0x18160ddd",
   userOpsPaused: "0x917b7b42"
 });
@@ -539,6 +541,7 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
   const controller = requireAddress(manifest.contracts, "controller");
   const perpSr = requireAddress(manifest.contracts, "perpSr");
   const perpJr = requireAddress(manifest.contracts, "perpJr");
+  const underlyingOracle = requireAddress(manifest.contracts, "underlyingOracle");
   const vaultAddresses = {
     junior: requireAddress(manifest.contracts, "jrVault"),
     senior: requireAddress(manifest.contracts, "srVault"),
@@ -553,6 +556,8 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     systemPausedHex,
     srSupplyHex,
     jrSupplyHex,
+    systemStateHex,
+    underlyingPriceHex,
     srReservesHex,
     jrReservesHex
   ] = await Promise.all([
@@ -563,6 +568,8 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     ethCall(safeRpcUrl, controller, READ_SELECTORS.systemOpsPaused, fetchImpl),
     ethCall(safeRpcUrl, perpSr, READ_SELECTORS.totalSupply, fetchImpl),
     ethCall(safeRpcUrl, perpJr, READ_SELECTORS.totalSupply, fetchImpl),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemReserveState, fetchImpl),
+    ethCall(safeRpcUrl, underlyingOracle, READ_SELECTORS.getValidPrice, fetchImpl),
     ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl),
     ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl)
   ]);
@@ -577,12 +584,16 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
   const systemPaused = decodeWords(systemPausedHex);
   const srSupply = decodeWords(srSupplyHex);
   const jrSupply = decodeWords(jrSupplyHex);
+  const systemState = decodeWords(systemStateHex);
+  const underlyingPrice = decodeWords(underlyingPriceHex);
   if (
     deviations.length !== 2 ||
     userPaused.length !== 1 ||
     systemPaused.length !== 1 ||
     srSupply.length !== 1 ||
-    jrSupply.length !== 1
+    jrSupply.length !== 1 ||
+    systemState.length < 6 ||
+    underlyingPrice.length !== 1
   ) {
     throw new Error("unexpected clean-room ABI result shape");
   }
@@ -634,7 +645,12 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
       userOpsPaused: userPaused[0] !== 0n,
       systemOpsPaused: systemPaused[0] !== 0n,
       srTotalSupply: srSupply[0].toString(),
-      jrTotalSupply: jrSupply[0].toString()
+      jrTotalSupply: jrSupply[0].toString(),
+      srReserveValue: systemState[1].toString(),
+      srVmWad: systemState[2].toString(),
+      jrReserveValue: systemState[4].toString(),
+      jrVmWad: systemState[5].toString(),
+      underlyingPriceWad: underlyingPrice[0].toString()
     },
     reserves: {
       senior: decodeReserveTokens(srReservesHex),

@@ -169,6 +169,25 @@ This is a version-locked public/disconnected visual-structure result, not a clai
 or assets. The local UI intentionally keeps its own wordmark and icons, uses clean-room chart data,
 and continues to mark target connected-wallet and post-signature states as unknown.
 
+## Connected Portfolio and public data semantics
+
+`npm run target-connected-data-observe` uses a fresh browser to freeze two additional target
+surfaces. First it opens the public AppKit wallet chooser without a wallet. Then it injects a
+read-only synthetic EIP-1193 provider using the burn address: no private key exists, every signature
+and transaction method is rejected, and only `eth_accounts`, `eth_chainId`, and public read RPC are
+available. This established the connected zero-position Portfolio layout without signing or
+broadcasting anything.
+
+The resulting `fixtures/target-connected-data-observations.json` also records sanitized public data
+semantics for Bonds, Perps, Controller state, reserve tranches, transactions, and rebalance history.
+Raw response bodies, user addresses, transaction hashes, cookies, and wallet data are not stored.
+The local connected Portfolio now follows the observed table and summary layout, but calculates
+claims and USD values only from the local clean-room Controller reserve state and Oracle price.
+
+Exact non-zero target rounding, Senior APY aggregation, WalletConnect sessions, post-signature
+screens, and connected Keeper forms remain `UNKNOWN`. See
+`../evidence/TARGET_FRONTEND_CONNECTED_DATA.md`.
+
 ## Read-only failure-state matrix
 
 With the local research devnet still running:

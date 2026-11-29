@@ -29,6 +29,20 @@
 3. 连接钱包后的弹窗、签名和完成态没有足够公开证据，继续标记 `UNKNOWN`；
 4. 本地所有交易只指向我们自己的部署清单，不连接目标合约。
 
+## 连接态与公开数据的新证据
+
+2026-11-29 的新探针已经确认目标的公开 AppKit 钱包选择器，并用一个没有私钥的只读
+合成 EIP-1193 provider 观察了连接后的零仓位 Portfolio。provider 只返回 `eth_accounts`
+与 `eth_chainId` 等读取结果，所有签名和发送交易方法都会拒绝。
+
+目标连接后的 Portfolio 会显示总 USD 价值、总 BTC claim、JR/SR 的 Balance / BTC Claim /
+USD Value，以及 Fixed-term Tranches 表。本地页面已经采用相同结构，但所有数值只来自
+本地 clean-room Controller、Perp 储备和本地 Oracle，不读取目标用户数据。
+
+目标公开页面还确认使用 Bonds、Perp、Controller、reserve tranches、transactions 和
+rebalance-events 等公开数据接口。非零目标账户的逐单位取整、Senior APY 的完整聚合、
+WalletConnect 会话、签名后的目标页面和连接态 Keeper 表单仍标为 `UNKNOWN`。
+
 ## 两种运行模式
 
 | 模式 | 默认 | 能力 |

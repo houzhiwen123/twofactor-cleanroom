@@ -18,6 +18,7 @@ const sourceFiles = [
   "fixtures/local-production-wallet.json",
   "fixtures/local-vault-pair-quotes.json",
   "fixtures/target-live-visual-baseline.json",
+  "fixtures/target-connected-data-observations.json",
   "fixtures/target-public-route-observations.json",
   "fixtures/visual-parity-report.json",
   "src/app.js",
@@ -25,9 +26,11 @@ const sourceFiles = [
   "src/wallet.js",
   "scripts/production-wallet-regression.mjs",
   "scripts/capture-target-visual-baseline.mjs",
+  "scripts/observe-target-connected-data.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
   "tests/production-wallet-report.mjs",
+  "tests/target-connected-data-evidence.mjs",
   "runtime.mjs",
   "server.mjs",
   "styles.css",
@@ -37,13 +40,14 @@ const sourceFiles = [
 const sourceHashes = {};
 for (const relative of sourceFiles) sourceHashes[relative] = sha256(await readFile(resolve(frontendRoot, relative)));
 
-const [abi, quoteReport, failureReport, routeReport, targetRoutes, visualReport] = await Promise.all([
+const [abi, quoteReport, failureReport, routeReport, targetRoutes, visualReport, targetConnectedData] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
   readJson("fixtures/local-failure-state-matrix.json"),
   readJson("fixtures/local-public-route-matrix.json"),
   readJson("fixtures/target-public-route-observations.json"),
-  readJson("fixtures/visual-parity-report.json")
+  readJson("fixtures/visual-parity-report.json"),
+  readJson("fixtures/target-connected-data-observations.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -98,7 +102,10 @@ const report = {
     routeStates: routeReport.viewports.reduce((total, viewport) => total + viewport.routes.length, 0),
     targetPublicRoutes: targetRoutes.routes.length,
     targetLiveVisualStates: visualReport.target.routes,
-    visualDifferentialStates: visualReport.routeChecks.length
+    visualDifferentialStates: visualReport.routeChecks.length,
+    targetConnectedDataRoutes: targetConnectedData.routes.length,
+    targetPublicDataRequests: targetConnectedData.publicRequests.length,
+    targetSyntheticConnectedStates: 1
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

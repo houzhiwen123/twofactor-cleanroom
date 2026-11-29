@@ -9,6 +9,11 @@ assert.match(report.account, /^0x[0-9a-f]{40}$/);
 assert.equal(report.observation.sendCount, 2);
 assert.equal(report.observation.horizontalOverflow, false);
 assert.equal(report.narrowOverflow, false);
+assert.equal(report.portfolioNarrowOverflow, false);
+assert.equal(report.portfolioObservation.evidence, "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER");
+assert(report.portfolioObservation.text.includes("$164,000.00"));
+assert(report.portfolioObservation.text.includes("2.00000 BTC"));
+assert(report.portfolioObservation.text.includes("No fixed-term tranches"));
 for (const method of ["eth_call", "eth_estimateGas", "eth_sendTransaction", "eth_getTransactionReceipt"]) {
   assert(report.observation.methods.includes(method), `missing ${method}`);
 }

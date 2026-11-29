@@ -93,7 +93,23 @@ const server = createHttpServer(async (request, response) => {
     return;
   }
   if (pathname === "/api/runtime") {
-    json({ connected: false, classification: "LOCAL-CLEANROOM", reason: "PRODUCTION_WALLET_FIXTURE" });
+    json({
+      connected: true,
+      classification: "LOCAL-CLEANROOM/PRODUCTION-WALLET-FIXTURE",
+      blockNumber: 1,
+      state: {
+        subDrWad: "1000000000000000000", vmDrWad: "1000000000000000000",
+        userOpsPaused: false, systemOpsPaused: false,
+        srTotalSupply: "100000000", jrTotalSupply: "100000000",
+        srReserveValue: "100000000", jrReserveValue: "100000000",
+        srVmWad: "0", jrVmWad: "1333333333333333333",
+        underlyingPriceWad: "82000000000000000000000"
+      },
+      reserves: { senior: { underlyingBal: "0", tranches: [] }, junior: { underlyingBal: "0", tranches: [] } },
+      vaults: {
+        junior: { tvl: "0", paused: false }, senior: { tvl: "0", paused: false }, usd: { tvl: "0", paused: null }
+      }
+    });
     return;
   }
   if (pathname === "/api/quote") {
@@ -205,9 +221,31 @@ try {
   const narrowOverflow = await client.evaluate(`document.documentElement.scrollWidth > innerWidth + 1`);
   assert.equal(narrowOverflow, false);
   const narrowImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1440, screenHeight: 1000 });
+  await client.evaluate(`document.querySelector('[data-route="/portfolio"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="portfolio-connected"]')?.innerText.includes("Fixed-term Tranches")`);
+  const portfolioObservation = await client.evaluate(`(() => ({
+    text: document.querySelector('[data-testid="portfolio-connected"]').innerText,
+    evidence: document.querySelector('[data-testid="portfolio-connected"]').dataset.evidence,
+    horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+  }))()`);
+  assert.equal(portfolioObservation.horizontalOverflow, false);
+  assert.equal(portfolioObservation.evidence, "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER");
+  assert(portfolioObservation.text.includes("$164,000.00"));
+  assert(portfolioObservation.text.includes("2.00000 BTC"));
+  assert(portfolioObservation.text.includes("cbBTC-Jr"));
+  assert(portfolioObservation.text.includes("cbBTC-Sr"));
+  assert(portfolioObservation.text.includes("No fixed-term tranches"));
+  const portfolioDesktopImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false, screenWidth: 390, screenHeight: 844 });
+  const portfolioNarrowOverflow = await client.evaluate(`document.documentElement.scrollWidth > innerWidth + 1`);
+  assert.equal(portfolioNarrowOverflow, false);
+  const portfolioNarrowImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
   await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(resolve(dirname(reportPath), "production-wallet-desktop.png"), desktopImage);
   await writeFile(resolve(dirname(reportPath), "production-wallet-narrow.png"), narrowImage);
+  await writeFile(resolve(dirname(reportPath), "production-wallet-portfolio-desktop.png"), portfolioDesktopImage);
+  await writeFile(resolve(dirname(reportPath), "production-wallet-portfolio-narrow.png"), portfolioNarrowImage);
   await writeFile(reportPath, `${JSON.stringify({
     schemaVersion: 1,
     classification: "SYNTHETIC-LOCAL/PRODUCTION-UI",
@@ -215,9 +253,13 @@ try {
     account,
     observation,
     narrowOverflow,
+    portfolioObservation,
+    portfolioNarrowOverflow,
     screenshots: {
       desktop: { file: "production-wallet-desktop.png", sha256: sha256(desktopImage) },
-      narrow: { file: "production-wallet-narrow.png", sha256: sha256(narrowImage) }
+      narrow: { file: "production-wallet-narrow.png", sha256: sha256(narrowImage) },
+      portfolioDesktop: { file: "production-wallet-portfolio-desktop.png", sha256: sha256(portfolioDesktopImage) },
+      portfolioNarrow: { file: "production-wallet-portfolio-narrow.png", sha256: sha256(portfolioNarrowImage) }
     }
   }, null, 2)}\n`);
   client.close();
