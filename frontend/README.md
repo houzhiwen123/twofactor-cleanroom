@@ -153,6 +153,22 @@ UNDERLYING, PERP, and ZERO quote states at `1440×1000` and `390×844`, and asse
 and both inputs remain inside the viewport with no horizontal overflow. It writes a machine-readable
 report plus desktop/narrow screenshots under `fixtures/`. Every call remains read-only.
 
+## Current public-target visual differential
+
+The current public target was captured on 2026-11-29 at eight routes and two viewports without a
+wallet. `fixtures/target-live-visual-baseline.json` freezes the URL, observation time, browser,
+computed shell geometry, labels, screenshot paths, and SHA-256 hashes. The paired local screenshots
+live under `fixtures/local-visual/`.
+
+After `npm run route-check`, run `npm run visual-check`. It requires all 16 target/local states,
+verifies every screenshot hash, checks the desktop and narrow shell geometry to one pixel, checks
+the route-specific public labels, and rejects horizontal overflow. Its output is
+`fixtures/visual-parity-report.json`.
+
+This is a version-locked public/disconnected visual-structure result, not a claim of copied source
+or assets. The local UI intentionally keeps its own wordmark and icons, uses clean-room chart data,
+and continues to mark target connected-wallet and post-signature states as unknown.
+
 ## Read-only failure-state matrix
 
 With the local research devnet still running:

@@ -17,11 +17,15 @@ const sourceFiles = [
   "fixtures/local-public-route-matrix.json",
   "fixtures/local-production-wallet.json",
   "fixtures/local-vault-pair-quotes.json",
+  "fixtures/target-live-visual-baseline.json",
   "fixtures/target-public-route-observations.json",
+  "fixtures/visual-parity-report.json",
   "src/app.js",
   "src/model.js",
   "src/wallet.js",
   "scripts/production-wallet-regression.mjs",
+  "scripts/capture-target-visual-baseline.mjs",
+  "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
   "tests/production-wallet-report.mjs",
   "runtime.mjs",
@@ -33,12 +37,13 @@ const sourceFiles = [
 const sourceHashes = {};
 for (const relative of sourceFiles) sourceHashes[relative] = sha256(await readFile(resolve(frontendRoot, relative)));
 
-const [abi, quoteReport, failureReport, routeReport, targetRoutes] = await Promise.all([
+const [abi, quoteReport, failureReport, routeReport, targetRoutes, visualReport] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
   readJson("fixtures/local-failure-state-matrix.json"),
   readJson("fixtures/local-public-route-matrix.json"),
-  readJson("fixtures/target-public-route-observations.json")
+  readJson("fixtures/target-public-route-observations.json"),
+  readJson("fixtures/visual-parity-report.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -91,7 +96,9 @@ const report = {
     failureStates: failureReport.viewports.reduce((total, viewport) => total + viewport.states.length, 0),
     routeViewports: routeReport.viewports.length,
     routeStates: routeReport.viewports.reduce((total, viewport) => total + viewport.routes.length, 0),
-    targetPublicRoutes: targetRoutes.routes.length
+    targetPublicRoutes: targetRoutes.routes.length,
+    targetLiveVisualStates: visualReport.target.routes,
+    visualDifferentialStates: visualReport.routeChecks.length
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

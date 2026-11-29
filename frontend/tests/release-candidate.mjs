@@ -25,6 +25,8 @@ assert.equal(report.evidence.quoteScenarios, 6);
 assert.equal(report.evidence.failureStates, 10);
 assert.equal(report.evidence.routeStates, 16);
 assert.equal(report.evidence.targetPublicRoutes, 4);
+assert.equal(report.evidence.targetLiveVisualStates, 16);
+assert.equal(report.evidence.visualDifferentialStates, 16);
 assert(report.capabilityAudit.every((item) => item.present === false && item.allowed === false));
 assert(report.gatedAudit.every((item) => item.presentInWalletModule && !item.presentOutsideWalletModule));
 assert.equal(report.transactionMode.default, "preview");

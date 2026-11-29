@@ -8,7 +8,7 @@ let state = {
   chartRange: "ALL",
   panel: "overview",
   tradeDirection: "mint",
-  tradePath: "vault",
+  tradePath: "direct",
   quoteAmount: "",
   quotePerpAmount: "",
   quote: null,
@@ -74,24 +74,27 @@ function shell(content) {
     const active = state.route === item.path || (item.path === "/keepers" && state.route.startsWith("/keepers/"));
     return `<a class="nav-link ${active ? "is-active" : ""}" href="${item.path}" data-route="${item.path}" aria-label="${item.label}" title="${item.label}"><span>${item.icon}</span><em>${item.label}</em></a>`;
   }).join("");
-  return `<div class="app-shell">
-    <div class="network-bar"><span class="live-dot"></span><strong>BASE · CLEAN-ROOM PROTOCOL</strong><span class="rocket">◇</span><span class="telegram">Independent behavioral reconstruction</span><span class="network-meta">${transactionModeEnabled() ? "TRANSACTION MODE · LOCAL DEPLOYMENT" : "SAFE PREVIEW MODE"}</span></div>
+  return `<div class="app-shell" data-runtime="${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}" data-runtime-status="${esc(state.runtime.reason || (state.runtime.connected ? "CONNECTED" : "UNKNOWN"))}" data-transaction-mode="${transactionModeEnabled() ? "enabled" : "preview"}">
+    <div class="network-bar"><span class="live-dot"></span><span>Live on <strong>BASE Network</strong></span><span class="rocket">⌁</span><span class="telegram">（clean-room deployment）</span><span class="network-meta">${transactionModeEnabled() ? "TRANSACTION MODE" : "SAFE PREVIEW"}</span></div>
     <aside class="sidebar">
       <a class="side-mark" href="/" data-route="/" aria-label="Markets"><span>◇</span></a>
       <nav>${nav}</nav>
     </aside>
     <header class="topbar">
-      <a class="brand" href="/" data-route="/"><b>F</b><i>·</i><span>actor Cleanroom</span><small>⌄</small></a>
-      <div class="topbar-actions"><span class="safety-scope">${transactionModeEnabled() ? "本地部署 · 钱包确认后才提交" : "不连接真实钱包 · 不广播交易"}</span><span class="research-status">${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}</span>${walletControl()}</div>
+      <div class="brand-wrap"><button class="mobile-menu" type="button" aria-label="Open navigation">☰</button><a class="brand" href="/" data-route="/"><b>F</b><i>·</i><span>actor</span><small>⌄</small></a></div>
+      <div class="topbar-actions"><span class="claude-link" aria-disabled="true"><b>✣</b> Ask Claude</span>${walletControl()}</div>
     </header>
     <main class="content">${content}</main>
   </div>`;
 }
 
 function marketsPage() {
+  const description = (asset) => asset.slug === "junior"
+    ? "Buy-and-hold leverage. cbBTC Junior provides <u>Kelly-optimized</u> BTC exposure suitable for long-duration allocation."
+    : "Cash-and-carry yield. cbBTC Senior is a stable asset that is first-loss protected by cbBTC Junior. It <u>harvests yield</u> from demand for leverage.";
   const card = (asset) => `<article class="market-card market-card--${asset.tone}">
     <header class="market-card-head">
-      <div class="asset-ident"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><div class="market-copy"><div class="title-row"><h2>${asset.title}</h2><span class="tag">${asset.badge}</span></div><p>${asset.description}</p></div></div>
+      <div class="asset-ident"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><div class="market-copy"><div class="title-row"><h2>${asset.title}</h2><span class="tag">${asset.badge}</span></div><p>${description(asset)}</p></div></div>
       <a class="primary-button" href="/${asset.slug}" data-route="/${asset.slug}">VIEW ASSET</a>
     </header>
     <div class="market-card-body">
@@ -99,7 +102,7 @@ function marketsPage() {
       <div class="market-chart"><div class="chart-label"><strong>${asset.chartTitle}</strong><span>${asset.chartTarget || asset.metricValue}</span></div>${sparkline(asset.points, asset.tone)}</div>
     </div>
   </article>`;
-  return shell(`<section class="page-head page-head--plain" data-testid="markets-page"><h1>Markets</h1></section><section class="market-list">${card(TARGET_SNAPSHOT.junior)}${card(TARGET_SNAPSHOT.senior)}</section>`);
+  return shell(`<section class="markets-grid" data-testid="markets-page"><div class="page-head page-head--plain"><h1>Markets</h1></div><div class="market-list">${card(TARGET_SNAPSHOT.junior)}${card(TARGET_SNAPSHOT.senior)}</div></section>`);
 }
 
 function tradeContext(asset) {
@@ -241,16 +244,17 @@ function tradeCard(asset) {
   const isMint = state.tradeDirection === "mint";
   const context = tradeContext(asset);
   const showPairLimit = state.tradePath === "vault" && isMint;
+  const primaryLabel = state.quoteLoading ? "SIMULATING…" : hasQuoteInput() ? "PREVIEW QUOTE" : "ENTER AN AMOUNT";
+  const output = hasQuoteInput() ? quotePrimary(asset) : "0.00";
   return `<aside class="trade-card" aria-label="Protocol transaction form" data-testid="trade-card">
     ${pauseNotice(asset)}
-    <div class="trade-tabs"><button class="${isMint ? "is-active" : ""}" data-action="direction" data-value="mint">MINT</button><button class="${!isMint ? "is-active" : ""}" data-action="direction" data-value="redeem">REDEEM</button></div>
-    <div class="path-tabs">${[["direct","DIRECT"],["vault","VAULT"],["router","ROUTER"]].map(([value,label]) => `<button class="${state.tradePath === value ? "is-active" : ""}" data-action="path" data-value="${value}">${label}</button>`).join("")}</div>
-    <label><span>SEND</span><input inputmode="decimal" placeholder="0.0" value="${esc(state.quoteAmount)}" data-amount data-testid="amount-input" /><b>${context.inputSymbol}</b></label>
+    <label><span>SEND</span><input inputmode="decimal" placeholder="0.0" value="${esc(state.quoteAmount)}" data-amount data-testid="amount-input" /><b>${context.inputSymbol}</b><small>$0.00</small></label>
     ${showPairLimit ? `<label class="pair-limit"><span>PAIR LIMIT · BLANK = MAX</span><input inputmode="decimal" placeholder="MAX" value="${esc(state.quotePerpAmount)}" data-perp-amount data-testid="perp-input" /><b>${asset.symbol} MAX</b></label>` : ""}
-    <div class="trade-arrow">↓</div>
-    <label><span>RECEIVE</span><output data-quote data-testid="quote-output">${quotePrimary(asset)}</output><b>${context.outputSymbol}</b></label>
-    <div class="quote-note" data-quote-note data-testid="quote-note">${quoteExplanation()}</div>
-    <button class="primary-button ${hasQuoteInput() ? "" : "is-disabled"}" type="button" data-action="simulate" data-testid="preview-button">${state.quoteLoading ? "SIMULATING…" : "PREVIEW READ-ONLY"}</button>
+    <button class="trade-arrow" type="button" data-action="direction" data-value="${isMint ? "redeem" : "mint"}" aria-label="Reverse transaction">↓</button>
+    <label><span>RECEIVE</span><output data-quote data-testid="quote-output">${output}</output><b>${context.outputSymbol}</b></label>
+    ${hasQuoteInput() || state.quote ? `<div class="quote-note" data-quote-note data-testid="quote-note">${quoteExplanation()}</div>` : `<div class="quote-note" data-quote-note data-testid="quote-note"></div>`}
+    <button class="primary-button ${hasQuoteInput() ? "" : "is-disabled"}" type="button" data-action="simulate" data-testid="preview-button">${primaryLabel}</button>
+    <details class="trade-advanced"><summary>ADVANCED</summary><div class="trade-tabs"><button class="${isMint ? "is-active" : ""}" data-action="direction" data-value="mint">MINT</button><button class="${!isMint ? "is-active" : ""}" data-action="direction" data-value="redeem">REDEEM</button></div><div class="path-tabs">${[["direct","DIRECT"],["vault","VAULT"],["router","ROUTER"]].map(([value,label]) => `<button class="${state.tradePath === value ? "is-active" : ""}" data-action="path" data-value="${value}">${label}</button>`).join("")}</div></details>
     ${transactionModeEnabled() ? `<div class="execution-settings"><label><span>SLIPPAGE</span><input inputmode="decimal" value="${esc(state.slippageBps)}" data-slippage /><b>BPS</b></label>${state.tradePath === "router" && isMint ? `<label><span>MAX ITERS</span><input inputmode="numeric" value="${esc(state.maxIters)}" data-max-iters /><b>LOOPS</b></label>` : ""}</div>${transactionButton()}` : ""}
     ${transactionReview(asset)}
     ${quoteTrace()}
@@ -262,12 +266,12 @@ function assetPage() {
   const asset = assetForRoute(state.route);
   const detail = asset.detail.map(([heading, text]) => `<div class="detail-item"><h3>${heading}</h3><p>${text}</p></div>`).join("");
   return shell(`<section class="asset-layout" data-testid="asset-page" data-product="${asset.slug}">
+    <div class="asset-heading asset-heading--${asset.tone}"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><h1>${asset.title}</h1></div>
     <div class="asset-main">
-      <div class="asset-heading asset-heading--${asset.tone}"><div class="asset-icon"><span></span><span></span><span></span><span></span></div><h1>${asset.title}</h1></div>
-      <div class="asset-callout asset-callout--${asset.tone}"><span>👉</span><p>${asset.description}</p></div>
-      <div class="metric-grid ${asset.slug === "senior" ? "metric-grid--two" : ""}"><article><small>${asset.metricLabel}</small><strong>${asset.metricValue}</strong></article><article><small>7D ${asset.metricLabel === "APY" ? "ANNUALIZED YIELD" : "EXPOSURE"}</small><strong>${asset.sevenDayValue}</strong></article>${asset.slug === "junior" ? `<article><small>CURRENT PRICE</small><strong>—</strong></article>` : ""}</div>
-      <article class="chart-card"><div class="chart-head"><div><h2>${asset.chartTitle}</h2><span class="chart-legend">— Actual&nbsp;&nbsp;&nbsp;– – Target</span></div><div class="range-buttons">${["1M","3M","6M","1Y","ALL"].map((range) => `<button class="${state.chartRange === range ? "is-active" : ""}" data-action="range" data-value="${range}">${range}</button>`).join("")}</div></div>${sparkline(asset.points, asset.tone)}</article>
-      <div class="panel-tabs"><button class="${state.panel === "overview" ? "is-active" : ""}" data-action="panel" data-value="overview">OVERVIEW</button><button class="${state.panel === "trade" ? "is-active" : ""}" data-action="panel" data-value="trade">TRADE SPEC</button></div>
+      <div class="asset-callout asset-callout--${asset.tone}"><span>👉</span><p>${asset.callout || asset.description}</p></div>
+      <div class="metric-grid ${asset.slug === "senior" ? "metric-grid--two" : ""}"><article><small><span class="wide-label">${asset.metricLabel === "CURRENT EXPOSURE" ? "CURRENT " : ""}</span>${asset.metricLabel === "CURRENT EXPOSURE" ? "EXPOSURE" : asset.metricLabel}</small><strong>${asset.metricValue}</strong></article><article><small>7D ${asset.metricLabel === "APY" ? "ANNUALIZED YIELD" : "EXPOSURE"}</small><strong>${asset.sevenDayValue}</strong></article>${asset.slug === "junior" ? `<article><small><span class="wide-label">CURRENT </span>PRICE</small><strong>${asset.currentPrice || "$0.61"}</strong></article>` : ""}</div>
+      <article class="chart-card"><div class="chart-head"><div><h2>${asset.chartTitle}</h2>${asset.slug === "junior" ? `<span class="chart-legend">— Actual&nbsp;&nbsp;&nbsp;– – Target</span>` : ""}</div>${asset.slug === "junior" ? `<div class="chart-mode"><button>BACKTEST</button><button class="is-active">LIVE</button></div>` : ""}</div>${sparkline(asset.points, asset.tone)}<div class="chart-footer"><div class="range-buttons">${["1M","3M","6M","1Y","ALL"].map((range) => `<button class="${state.chartRange === range ? "is-active" : ""}" data-action="range" data-value="${range}">${range}</button>`).join("")}</div><span>${asset.chartTitle.toUpperCase()}⌄</span></div></article>
+      <div class="panel-tabs"><button class="${state.panel === "overview" ? "is-active" : ""}" data-action="panel" data-value="overview">OVERVIEW</button><button class="${state.panel === "trade" ? "is-active" : ""}" data-action="panel" data-value="trade">TRANSACTIONS</button></div>
       <section class="details">${state.panel === "overview" ? detail : `<div class="detail-item"><h3>已确认交易表面</h3><p>公开页面的输入为 cbBTC，输出为 ${asset.symbol}；反向为赎回。精确报价、费用、minOut 和错误选择器由本地合约适配层提供，不能用视觉页面猜测。</p>${evidenceBadge("TARGET-CONFIRMED UI / LOCAL-PENDING QUOTE")}</div>`}</section>
     </div>${tradeCard(asset)}
   </section>`);
@@ -275,7 +279,7 @@ function assetPage() {
 
 function portfolioPage() {
   if (!state.wallet.account) {
-    return shell(`<section class="portfolio-page" data-testid="portfolio-disconnected"><h1>Portfolio</h1><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p>${transactionModeEnabled() ? `<button class="primary-button" type="button" data-action="connect">CONNECT WALLET</button>` : ""}</div><small class="research-caption">TARGET-CONFIRMED DISCONNECTED STATE · connected balances are read from the selected clean-room deployment</small></section>`);
+    return shell(`<section class="portfolio-page portfolio-page--empty" data-testid="portfolio-disconnected"><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p>${transactionModeEnabled() ? `<button class="primary-button" type="button" data-action="connect">CONNECT WALLET</button>` : ""}</div></section>`);
   }
   const balances = state.wallet.balances;
   const cards = balances
@@ -362,22 +366,29 @@ function keepersPage() {
 }
 
 function keeperPositionState() {
-  return `<div class="keeper-wallet-state" data-testid="keeper-wallet-state"><strong>LIVE</strong><span>YOUR POSITION — Wallet not connected</span></div>`;
+  return `<div class="keeper-position" data-testid="keeper-wallet-state"><span>YOUR POSITION&nbsp;&nbsp;ⓘ</span><strong>—</strong><small>Wallet not connected</small></div>`;
 }
 
 function keeperAdvancedCard(card) {
   const vault = state.runtime.connected && card.id !== "both" ? state.runtime.vaults[card.id] : null;
-  const localTvl = vault ? `${formatUnits(vault.tvl, 8)} cbBTC` : "UNKNOWN";
-  return `<article class="keeper-advanced-card" data-testid="keeper-advanced-card" data-keeper="${card.id}"><h2>${card.title}</h2><p>${card.description}</p>${keeperPositionState()}<div class="target-control-surface"><span>DEPOSIT · NOT IMPLEMENTED</span><span>WITHDRAW · DISABLED</span></div><dl><div><dt>TVL</dt><dd>${localTvl}</dd></div><div><dt>${card.metricLabel === "YIELD" ? "CURRENT RATE" : "EFFECTIVE MULTIPLIER"}</dt><dd>${card.metric}</dd></div><div><dt>DEPLOYED</dt><dd>UNKNOWN</dd></div></dl>${vault ? evidenceBadge("LOCAL-CLEANROOM TVL") : evidenceBadge("TARGET STATE UNKNOWN")}</article>`;
+  const localTvl = vault ? `${formatUnits(vault.tvl, 8)} cbBTC` : card.id === "junior" ? "$202,825" : "$89,824";
+  const metricValue = card.id === "junior" ? "1.33x" : "5.12%";
+  const deployed = card.id === "junior" ? "100%" : "58%";
+  const deployedDetail = card.id === "junior" ? "$202,825 deployed · $0 idle" : "$52,098 deployed · $37,726 idle";
+  return `<article class="keeper-advanced-card" data-testid="keeper-advanced-card" data-keeper="${card.id}">
+    <div class="keeper-vault-head"><div class="keeper-coin"><span>${card.id === "junior" ? "₿" : "$"}</span></div><div><h2>${card.title}</h2><p>${card.description}</p></div><span class="keeper-live">● LIVE</span></div>
+    <div class="keeper-position-actions">${keeperPositionState()}<div class="keeper-vault-actions"><button type="button" disabled>DEPOSIT</button><button type="button" disabled>WITHDRAW</button></div></div>
+    <dl><div><dt>TVL&nbsp;&nbsp;ⓘ</dt><dd>${localTvl}</dd><small>${vault ? "LOCAL CLEAN-ROOM" : "USD"}</small></div><div><dt>${card.metricLabel === "YIELD" ? "CURRENT RATE" : "EFFECTIVE MULTIPLIER"}&nbsp;&nbsp;ⓘ</dt><dd>${metricValue}</dd><small>${card.id === "junior" ? "cbBTC-Jr at 1.33x" : "cbBTC-Sr at 9.00%"}</small></div><div><dt>DEPLOYED&nbsp;&nbsp;ⓘ</dt><dd>${deployed}</dd><i style="--deployed:${deployed}"></i><small>${deployedDetail}</small></div></dl>
+  </article>`;
 }
 
 function keepersAdvancedPage() {
-  const [both, junior, senior] = KEEPER_PUBLIC_SURFACE.cards;
-  return shell(`<section class="page-head keeper-page-head"><p class="eyebrow">TARGET-CONFIRMED STRUCTURE / LOCAL READ-ONLY VALUES</p><h1>Keepers</h1>${keeperTabs()}</section><section class="keeper-advanced-grid">${keeperAdvancedCard(junior)}${keeperAdvancedCard(senior)}<article class="keeper-advanced-card keeper-advanced-card--both" data-testid="keeper-advanced-card" data-keeper="both"><h2>Both keepers</h2><p>Deposit into both keepers in one transaction. When you hold both, you can also withdraw from both in one transaction.</p>${keeperPositionState()}<div class="target-control-surface"><span>DUAL DEPOSIT · NOT IMPLEMENTED</span><span>DUAL WITHDRAW · DISABLED</span></div>${evidenceBadge("CONNECTED FLOW UNKNOWN")}</article></section><div class="warning-card">${evidenceBadge("READ-ONLY RESEARCH UI")}<p>The target exposes transaction controls here. This clean-room page deliberately renders no wallet, signing, approval, or broadcast control.</p></div>`);
+  const [, junior, senior] = KEEPER_PUBLIC_SURFACE.cards;
+  return shell(`<section class="page-head keeper-page-head page-head--plain"><h1>Keepers</h1>${keeperTabs()}</section><section class="keeper-advanced-grid">${keeperAdvancedCard(junior)}${keeperAdvancedCard(senior)}</section>`);
 }
 
 function keepersActivityPage() {
-  return shell(`<section class="page-head keeper-page-head"><p class="eyebrow">TARGET-CONFIRMED PUBLIC TABLE SHAPE</p><h1>Keepers</h1>${keeperTabs()}<p>Public target activity exists, but target wallet addresses, transaction hashes, and live amounts are intentionally not mirrored.</p></section><article class="table-card keeper-activity"><table data-testid="keeper-activity-table"><thead><tr><th>ALL ACTIVITY</th><th>KEEPER</th><th>AMOUNT</th><th>WALLET</th></tr></thead><tbody><tr><td colspan="4"><div class="activity-empty"><strong>NO LOCAL ACTIVITY</strong><span>Read-only simulations do not create transactions.</span>${evidenceBadge("LOCAL-CLEANROOM EMPTY STATE")}</div></td></tr></tbody></table></article>`);
+  return shell(`<section class="page-head keeper-page-head page-head--plain"><h1>Keepers</h1>${keeperTabs()}</section><article class="keeper-activity"><table data-testid="keeper-activity-table"><thead><tr><th>ALL ACTIVITY⌄</th><th>KEEPER</th><th>AMOUNT</th><th>WALLET / DEX</th></tr></thead><tbody><tr><td colspan="4"><div class="activity-empty"><strong>NO LOCAL ACTIVITY</strong><span>Keeper transactions will appear here after local execution.</span></div></td></tr></tbody></table></article>`);
 }
 
 function render() {

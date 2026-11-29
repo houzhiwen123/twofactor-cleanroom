@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const report = JSON.parse(await readFile(new URL("../fixtures/local-public-route-matrix.json", import.meta.url), "utf8"));
-assert.equal(report.schemaVersion, 1);
+assert.equal(report.schemaVersion, 2);
 assert.equal(report.classification, "LOCAL-CLEANROOM/BNB-DESIGN");
 assert.equal(report.evidenceClass, "LOCAL-CLEANROOM RENDERED UI");
 assert.equal(report.httpBoundary.bind, "127.0.0.1");
@@ -23,8 +23,8 @@ for (const viewport of report.viewports) {
     assert(route.expectedText.every((item) => item.present));
   }
   assert.equal(viewport.routes[5].publicKeeperCardCount, 3);
-  assert.equal(viewport.routes[6].advancedCardCount, 3);
-  assert.deepEqual(viewport.routes[7].activityHeaders, viewport.width <= 760 ? ["ALL ACTIVITY", "KEEPER", "AMOUNT"] : ["ALL ACTIVITY", "KEEPER", "AMOUNT", "WALLET"]);
+  assert.equal(viewport.routes[6].advancedCardCount, 2);
+  assert.deepEqual(viewport.routes[7].activityHeaders, viewport.width <= 760 ? ["ALL ACTIVITY⌄", "KEEPER", "AMOUNT"] : ["ALL ACTIVITY⌄", "KEEPER", "AMOUNT", "WALLET / DEX"]);
   const screenshot = await readFile(new URL(`../fixtures/${viewport.screenshot}`, import.meta.url));
   assert.equal(createHash("sha256").update(screenshot).digest("hex"), viewport.screenshotSha256);
 }

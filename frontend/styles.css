@@ -110,3 +110,87 @@ a { color: inherit; text-decoration: none; }
   .dashboard-grid { grid-template-columns: repeat(2, 1fr); }.dashboard-metric--wide { grid-column: span 2; }.dashboard-metric strong { font-size: 22px; }.deviation-card { grid-template-columns: 1fr; }.crosshair { height: 160px; }.rollover-strip, .keeper-grid, .keeper-advanced-grid { grid-template-columns: 1fr; }.keeper-advanced-card--both { grid-column: auto; }.empty-state { min-height: 390px; padding: 30px 20px; }
   .keeper-public-top { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }.keeper-coin { width: 54px; height: 54px; }.keeper-details { grid-column: 1 / -1; }.keeper-public-card { padding: 21px; }.keeper-public-card dl { grid-template-columns: 1fr; }.keeper-public-card dl div + div { border-left: 0; border-top: 1px solid #364258; }.keeper-tabs { width: 100%; }.keeper-tabs a { flex: 1; text-align: center; padding: 11px 9px; font-size: 10px; }.keeper-section-head { align-items: start; flex-direction: column; }.target-control-surface { grid-template-columns: 1fr; }.keeper-activity th:nth-child(4), .keeper-activity td:nth-child(4) { display: none; }.keeper-activity table { min-width: 510px; }
 }
+
+/* Version-locked public 2Factor layout parity. The implementation and brand remain clean-room. */
+:root {
+  --bg: #111111;
+  --panel: #141413;
+  --panel-2: #181818;
+  --line: #222222;
+  --line-soft: #1d1d1d;
+  --text: #ffffffde;
+  --muted: #666666;
+  --muted-2: #999999;
+  --violet: #9a7aa0;
+  --violet-line: #9a7aa0;
+  --violet-bg: #272128;
+  --sage: #7ea991;
+  --sage-line: #7ea991;
+  --sage-bg: #26362d;
+}
+
+html { background: #000; font-size: 62.5%; overflow-y: scroll; scrollbar-gutter: stable; }
+body { background: #111; color: var(--text); font-size: 1.4rem; line-height: 2.2rem; }
+.app-shell { grid-template-columns: 51px minmax(0, 1fr); grid-template-rows: 49px 51px minmax(0, 1fr); }
+.network-bar { height: 49px; padding: 0 20px; gap: 7px; background: #111827; border-color: #26334a; color: #7aa9ff; font-size: 1.2rem; letter-spacing: 0; }
+.network-bar strong { font-weight: 400; }.network-bar .telegram { margin-left: 3px; color: #7aa9ff; }.network-bar .rocket { transform: none; }.network-meta { display: none; }
+.sidebar { min-height: calc(100vh - 49px); background: #141413; border-color: #222; }
+.side-mark { height: 51px; border-color: #666; font-size: 1.7rem; }
+.nav-link { min-height: 51px; border-color: #222; color: #555; }.nav-link:hover, .nav-link.is-active { color: #fff; background: #141413; }
+.nav-link span { font-size: 1.7rem; }.topbar { height: 51px; padding: 0 15px 0 20px; border-color: #222; }
+.brand-wrap { display: flex; align-items: center; gap: 12px; }.mobile-menu { display: none; border: 0; background: transparent; color: #aaa; font-size: 2rem; }
+.brand { color: #888; font: 400 2.4rem/1 Georgia, "Times New Roman", serif; }.brand b { color: #eee; font-size: 1.65rem; }.brand small { font-size: 1.2rem; }
+.topbar-actions { flex-direction: row; }.claude-link, .connect-display { height: 30px; min-height: 30px; padding: 0 16px; border-color: #333; border-radius: 4px; font-size: 1.1rem; }
+.connect-display { min-width: 118px; font-size: 1rem; letter-spacing: .12em; }.claude-link b { color: #f0c800; }
+.content { width: min(calc(100% - 50px), 1100px); margin: 0 auto; padding: 20px 20px 120px; }
+.page-head { margin-bottom: 20px; }.page-head h1, .portfolio-page > h1, .portfolio-title h1 { font: 600 3rem/1.2 Georgia, "Times New Roman", serif; letter-spacing: -.05rem; }
+
+.page-head--plain { margin-left: 20px; margin-right: 20px; padding-top: 3px; }.market-list { gap: 20px; margin-left: 20px; margin-right: 20px; }.market-card { border-color: #222; border-radius: 10px; background: transparent; overflow: hidden; }
+.market-card--violet, .market-card--sage { border-top-color: #222; }.market-card-head { min-height: 138px; padding: 20px 30px 15px; border: 0; }
+.asset-ident { gap: 24px; }.asset-icon { width: 86px; height: 86px; padding: 25px; }.title-row { gap: 10px; }.title-row h2 { font-size: 1.6rem; }.tag { padding: 1px 6px; color: #fff; font-size: 1.2rem; }
+.market-copy p { max-width: 630px; margin-top: 8px; color: #666; font-size: 1.4rem; line-height: 2.2rem; }.market-copy u { color: var(--violet); text-underline-offset: 2px; }.market-card--sage .market-copy u { color: var(--sage); }
+.market-card-head .primary-button { min-width: 158px; height: 50px; border-radius: 10px; font-size: 1.4rem; }.market-card--violet .primary-button { background: rgba(154,122,160,.30); color: #fff; }.market-card--sage .primary-button { background: rgba(126,169,145,.30); color: #fff; }
+.market-card-body { min-height: 288px; grid-template-columns: 360px minmax(0, 1fr); }.market-stats { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 20px; padding: 0 20px 30px; border: 0; }
+.market-metric { min-height: 120px; gap: 10px; border: 1px solid #222; border-radius: 10px; padding: 20px; }.market-metric + .market-metric { border-left: 1px solid #222; }.market-metric strong { font-size: 2.5rem; }.market-chart { padding: 0 30px 20px 20px; }.chart-label { justify-content: flex-start; }.chart-label span { display: none; }.chart-label strong { color: #666; font-size: 1.1rem; font-weight: 400; text-transform: uppercase; }
+
+.asset-layout { width: 1050px; max-width: 100%; margin: 0 auto; grid-template-columns: minmax(0, 660px) 350px; grid-template-rows: auto auto; column-gap: 20px; row-gap: 0; }
+.asset-heading { grid-column: 1; grid-row: 1; gap: 18px; margin: 3px 0 29px -5px; }.asset-heading .asset-icon { width: 44px; height: 44px; padding: 13px; }.asset-heading h1 { font: 400 3rem/1 Georgia, "Times New Roman", serif; }
+.asset-main { grid-column: 1; grid-row: 2; }.trade-card { grid-column: 2; grid-row: 2; }
+.asset-callout { min-height: 92px; align-items: flex-start; padding: 19px 30px; margin-bottom: 20px; background: #272128; }.asset-callout--sage { background: #26362d; }.asset-callout p { font-size: 1.6rem; line-height: 2.6rem; }
+.metric-grid { gap: 18px; margin-bottom: 20px; }.metric-grid article { min-height: 102px; padding: 15px; background: transparent; border-radius: 10px; gap: 7px; }.metric-grid strong { font-size: 2.5rem; }
+.chart-card { min-height: 503px; padding: 20px; background: transparent; border-radius: 10px; }.chart-head h2 { font-size: 1.6rem; }.chart-mode { display: flex; border: 1px solid #444; border-radius: 6px; }.chart-mode button { height: 28px; padding: 0 12px; border: 0; background: transparent; color: #555; font-size: 1.1rem; }.chart-mode button.is-active { color: #fff; }
+.chart-card .chart { height: 300px; max-height: none; margin-top: 18px; }.chart-footer { display: flex; align-items: center; justify-content: space-between; margin: 4px 20px 0; }.chart-footer > span { min-width: 192px; height: 40px; padding: 0 18px; border: 1px solid #333; border-radius: 6px; color: #fff; font-size: 1.1rem; line-height: 38px; text-align: center; }
+.range-buttons { gap: 0; }.range-buttons button { min-width: 54px; height: 40px; padding: 0 14px; }.range-buttons button.is-active { border-bottom-width: 2px; }
+.panel-tabs { margin-top: 20px; }.panel-tabs button { min-width: 132px; height: 38px; padding: 0 20px; border: 1px solid #222; border-bottom-color: #222; }.panel-tabs button.is-active { border-color: #222; border-bottom-color: transparent; }
+
+.trade-card { position: static; padding: 0; border: 0; background: transparent; gap: 6px; }.trade-card label { min-height: 148px; padding: 19px 20px; border: 0; border-radius: 10px; background: #181818; }
+.trade-card label span { font-size: 1.1rem; }.trade-card label small { grid-column: 1 / -1; color: #444; font-size: 1rem; }.trade-card input, .trade-card output { font-size: 3.8rem; }.trade-card label b { min-width: 90px; padding: 8px 10px; border: 1px solid #222; border-radius: 6px; text-align: center; }
+.trade-arrow { width: 60px; height: 60px; margin: -30px auto; border: 6px solid #111; border-radius: 12px; background: #181818; color: #fff; cursor: pointer; }.trade-card .primary-button { height: 60px; border: 0; border-radius: 10px; background: #181818; font-size: 1.4rem; }
+.quote-note:empty { display: none; }.trade-advanced { margin-top: 8px; border: 1px solid #222; color: #666; }.trade-advanced > summary { padding: 8px 10px; cursor: pointer; font-size: 1rem; letter-spacing: .08em; }.trade-advanced[open] { padding: 8px; }.trade-advanced[open] > summary { margin: -8px -8px 8px; }
+.trade-advanced, .trade-details, .execution-settings { display: none; }
+
+.portfolio-page--empty { min-height: calc(100vh - 140px); display: grid; place-items: center; }.empty-state { width: 482px; max-width: 100%; min-height: 293px; margin: 0; padding: 38px; border-radius: 10px; background: transparent; gap: 18px; }.empty-state h2 { margin: 14px 0 0; font-size: 3rem; }.empty-state p { margin: 13px 0 0; }.empty-icon { width: 52px; height: 52px; }
+
+.keeper-page-head { margin-bottom: 40px; }.keeper-page-head h1 { margin-bottom: 20px; }.keeper-tabs { margin: 20px 0 30px; border-radius: 9px; }.keeper-tabs a { min-width: 116px; padding: 8px 20px; }.keeper-page-head > p { max-width: 690px; font-size: 1.6rem; line-height: 2.4rem; }
+.keeper-public-grid { gap: 20px; }.keeper-public-card { padding: 20px; border-radius: 10px; background: transparent; }.keeper-public-card:first-child { background: rgba(122,169,255,.035); }.keeper-public-top { grid-template-columns: 66px minmax(0,1fr) 128px; gap: 16px; }.keeper-public-heading h2 { font-size: 1.6rem; }.keeper-audience { font-size: 1.4rem; }.keeper-details { height: 50px; border-radius: 10px; text-align: center; }.keeper-public-card dl { margin: 20px 0 30px; }.keeper-public-card > p { font-size: 1.4rem; line-height: 2rem; }
+.keeper-advanced-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin: 0 20px; }.keeper-advanced-card { padding: 20px; border: 1px solid #222; border-radius: 10px; background: transparent; }
+.keeper-vault-head { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 16px; align-items: start; }.keeper-vault-head .keeper-coin { width: 66px; height: 66px; }.keeper-vault-head h2 { margin: 0 0 5px; font: 600 1.6rem/1 Inter, system-ui, sans-serif; }.keeper-vault-head p { max-width: 560px; margin: 0; color: #999; font-size: 1.4rem; line-height: 2rem; }.keeper-live { margin-top: 10px; color: #7ea991; font-size: 1rem; letter-spacing: .08em; }
+.keeper-position-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 16px; margin-top: 20px; }.keeper-position { min-height: 105px; display: grid; align-content: start; gap: 9px; padding: 18px 15px; border-radius: 10px; background: #181818; }.keeper-position span { color: #777; font-size: 1rem; letter-spacing: .08em; }.keeper-position strong { font-size: 2rem; line-height: 1; }.keeper-position small { color: #555; font-size: 1rem; }
+.keeper-vault-actions { display: grid; gap: 8px; }.keeper-vault-actions button { min-height: 49px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: var(--violet); font-weight: 600; letter-spacing: .08em; }.keeper-vault-actions button + button { opacity: .35; }.keeper-advanced-card[data-keeper="senior"] .keeper-vault-actions button { color: var(--sage); }
+.keeper-advanced-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0 0; }.keeper-advanced-card dl div { min-height: 114px; display: grid; align-content: center; gap: 7px; padding: 14px 15px; border: 0; border-radius: 10px; background: #181818; }.keeper-advanced-card dt { color: #777; font-size: 1rem; letter-spacing: .08em; }.keeper-advanced-card dd { margin: 0; font-size: 2.1rem; font-weight: 600; }.keeper-advanced-card dl small { color: #555; font-size: 1rem; }.keeper-advanced-card dl i { position: relative; width: 100%; height: 4px; overflow: hidden; background: #2a2a2a; }.keeper-advanced-card dl i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--deployed); background: var(--violet); }.keeper-advanced-card[data-keeper="senior"] dl i::before { background: var(--sage); }
+.keeper-activity { margin: 0 27px; overflow-x: auto; }.keeper-activity table { width: 100%; min-width: 650px; border-collapse: collapse; }.keeper-activity thead { background: #202020; }.keeper-activity th { padding: 11px 12px; color: #888; font-size: 1rem; letter-spacing: .06em; text-align: left; }.keeper-activity th:first-child { width: 50%; }.activity-empty { min-height: 360px; border: 0; }
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  .content { width: calc(100% - 30px); }.asset-layout { grid-template-columns: minmax(0,1fr) 350px; }
+}
+
+@media (max-width: 760px) {
+  html { scrollbar-gutter: stable; }.app-shell { display: block; padding: 0; }.network-bar { min-height: 49px; height: 49px; padding: 0 20px; flex-wrap: nowrap; }.network-bar .telegram, .network-meta { display: none; }.network-bar .rocket { display: inline; }
+  .sidebar { position: fixed; display: block; left: -221px; top: 49px; width: 221px; height: calc(100vh - 49px); min-height: 0; }.topbar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 51px; min-height: 51px; padding: 0 14px; }.brand-wrap { align-self: center; gap: 12px; }.mobile-menu { display: inline-flex; padding: 0; }.brand { font-size: 2.2rem; }.topbar-actions { justify-content: flex-end; flex-direction: row; padding: 0; gap: 6px; }.claude-link, .connect-display { display: inline-flex; height: 31px; min-width: 0; padding: 0 10px; }.claude-link { min-width: 105px; }.connect-display { min-width: 67px; }
+  .content { width: 100%; padding: 0 20px 90px; }.page-head { margin: 0 0 26px; }.page-head--plain { padding-top: 5px; }.page-head h1, .portfolio-page > h1 { font-size: 3rem; }
+  .market-list { margin: 0; }.market-card-head { min-height: 184px; display: grid; grid-template-columns: 34px minmax(0,1fr); column-gap: 14px; row-gap: 10px; padding: 20px; }.market-card-head .asset-ident, .market-card-head .market-copy { display: contents; }.market-card .asset-icon { grid-column: 1; width: 34px; height: 34px; padding: 9px; }.market-card .title-row { grid-column: 2; }.market-copy p { grid-column: 1 / -1; margin-top: 0; font-size: 1.4rem; line-height: 2rem; }.market-card-head .primary-button { grid-column: 1 / -1; width: 100%; height: 44px; }.market-card-body { display: block; }.market-stats { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; gap: 10px; padding: 20px; }.market-metric { min-height: 63px; height: 63px; gap: 4px; padding: 7px; }.market-chart { padding: 0 20px 20px; }.market-chart .chart { height: 260px; max-height: none; }
+  .asset-layout { display: grid; width: 100%; grid-template-columns: 1fr; grid-template-rows: auto auto auto; }.asset-heading { grid-column: 1; grid-row: 1; margin: 7px 0 27px; max-width: none; }.asset-heading h1 { font-size: 3rem; line-height: 2.9rem; }.trade-card { grid-column: 1; grid-row: 2; max-width: none; width: 100%; margin-bottom: 30px; gap: 6px; }.asset-main { grid-column: 1; grid-row: 3; }.asset-callout { position: relative; display: block; min-height: 122px; padding: 17px 20px; margin-bottom: 29px; }.asset-callout > span { position: absolute; left: 20px; top: 17px; }.asset-callout p { margin: 0; padding: 0; text-indent: 28px; }.metric-grid, .metric-grid--two { display: flex; overflow: hidden; }.metric-grid article { flex: 0 0 105px; min-height: 64px; padding: 10px 6px; }.wide-label { display: none; }.chart-card { min-height: 480px; }.chart-footer { margin-inline: 0; overflow-x: auto; }.chart-footer > span { display: none; }
+  .trade-card label { min-height: 148px; }.trade-card input, .trade-card output { font-size: 3.8rem; }.quote-note { display: none; }.trade-details { display: none; }
+  .portfolio-page--empty { min-height: calc(100vh - 100px); }.empty-state { width: 100%; min-height: 310px; }.keeper-page-head { margin-inline: 0; }.keeper-tabs { width: 100%; max-width: 322px; }.keeper-tabs a { flex: 1 0 auto; min-width: 0; white-space: nowrap; }.keeper-public-card { padding: 20px; }.keeper-public-top { grid-template-columns: 56px minmax(0,1fr); }.keeper-details { grid-column: 1 / -1; width: 100%; }.keeper-public-card dl { grid-template-columns: 1fr; }
+  .keeper-advanced-grid { margin: 0; }.keeper-advanced-card { padding: 16px; }.keeper-vault-head { position: relative; grid-template-columns: 34px minmax(0,1fr); gap: 14px; }.keeper-vault-head .keeper-coin { width: 34px; height: 34px; font-size: 1.8rem; }.keeper-vault-head > div:nth-child(2) { display: contents; }.keeper-vault-head h2 { grid-column: 2; align-self: center; }.keeper-vault-head p { grid-column: 1 / -1; margin-top: -5px; }.keeper-live { position: absolute; right: 0; top: 2px; margin: 0; }.keeper-position-actions { grid-template-columns: 1fr; margin-top: 14px; }.keeper-position { min-height: 89px; padding: 12px; }.keeper-vault-actions button { min-height: 40px; }.keeper-advanced-card dl { grid-template-columns: 1fr 1fr; }.keeper-advanced-card dl div { min-height: 105px; }.keeper-advanced-card dl div:last-child { grid-column: 1 / -1; }.keeper-activity { margin: 0; }
+}

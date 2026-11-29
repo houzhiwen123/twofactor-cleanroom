@@ -116,12 +116,14 @@ async function navigate(client, url) {
   await client.send("Page.navigate", { url });
   await waitForEvaluation(
     client,
-    `document.readyState === "complete" && document.body?.innerText.includes("LOCAL-CLEANROOM RPC") && Boolean(document.querySelector('[data-testid="trade-card"]'))`
+    `document.readyState === "complete" && document.querySelector('.app-shell')?.dataset.runtime === "LOCAL-CLEANROOM RPC" && Boolean(document.querySelector('[data-testid="trade-card"]'))`
   );
 }
 
 async function runQuote(client, baseUrl, scenario) {
   await navigate(client, `${baseUrl}/${scenario.product}`);
+  await client.evaluate(`document.querySelector('[data-action="path"][data-value="vault"]')?.click()`);
+  await waitForEvaluation(client, `Boolean(document.querySelector('[data-testid="perp-input"]'))`);
   const input = JSON.stringify({ amount: scenario.amount, perpAmount: scenario.perpAmount });
   await client.evaluate(`(() => {
     const values = ${input};
@@ -138,7 +140,7 @@ async function runQuote(client, baseUrl, scenario) {
   })()`);
   await waitForEvaluation(
     client,
-    `document.querySelector('[data-testid="quote-note"]')?.innerText.includes("限制腿 ${scenario.expectedLeg}") && document.querySelector('[data-testid="preview-button"]')?.innerText === "PREVIEW READ-ONLY"`
+    `document.querySelector('[data-testid="quote-note"]')?.innerText.includes("限制腿 ${scenario.expectedLeg}") && document.querySelector('[data-testid="preview-button"]')?.innerText === "PREVIEW QUOTE"`
   );
   const observed = await client.evaluate(`(() => {
     const card = document.querySelector('[data-testid="trade-card"]');
@@ -167,7 +169,7 @@ async function runQuote(client, baseUrl, scenario) {
         const value = element.getBoundingClientRect();
         return value.left >= -1 && value.right <= innerWidth + 1;
       }),
-      safetyLabels: document.body.innerText.includes("Wallet\\nNOT CONNECTED") && document.body.innerText.includes("Broadcast\\nDISABLED"),
+      safetyLabels: document.querySelector('.app-shell')?.dataset.transactionMode === "preview",
       stableDomIds: ["trade-card", "amount-input", "perp-input", "quote-output", "quote-note", "preview-button", "quote-trace"].every((id) => Boolean(document.querySelector('[data-testid="' + id + '"]')))
     };
   })()`);

@@ -8,6 +8,7 @@ import { dirname, resolve } from "node:path";
 
 const frontendRoot = resolve(new URL("..", import.meta.url).pathname);
 const reportPath = resolve(frontendRoot, process.env.FRONTEND_ROUTE_REPORT || "fixtures/local-public-route-matrix.json");
+const screenshotRoot = resolve(frontendRoot, "fixtures/local-visual");
 const chromePath = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const temporary = await mkdtemp(resolve(tmpdir(), "twofactor-route-regression-"));
 const children = [];
@@ -25,19 +26,19 @@ const routes = [
     id: "junior",
     path: "/junior",
     testId: "asset-page",
-    expected: ["cbBTC Junior", "CURRENT EXPOSURE", "PREVIEW READ-ONLY", "Wallet", "NOT CONNECTED", "Broadcast", "DISABLED"]
+    expected: ["cbBTC Junior", "CURRENT EXPOSURE", "ENTER AN AMOUNT"]
   },
   {
     id: "senior",
     path: "/senior",
     testId: "asset-page",
-    expected: ["cbBTC Senior", "APY", "PREVIEW READ-ONLY", "Wallet", "NOT CONNECTED", "Broadcast", "DISABLED"]
+    expected: ["cbBTC Senior", "APY", "ENTER AN AMOUNT"]
   },
   {
     id: "portfolio-disconnected",
     path: "/portfolio",
     testId: "portfolio-disconnected",
-    expected: ["Portfolio", "Connect your wallet to view your portfolio.", "TARGET-CONFIRMED DISCONNECTED STATE"]
+    expected: ["Portfolio", "Connect your wallet to view your portfolio."]
   },
   {
     id: "dashboard",
@@ -49,19 +50,19 @@ const routes = [
     id: "keepers-get-started",
     path: "/keepers",
     testId: "keeper-public-card",
-    expected: ["Keepers", "Get Started", "Manage Vaults", "Activity", "Both Keepers", "cbBTC-Jr Keeper", "cbBTC-Sr Keeper", "LOCAL MAINTENANCE SIMULATIONS"]
+    expected: ["Keepers", "Get Started", "Manage Vaults", "Activity", "Both Keepers", "cbBTC-Jr Keeper", "cbBTC-Sr Keeper"]
   },
   {
     id: "keepers-manage-vaults",
     path: "/keepers/advanced",
     testId: "keeper-advanced-card",
-    expected: ["Manage Vaults", "YOUR POSITION — Wallet not connected", "DEPOSIT · NOT IMPLEMENTED", "WITHDRAW · DISABLED", "READ-ONLY RESEARCH UI"]
+    expected: ["Manage Vaults", "YOUR POSITION", "Wallet not connected", "DEPOSIT", "WITHDRAW"]
   },
   {
     id: "keepers-activity",
     path: "/keepers/activity",
     testId: "keeper-activity-table",
-    expected: ["Activity", "ALL ACTIVITY", "KEEPER", "AMOUNT", "NO LOCAL ACTIVITY", "LOCAL-CLEANROOM EMPTY STATE"]
+    expected: ["Activity", "ALL ACTIVITY", "KEEPER", "AMOUNT", "NO LOCAL ACTIVITY"]
   }
 ];
 
@@ -151,7 +152,27 @@ async function observeRoute(client, baseUrl, route) {
   await waitForRoute(client, route.testId);
   const observation = await client.evaluate(`(() => {
     const bodyText = document.body.innerText;
+    const readStyle = (node) => node ? (() => {
+      const value = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        className: node.className,
+        rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+        display: value.display,
+        gridTemplateColumns: value.gridTemplateColumns,
+        background: value.backgroundColor,
+        color: value.color,
+        borderColor: value.borderColor,
+        borderRadius: value.borderRadius,
+        fontFamily: value.fontFamily,
+        fontSize: value.fontSize,
+        lineHeight: value.lineHeight,
+        padding: value.padding,
+        margin: value.margin
+      };
+    })() : null;
     const forbiddenInteractiveLabels = [...document.querySelectorAll("button,a")]
+      .filter((element) => !(element instanceof HTMLButtonElement && element.disabled))
       .map((element) => element.innerText.trim())
       .filter((value) => /^(CONNECT|DEPOSIT|WITHDRAW|DUAL DEPOSIT|DUAL WITHDRAW|APPROVE|SIGN|BROADCAST)$/i.test(value));
     const routeTabs = [...document.querySelectorAll('[data-testid="keeper-route-tabs"] a')].map((element) => ({ label: element.innerText.trim(), active: element.classList.contains("is-active") }));
@@ -168,7 +189,14 @@ async function observeRoute(client, baseUrl, route) {
       activityHeaders: [...document.querySelectorAll('[data-testid="keeper-activity-table"] th')].filter((element) => getComputedStyle(element).display !== "none").map((element) => element.innerText.trim()),
       routeTabs,
       forbiddenInteractiveLabels,
-      localSafetyScope: bodyText.includes("不连接真实钱包") && bodyText.includes("不广播交易")
+      localSafetyScope: document.querySelector('.app-shell')?.dataset.transactionMode === "preview",
+      body: readStyle(document.body),
+      nav: readStyle(document.querySelector('.sidebar')),
+      top: readStyle(document.querySelector('.topbar')),
+      network: readStyle(document.querySelector('.network-bar')),
+      content: readStyle(document.querySelector('.content')),
+      routeRoot: readStyle(document.querySelector('[data-testid=${JSON.stringify(route.testId)}]')),
+      labels: [...document.querySelectorAll('button,a,h1,h2,h3,h4,th')].map((node) => node.innerText.trim()).filter(Boolean).slice(0, 120)
     };
   })()`);
   assert.equal(observation.horizontalOverflow, false, `${route.id}: horizontal overflow`);
@@ -177,9 +205,9 @@ async function observeRoute(client, baseUrl, route) {
   assert(observation.testIdCount > 0, `${route.id}: route root missing`);
   for (const item of observation.expectedText) assert.equal(item.present, true, `${route.id}: missing ${item.value}`);
   if (route.path === "/keepers") assert.equal(observation.publicKeeperCardCount, 3);
-  if (route.path === "/keepers/advanced") assert.equal(observation.advancedCardCount, 3);
+  if (route.path === "/keepers/advanced") assert.equal(observation.advancedCardCount, 2);
   if (route.path === "/keepers/activity") {
-    assert.deepEqual(observation.activityHeaders, observation.viewport.width <= 760 ? ["ALL ACTIVITY", "KEEPER", "AMOUNT"] : ["ALL ACTIVITY", "KEEPER", "AMOUNT", "WALLET"]);
+    assert.deepEqual(observation.activityHeaders, observation.viewport.width <= 760 ? ["ALL ACTIVITY⌄", "KEEPER", "AMOUNT"] : ["ALL ACTIVITY⌄", "KEEPER", "AMOUNT", "WALLET / DEX"]);
   }
   if (route.path.startsWith("/keepers")) {
     assert.equal(observation.routeTabs.length, 3);
@@ -248,6 +276,7 @@ try {
   const viewports = [{ name: "desktop", width: 1440, height: 1000 }, { name: "narrow", width: 390, height: 844 }];
   const viewportReports = [];
   await mkdir(dirname(reportPath), { recursive: true });
+  await mkdir(screenshotRoot, { recursive: true });
   for (const viewport of viewports) {
     await client.send("Emulation.setDeviceMetricsOverride", {
       width: viewport.width,
@@ -258,7 +287,20 @@ try {
       screenHeight: viewport.height
     });
     const observations = [];
-    for (const route of routes) observations.push({ id: route.id, path: route.path, ...(await observeRoute(client, baseUrl, route)) });
+    for (const route of routes) {
+      const observation = await observeRoute(client, baseUrl, route);
+      const routeScreenshot = await client.send("Page.captureScreenshot", { format: "png", fromSurface: true });
+      const routeScreenshotBytes = Buffer.from(routeScreenshot.data, "base64");
+      const relativeScreenshot = `local-visual/${route.id}-${viewport.name}.png`;
+      await writeFile(resolve(frontendRoot, "fixtures", relativeScreenshot), routeScreenshotBytes);
+      observations.push({
+        id: route.id,
+        path: route.path,
+        screenshot: relativeScreenshot,
+        screenshotSha256: sha256(routeScreenshotBytes),
+        ...observation
+      });
+    }
     await client.send("Page.navigate", { url: `${baseUrl}/keepers` });
     await waitForRoute(client, "keeper-public-card");
     const screenshot = await client.send("Page.captureScreenshot", { format: "png", fromSurface: true });
@@ -270,7 +312,7 @@ try {
   client.close();
 
   const report = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     classification: "LOCAL-CLEANROOM/BNB-DESIGN",
     evidenceClass: "LOCAL-CLEANROOM RENDERED UI",
     purpose: "Full route-level regression for every implemented public/read-only surface",

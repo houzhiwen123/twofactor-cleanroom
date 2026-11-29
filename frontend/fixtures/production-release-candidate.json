@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "cf3f53f58f29d7f795177fb31d852f6baaa6dd1f",
+  "repositoryHead": "d521b0ad4e7b5b7866e4af1ec34c71263ceec293",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -110,7 +110,9 @@
     "failureStates": 10,
     "routeViewports": 2,
     "routeStates": 16,
-    "targetPublicRoutes": 4
+    "targetPublicRoutes": 4,
+    "targetLiveVisualStates": 16,
+    "visualDifferentialStates": 16
   },
   "unknownStates": [
     "Connected Portfolio balances and position layout",
@@ -120,22 +122,26 @@
   ],
   "sourceHashes": {
     "abi/read-only-abi.lock.json": "b79b464211e1eb441d218d9a70c6c54bf4b48c9edca270c6fc46eeb1d11f1fb1",
-    "fixtures/local-browser-layout.json": "d17411acc0bf4dde5bb3d680333550dff83972c347b2c7c2ab28241f9504a3c2",
-    "fixtures/local-failure-state-matrix.json": "f5bb0e978317aa0b03ed87ac085cb3df967811817e955b40e6a81eafd2a66ef5",
-    "fixtures/local-public-route-matrix.json": "1d87102898a8b516b5a38b9278ac82326ea33620b21d0e7c03bfd878c734b620",
-    "fixtures/local-production-wallet.json": "108c31d6fc0edd6dc91474cc8b76e3c1e8af3e2243a759d4bb615eddd9f9b45f",
+    "fixtures/local-browser-layout.json": "7548c91fa47ca8dcfe46f0e2cb95fc838027a9244839ca930287a53b993a46f0",
+    "fixtures/local-failure-state-matrix.json": "3f4361bdfd8590b74bb84c52146594a688c6ffd42cfe82fa52b84ecc65043b2c",
+    "fixtures/local-public-route-matrix.json": "ea424905a943c37f4861c88b827b4dd49a24dde2864d9ac1b0f9a11f2d5578a2",
+    "fixtures/local-production-wallet.json": "d8ff35e07a12753c22b6d51f25163185c17eb017cf818f69f4cee573fe24a819",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
+    "fixtures/target-live-visual-baseline.json": "6305c66b633c881c2db2547793c0f7fde93b8baf0d2849219ec5ea3bcc1cc42d",
     "fixtures/target-public-route-observations.json": "ee53036a2f2d4301ea621347d070adb81394b44d26b87bc120a38b751acbbef5",
-    "src/app.js": "ad13a5f55b3f81cde583d7319e63e48b2753c002cf7324fbde19c2b8743b17c4",
-    "src/model.js": "cb92d683be09add38461468f2d14b4ff7c1d1300a478b0d8b03b8b828baeb646",
+    "fixtures/visual-parity-report.json": "6b1e2450ab75f47ccba5189fef91c3ff19a6bc0a4611811551de1e8d43103f39",
+    "src/app.js": "8614d4c8299ff502817065c0590de667e05505b3dfd5a257d61230ccc616b613",
+    "src/model.js": "03dcb3efdb228fb703642e2ced21365d9340049fb0058e50cca15f7e8ada5790",
     "src/wallet.js": "c9ec92766145bcabd915ef30f7e9eb02597d0865135574ea60162688155cffdf",
     "scripts/production-wallet-regression.mjs": "e7d7527d94e19c6bc2d7d60fc30a7bee6d77597075816269473ef7f072d6eb15",
+    "scripts/capture-target-visual-baseline.mjs": "a0e4309774187652c82f1506bdfa2fd88d76036445c27d0867bdade0dc94f155",
+    "scripts/visual-parity-regression.mjs": "8066f6069ecde67f5190f38d9a98d6e1d8921db7d45fcd9eac57b0dcf5a0e6ae",
     "tests/transactions.mjs": "426c17585b9fad6b84e4d4a1c4fd73028ce40a81a9541941dde7d9bd12e07a95",
     "tests/production-wallet-report.mjs": "cde9f3201f0d8ea64ef3c8c9d548601962c94a06420f41ab93f05653484a74ed",
     "runtime.mjs": "f591813502e0d30f537b7e619bed3ab2f2e73dc1577c668a99b86852be81bb38",
     "server.mjs": "8a73f866e52fcab93339d101d2dc69cbc5d31a434172b4430224af19e5a48577",
-    "styles.css": "393cd75e7c4b32e1a5503ee04b0042b61dc70c70d9aa08fb33c16996ddb4e57b",
-    "package.json": "3a1e6d546754d901cf58f3731b281f3a304a5c43ddacb65b147b4e3a18b77b43",
-    "README.md": "4e6faa2d53ef8dc2ca55a2e9117c502af63884eb92cc61cf6329b1938f1755a3"
+    "styles.css": "e2135f668f5efefd108d490b88ef8dd964312056840b29bd67303f8ef649a8d9",
+    "package.json": "782e65bb1b1629442d9824ef7ed30949bba1bd8fdf0377d0e974f94790d6f296",
+    "README.md": "b2e227588bddc3222d494535da85d4c1b72181c710c677944581993f47911107"
   }
 }

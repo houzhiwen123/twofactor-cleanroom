@@ -12,6 +12,22 @@
 - `fixtures/local-browser-layout.json`：我们自己的报价与响应式页面；
 - `fixtures/local-failure-state-matrix.json`：RPC、清单、余额、回滚和暂停状态；
 - `fixtures/local-production-wallet.json`：模拟钱包的授权、提交和确认全过程。
+- `fixtures/target-live-visual-baseline.json`：2026-11-29 只读抓取的当前官网 8 路由、桌面/手机结构与截图哈希；
+- `fixtures/visual-parity-report.json`：当前官网与本地实现的逐路由结构差分。
+
+## 1:1 的准确边界
+
+本轮“1:1”指当前公开、未连接钱包页面的可观察信息架构、主要控件顺序、桌面/手机
+响应式结构和外壳尺寸对齐。16 个路由/视口已经自动核验：侧栏、顶部栏、路由、关键
+标签和横向溢出均通过。Markets、Junior/Senior、Portfolio、Dashboard 和 Keepers 三页
+都保存了目标/本地成对截图。
+
+以下内容不会伪称已经 1:1：
+
+1. 我们使用自己的 Factor 品牌、图标和 clean-room 图表，不复制 2Factor Logo、图片或前端 bundle；
+2. 图表序列和数值来自本地合约/固定 clean-room fixture，不冒充目标生产数据；
+3. 连接钱包后的弹窗、签名和完成态没有足够公开证据，继续标记 `UNKNOWN`；
+4. 本地所有交易只指向我们自己的部署清单，不连接目标合约。
 
 ## 两种运行模式
 
@@ -62,6 +78,7 @@
 当前自动化覆盖：
 
 - 8 个公开路由 × 桌面/移动端；
+- 8 个当前目标路由 × 桌面/移动端的目标/本地结构差分；
 - 6 个真实本地合约报价场景；
 - 10 个失败状态；
 - 6 类交易计划（Direct/Vault/Router × Mint/Redeem）；
@@ -73,6 +90,7 @@
 ```sh
 cd frontend
 npm run production-check
+npm run visual-check
 npm run check
 ```
 

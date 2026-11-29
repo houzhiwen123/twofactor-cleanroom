@@ -22,11 +22,11 @@
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "3f8e7d851e07143ea503de4510bc99c3677b4dc9ea408d344f4c34508a859156"
+      "sha256": "14ad6b50563bc8e6e428bfe9a797f2f6e693ebf1fa9eacaa1f80bce8bd2f0b12"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",
-      "sha256": "32ab0cb5d074216c2ba62e98390fce5ad8fbea620b57ce1061a35594acf4adf7"
+      "sha256": "8b12cc95ce2c570b0dfbb64214b43414a1b5bf6371a75fbe57ea40f5d4626845"
     }
   }
 }

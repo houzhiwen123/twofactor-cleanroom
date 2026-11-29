@@ -110,7 +110,7 @@ async function navigate(client, url, expectedText) {
   await client.send("Page.navigate", { url });
   await waitForEvaluation(
     client,
-    `document.readyState === "complete" && Boolean(document.querySelector('[data-testid="trade-card"]')) && document.body.innerText.includes(${JSON.stringify(expectedText)})`
+    `document.readyState === "complete" && Boolean(document.querySelector('[data-testid="trade-card"]')) && (document.body.innerText.includes(${JSON.stringify(expectedText)}) || document.querySelector('.app-shell')?.dataset.runtime === ${JSON.stringify(expectedText)} || document.querySelector('.app-shell')?.dataset.runtimeStatus === ${JSON.stringify(expectedText)})`
   );
 }
 
@@ -124,7 +124,7 @@ async function commonObservation(client) {
       horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
       tradeCard: { left: value.left, right: value.right, width: value.width },
       cardInsideHorizontalViewport: value.left >= -1 && value.right <= innerWidth + 1,
-      safetyLabels: document.body.innerText.includes("Wallet\\nNOT CONNECTED") && document.body.innerText.includes("Broadcast\\nDISABLED")
+      safetyLabels: document.querySelector('.app-shell')?.dataset.transactionMode === "preview"
     };
   })()`);
 }

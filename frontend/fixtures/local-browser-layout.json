@@ -12,7 +12,7 @@
       "width": 1440,
       "height": 1000,
       "screenshot": "browser-desktop.png",
-      "screenshotSha256": "8096b6e893fc653fb24b0bfc3d9e8f004f764080d1cc40c6ed003db0b771be7e",
+      "screenshotSha256": "19b43434e597d8a0f2c7d0d6ad325203aaefd1acc370c5ddc9fda0f30e0e1bfa",
       "scenarios": [
         {
           "id": "junior-underlying-limited",
@@ -27,30 +27,30 @@
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "card": {
-            "left": 998.40625,
-            "right": 1348.40625,
-            "top": 192,
-            "bottom": 950,
+            "left": 893,
+            "right": 1243,
+            "top": 196,
+            "bottom": 782,
             "width": 350,
-            "height": 758
+            "height": 586
           },
           "amountInput": {
-            "left": 1034.40625,
-            "right": 1215.46875,
-            "top": 357,
-            "bottom": 404,
-            "width": 181.0625,
+            "left": 913,
+            "right": 1104.0625,
+            "top": 247,
+            "bottom": 294,
+            "width": 191.0625,
             "height": 47
           },
           "perpInput": {
-            "left": 1034.40625,
-            "right": 1193.484375,
-            "top": 474,
-            "bottom": 521,
-            "width": 159.078125,
+            "left": 913,
+            "right": 1082.078125,
+            "top": 402,
+            "bottom": 449,
+            "width": 169.078125,
             "height": 47
           },
           "controlsInsideViewport": true,
@@ -70,30 +70,30 @@
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "card": {
-            "left": 998.40625,
-            "right": 1348.40625,
-            "top": 192,
-            "bottom": 950,
+            "left": 893,
+            "right": 1243,
+            "top": 196,
+            "bottom": 782,
             "width": 350,
-            "height": 758
+            "height": 586
           },
           "amountInput": {
-            "left": 1034.40625,
-            "right": 1215.46875,
-            "top": 357,
-            "bottom": 404,
-            "width": 181.0625,
+            "left": 913,
+            "right": 1104.0625,
+            "top": 247,
+            "bottom": 294,
+            "width": 191.0625,
             "height": 47
           },
           "perpInput": {
-            "left": 1034.40625,
-            "right": 1192.25,
-            "top": 474,
-            "bottom": 521,
-            "width": 157.84375,
+            "left": 913,
+            "right": 1080.84375,
+            "top": 402,
+            "bottom": 449,
+            "width": 167.84375,
             "height": 47
           },
           "controlsInsideViewport": true,
@@ -113,30 +113,30 @@
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "card": {
-            "left": 998.40625,
-            "right": 1348.40625,
-            "top": 192,
-            "bottom": 950,
+            "left": 893,
+            "right": 1243,
+            "top": 196,
+            "bottom": 782,
             "width": 350,
-            "height": 758
+            "height": 586
           },
           "amountInput": {
-            "left": 1034.40625,
-            "right": 1215.46875,
-            "top": 357,
-            "bottom": 404,
-            "width": 181.0625,
+            "left": 913,
+            "right": 1104.0625,
+            "top": 247,
+            "bottom": 294,
+            "width": 191.0625,
             "height": 47
           },
           "perpInput": {
-            "left": 1034.40625,
-            "right": 1193.484375,
-            "top": 474,
-            "bottom": 521,
-            "width": 159.078125,
+            "left": 913,
+            "right": 1082.078125,
+            "top": 402,
+            "bottom": 449,
+            "width": 169.078125,
             "height": 47
           },
           "controlsInsideViewport": true,
@@ -150,7 +150,7 @@
       "width": 390,
       "height": 844,
       "screenshot": "browser-narrow.png",
-      "screenshotSha256": "a29ee9ed29e9ddf8b9b1da79fe48ec389ded9c757918835f97aea598a5f23114",
+      "screenshotSha256": "3f881e831bbdbff25214b86c3367d5cfdbadacb4892057e3f9780b509f0b1b04",
       "scenarios": [
         {
           "id": "junior-underlying-limited",
@@ -165,31 +165,31 @@
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "card": {
-            "left": 15,
-            "right": 375,
-            "top": 1641.015625,
-            "bottom": 2397.015625,
-            "width": 360,
-            "height": 756
+            "left": 20,
+            "right": 355,
+            "top": 178,
+            "bottom": 724,
+            "width": 335,
+            "height": 546
           },
           "amountInput": {
-            "left": 51,
-            "right": 242.0625,
-            "top": 1813.015625,
-            "bottom": 1853.015625,
-            "width": 191.0625,
-            "height": 40
+            "left": 40,
+            "right": 216.0625,
+            "top": 229,
+            "bottom": 276,
+            "width": 176.0625,
+            "height": 47
           },
           "perpInput": {
-            "left": 51,
-            "right": 220.078125,
-            "top": 1928.015625,
-            "bottom": 1968.015625,
-            "width": 169.078125,
-            "height": 40
+            "left": 40,
+            "right": 194.078125,
+            "top": 384,
+            "bottom": 431,
+            "width": 154.078125,
+            "height": 47
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -208,31 +208,31 @@
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "card": {
-            "left": 15,
-            "right": 375,
-            "top": 1517.109375,
-            "bottom": 2273.109375,
-            "width": 360,
-            "height": 756
+            "left": 20,
+            "right": 355,
+            "top": 178,
+            "bottom": 724,
+            "width": 335,
+            "height": 546
           },
           "amountInput": {
-            "left": 51,
-            "right": 242.0625,
-            "top": 1689.109375,
-            "bottom": 1729.109375,
-            "width": 191.0625,
-            "height": 40
+            "left": 40,
+            "right": 216.0625,
+            "top": 229,
+            "bottom": 276,
+            "width": 176.0625,
+            "height": 47
           },
           "perpInput": {
-            "left": 51,
-            "right": 218.84375,
-            "top": 1804.109375,
-            "bottom": 1844.109375,
-            "width": 167.84375,
-            "height": 40
+            "left": 40,
+            "right": 192.84375,
+            "top": 384,
+            "bottom": 431,
+            "width": 152.84375,
+            "height": 47
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -251,31 +251,31 @@
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "card": {
-            "left": 15,
-            "right": 375,
-            "top": 1641.015625,
-            "bottom": 2397.015625,
-            "width": 360,
-            "height": 756
+            "left": 20,
+            "right": 355,
+            "top": 178,
+            "bottom": 724,
+            "width": 335,
+            "height": 546
           },
           "amountInput": {
-            "left": 51,
-            "right": 242.0625,
-            "top": 1813.015625,
-            "bottom": 1853.015625,
-            "width": 191.0625,
-            "height": 40
+            "left": 40,
+            "right": 216.0625,
+            "top": 229,
+            "bottom": 276,
+            "width": 176.0625,
+            "height": 47
           },
           "perpInput": {
-            "left": 51,
-            "right": 220.078125,
-            "top": 1928.015625,
-            "bottom": 1968.015625,
-            "width": 169.078125,
-            "height": 40
+            "left": 40,
+            "right": 194.078125,
+            "top": 384,
+            "bottom": 431,
+            "width": 154.078125,
+            "height": 47
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,

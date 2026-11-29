@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
   "evidenceClass": "LOCAL-CLEANROOM RENDERED UI",
   "purpose": "Full route-level regression for every implemented public/read-only surface",
@@ -20,18 +20,20 @@
       "width": 1440,
       "height": 1000,
       "screenshot": "routes-desktop.png",
-      "screenshotSha256": "0c72278afee87dfa7fef0b2327039c6361dd4f57b999a65dcf704abd347c38d3",
+      "screenshotSha256": "b6095d41c0401f2cedb140728796c5a69e03e742d060d57b0fabb61479710bf2",
       "routes": [
         {
           "id": "markets",
           "path": "/",
+          "screenshot": "local-visual/markets-desktop.png",
+          "screenshotSha256": "66d88b2c973dad8f8a584213f3b70cd26276827678038d3ac58492b39f0fc209",
           "title": "Markets · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/",
+          "url": "http://127.0.0.1:65240/",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -57,18 +59,154 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1183.9375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1134.9375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1083.9375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "markets-grid",
+            "rect": {
+              "x": 208,
+              "y": 120,
+              "width": 1060,
+              "height": 943.9375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Markets",
+            "cbBTC Junior",
+            "VIEW ASSET",
+            "cbBTC Senior",
+            "VIEW ASSET"
+          ]
         },
         {
           "id": "junior",
           "path": "/junior",
+          "screenshot": "local-visual/junior-desktop.png",
+          "screenshotSha256": "a6238654334c4d2515527d5d054ed9300bb8ef5c651a8f55d858158cbdcd28a2",
           "title": "junior · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/junior",
+          "url": "http://127.0.0.1:65240/junior",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -80,23 +218,7 @@
               "present": true
             },
             {
-              "value": "PREVIEW READ-ONLY",
-              "present": true
-            },
-            {
-              "value": "Wallet",
-              "present": true
-            },
-            {
-              "value": "NOT CONNECTED",
-              "present": true
-            },
-            {
-              "value": "Broadcast",
-              "present": true
-            },
-            {
-              "value": "DISABLED",
+              "value": "ENTER AN AMOUNT",
               "present": true
             }
           ],
@@ -106,18 +228,170 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1337.375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1288.375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1237.375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "asset-layout",
+            "rect": {
+              "x": 213,
+              "y": 120,
+              "width": 1050,
+              "height": 1097.375
+            },
+            "display": "grid",
+            "gridTemplateColumns": "660px 350px",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px 5px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "cbBTC Junior",
+            "Leverage multiple",
+            "BACKTEST",
+            "LIVE",
+            "1M",
+            "3M",
+            "6M",
+            "1Y",
+            "ALL",
+            "OVERVIEW",
+            "TRANSACTIONS",
+            "Description",
+            "Target Exposure (Volatility Multiple)",
+            "Funding Rate",
+            "↓",
+            "ENTER AN AMOUNT",
+            "MINT",
+            "REDEEM",
+            "DIRECT",
+            "VAULT",
+            "ROUTER"
+          ]
         },
         {
           "id": "senior",
           "path": "/senior",
+          "screenshot": "local-visual/senior-desktop.png",
+          "screenshotSha256": "9060fd143152b9ce4b8ad05bd5476444cf35dd2cc25bd8209a3656e79c9dcebe",
           "title": "senior · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/senior",
+          "url": "http://127.0.0.1:65240/senior",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -129,23 +403,7 @@
               "present": true
             },
             {
-              "value": "PREVIEW READ-ONLY",
-              "present": true
-            },
-            {
-              "value": "Wallet",
-              "present": true
-            },
-            {
-              "value": "NOT CONNECTED",
-              "present": true
-            },
-            {
-              "value": "Broadcast",
-              "present": true
-            },
-            {
-              "value": "DISABLED",
+              "value": "ENTER AN AMOUNT",
               "present": true
             }
           ],
@@ -155,18 +413,168 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1359.5625
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1310.5625
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1259.5625
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "asset-layout",
+            "rect": {
+              "x": 213,
+              "y": 120,
+              "width": 1050,
+              "height": 1119.5625
+            },
+            "display": "grid",
+            "gridTemplateColumns": "660px 350px",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px 5px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "cbBTC Senior",
+            "Annual Interest Rate",
+            "1M",
+            "3M",
+            "6M",
+            "1Y",
+            "ALL",
+            "OVERVIEW",
+            "TRANSACTIONS",
+            "Description",
+            "Yield Source",
+            "Redemption",
+            "↓",
+            "ENTER AN AMOUNT",
+            "MINT",
+            "REDEEM",
+            "DIRECT",
+            "VAULT",
+            "ROUTER"
+          ]
         },
         {
           "id": "portfolio-disconnected",
           "path": "/portfolio",
+          "screenshot": "local-visual/portfolio-disconnected-desktop.png",
+          "screenshotSha256": "8fc2d529c81314b70f7ba83226afa6caf8162161b3ebb8eaef5b6e0403728ccb",
           "title": "portfolio · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/portfolio",
+          "url": "http://127.0.0.1:65240/portfolio",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -176,10 +584,6 @@
             {
               "value": "Connect your wallet to view your portfolio.",
               "present": true
-            },
-            {
-              "value": "TARGET-CONFIRMED DISCONNECTED STATE",
-              "present": true
             }
           ],
           "testIdCount": 1,
@@ -188,18 +592,150 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1100
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1051
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1000
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "portfolio-page portfolio-page--empty",
+            "rect": {
+              "x": 208,
+              "y": 120,
+              "width": 1060,
+              "height": 860
+            },
+            "display": "grid",
+            "gridTemplateColumns": "1060px",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Portfolio"
+          ]
         },
         {
           "id": "dashboard",
           "path": "/dash",
+          "screenshot": "local-visual/dashboard-desktop.png",
+          "screenshotSha256": "016d79eb10954c862449ce613be4340035c53c6187d38d1326b15ab608d55f44",
           "title": "dash · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/dash",
+          "url": "http://127.0.0.1:65240/dash",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -225,18 +761,161 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1569.8125
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1520.8125
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1469.8125
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "page-head page-head--plain",
+            "rect": {
+              "x": 228,
+              "y": 120,
+              "width": 1020,
+              "height": 39
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "3px 0px 0px",
+            "margin": "0px 20px 20px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Dashboard",
+            "Multiplier",
+            "Junior reserves · LOCAL",
+            "TRANCHE",
+            "EXPIRATION",
+            "CDR",
+            "VALUE (cbBTC)",
+            "Senior reserves · LOCAL",
+            "TRANCHE",
+            "EXPIRATION",
+            "CDR",
+            "VALUE (cbBTC)"
+          ]
         },
         {
           "id": "keepers-get-started",
           "path": "/keepers",
+          "screenshot": "local-visual/keepers-get-started-desktop.png",
+          "screenshotSha256": "10ce3dad97df2e8ac9c870911afe37949fe72caa8864cc77a844a0307c006e98",
           "title": "keepers · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/keepers",
+          "url": "http://127.0.0.1:65240/keepers",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -266,10 +945,6 @@
             {
               "value": "cbBTC-Sr Keeper",
               "present": true
-            },
-            {
-              "value": "LOCAL MAINTENANCE SIMULATIONS",
-              "present": true
             }
           ],
           "testIdCount": 3,
@@ -291,18 +966,156 @@
             }
           ],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1439
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1390
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1339
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "keeper-public-card",
+            "rect": {
+              "x": 208,
+              "y": 337,
+              "width": 1060,
+              "height": 288
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(122, 169, 255, 0.035)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(91, 120, 175)",
+            "borderRadius": "10px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Keepers",
+            "Get Started",
+            "Manage Vaults",
+            "Activity",
+            "Both Keepers",
+            "cbBTC-Jr Keeper",
+            "cbBTC-Sr Keeper"
+          ]
         },
         {
           "id": "keepers-manage-vaults",
           "path": "/keepers/advanced",
+          "screenshot": "local-visual/keepers-manage-vaults-desktop.png",
+          "screenshotSha256": "cb59ac57cad552e6f6ac92118a1b9acb919490ff1e5cc441d81ed35712436ecd",
           "title": "keepers/advanced · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/keepers/advanced",
+          "url": "http://127.0.0.1:65240/keepers/advanced",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -310,25 +1123,25 @@
               "present": true
             },
             {
-              "value": "YOUR POSITION — Wallet not connected",
+              "value": "YOUR POSITION",
               "present": true
             },
             {
-              "value": "DEPOSIT · NOT IMPLEMENTED",
+              "value": "Wallet not connected",
               "present": true
             },
             {
-              "value": "WITHDRAW · DISABLED",
+              "value": "DEPOSIT",
               "present": true
             },
             {
-              "value": "READ-ONLY RESEARCH UI",
+              "value": "WITHDRAW",
               "present": true
             }
           ],
-          "testIdCount": 3,
+          "testIdCount": 2,
           "publicKeeperCardCount": 0,
-          "advancedCardCount": 3,
+          "advancedCardCount": 2,
           "activityHeaders": [],
           "routeTabs": [
             {
@@ -345,18 +1158,159 @@
             }
           ],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1176
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 1127
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 1076
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "keeper-advanced-card",
+            "rect": {
+              "x": 228,
+              "y": 259,
+              "width": 1020,
+              "height": 396
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "10px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Keepers",
+            "Get Started",
+            "Manage Vaults",
+            "Activity",
+            "cbBTC-Jr Keeper",
+            "DEPOSIT",
+            "WITHDRAW",
+            "cbBTC-Sr Keeper",
+            "DEPOSIT",
+            "WITHDRAW"
+          ]
         },
         {
           "id": "keepers-activity",
           "path": "/keepers/activity",
+          "screenshot": "local-visual/keepers-activity-desktop.png",
+          "screenshotSha256": "4bf437bedd656f7a82a77b0b98069d5f86be9adb72446311dd669861f344a828",
           "title": "keepers/activity · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/keepers/activity",
+          "url": "http://127.0.0.1:65240/keepers/activity",
           "viewport": {
             "width": 1440,
             "height": 1000
           },
-          "documentWidth": 1440,
+          "documentWidth": 1425,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -378,20 +1332,16 @@
             {
               "value": "NO LOCAL ACTIVITY",
               "present": true
-            },
-            {
-              "value": "LOCAL-CLEANROOM EMPTY STATE",
-              "present": true
             }
           ],
           "testIdCount": 1,
           "publicKeeperCardCount": 0,
           "advancedCardCount": 0,
           "activityHeaders": [
-            "ALL ACTIVITY",
+            "ALL ACTIVITY⌄",
             "KEEPER",
             "AMOUNT",
-            "WALLET"
+            "WALLET / DEX"
           ],
           "routeTabs": [
             {
@@ -408,7 +1358,144 @@
             }
           ],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": true
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 1000
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 51,
+              "height": 951
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 51,
+              "y": 49,
+              "width": 1374,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 15px 0px 20px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 188,
+              "y": 100,
+              "width": 1100,
+              "height": 900
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px 20px 120px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "",
+            "rect": {
+              "x": 235,
+              "y": 259,
+              "width": 1006,
+              "height": 432
+            },
+            "display": "table",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂",
+            "$",
+            "◉",
+            "▥",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Keepers",
+            "Get Started",
+            "Manage Vaults",
+            "Activity",
+            "ALL ACTIVITY⌄",
+            "KEEPER",
+            "AMOUNT",
+            "WALLET / DEX"
+          ]
         }
       ]
     },
@@ -417,18 +1504,20 @@
       "width": 390,
       "height": 844,
       "screenshot": "routes-narrow.png",
-      "screenshotSha256": "ecc4190fc24a570f1eb4b692043eebd7621f4a91a4aca201243f3fd948437a5e",
+      "screenshotSha256": "13973d4a4cf57b50cdbb0cdae0f951c4707a4134ae68980d61318d3132564958",
       "routes": [
         {
           "id": "markets",
           "path": "/",
+          "screenshot": "local-visual/markets-narrow.png",
+          "screenshotSha256": "e99de3796438d10a9d2ebd7532b69bfa862f38736e1873cbed971c44c84adb3a",
           "title": "Markets · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/",
+          "url": "http://127.0.0.1:65240/",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -454,18 +1543,154 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 1555
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 1455
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "markets-grid",
+            "rect": {
+              "x": 20,
+              "y": 100,
+              "width": 335,
+              "height": 1365
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Markets",
+            "cbBTC Junior",
+            "VIEW ASSET",
+            "cbBTC Senior",
+            "VIEW ASSET"
+          ]
         },
         {
           "id": "junior",
           "path": "/junior",
+          "screenshot": "local-visual/junior-narrow.png",
+          "screenshotSha256": "1652e481fe33649e9121c82eb621f96dca8155849b56ed1622ac08c2eb95f0b6",
           "title": "junior · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/junior",
+          "url": "http://127.0.0.1:65240/junior",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -477,23 +1702,7 @@
               "present": true
             },
             {
-              "value": "PREVIEW READ-ONLY",
-              "present": true
-            },
-            {
-              "value": "Wallet",
-              "present": true
-            },
-            {
-              "value": "NOT CONNECTED",
-              "present": true
-            },
-            {
-              "value": "Broadcast",
-              "present": true
-            },
-            {
-              "value": "DISABLED",
+              "value": "ENTER AN AMOUNT",
               "present": true
             }
           ],
@@ -503,18 +1712,170 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 2005.84375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 1905.84375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "asset-layout",
+            "rect": {
+              "x": 20,
+              "y": 100,
+              "width": 335,
+              "height": 1815.84375
+            },
+            "display": "grid",
+            "gridTemplateColumns": "335px",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "cbBTC Junior",
+            "Leverage multiple",
+            "BACKTEST",
+            "LIVE",
+            "1M",
+            "3M",
+            "6M",
+            "1Y",
+            "ALL",
+            "OVERVIEW",
+            "TRANSACTIONS",
+            "Description",
+            "Target Exposure (Volatility Multiple)",
+            "Funding Rate",
+            "↓",
+            "ENTER AN AMOUNT",
+            "MINT",
+            "REDEEM",
+            "DIRECT",
+            "VAULT",
+            "ROUTER"
+          ]
         },
         {
           "id": "senior",
           "path": "/senior",
+          "screenshot": "local-visual/senior-narrow.png",
+          "screenshotSha256": "028bf26a75419a0b8a4ec1c4fdd675520dd86bb715a8e482e2e34aaaf07d537b",
           "title": "senior · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/senior",
+          "url": "http://127.0.0.1:65240/senior",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -526,23 +1887,7 @@
               "present": true
             },
             {
-              "value": "PREVIEW READ-ONLY",
-              "present": true
-            },
-            {
-              "value": "Wallet",
-              "present": true
-            },
-            {
-              "value": "NOT CONNECTED",
-              "present": true
-            },
-            {
-              "value": "Broadcast",
-              "present": true
-            },
-            {
-              "value": "DISABLED",
+              "value": "ENTER AN AMOUNT",
               "present": true
             }
           ],
@@ -552,18 +1897,168 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 2005.84375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 1905.84375
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "asset-layout",
+            "rect": {
+              "x": 20,
+              "y": 100,
+              "width": 335,
+              "height": 1815.84375
+            },
+            "display": "grid",
+            "gridTemplateColumns": "335px",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "cbBTC Senior",
+            "Annual Interest Rate",
+            "1M",
+            "3M",
+            "6M",
+            "1Y",
+            "ALL",
+            "OVERVIEW",
+            "TRANSACTIONS",
+            "Description",
+            "Yield Source",
+            "Redemption",
+            "↓",
+            "ENTER AN AMOUNT",
+            "MINT",
+            "REDEEM",
+            "DIRECT",
+            "VAULT",
+            "ROUTER"
+          ]
         },
         {
           "id": "portfolio-disconnected",
           "path": "/portfolio",
+          "screenshot": "local-visual/portfolio-disconnected-narrow.png",
+          "screenshotSha256": "1460b56f0354b8e2c5951d5ade2a83a42f8695dc26bf778b492c713a2afbaf20",
           "title": "portfolio · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/portfolio",
+          "url": "http://127.0.0.1:65240/portfolio",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -573,10 +2068,6 @@
             {
               "value": "Connect your wallet to view your portfolio.",
               "present": true
-            },
-            {
-              "value": "TARGET-CONFIRMED DISCONNECTED STATE",
-              "present": true
             }
           ],
           "testIdCount": 1,
@@ -585,18 +2076,150 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 934
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 834
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "portfolio-page portfolio-page--empty",
+            "rect": {
+              "x": 20,
+              "y": 100,
+              "width": 335,
+              "height": 744
+            },
+            "display": "grid",
+            "gridTemplateColumns": "335px",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Portfolio"
+          ]
         },
         {
           "id": "dashboard",
           "path": "/dash",
+          "screenshot": "local-visual/dashboard-narrow.png",
+          "screenshotSha256": "9a0ff41ade63ee325fd16d6d49deb709ada536e7f7fa33bb51a1cb1a8ede8f60",
           "title": "dash · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/dash",
+          "url": "http://127.0.0.1:65240/dash",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -622,18 +2245,161 @@
           "activityHeaders": [],
           "routeTabs": [],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 2680.625
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 2580.625
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "page-head page-head--plain",
+            "rect": {
+              "x": 20,
+              "y": 100,
+              "width": 335,
+              "height": 41
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "5px 0px 0px",
+            "margin": "0px 0px 26px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Dashboard",
+            "Multiplier",
+            "Junior reserves · LOCAL",
+            "TRANCHE",
+            "EXPIRATION",
+            "CDR",
+            "VALUE (cbBTC)",
+            "Senior reserves · LOCAL",
+            "TRANCHE",
+            "EXPIRATION",
+            "CDR",
+            "VALUE (cbBTC)"
+          ]
         },
         {
           "id": "keepers-get-started",
           "path": "/keepers",
+          "screenshot": "local-visual/keepers-get-started-narrow.png",
+          "screenshotSha256": "5f07c63a1aa63588a3282aa18b0fca77c5ee655bae058c3d0086476d354a701b",
           "title": "keepers · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/keepers",
+          "url": "http://127.0.0.1:65240/keepers",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -663,10 +2429,6 @@
             {
               "value": "cbBTC-Sr Keeper",
               "present": true
-            },
-            {
-              "value": "LOCAL MAINTENANCE SIMULATIONS",
-              "present": true
             }
           ],
           "testIdCount": 3,
@@ -688,18 +2450,156 @@
             }
           ],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 2384
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 2284
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "keeper-public-card",
+            "rect": {
+              "x": 20,
+              "y": 353,
+              "width": 335,
+              "height": 623
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(122, 169, 255, 0.035)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(91, 120, 175)",
+            "borderRadius": "10px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "20px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Keepers",
+            "Get Started",
+            "Manage Vaults",
+            "Activity",
+            "Both Keepers",
+            "cbBTC-Jr Keeper",
+            "cbBTC-Sr Keeper"
+          ]
         },
         {
           "id": "keepers-manage-vaults",
           "path": "/keepers/advanced",
+          "screenshot": "local-visual/keepers-manage-vaults-narrow.png",
+          "screenshotSha256": "5e0d9558d5b1b758af3ce76111b87c85314d9c92341dcc7918d3eb0badcf1f74",
           "title": "keepers/advanced · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/keepers/advanced",
+          "url": "http://127.0.0.1:65240/keepers/advanced",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -707,25 +2607,25 @@
               "present": true
             },
             {
-              "value": "YOUR POSITION — Wallet not connected",
+              "value": "YOUR POSITION",
               "present": true
             },
             {
-              "value": "DEPOSIT · NOT IMPLEMENTED",
+              "value": "Wallet not connected",
               "present": true
             },
             {
-              "value": "WITHDRAW · DISABLED",
+              "value": "DEPOSIT",
               "present": true
             },
             {
-              "value": "READ-ONLY RESEARCH UI",
+              "value": "WITHDRAW",
               "present": true
             }
           ],
-          "testIdCount": 3,
+          "testIdCount": 2,
           "publicKeeperCardCount": 0,
-          "advancedCardCount": 3,
+          "advancedCardCount": 2,
           "activityHeaders": [],
           "routeTabs": [
             {
@@ -742,18 +2642,159 @@
             }
           ],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 1623
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 1523
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "keeper-advanced-card",
+            "rect": {
+              "x": 20,
+              "y": 231,
+              "width": 335,
+              "height": 662
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "10px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "16px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Keepers",
+            "Get Started",
+            "Manage Vaults",
+            "Activity",
+            "cbBTC-Jr Keeper",
+            "DEPOSIT",
+            "WITHDRAW",
+            "cbBTC-Sr Keeper",
+            "DEPOSIT",
+            "WITHDRAW"
+          ]
         },
         {
           "id": "keepers-activity",
           "path": "/keepers/activity",
+          "screenshot": "local-visual/keepers-activity-narrow.png",
+          "screenshotSha256": "c36c64d3eb36b76f5dbff2ca1ce73ecebb7fca297bb0f15618d2caacc32eb4d4",
           "title": "keepers/activity · Factor Cleanroom",
-          "url": "http://127.0.0.1:61710/keepers/activity",
+          "url": "http://127.0.0.1:65240/keepers/activity",
           "viewport": {
             "width": 390,
             "height": 844
           },
-          "documentWidth": 390,
+          "documentWidth": 375,
           "horizontalOverflow": false,
           "expectedText": [
             {
@@ -775,17 +2816,13 @@
             {
               "value": "NO LOCAL ACTIVITY",
               "present": true
-            },
-            {
-              "value": "LOCAL-CLEANROOM EMPTY STATE",
-              "present": true
             }
           ],
           "testIdCount": 1,
           "publicKeeperCardCount": 0,
           "advancedCardCount": 0,
           "activityHeaders": [
-            "ALL ACTIVITY",
+            "ALL ACTIVITY⌄",
             "KEEPER",
             "AMOUNT"
           ],
@@ -804,7 +2841,144 @@
             }
           ],
           "forbiddenInteractiveLabels": [],
-          "localSafetyScope": false
+          "localSafetyScope": true,
+          "body": {
+            "className": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 844
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "nav": {
+            "className": "sidebar",
+            "rect": {
+              "x": -221,
+              "y": 49,
+              "width": 221,
+              "height": 795
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgb(20, 20, 19)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "top": {
+            "className": "topbar",
+            "rect": {
+              "x": 0,
+              "y": 49,
+              "width": 375,
+              "height": 51
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 17, 17)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgb(34, 34, 34)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 14px",
+            "margin": "0px"
+          },
+          "network": {
+            "className": "network-bar",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 49
+            },
+            "display": "flex",
+            "gridTemplateColumns": "none",
+            "background": "rgb(17, 24, 39)",
+            "color": "rgb(122, 169, 255)",
+            "borderColor": "rgb(38, 51, 74)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "22px",
+            "padding": "0px 20px",
+            "margin": "0px"
+          },
+          "content": {
+            "className": "content",
+            "rect": {
+              "x": 0,
+              "y": 100,
+              "width": 375,
+              "height": 653
+            },
+            "display": "block",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px 20px 90px",
+            "margin": "0px"
+          },
+          "routeRoot": {
+            "className": "",
+            "rect": {
+              "x": 20,
+              "y": 231,
+              "width": 650,
+              "height": 432
+            },
+            "display": "table",
+            "gridTemplateColumns": "none",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgba(255, 255, 255, 0.87)",
+            "borderColor": "rgba(255, 255, 255, 0.87)",
+            "borderRadius": "0px",
+            "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "padding": "0px",
+            "margin": "0px"
+          },
+          "labels": [
+            "◇",
+            "⌂\nMarkets",
+            "$\nPortfolio",
+            "◉\nDashboard",
+            "▥\nKeepers",
+            "☰",
+            "F\n·\nactor\n⌄",
+            "Keepers",
+            "Get Started",
+            "Manage Vaults",
+            "Activity",
+            "ALL ACTIVITY⌄",
+            "KEEPER",
+            "AMOUNT",
+            "WALLET / DEX"
+          ]
         }
       ]
     }

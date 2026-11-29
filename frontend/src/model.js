@@ -77,6 +77,7 @@ export const TARGET_SNAPSHOT = Object.freeze({
     chartTitle: "Leverage multiple",
     chartTarget: "1.33x",
     description: "Buy-and-hold leverage. cbBTC Junior provides Kelly-optimized BTC exposure suitable for long-duration allocation.",
+    callout: "cbBTC Junior targets Kelly-optimal leverage. It provides moderate, sustainable, leveraged Bitcoin exposure designed for long-term allocation.",
     detail: [
       ["Description", "cbBTC Junior is a leveraged perpetual that provides increased Bitcoin exposure without liquidation risk."],
       ["Target Exposure (Volatility Multiple)", "The target multiple is 1.33x. Actual exposure moves around that target and is periodically rebalanced."],
@@ -91,11 +92,12 @@ export const TARGET_SNAPSHOT = Object.freeze({
     tone: "sage",
     badge: "Protected",
     metricLabel: "APY",
-    metricValue: "12.36%",
-    sevenDayValue: "7.64%",
-    chartTitle: "Annual percentage rate",
+    metricValue: "9.00%",
+    sevenDayValue: "9.62%",
+    chartTitle: "Annual Interest Rate",
     chartTarget: "",
     description: "Cash-and-carry yield. cbBTC Senior is a stable asset that is first-loss protected by cbBTC Junior. It harvests yield from demand for leverage.",
+    callout: "cbBTC Senior provides stable yield backed by Bitcoin collateral. It is a protected carry position that harvests yield from demand for leverage.",
     detail: [
       ["Description", "cbBTC Senior is a Bitcoin-backed yield-bearing perpetual. It receives funding payments from cbBTC Junior holders."],
       ["Yield Source", "Yield comes from the funding rate paid by cbBTC Junior holders and changes with system utilization and market conditions."],
