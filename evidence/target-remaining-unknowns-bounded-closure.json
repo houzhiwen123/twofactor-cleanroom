@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "baselineCommit": "9a7a57c16464c9bc5b4e051cea11ebda5dbbb012",
+  "classification": "PUBLIC_BASE_READ_ONLY_BOUNDED_EVIDENCE",
+  "safety": {
+    "wallet": false,
+    "privateKey": false,
+    "signature": false,
+    "broadcast": false,
+    "targetStorageMutation": false,
+    "manufacturedTargetBalance": false,
+    "targetSourceRead": false
+  },
+  "pairRouter": {
+    "address": "0x97c521D21468022E205d8A57b2fcaeE33d6714d6",
+    "block": 54990962,
+    "runtimeCodehash": "0x487610478a620be27092ff42bf2dea6bfc08275af635abdc27245329f9801218",
+    "metadata": {
+      "runtimeTail": "a2646970667358221220f0c14121d0f6a697abbd033d134ffb820a7e62d02a4ef42121df63657d1c00be64736f6c63430008230033",
+      "compilerMarker": "0.8.35",
+      "multihash": "1220f0c14121d0f6a697abbd033d134ffb820a7e62d02a4ef42121df63657d1c00be",
+      "cidV0": "QmeYTULhppG2wuCD88zEWmVgLBCo5eXV2eY9epfk9UnmEd",
+      "abiRetrieved": false,
+      "gatewayAttempts": [
+        {"gateway": "ipfs.io", "result": "TIMEOUT"},
+        {"gateway": "dweb.link", "result": "TIMEOUT"},
+        {"gateway": "w3s.link", "result": "TIMEOUT"}
+      ]
+    },
+    "deposit": {
+      "selector": "0x0176cb45",
+      "successfulNaturalVectors": 2,
+      "nonzeroRecipientVectors": 0,
+      "vectors": [
+        {
+          "transactionHash": "0xb9a6c480839f914adaadc8c879abb0198fad386a7ef54768cecfc8ca9c21925c",
+          "blockNumber": 52391821,
+          "transactionIndex": 97,
+          "calldataBytes": 516,
+          "recipient": "0x0000000000000000000000000000000000000000",
+          "receiptStatus": 1
+        },
+        {
+          "transactionHash": "0x9332e8818524e3e791f77877df8e1bfca3017483af3aaeaf017ca12c641456f7",
+          "blockNumber": 52951098,
+          "transactionIndex": 93,
+          "calldataBytes": 516,
+          "recipient": "0x0000000000000000000000000000000000000000",
+          "receiptStatus": 1
+        }
+      ],
+      "broaderTransferQuery": {
+        "fromBlock": 52000000,
+        "toBlock": 58230811,
+        "noteContracts": [
+          "0xe356D1Ed9AD82cCc79E70F50aBCE08057e8d75F3",
+          "0xebEe489B84C1b3408838A87A691A4370aED139DB"
+        ],
+        "topicFrom": "0x00000000000000000000000097c521d21468022e205d8a57b2fcaee33d6714d6",
+        "complete": false,
+        "failure": "OFFICIAL_PUBLIC_RPC_HTTP_429"
+      },
+      "originalSoliditySignature": "UNKNOWN",
+      "naturalNonzeroRecipient": "UNKNOWN"
+    },
+    "redeem": {
+      "selector": "0xb2a72016",
+      "originalSoliditySignature": "UNKNOWN"
+    }
+  },
+  "controllerMint2": {
+    "controller": "0x682F3a053B0260daD4EbEee3924B1618B330A200",
+    "selector": "0x4ae1f92d",
+    "completedOpFeesSubset": {
+      "fromBlock": 52900000,
+      "toBlock": 58230811,
+      "transactions": 235,
+      "topLevelFlashMint2": 8,
+      "topLevelMint2": 0,
+      "rpcCalls": 343
+    },
+    "transferRoute": {
+      "sampledTranches": 15,
+      "smokeBlocks": 50000,
+      "smokeMint2": 0,
+      "complete": false,
+      "failure": "PUBLIC_ARCHIVE_RPC_HTTP_403_OR_429"
+    },
+    "naturalTopLevelUsage": "UNKNOWN"
+  },
+  "productionChanged": false,
+  "finalUnknownCount": 3,
+  "report": "evidence/TARGET_REMAINING_UNKNOWNS_BOUNDED_CLOSURE.md"
+}
