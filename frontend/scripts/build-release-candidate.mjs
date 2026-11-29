@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const frontendRoot = resolve(new URL("..", import.meta.url).pathname);
 const repositoryRoot = resolve(frontendRoot, "..");
-const outputPath = resolve(frontendRoot, "fixtures/read-only-release-candidate.json");
+const outputPath = resolve(frontendRoot, "fixtures/production-release-candidate.json");
 const readJson = async (relative) => JSON.parse(await readFile(resolve(frontendRoot, relative), "utf8"));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -15,10 +15,15 @@ const sourceFiles = [
   "fixtures/local-browser-layout.json",
   "fixtures/local-failure-state-matrix.json",
   "fixtures/local-public-route-matrix.json",
+  "fixtures/local-production-wallet.json",
   "fixtures/local-vault-pair-quotes.json",
   "fixtures/target-public-route-observations.json",
   "src/app.js",
   "src/model.js",
+  "src/wallet.js",
+  "scripts/production-wallet-regression.mjs",
+  "tests/transactions.mjs",
+  "tests/production-wallet-report.mjs",
   "runtime.mjs",
   "server.mjs",
   "styles.css",
@@ -35,33 +40,50 @@ const [abi, quoteReport, failureReport, routeReport, targetRoutes] = await Promi
   readJson("fixtures/local-public-route-matrix.json"),
   readJson("fixtures/target-public-route-observations.json")
 ]);
-const productionSource = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js"].map((relative) => readFile(resolve(frontendRoot, relative), "utf8")));
+const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
+const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
+const nonWalletSource = sourceEntries.filter(([relative]) => relative !== "src/wallet.js").map(([, source]) => source);
+const gatedCapabilities = ["eth_sendTransaction", "wallet_switchEthereumChain", "wallet_addEthereumChain"];
 const forbiddenCapabilities = [
-  "eth_sendTransaction",
   "eth_sendRawTransaction",
   "personal_sign",
   "eth_signTransaction",
-  "wallet_requestPermissions",
-  "wallet_switchEthereumChain",
-  "window.ethereum"
+  "wallet_requestPermissions"
 ];
 const capabilityAudit = forbiddenCapabilities.map((capability) => ({
   capability,
-  present: productionSource.some((source) => source.includes(capability))
+  present: sourceEntries.some(([, source]) => source.includes(capability)),
+  allowed: false
+}));
+const gatedAudit = gatedCapabilities.map((capability) => ({
+  capability,
+  presentInWalletModule: walletSource.includes(capability),
+  presentOutsideWalletModule: nonWalletSource.some((source) => source.includes(capability)),
+  allowed: "EXPLICIT_USER_ACTION_WHEN_FRONTEND_TRANSACTION_MODE_ENABLED"
 }));
 assert(capabilityAudit.every((item) => item.present === false));
+assert(gatedAudit.every((item) => item.presentInWalletModule && !item.presentOutsideWalletModule));
 
 const report = {
-  schemaVersion: 1,
-  classification: "LOCAL-CLEANROOM/READ-ONLY-RC",
-  release: "frontend-read-only-rc1",
+  schemaVersion: 2,
+  classification: "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
+  release: "frontend-production-candidate-rc1",
   repositoryHead: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repositoryRoot, encoding: "utf8" }).trim(),
   worktreeState: "UNCOMMITTED-RESEARCH-CANDIDATE",
   observedThrough: targetRoutes.observedAt,
   implementedRoutes: ["/", "/junior", "/senior", "/portfolio", "/dash", "/keepers", "/keepers/advanced", "/keepers/activity"],
   transport: abi.surface.transport,
+  transactionMode: {
+    default: "preview",
+    enabledBy: "FRONTEND_TRANSACTION_MODE=enabled",
+    chainId: 8453,
+    walletProvider: "EIP-1193",
+    preflight: ["allowance", "eth_call", "eth_estimateGas"],
+    receiptConfirmation: true
+  },
   httpBoundary: routeReport.httpBoundary,
   capabilityAudit,
+  gatedAudit,
   evidence: {
     quoteViewports: quoteReport.viewports.length,
     quoteScenarios: quoteReport.viewports.reduce((total, viewport) => total + viewport.scenarios.length, 0),
@@ -76,4 +98,4 @@ const report = {
 };
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`);
-console.log(`read-only release candidate: ${report.implementedRoutes.length} routes, ${report.evidence.routeStates} browser states, ${Object.keys(sourceHashes).length} frozen files`);
+console.log(`production frontend candidate: ${report.implementedRoutes.length} routes, ${report.evidence.routeStates} browser states, ${Object.keys(sourceHashes).length} frozen files`);

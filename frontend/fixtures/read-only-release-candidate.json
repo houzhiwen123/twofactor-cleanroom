@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "classification": "LOCAL-CLEANROOM/READ-ONLY-RC",
   "release": "frontend-read-only-rc1",
-  "repositoryHead": "c11e725a73ed5de54443c2d7d2434b7e5ce2b57d",
+  "repositoryHead": "cf3f53f58f29d7f795177fb31d852f6baaa6dd1f",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -17,6 +17,10 @@
   ],
   "transport": {
     "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/config"
+      },
       {
         "method": "GET",
         "path": "/api/runtime"
@@ -91,18 +95,18 @@
     "Wallet-specific activity and capacity behavior"
   ],
   "sourceHashes": {
-    "abi/read-only-abi.lock.json": "a8c5cb5bc102c9fd3e7518194f6139c9db06c3317a7bf0b8b415ae53bc34101a",
+    "abi/read-only-abi.lock.json": "b79b464211e1eb441d218d9a70c6c54bf4b48c9edca270c6fc46eeb1d11f1fb1",
     "fixtures/local-browser-layout.json": "5afdc9cfcab63f1634b8203044a68301320a2e48d780af9e041716163ff6031d",
     "fixtures/local-failure-state-matrix.json": "cd6b91de7b20a2ea84f48bb5fd6aea59c9030592f0e3aec8e2bb9573e5734c02",
     "fixtures/local-public-route-matrix.json": "b9f30be6f8ad9209375e7d5bbbd2f078e1c1ad21a05a9c9b7621ae74c9f5b635",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
     "fixtures/target-public-route-observations.json": "ee53036a2f2d4301ea621347d070adb81394b44d26b87bc120a38b751acbbef5",
-    "src/app.js": "12398f1ab45f7a1381c793220806b8d4528378fc7d40c3646fedde6869bd1bc4",
+    "src/app.js": "ad13a5f55b3f81cde583d7319e63e48b2753c002cf7324fbde19c2b8743b17c4",
     "src/model.js": "cb92d683be09add38461468f2d14b4ff7c1d1300a478b0d8b03b8b828baeb646",
-    "runtime.mjs": "a4a121507c2490eedd984c5d68b3d2b8c98656e910176c29e0a14a2197746e02",
-    "server.mjs": "57987dedbb8c4aead211aae6ea5f740b8cd67c6ebf51f4412c0e848221dcf46a",
-    "styles.css": "559125b6bcbe73974df17e15a54093aa3649fa2af2055adf349df99a97ba2bed",
-    "package.json": "1a9aa0ce1d2a4c61cdbd53aaa1b084811346126328530954c07d4b483dd19e22",
+    "runtime.mjs": "f591813502e0d30f537b7e619bed3ab2f2e73dc1577c668a99b86852be81bb38",
+    "server.mjs": "8a73f866e52fcab93339d101d2dc69cbc5d31a434172b4430224af19e5a48577",
+    "styles.css": "393cd75e7c4b32e1a5503ee04b0042b61dc70c70d9aa08fb33c16996ddb4e57b",
+    "package.json": "ead938d19db049a105cfa2065d0221ed6787d53caa7894fd72c9a360e8733ba2",
     "README.md": "2b2dd1777950d66f1e3ed078e2b5503a9d48d7542978117a2ea6b1253442f70a"
   }
 }

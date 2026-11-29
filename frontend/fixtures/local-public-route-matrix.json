@@ -3,7 +3,7 @@
   "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
   "evidenceClass": "LOCAL-CLEANROOM RENDERED UI",
   "purpose": "Full route-level regression for every implemented public/read-only surface",
-  "browser": "Chrome/158.0.8127.36",
+  "browser": "Chrome/158.0.8127.88",
   "httpBoundary": {
     "bind": "127.0.0.1",
     "contentSecurityPolicy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
@@ -20,13 +20,13 @@
       "width": 1440,
       "height": 1000,
       "screenshot": "routes-desktop.png",
-      "screenshotSha256": "74a83016dd83a8ab81755c374819c0788c6130e1806bb952315046847d1fc2f5",
+      "screenshotSha256": "0c72278afee87dfa7fef0b2327039c6361dd4f57b999a65dcf704abd347c38d3",
       "routes": [
         {
           "id": "markets",
           "path": "/",
-          "title": "Markets · Factor Research",
-          "url": "http://127.0.0.1:57051/",
+          "title": "Markets · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -62,8 +62,8 @@
         {
           "id": "junior",
           "path": "/junior",
-          "title": "junior · Factor Research",
-          "url": "http://127.0.0.1:57051/junior",
+          "title": "junior · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/junior",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -111,8 +111,8 @@
         {
           "id": "senior",
           "path": "/senior",
-          "title": "senior · Factor Research",
-          "url": "http://127.0.0.1:57051/senior",
+          "title": "senior · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/senior",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -160,8 +160,8 @@
         {
           "id": "portfolio-disconnected",
           "path": "/portfolio",
-          "title": "portfolio · Factor Research",
-          "url": "http://127.0.0.1:57051/portfolio",
+          "title": "portfolio · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/portfolio",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -193,8 +193,8 @@
         {
           "id": "dashboard",
           "path": "/dash",
-          "title": "dash · Factor Research",
-          "url": "http://127.0.0.1:57051/dash",
+          "title": "dash · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/dash",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -230,8 +230,8 @@
         {
           "id": "keepers-get-started",
           "path": "/keepers",
-          "title": "keepers · Factor Research",
-          "url": "http://127.0.0.1:57051/keepers",
+          "title": "keepers · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/keepers",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -296,8 +296,8 @@
         {
           "id": "keepers-manage-vaults",
           "path": "/keepers/advanced",
-          "title": "keepers/advanced · Factor Research",
-          "url": "http://127.0.0.1:57051/keepers/advanced",
+          "title": "keepers/advanced · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/keepers/advanced",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -350,8 +350,8 @@
         {
           "id": "keepers-activity",
           "path": "/keepers/activity",
-          "title": "keepers/activity · Factor Research",
-          "url": "http://127.0.0.1:57051/keepers/activity",
+          "title": "keepers/activity · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/keepers/activity",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -417,13 +417,13 @@
       "width": 390,
       "height": 844,
       "screenshot": "routes-narrow.png",
-      "screenshotSha256": "b002f1abe1b7d5d362a32ccbb2bf4fdf1c1bf958903876da49d530b52a156254",
+      "screenshotSha256": "ecc4190fc24a570f1eb4b692043eebd7621f4a91a4aca201243f3fd948437a5e",
       "routes": [
         {
           "id": "markets",
           "path": "/",
-          "title": "Markets · Factor Research",
-          "url": "http://127.0.0.1:57051/",
+          "title": "Markets · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/",
           "viewport": {
             "width": 390,
             "height": 844
@@ -459,8 +459,8 @@
         {
           "id": "junior",
           "path": "/junior",
-          "title": "junior · Factor Research",
-          "url": "http://127.0.0.1:57051/junior",
+          "title": "junior · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/junior",
           "viewport": {
             "width": 390,
             "height": 844
@@ -508,8 +508,8 @@
         {
           "id": "senior",
           "path": "/senior",
-          "title": "senior · Factor Research",
-          "url": "http://127.0.0.1:57051/senior",
+          "title": "senior · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/senior",
           "viewport": {
             "width": 390,
             "height": 844
@@ -557,8 +557,8 @@
         {
           "id": "portfolio-disconnected",
           "path": "/portfolio",
-          "title": "portfolio · Factor Research",
-          "url": "http://127.0.0.1:57051/portfolio",
+          "title": "portfolio · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/portfolio",
           "viewport": {
             "width": 390,
             "height": 844
@@ -590,8 +590,8 @@
         {
           "id": "dashboard",
           "path": "/dash",
-          "title": "dash · Factor Research",
-          "url": "http://127.0.0.1:57051/dash",
+          "title": "dash · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/dash",
           "viewport": {
             "width": 390,
             "height": 844
@@ -627,8 +627,8 @@
         {
           "id": "keepers-get-started",
           "path": "/keepers",
-          "title": "keepers · Factor Research",
-          "url": "http://127.0.0.1:57051/keepers",
+          "title": "keepers · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/keepers",
           "viewport": {
             "width": 390,
             "height": 844
@@ -693,8 +693,8 @@
         {
           "id": "keepers-manage-vaults",
           "path": "/keepers/advanced",
-          "title": "keepers/advanced · Factor Research",
-          "url": "http://127.0.0.1:57051/keepers/advanced",
+          "title": "keepers/advanced · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/keepers/advanced",
           "viewport": {
             "width": 390,
             "height": 844
@@ -747,8 +747,8 @@
         {
           "id": "keepers-activity",
           "path": "/keepers/activity",
-          "title": "keepers/activity · Factor Research",
-          "url": "http://127.0.0.1:57051/keepers/activity",
+          "title": "keepers/activity · Factor Cleanroom",
+          "url": "http://127.0.0.1:61710/keepers/activity",
           "viewport": {
             "width": 390,
             "height": 844

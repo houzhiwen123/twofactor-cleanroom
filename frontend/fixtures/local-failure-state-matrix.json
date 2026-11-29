@@ -3,7 +3,7 @@
   "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
   "evidenceClass": "MIXED LOCAL-CLEANROOM / SYNTHETIC-LOCAL",
   "purpose": "Read-only frontend failure-state and pause-presentation regression",
-  "browser": "Chrome/158.0.8127.36",
+  "browser": "Chrome/158.0.8127.88",
   "naturalLocalRevert": {
     "operation": "junior direct mint",
     "amountRaw": "20000000000000",
@@ -17,7 +17,7 @@
       "width": 1440,
       "height": 1000,
       "screenshot": "failure-desktop.png",
-      "screenshotSha256": "3bc47998803d6d32bbb1914702b35350b5837e8401525f9556aec9d9263a6cf8",
+      "screenshotSha256": "0bfaf859a936ffa2b472bb264a6f33d714913e21a9c028b04b9924fea5c1528a",
       "states": [
         {
           "id": "rpc-outage",
@@ -121,7 +121,7 @@
       "width": 390,
       "height": 844,
       "screenshot": "failure-narrow.png",
-      "screenshotSha256": "f30fdf4a338d640f38c9aadeef2591c81ce3ddb7d26a8a41400341b0c347d0db",
+      "screenshotSha256": "e9adc9883fdd8faf79b7e5bc50c7ab64bfd9f2d5e348af48cf6ad9220fc2dc4a",
       "states": [
         {
           "id": "rpc-outage",

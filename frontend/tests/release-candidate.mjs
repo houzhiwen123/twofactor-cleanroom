@@ -3,13 +3,13 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const frontendRoot = new URL("../", import.meta.url);
-const report = JSON.parse(await readFile(new URL("fixtures/read-only-release-candidate.json", frontendRoot), "utf8"));
+const report = JSON.parse(await readFile(new URL("fixtures/production-release-candidate.json", frontendRoot), "utf8"));
 const abi = JSON.parse(await readFile(new URL("abi/read-only-abi.lock.json", frontendRoot), "utf8"));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 
-assert.equal(report.schemaVersion, 1);
-assert.equal(report.classification, "LOCAL-CLEANROOM/READ-ONLY-RC");
-assert.equal(report.release, "frontend-read-only-rc1");
+assert.equal(report.schemaVersion, 2);
+assert.equal(report.classification, "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE");
+assert.equal(report.release, "frontend-production-candidate-rc1");
 assert.match(report.repositoryHead, /^[0-9a-f]{40}$/);
 assert.equal(report.worktreeState, "UNCOMMITTED-RESEARCH-CANDIDATE");
 assert.deepEqual(report.implementedRoutes, ["/", "/junior", "/senior", "/portfolio", "/dash", "/keepers", "/keepers/advanced", "/keepers/activity"]);
@@ -25,7 +25,11 @@ assert.equal(report.evidence.quoteScenarios, 6);
 assert.equal(report.evidence.failureStates, 10);
 assert.equal(report.evidence.routeStates, 16);
 assert.equal(report.evidence.targetPublicRoutes, 4);
-assert(report.capabilityAudit.every((item) => item.present === false));
+assert(report.capabilityAudit.every((item) => item.present === false && item.allowed === false));
+assert(report.gatedAudit.every((item) => item.presentInWalletModule && !item.presentOutsideWalletModule));
+assert.equal(report.transactionMode.default, "preview");
+assert.equal(report.transactionMode.chainId, 8453);
+assert.equal(report.transactionMode.receiptConfirmation, true);
 assert(report.unknownStates.length > 0);
 
 for (const [relative, expected] of Object.entries(report.sourceHashes)) {
@@ -33,4 +37,4 @@ for (const [relative, expected] of Object.entries(report.sourceHashes)) {
   assert.equal(actual, expected, `${relative}: release-candidate hash mismatch`);
 }
 
-console.log("frontend read-only release-candidate checks: ok");
+console.log("frontend production release-candidate checks: ok");

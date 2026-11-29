@@ -1,6 +1,6 @@
 {
-  "name": "twofactor-cleanroom-research-ui",
-  "version": "0.1.0",
+  "name": "factor-cleanroom-production-ui",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,9 @@
     "browser-check": "node scripts/browser-regression.mjs",
     "failure-check": "node scripts/failure-state-regression.mjs",
     "route-check": "node scripts/public-route-regression.mjs",
+    "production-check": "node scripts/production-wallet-regression.mjs",
     "rc-manifest": "node scripts/build-release-candidate.mjs",
-    "rc-check": "npm run browser-check && npm run failure-check && npm run route-check && npm run rc-manifest && npm run check",
-    "check": "node --check src/model.js && node --check src/app.js && node --check runtime.mjs && node --check server.mjs && node --check scripts/generate-quote-fixtures.mjs && node --check scripts/observe-target-public-routes.mjs && node --check scripts/browser-regression.mjs && node --check scripts/failure-state-regression.mjs && node --check scripts/public-route-regression.mjs && node --check scripts/build-release-candidate.mjs && node tests/smoke.mjs && node tests/runtime.mjs && node tests/fixtures.mjs && node tests/abi-lock.mjs && node tests/target-route-evidence.mjs && node tests/browser-report.mjs && node tests/failure-report.mjs && node tests/public-route-report.mjs && node tests/release-candidate.mjs"
+    "rc-check": "npm run browser-check && npm run failure-check && npm run route-check && npm run production-check && npm run rc-manifest && npm run check",
+    "check": "node --check src/model.js && node --check src/wallet.js && node --check src/app.js && node --check runtime.mjs && node --check server.mjs && node --check scripts/generate-quote-fixtures.mjs && node --check scripts/observe-target-public-routes.mjs && node --check scripts/browser-regression.mjs && node --check scripts/failure-state-regression.mjs && node --check scripts/public-route-regression.mjs && node --check scripts/production-wallet-regression.mjs && node --check scripts/build-release-candidate.mjs && node tests/smoke.mjs && node tests/runtime.mjs && node tests/transactions.mjs && node tests/fixtures.mjs && node tests/abi-lock.mjs && node tests/target-route-evidence.mjs && node tests/browser-report.mjs && node tests/failure-report.mjs && node tests/public-route-report.mjs && node tests/production-wallet-report.mjs && node tests/release-candidate.mjs"
   }
 }

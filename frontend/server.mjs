@@ -1,7 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
-import { previewLocalQuote, readRuntimeSnapshot } from "./runtime.mjs";
+import { previewLocalQuote, readFrontendConfig, readRuntimeSnapshot } from "./runtime.mjs";
 
 const root = new URL(".", import.meta.url).pathname;
 const port = Number(process.env.PORT || 4173);
@@ -44,6 +44,26 @@ async function readJsonBody(request) {
 
 createServer(async (request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
+  if (pathname === "/api/config") {
+    if (request.method !== "GET") {
+      sendJson(response, 405, { error: "METHOD_NOT_ALLOWED" });
+      return;
+    }
+    try {
+      sendJson(response, 200, await readFrontendConfig({
+        manifestPath: process.env.FRONTEND_DEPLOYMENT_MANIFEST || defaultManifest,
+        transactionMode: process.env.FRONTEND_TRANSACTION_MODE
+      }));
+    } catch (error) {
+      sendJson(response, 503, {
+        connected: false,
+        transactionMode: "preview",
+        reason: "FRONTEND_CONFIG_FAILED",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+    return;
+  }
   if (pathname === "/api/runtime") {
     if (request.method !== "GET") {
       sendJson(response, 405, { error: "METHOD_NOT_ALLOWED" });

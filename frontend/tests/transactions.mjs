@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import {
+  TX_SELECTORS,
+  applySlippageBps,
+  buildExecutionPlan,
+  createWalletClient,
+  encodeAddressWord,
+  encodeCall,
+  encodeUintWord
+} from "../src/wallet.js";
+
+const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
+const contracts = {
+  controller: address(1),
+  underlying: address(2),
+  perpSr: address(3),
+  perpJr: address(4),
+  srVault: address(5),
+  jrVault: address(6),
+  underlyingRouter: address(7)
+};
+const config = {
+  transactionMode: "enabled",
+  chainId: 8453,
+  contracts,
+  products: {
+    junior: { vault: contracts.jrVault, perp: contracts.perpJr },
+    senior: { vault: contracts.srVault, perp: contracts.perpSr }
+  }
+};
+
+assert.equal(applySlippageBps(1_000n, 50), 995n);
+assert.equal(encodeUintWord(1n).length, 64);
+assert.equal(encodeAddressWord(address(8)).length, 64);
+
+const directMint = buildExecutionPlan({
+  config,
+  product: "junior",
+  path: "direct",
+  operation: "mint",
+  amount: "1000",
+  quote: {
+    product: "junior",
+    path: "direct",
+    operation: "mint",
+    fields: { srOut: "0", jrOut: "900" }
+  },
+  slippageBps: 100
+});
+assert.equal(directMint.minOut, "891");
+assert.equal(directMint.transaction.to, contracts.controller);
+assert.equal(directMint.transaction.data.slice(0, 10), TX_SELECTORS.controllerFlashMint);
+assert.equal(directMint.approvals[0].token, contracts.underlying);
+assert.equal(BigInt(`0x${directMint.transaction.data.slice(10 + 3 * 64, 10 + 4 * 64)}`), 891n);
+
+const directRedeem = buildExecutionPlan({
+  config,
+  product: "senior",
+  path: "direct",
+  operation: "redeem",
+  amount: "200",
+  quote: {
+    product: "senior",
+    path: "direct",
+    operation: "redeem",
+    fields: { underlyingOut: "150" }
+  }
+});
+assert.equal(directRedeem.transaction.data.slice(0, 10), TX_SELECTORS.controllerFlashRedeem);
+assert.equal(directRedeem.approvals[0].token, contracts.perpSr);
+
+const vaultMint = buildExecutionPlan({
+  config,
+  product: "senior",
+  path: "vault",
+  operation: "mint",
+  amount: "1000",
+  quote: {
+    product: "senior",
+    path: "vault",
+    operation: "mint",
+    fields: { notesOut: "800", underlyingIn: "600", perpIn: "400" }
+  }
+});
+assert.equal(vaultMint.transaction.data.slice(0, 10), TX_SELECTORS.vaultDeposit);
+assert.equal(vaultMint.approvals.length, 2);
+assert.equal(vaultMint.protection, "SIMULATION_ONLY_NO_ONCHAIN_MIN_OUT");
+
+const vaultRedeem = buildExecutionPlan({
+  config,
+  product: "junior",
+  path: "vault",
+  operation: "redeem",
+  amount: "100",
+  quote: {
+    product: "junior",
+    path: "vault",
+    operation: "redeem",
+    fields: { underlyingOut: "30", perpOut: "60" }
+  }
+});
+assert.equal(vaultRedeem.transaction.data.slice(0, 10), TX_SELECTORS.vaultRedeem);
+assert.equal(vaultRedeem.approvals.length, 0);
+
+const routerMint = buildExecutionPlan({
+  config,
+  product: "junior",
+  path: "router",
+  operation: "mint",
+  amount: "1000",
+  maxIters: 2,
+  quote: {
+    product: "junior",
+    path: "router",
+    operation: "mint",
+    fields: { notesOut: "800" }
+  }
+});
+assert.equal(routerMint.transaction.data.slice(0, 10), TX_SELECTORS.routerDepositUnderlying);
+assert.equal(routerMint.approvals[0].spender, contracts.underlyingRouter);
+assert.equal(BigInt(`0x${routerMint.transaction.data.slice(10 + 3 * 64, 10 + 4 * 64)}`), 2n);
+
+const routerRedeem = buildExecutionPlan({
+  config,
+  product: "senior",
+  path: "router",
+  operation: "redeem",
+  amount: "100",
+  quote: {
+    product: "senior",
+    path: "router",
+    operation: "redeem",
+    fields: { underlyingOut: "99" }
+  }
+});
+assert.equal(routerRedeem.transaction.data.slice(0, 10), TX_SELECTORS.routerRedeemUnderlying);
+assert.equal(routerRedeem.approvals[0].token, contracts.srVault);
+
+const account = address(99);
+const calls = [];
+let sendIndex = 0;
+const provider = {
+  request: async ({ method, params }) => {
+    calls.push({ method, params });
+    if (method === "eth_accounts" || method === "eth_requestAccounts") return [account];
+    if (method === "eth_chainId") return "0x2105";
+    if (method === "eth_call") {
+      const data = params[0].data;
+      if (data.startsWith(TX_SELECTORS.allowance)) return `0x${encodeUintWord(0)}`;
+      if (data.startsWith(TX_SELECTORS.balanceOf)) return `0x${encodeUintWord(123)}`;
+      return "0x";
+    }
+    if (method === "eth_estimateGas") return "0x5208";
+    if (method === "eth_sendTransaction") {
+      sendIndex += 1;
+      return `0x${sendIndex.toString(16).padStart(64, "0")}`;
+    }
+    if (method === "eth_getTransactionReceipt") return { status: "0x1", blockNumber: "0x1" };
+    throw new Error(`unexpected method ${method}`);
+  },
+  on: () => {},
+  removeListener: () => {}
+};
+const client = createWalletClient(provider);
+assert.equal((await client.readBalance(contracts.underlying, account)).toString(), "123");
+const updates = [];
+const result = await client.executePlan(directMint, account, (update) => updates.push(update.phase));
+assert.equal(result.receipt.status, "0x1");
+assert.deepEqual(updates, [
+  "approval-signature",
+  "approval-pending",
+  "approval-confirmed",
+  "simulation",
+  "transaction-signature",
+  "transaction-pending",
+  "confirmed"
+]);
+assert.equal(calls.filter((call) => call.method === "eth_sendTransaction").length, 2);
+assert.equal(calls.find((call) => call.method === "eth_sendTransaction").params[0].data.slice(0, 10), TX_SELECTORS.approve);
+
+assert.throws(() => buildExecutionPlan({ ...directMint, config: { ...config, transactionMode: "preview" } }), /disabled/);
+assert.equal(encodeCall(TX_SELECTORS.approve, [encodeAddressWord(address(9)), encodeUintWord(10)]).slice(0, 10), TX_SELECTORS.approve);
+
+console.log("frontend transaction orchestration checks: ok");

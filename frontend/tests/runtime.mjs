@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { decodeReserveTokens, decodeWords, previewLocalQuote, readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
+import { decodeReserveTokens, decodeWords, previewLocalQuote, readFrontendConfig, readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
 
 const word = (value) => BigInt(value).toString(16).padStart(64, "0");
 const temp = await mkdtemp(join(tmpdir(), "twofactor-frontend-runtime-"));
@@ -88,6 +88,14 @@ try {
     tranches: [{ token: contracts.srVault, balance: "50000000" }]
   });
   assert.throws(() => requireLoopbackRpc("https://mainnet.base.org"), /loopback/);
+
+  const previewConfig = await readFrontendConfig({ manifestPath });
+  assert.equal(previewConfig.transactionMode, "preview");
+  assert.equal(previewConfig.products.junior.vault, contracts.jrVault);
+  assert.equal(previewConfig.contracts.underlyingRouter, contracts.underlyingRouter);
+  const transactionConfig = await readFrontendConfig({ manifestPath, transactionMode: "enabled" });
+  assert.equal(transactionConfig.transactionMode, "enabled");
+  assert.equal(transactionConfig.chainId, 8453);
 
   const snapshot = await readRuntimeSnapshot({ manifestPath, fetchImpl });
   assert.equal(snapshot.connected, true);

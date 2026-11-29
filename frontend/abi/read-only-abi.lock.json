@@ -7,6 +7,7 @@
     "decodeReserveTokens",
     "decodeWords",
     "previewLocalQuote",
+    "readFrontendConfig",
     "readRuntimeSnapshot",
     "requireLoopbackRpc"
   ],
@@ -32,6 +33,7 @@
     "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
     "transport": {
       "endpoints": [
+        { "method": "GET", "path": "/api/config" },
         { "method": "GET", "path": "/api/runtime" },
         { "method": "POST", "path": "/api/quote" }
       ],

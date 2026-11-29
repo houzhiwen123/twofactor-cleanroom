@@ -1,0 +1,245 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer as createHttpServer } from "node:http";
+import { createServer as createNetServer } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, extname, join, normalize, resolve } from "node:path";
+
+const frontendRoot = resolve(new URL("..", import.meta.url).pathname);
+const reportPath = resolve(frontendRoot, "fixtures/local-production-wallet.json");
+const chromePath = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const temporary = await mkdtemp(resolve(tmpdir(), "factor-production-wallet-"));
+const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
+const account = address(99);
+const contracts = {
+  controller: address(1), underlying: address(2), perpSr: address(3), perpJr: address(4),
+  srVault: address(5), jrVault: address(6), underlyingRouter: address(7)
+};
+const delay = (milliseconds) => new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
+const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+
+async function freePort() {
+  return await new Promise((resolvePort, reject) => {
+    const server = createNetServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const port = server.address().port;
+      server.close(() => resolvePort(port));
+    });
+  });
+}
+
+class CdpClient {
+  constructor(url) { this.url = url; this.nextId = 1; this.pending = new Map(); }
+  async connect() {
+    this.socket = new WebSocket(this.url);
+    this.socket.addEventListener("message", (event) => {
+      const message = JSON.parse(event.data);
+      const pending = this.pending.get(message.id);
+      if (!pending) return;
+      this.pending.delete(message.id);
+      if (message.error) pending.reject(new Error(message.error.message));
+      else pending.resolve(message.result || {});
+    });
+    await new Promise((resolveOpen, reject) => {
+      this.socket.addEventListener("open", resolveOpen, { once: true });
+      this.socket.addEventListener("error", reject, { once: true });
+    });
+  }
+  send(method, params = {}) {
+    const id = this.nextId++;
+    return new Promise((resolveResult, reject) => {
+      this.pending.set(id, { resolve: resolveResult, reject });
+      this.socket.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async evaluate(expression) {
+    const result = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    return result.result?.value;
+  }
+  close() { this.socket?.close(); }
+}
+
+async function waitFor(client, expression, timeoutMs = 15_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await client.evaluate(expression)) return;
+    await delay(50);
+  }
+  throw new Error(`timed out: ${expression}`);
+}
+
+const mime = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
+const serverPort = await freePort();
+const debugPort = await freePort();
+const server = createHttpServer(async (request, response) => {
+  const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
+  const json = (body) => {
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(body));
+  };
+  if (pathname === "/api/config") {
+    json({
+      connected: true, schemaVersion: 1, classification: "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
+      transactionMode: "enabled", chainId: 8453, chainHex: "0x2105", explorerUrl: "https://basescan.org",
+      contracts,
+      products: { junior: { vault: contracts.jrVault, perp: contracts.perpJr }, senior: { vault: contracts.srVault, perp: contracts.perpSr } },
+      decimals: { underlying: 8, perp: 8, notes: 18 }
+    });
+    return;
+  }
+  if (pathname === "/api/runtime") {
+    json({ connected: false, classification: "LOCAL-CLEANROOM", reason: "PRODUCTION_WALLET_FIXTURE" });
+    return;
+  }
+  if (pathname === "/api/quote") {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    json({
+      classification: "SYNTHETIC-LOCAL ETH_CALL", chainId: 8453,
+      product: input.product, path: input.path, operation: input.operation, amount: input.amount,
+      target: contracts.controller,
+      calldata: `0x00a9fae0${"0".repeat(256)}`,
+      fields: { srOut: "0", jrOut: "90000000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "10000000000000000", jrProtocolFee: "0" },
+      limits: null, availability: null,
+      boundary: { minOut: "90000000", exact: { status: "SUCCESS" }, plusOne: { status: "REVERT", selector: "0xbc3944e7" } },
+      simulation: { status: "SUCCESS", output: "0x", selector: null }
+    });
+    return;
+  }
+  const relative = normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, "");
+  let file = join(frontendRoot, relative);
+  if (!existsSync(file) || statSync(file).isDirectory()) file = join(frontendRoot, "index.html");
+  response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+  createReadStream(file).pipe(response);
+});
+
+const chrome = spawn(chromePath, [
+  "--headless=new", "--disable-background-networking", "--disable-default-apps", "--disable-extensions",
+  "--disable-gpu", "--disable-sync", "--no-first-run", "--remote-allow-origins=*",
+  `--remote-debugging-port=${debugPort}`, `--user-data-dir=${resolve(temporary, "chrome")}`, "about:blank"
+], { stdio: "ignore" });
+
+try {
+  await new Promise((resolveListen) => server.listen(serverPort, "127.0.0.1", resolveListen));
+  let version;
+  for (let i = 0; i < 200; i += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${debugPort}/json/version`);
+      if (response.ok) { version = await response.json(); break; }
+    } catch {}
+    await delay(50);
+  }
+  assert(version?.Browser, "Chrome DevTools did not start");
+  const target = await (await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(`http://127.0.0.1:${serverPort}/junior`)}`, { method: "PUT" })).json();
+  const client = new CdpClient(target.webSocketDebuggerUrl);
+  await client.connect();
+  await client.send("Page.enable");
+  await client.send("Runtime.enable");
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1440, screenHeight: 1000 });
+  await client.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
+    const listeners = {};
+    let sent = 0;
+    const word = (value) => BigInt(value).toString(16).padStart(64, "0");
+    window.__walletCalls = [];
+    window.ethereum = {
+      on(event, listener) { (listeners[event] ||= []).push(listener); },
+      removeListener() {},
+      async request({ method, params = [] }) {
+        window.__walletCalls.push({ method, params });
+        if (method === "eth_accounts" || method === "eth_requestAccounts") return [${JSON.stringify(account)}];
+        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_call") {
+          const data = params[0]?.data || "0x";
+          if (data.startsWith("0xdd62ed3e")) return "0x" + word(0);
+          if (data.startsWith("0x70a08231")) return "0x" + word(100000000);
+          return "0x";
+        }
+        if (method === "eth_estimateGas") return "0x5208";
+        if (method === "eth_sendTransaction") { sent += 1; return "0x" + sent.toString(16).padStart(64, "0"); }
+        if (method === "eth_getTransactionReceipt") return { status: "0x1", blockNumber: "0x1" };
+        throw new Error("Unexpected mock wallet method " + method);
+      }
+    };
+  })();` });
+  await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/junior` });
+  await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+  await client.evaluate(`(() => {
+    const amount = document.querySelector('[data-testid="amount-input"]');
+    amount.value = "1";
+    amount.dispatchEvent(new Event("input", { bubbles: true }));
+    document.querySelector('[data-action="path"][data-value="direct"]').click();
+    document.querySelector('[data-testid="preview-button"]').click();
+  })()`);
+  await waitFor(client, `document.querySelector('[data-testid="submit-button"]')?.innerText === "REVIEW TRANSACTION"`);
+  await client.evaluate(`document.querySelector('[data-testid="submit-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="transaction-review"]')?.innerText.includes("ONCHAIN_MIN_OUT")`);
+  const before = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
+  assert.equal(before, 0, "review must not submit a transaction");
+  await client.evaluate(`document.querySelector('[data-action="confirm-transaction"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="transaction-review"]')?.innerText.includes("CONFIRMED")`);
+  const observation = await client.evaluate(`(() => ({
+    title: document.title,
+    wallet: document.querySelector('[data-testid="wallet-button"]').innerText,
+    review: document.querySelector('[data-testid="transaction-review"]').innerText,
+    sendCount: window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length,
+    methods: [...new Set(window.__walletCalls.map((item) => item.method))],
+    horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+  }))()`);
+  assert.equal(observation.sendCount, 2, "one approval and one protocol transaction expected");
+  assert.equal(observation.horizontalOverflow, false);
+  assert(observation.methods.includes("eth_call"));
+  assert(observation.methods.includes("eth_estimateGas"));
+  assert(observation.review.includes("CONFIRMED"));
+  await client.evaluate(`document.querySelector('[data-testid="trade-card"]').scrollIntoView({ block: "start" })`);
+  await delay(100);
+  const desktopImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false, screenWidth: 390, screenHeight: 844 });
+  await client.evaluate(`document.querySelector('[data-testid="trade-card"]').scrollIntoView({ block: "start" })`);
+  await delay(100);
+  const narrowOverflow = await client.evaluate(`document.documentElement.scrollWidth > innerWidth + 1`);
+  assert.equal(narrowOverflow, false);
+  const narrowImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
+  await mkdir(dirname(reportPath), { recursive: true });
+  await writeFile(resolve(dirname(reportPath), "production-wallet-desktop.png"), desktopImage);
+  await writeFile(resolve(dirname(reportPath), "production-wallet-narrow.png"), narrowImage);
+  await writeFile(reportPath, `${JSON.stringify({
+    schemaVersion: 1,
+    classification: "SYNTHETIC-LOCAL/PRODUCTION-UI",
+    browser: version.Browser,
+    account,
+    observation,
+    narrowOverflow,
+    screenshots: {
+      desktop: { file: "production-wallet-desktop.png", sha256: sha256(desktopImage) },
+      narrow: { file: "production-wallet-narrow.png", sha256: sha256(narrowImage) }
+    }
+  }, null, 2)}\n`);
+  client.close();
+  console.log("production wallet regression: quote, review, approval, submission and confirmation passed");
+} finally {
+  await new Promise((resolveClose) => server.close(resolveClose));
+  if (chrome.exitCode === null) {
+    const exited = new Promise((resolveExit) => chrome.once("exit", resolveExit));
+    chrome.kill("SIGTERM");
+    await Promise.race([exited, delay(2_000)]);
+    if (chrome.exitCode === null) {
+      chrome.kill("SIGKILL");
+      await new Promise((resolveExit) => chrome.once("exit", resolveExit));
+    }
+  }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await rm(temporary, { recursive: true, force: true });
+      break;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await delay(100);
+    }
+  }
+}

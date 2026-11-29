@@ -23,6 +23,7 @@ export const READ_ONLY_ABI = Object.freeze({
   classification: "LOCAL-CLEANROOM/BNB-DESIGN",
   transport: Object.freeze({
     endpoints: Object.freeze([
+      Object.freeze({ method: "GET", path: "/api/config" }),
       Object.freeze({ method: "GET", path: "/api/runtime" }),
       Object.freeze({ method: "POST", path: "/api/quote" })
     ]),
@@ -226,6 +227,56 @@ function requireAddress(contracts, key) {
     throw new Error(`deployment manifest is missing ${key}`);
   }
   return value;
+}
+
+export async function readFrontendConfig({ manifestPath, transactionMode = "preview" } = {}) {
+  if (!manifestPath) {
+    return { connected: false, transactionMode: "preview", reason: "NO_DEPLOYMENT_MANIFEST" };
+  }
+  let manifest;
+  try {
+    manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      return { connected: false, transactionMode: "preview", reason: "DEPLOYMENT_MANIFEST_NOT_FOUND" };
+    }
+    throw error;
+  }
+  if (!String(manifest.classification || "").includes("LOCAL-CLEANROOM")) {
+    throw new Error("refusing a deployment manifest not classified LOCAL-CLEANROOM");
+  }
+  if (manifest.schemaVersion !== 2) {
+    return { connected: false, transactionMode: "preview", reason: "DEPLOYMENT_MANIFEST_INCOMPATIBLE" };
+  }
+  const contracts = {
+    controller: requireAddress(manifest.contracts, "controller"),
+    underlying: requireAddress(manifest.contracts, "underlying"),
+    perpSr: requireAddress(manifest.contracts, "perpSr"),
+    perpJr: requireAddress(manifest.contracts, "perpJr"),
+    jrVault: requireAddress(manifest.contracts, "jrVault"),
+    srVault: requireAddress(manifest.contracts, "srVault"),
+    underlyingRouter: requireAddress(manifest.contracts, "underlyingRouter")
+  };
+  const enabled = transactionMode === "enabled";
+  return {
+    connected: true,
+    schemaVersion: 1,
+    classification: `${manifest.classification} · FRONTEND-${enabled ? "TRANSACTION" : "PREVIEW"}`,
+    transactionMode: enabled ? "enabled" : "preview",
+    chainId: 8453,
+    chainHex: "0x2105",
+    explorerUrl: "https://basescan.org",
+    contracts,
+    products: {
+      junior: { vault: contracts.jrVault, perp: contracts.perpJr },
+      senior: { vault: contracts.srVault, perp: contracts.perpSr }
+    },
+    decimals: { underlying: 8, perp: 8, notes: 18 },
+    deployment: {
+      blockNumber: manifest.blockNumber ?? null,
+      blockHash: manifest.blockHash ?? null
+    }
+  };
 }
 
 async function loadLocalDeployment({ manifestPath, rpcUrl }) {

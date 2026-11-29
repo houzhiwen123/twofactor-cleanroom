@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "classification": "SYNTHETIC-LOCAL/PRODUCTION-UI",
+  "browser": "Chrome/158.0.8127.88",
+  "account": "0x0000000000000000000000000000000000000063",
+  "observation": {
+    "title": "junior · Factor Cleanroom",
+    "wallet": "0x0000…0063",
+    "review": "CONFIRMED\n0x0000…0002 ↗\nExpected\n0.9 cbBTC-Jr\nMinimum\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1",
+    "sendCount": 2,
+    "methods": [
+      "eth_accounts",
+      "eth_chainId",
+      "eth_call",
+      "eth_estimateGas",
+      "eth_sendTransaction",
+      "eth_getTransactionReceipt"
+    ],
+    "horizontalOverflow": false
+  },
+  "narrowOverflow": false,
+  "screenshots": {
+    "desktop": {
+      "file": "production-wallet-desktop.png",
+      "sha256": "3f8e7d851e07143ea503de4510bc99c3677b4dc9ea408d344f4c34508a859156"
+    },
+    "narrow": {
+      "file": "production-wallet-narrow.png",
+      "sha256": "32ab0cb5d074216c2ba62e98390fce5ad8fbea620b57ce1061a35594acf4adf7"
+    }
+  }
+}

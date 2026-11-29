@@ -1,4 +1,4 @@
-# Clean-room research frontend
+# Factor Cleanroom production-candidate frontend
 
 This is an independently written research interface for the local clean-room protocol. It mirrors
 only publicly observable product structure and behavior. It does **not** copy the target frontend
@@ -13,10 +13,11 @@ source, bundles, logos, fonts, charts, or other proprietary assets.
   the default Genesis state does not exercise. It is never represented as target-chain evidence.
 - `UNKNOWN`: not yet established by public black-box evidence and intentionally not guessed.
 
-The current phase is read-only. It never requests a wallet signature and cannot broadcast a
-transaction. With a local deployment manifest connected, the quote card can call Vault view
-functions and simulate Controller/Router calldata through `eth_call`. A revert is displayed as a
-selector instead of being hidden or replaced by an invented output.
+The frontend has two explicit modes. Safe preview is the default and never requests a wallet or
+broadcasts. Transaction mode is opt-in and adds an EIP-1193 wallet, Base network enforcement,
+allowance checks, exact approvals, final `eth_call`, gas estimation, wallet submission, receipt
+confirmation, and connected portfolio balances. Target observations remain evidence only; every
+transaction targets addresses from our own version-locked clean-room deployment manifest.
 
 ## Run
 
@@ -55,8 +56,24 @@ FRONTEND_RPC_URL=http://127.0.0.1:8545 \
 npm run dev
 ```
 
-The adapter accepts loopback RPC only and uses `eth_chainId`, `eth_blockNumber`, and `eth_call`.
-It cannot request a wallet signature or send a transaction. Once connected, the Dashboard replaces
+To expose the production-candidate transaction controls against that local deployment:
+
+```sh
+cd frontend
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json \
+FRONTEND_RPC_URL=http://127.0.0.1:8545 \
+FRONTEND_TRANSACTION_MODE=enabled \
+npm run dev
+```
+
+The environment flag only exposes the controls. Every approval and protocol transaction still
+requires an explicit browser-wallet confirmation. No private key, mnemonic, or signer is accepted
+by the frontend server.
+
+The server-side adapter accepts loopback RPC only and uses `eth_chainId`, `eth_blockNumber`, and
+`eth_call`. Transaction methods exist only in `src/wallet.js`, are reachable only after the
+environment gate and explicit user actions, and go through the injected wallet provider. Once
+connected, the Dashboard replaces
 the matching research values with local Controller `subDR`, `vmDR`, pause state, and SR/JR supply.
 Target AUM, rates, and historical charts remain clearly classified fixed public snapshots.
 
@@ -65,28 +82,32 @@ Target AUM, rates, and historical charts remain clearly classified fixed public 
 | Route | Status |
 |---|---|
 | `/` | Markets, Junior/Senior cards |
-| `/junior` | Junior detail, research chart, mint/redeem shell |
-| `/senior` | Senior detail, research chart, mint/redeem shell |
-| `/portfolio` | Target-confirmed disconnected state |
+| `/junior` | Junior detail, quote, Direct/Vault/Router mint and redeem workflow |
+| `/senior` | Senior detail, quote, Direct/Vault/Router mint and redeem workflow |
+| `/portfolio` | Target-confirmed disconnected state plus local connected-wallet balances |
 | `/dash` | Target-confirmed dashboard field set and reserve tables |
 | `/keepers` | Target-confirmed public Keeper vault cards; local maintenance probes are separated below |
 | `/keepers/advanced` | Target-confirmed disconnected structure with LOCAL/UNKNOWN values and no transaction controls |
 | `/keepers/activity` | Target-confirmed table shape; real target wallet/transaction rows are intentionally not mirrored |
 
-## Read-only quote paths
+## Quote and execution paths
 
 - `DIRECT`: builds Controller `flashMint2` or `flashRedeem2` calldata and simulates it with
   `eth_call`. Research-devnet manifests expose an explicitly labelled `SYNTHETIC-LOCAL` preview
   actor funded and approved only by the local deployment fixture. Successful previews display the
-  exact local fee, output, and `minOut` boundary; no transaction is signed or submitted.
+  exact local fee, output, and `minOut` boundary. Transaction mode approves cbBTC or the selected
+  Perp and submits the same side-specific Controller call with a user-selected slippage floor.
 - `VAULT`: calls `computeMintAmt` or `computeRedemptionAmts` directly and displays the exact local
   view result. Mint exposes both contract inputs: maximum underlying and an optional maximum Perp
   amount. Leaving the Perp limit blank passes `uint256.max`; entering it produces an exact pair-limit
-  quote. The local research deployment donates equal raw-unit underlying and Perp seed balances to
+  quote. Vault `deposit` and `redeem` do not expose a contract-level `minOut`; the review panel
+  labels this limitation and requires a final wallet-account simulation immediately before send.
+  The local research deployment donates equal raw-unit underlying and Perp seed balances to
   each Vault after Genesis so both limiting legs are observable; this pair seed is explicitly tagged
   `SYNTHETIC-LOCAL` in the manifest. Redeem displays both underlying and Perp basket outputs.
 - `ROUTER`: builds the local UnderlyingSingleAssetRouter calldata and simulates it through
-  `eth_call`, again without signing or submission. The preview repeats the call with
+  `eth_call`. In transaction mode it approves cbBTC or notes, preserves the selected `maxIters`,
+  and sends the Router call with the slippage-adjusted on-chain `minOut`. The preview repeats the call with
   `minOut == output` and `minOut == output + 1` to expose the exact success/revert boundary.
 
 ## Version-locked Vault pair fixtures
@@ -105,13 +126,14 @@ Perp-limited, a one-unit Perp boundary, unlimited Perp, and insufficient synthet
 file locks the local manifest hash, block, contract addresses, calldata, view outputs, limiting leg,
 and balance sufficiency. It contains no wallet, private key, signature, or broadcast transaction.
 
-## Frozen read-only ABI
+## Frozen server-side read ABI and gated wallet surface
 
-`abi/read-only-abi.lock.json` freezes the runtime exports, 15 selectors, two local API endpoints,
+`abi/read-only-abi.lock.json` freezes the runtime exports, 15 selectors, three local API endpoints,
 three permitted JSON-RPC methods, request/response field order, evidence classifications, quote
 states, and stable DOM test identifiers. `npm run check` compares the implementation and locked
-quote fixtures with this manifest and also rejects transaction-signing or broadcast method names in
-the runtime, server, and UI source.
+quote fixtures with this manifest. The production-candidate manifest separately verifies that
+`eth_sendTransaction`, network switching, and network addition occur only in `src/wallet.js`; raw
+transactions, personal signing, transaction signing, and wallet permission escalation remain banned.
 
 Changing this file is an explicit compatibility decision. A routine refactor should not rewrite it.
 
@@ -179,7 +201,7 @@ It writes `fixtures/local-public-route-matrix.json` plus local-only desktop/narr
 public target routes with a fresh Chrome profile and records only allow-listed rendered labels;
 the target's live activity rows are never serialized.
 
-## Read-only release candidate
+## Production-candidate browser and release checks
 
 With the local research devnet running, one command regenerates every browser matrix, builds the
 content-hash manifest, and runs the complete offline validation suite:
@@ -189,19 +211,27 @@ cd frontend
 FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json npm run rc-check
 ```
 
-The resulting `fixtures/read-only-release-candidate.json` binds the Git baseline, all eight
+`npm run production-check` injects an isolated mock EIP-1193 provider into headless Chrome and
+executes the whole UI sequence: wallet discovery, quote, review, approval, final simulation, gas
+estimate, protocol submission, receipt confirmation, balance refresh, and narrow-screen overflow.
+It never reaches a public RPC or a real wallet.
+
+The resulting `fixtures/production-release-candidate.json` binds the Git baseline, all eight
 implemented routes, allowed endpoints and RPC methods, security response headers, browser evidence
 counts, unresolved connected-wallet states, and SHA-256 hashes for the ABI, evidence reports, and
-production frontend sources. This is an uncommitted research candidate, not a deployment artifact.
+production frontend sources and the wallet workflow regression. This is an audit candidate, not a
+claim that the protocol is ready for real funds.
 
 The server binds only to `127.0.0.1`, rejects non-GET requests to `/api/runtime`, rejects non-POST
 requests to `/api/quote`, limits quote request bodies, and supplies a self-only Content Security
 Policy plus `nosniff`, `DENY` framing, no-referrer, and disabled camera/geolocation/microphone
-headers. The release check rejects signing, broadcast, wallet-provider, and send-transaction
-capabilities in production frontend sources.
+headers. The release check rejects unscoped signing and broadcast capabilities and requires all
+allowed wallet methods to remain isolated behind explicit user actions.
 
-## Next clean-room phase
+## Remaining production gates
 
-1. Review the frozen ABI, responsive evidence, and failure-state matrix before designing any transaction-control surface.
-2. Keep target-confirmed observations, local-cleanroom views, and synthetic-local simulations
-   visually distinct; wallet and transaction controls remain intentionally disabled.
+1. Replace the local deployment manifest with a separately audited production deployment manifest.
+2. Add WalletConnect or another reviewed provider adapter; the current candidate supports injected
+   EIP-1193 wallets only.
+3. Add an independent transaction-simulation provider and human-readable decoded events.
+4. Complete external smart-contract and frontend security audits before enabling real funds.

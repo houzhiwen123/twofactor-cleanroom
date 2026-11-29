@@ -1,6 +1,8 @@
 import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
+import { BASE_CHAIN, buildExecutionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
 
 const app = document.querySelector("#app");
+const walletClient = createWalletClient(globalThis.ethereum);
 let state = {
   route: normalizeRoute(location.pathname),
   chartRange: "ALL",
@@ -13,7 +15,12 @@ let state = {
   quoteError: null,
   quoteLoading: false,
   quoteNonce: 0,
-  runtime: { connected: false, loading: true, reason: "LOADING" }
+  runtime: { connected: false, loading: true, reason: "LOADING" },
+  config: { connected: false, loading: true, transactionMode: "preview", reason: "LOADING" },
+  wallet: { status: walletClient ? "disconnected" : "unavailable", account: null, chainId: null, balances: null, error: null },
+  slippageBps: "50",
+  maxIters: "1",
+  transaction: { phase: "idle", plan: null, hash: null, message: null, error: null }
 };
 
 const esc = (value) => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -43,20 +50,39 @@ function sparkline(points, tone = "violet") {
   </svg>`;
 }
 
+function transactionModeEnabled() {
+  return state.config.connected && state.config.transactionMode === "enabled";
+}
+
+function walletLabel() {
+  if (!transactionModeEnabled()) return "CONNECT";
+  if (state.wallet.status === "connecting") return "CONNECTING…";
+  if (!state.wallet.account) return walletClient ? "CONNECT" : "NO WALLET";
+  if (state.wallet.chainId !== BASE_CHAIN.id) return "SWITCH TO BASE";
+  return shortAddress(state.wallet.account);
+}
+
+function walletControl() {
+  if (!transactionModeEnabled()) return `<span class="connect-display" aria-disabled="true">CONNECT</span>`;
+  const action = state.wallet.account && state.wallet.chainId !== BASE_CHAIN.id ? "switch-network" : "connect";
+  const disabled = !walletClient || state.wallet.status === "connecting";
+  return `<button class="connect-display connect-button" type="button" data-action="${action}" ${disabled ? "disabled" : ""} data-testid="wallet-button">${walletLabel()}</button>`;
+}
+
 function shell(content) {
   const nav = ROUTES.map((item) => {
     const active = state.route === item.path || (item.path === "/keepers" && state.route.startsWith("/keepers/"));
     return `<a class="nav-link ${active ? "is-active" : ""}" href="${item.path}" data-route="${item.path}" aria-label="${item.label}" title="${item.label}"><span>${item.icon}</span><em>${item.label}</em></a>`;
   }).join("");
   return `<div class="app-shell">
-    <div class="network-bar"><span class="live-dot"></span><strong>Live on BASE Network</strong><span class="rocket">♧</span><span class="telegram">（ ↗ Join the Telegram group）</span><span class="network-meta">Public read-only reconstruction</span></div>
+    <div class="network-bar"><span class="live-dot"></span><strong>BASE · CLEAN-ROOM PROTOCOL</strong><span class="rocket">◇</span><span class="telegram">Independent behavioral reconstruction</span><span class="network-meta">${transactionModeEnabled() ? "TRANSACTION MODE · LOCAL DEPLOYMENT" : "SAFE PREVIEW MODE"}</span></div>
     <aside class="sidebar">
       <a class="side-mark" href="/" data-route="/" aria-label="Markets"><span>◇</span></a>
       <nav>${nav}</nav>
     </aside>
     <header class="topbar">
-      <a class="brand" href="/" data-route="/"><b>2</b><i>·</i><span>factor</span><small>⌄</small></a>
-      <div class="topbar-actions"><span class="safety-scope">不连接真实钱包 · 不广播交易</span><span class="research-status">${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}</span><a class="claude-link" href="https://chat.2factor.finance/" rel="noreferrer">✣ Ask Claude</a><span class="connect-display" aria-disabled="true">CONNECT</span></div>
+      <a class="brand" href="/" data-route="/"><b>F</b><i>·</i><span>actor Cleanroom</span><small>⌄</small></a>
+      <div class="topbar-actions"><span class="safety-scope">${transactionModeEnabled() ? "本地部署 · 钱包确认后才提交" : "不连接真实钱包 · 不广播交易"}</span><span class="research-status">${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}</span>${walletControl()}</div>
     </header>
     <main class="content">${content}</main>
   </div>`;
@@ -167,11 +193,55 @@ function quoteTrace() {
   return `<details class="quote-trace" data-testid="quote-trace"><summary>CALLDATA / REVERT PREVIEW</summary><dl><div><dt>Evidence</dt><dd>${esc(state.quote.classification)}</dd></div><div><dt>Path</dt><dd>${esc(state.quote.path.toUpperCase())}</dd></div><div><dt>Target</dt><dd>${shortAddress(state.quote.target)}</dd></div><div><dt>Status</dt><dd>${esc(state.quote.simulation.status)}</dd></div><div><dt>Selector</dt><dd>${esc(state.quote.simulation.selector || state.quote.calldata.slice(0, 10))}</dd></div>${limits}${availability}${boundary}</dl><code>${esc(state.quote.calldata)}</code></details>`;
 }
 
+function transactionPhaseLabel() {
+  const labels = {
+    idle: "READY",
+    review: "REVIEW REQUIRED",
+    "approval-signature": "APPROVAL SIGNATURE",
+    "approval-pending": "APPROVAL PENDING",
+    "approval-confirmed": "APPROVAL CONFIRMED",
+    "approval-skipped": "ALLOWANCE READY",
+    simulation: "FINAL SIMULATION",
+    "transaction-signature": "TRANSACTION SIGNATURE",
+    "transaction-pending": "TRANSACTION PENDING",
+    confirmed: "CONFIRMED",
+    failed: "FAILED"
+  };
+  return labels[state.transaction.phase] || state.transaction.phase.toUpperCase();
+}
+
+function transactionReview(asset) {
+  const plan = state.transaction.plan;
+  if (!transactionModeEnabled() || (!plan && state.transaction.phase === "idle")) return "";
+  const approvalRows = plan?.approvals?.length
+    ? plan.approvals.map((item) => `<li><span>${esc(item.symbol)}</span><b>${shortAddress(item.spender)}</b></li>`).join("")
+    : `<li><span>Approvals</span><b>NONE</b></li>`;
+  const hash = state.transaction.hash
+    ? `<a class="transaction-hash" href="${esc(state.config.explorerUrl)}/tx/${esc(state.transaction.hash)}" target="_blank" rel="noreferrer">${shortAddress(state.transaction.hash)} ↗</a>`
+    : "";
+  return `<section class="transaction-review" data-testid="transaction-review">
+    <div class="transaction-review-head"><span>${transactionPhaseLabel()}</span>${hash}</div>
+    ${plan ? `<dl><div><dt>Expected</dt><dd>${state.tradePath === "vault" ? quotePrimary(asset) : `${formatUnits(plan.expectedOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18)} ${esc(tradeContext(asset).outputSymbol)}`}</dd></div><div><dt>Minimum</dt><dd>${plan.protection === "ONCHAIN_MIN_OUT" ? formatUnits(plan.minOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18) : "NOT IN VAULT ABI"}</dd></div><div><dt>Protection</dt><dd>${esc(plan.protection)}</dd></div></dl><ul>${approvalRows}</ul>` : ""}
+    ${state.transaction.message ? `<p>${esc(state.transaction.message)}</p>` : ""}
+    ${state.transaction.error ? `<p class="transaction-error">${esc(state.transaction.error)}</p>` : ""}
+    ${state.transaction.phase === "review" ? `<div class="transaction-actions"><button type="button" data-action="cancel-transaction">CANCEL</button><button type="button" data-action="confirm-transaction">CONFIRM IN WALLET</button></div>` : ""}
+  </section>`;
+}
+
+function transactionButton() {
+  if (!transactionModeEnabled()) return "";
+  if (!walletClient) return `<button class="primary-button is-disabled" type="button" disabled>INSTALL WALLET</button>`;
+  if (!state.wallet.account) return `<button class="primary-button" type="button" data-action="connect" data-testid="submit-button">CONNECT WALLET</button>`;
+  if (state.wallet.chainId !== BASE_CHAIN.id) return `<button class="primary-button" type="button" data-action="switch-network" data-testid="submit-button">SWITCH TO BASE</button>`;
+  const busy = !["idle", "review", "confirmed", "failed"].includes(state.transaction.phase);
+  return `<button class="primary-button ${state.quote && !busy ? "" : "is-disabled"}" type="button" data-action="review-transaction" data-testid="submit-button" ${state.quote && !busy ? "" : "disabled"}>${busy ? transactionPhaseLabel() : "REVIEW TRANSACTION"}</button>`;
+}
+
 function tradeCard(asset) {
   const isMint = state.tradeDirection === "mint";
   const context = tradeContext(asset);
   const showPairLimit = state.tradePath === "vault" && isMint;
-  return `<aside class="trade-card" aria-label="Read-only transaction form" data-testid="trade-card">
+  return `<aside class="trade-card" aria-label="Protocol transaction form" data-testid="trade-card">
     ${pauseNotice(asset)}
     <div class="trade-tabs"><button class="${isMint ? "is-active" : ""}" data-action="direction" data-value="mint">MINT</button><button class="${!isMint ? "is-active" : ""}" data-action="direction" data-value="redeem">REDEEM</button></div>
     <div class="path-tabs">${[["direct","DIRECT"],["vault","VAULT"],["router","ROUTER"]].map(([value,label]) => `<button class="${state.tradePath === value ? "is-active" : ""}" data-action="path" data-value="${value}">${label}</button>`).join("")}</div>
@@ -181,8 +251,10 @@ function tradeCard(asset) {
     <label><span>RECEIVE</span><output data-quote data-testid="quote-output">${quotePrimary(asset)}</output><b>${context.outputSymbol}</b></label>
     <div class="quote-note" data-quote-note data-testid="quote-note">${quoteExplanation()}</div>
     <button class="primary-button ${hasQuoteInput() ? "" : "is-disabled"}" type="button" data-action="simulate" data-testid="preview-button">${state.quoteLoading ? "SIMULATING…" : "PREVIEW READ-ONLY"}</button>
+    ${transactionModeEnabled() ? `<div class="execution-settings"><label><span>SLIPPAGE</span><input inputmode="decimal" value="${esc(state.slippageBps)}" data-slippage /><b>BPS</b></label>${state.tradePath === "router" && isMint ? `<label><span>MAX ITERS</span><input inputmode="numeric" value="${esc(state.maxIters)}" data-max-iters /><b>LOOPS</b></label>` : ""}</div>${transactionButton()}` : ""}
+    ${transactionReview(asset)}
     ${quoteTrace()}
-    <dl class="trade-details"><div><dt>Execution</dt><dd>LOCAL ETH_CALL</dd></div><div><dt>Wallet</dt><dd>NOT CONNECTED</dd></div><div><dt>Broadcast</dt><dd>DISABLED</dd></div></dl>
+    <dl class="trade-details"><div><dt>Execution</dt><dd>${transactionModeEnabled() ? "SIMULATE → WALLET" : "LOCAL ETH_CALL"}</dd></div><div><dt>Wallet</dt><dd>${state.wallet.account ? shortAddress(state.wallet.account) : "NOT CONNECTED"}</dd></div><div><dt>Broadcast</dt><dd>${transactionModeEnabled() ? "USER CONFIRMATION" : "DISABLED"}</dd></div></dl>
   </aside>`;
 }
 
@@ -202,7 +274,20 @@ function assetPage() {
 }
 
 function portfolioPage() {
-  return shell(`<section class="portfolio-page" data-testid="portfolio-disconnected"><h1>Portfolio</h1><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p></div><small class="research-caption">TARGET-CONFIRMED DISCONNECTED STATE · connected balances remain unknown</small></section>`);
+  if (!state.wallet.account) {
+    return shell(`<section class="portfolio-page" data-testid="portfolio-disconnected"><h1>Portfolio</h1><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p>${transactionModeEnabled() ? `<button class="primary-button" type="button" data-action="connect">CONNECT WALLET</button>` : ""}</div><small class="research-caption">TARGET-CONFIRMED DISCONNECTED STATE · connected balances are read from the selected clean-room deployment</small></section>`);
+  }
+  const balances = state.wallet.balances;
+  const cards = balances
+    ? [
+      ["cbBTC", balances.underlying, 8],
+      ["cbBTC Junior", balances.perpJr, 8],
+      ["cbBTC Senior", balances.perpSr, 8],
+      ["Junior Vault Notes", balances.jrVault, 18],
+      ["Senior Vault Notes", balances.srVault, 18]
+    ].map(([label, value, decimals]) => `<article><small>${label}</small><strong>${formatUnits(value, decimals)}</strong></article>`).join("")
+    : `<article class="portfolio-loading"><small>WALLET BALANCES</small><strong>LOADING…</strong></article>`;
+  return shell(`<section class="portfolio-page" data-testid="portfolio-connected"><div class="portfolio-title"><div><h1>Portfolio</h1><p>${esc(state.wallet.account)}</p></div><button class="ghost-button" type="button" data-action="refresh-balances">REFRESH</button></div><section class="portfolio-grid">${cards}</section><small class="research-caption">LOCAL-CLEANROOM WALLET STATE · no target user data is mirrored</small></section>`);
 }
 
 function metric(label, value, wide = false) {
@@ -299,7 +384,7 @@ function render() {
   state.route = normalizeRoute(location.pathname);
   const page = state.route === "/" ? marketsPage() : state.route === "/portfolio" ? portfolioPage() : state.route === "/dash" ? dashboardPage() : state.route === "/keepers" ? keepersPage() : state.route === "/keepers/advanced" ? keepersAdvancedPage() : state.route === "/keepers/activity" ? keepersActivityPage() : assetPage();
   app.innerHTML = page;
-  document.title = `${state.route === "/" ? "Markets" : state.route.slice(1)} · Factor Research`;
+  document.title = `${state.route === "/" ? "Markets" : state.route.slice(1)} · Factor Cleanroom`;
 }
 
 function formatWad(value) {
@@ -382,6 +467,119 @@ async function hydrateRuntime() {
   render();
 }
 
+async function hydrateConfig() {
+  try {
+    const response = await fetch("/api/config", { headers: { accept: "application/json" } });
+    const payload = await response.json();
+    state.config = { ...payload, loading: false };
+  } catch (error) {
+    state.config = { connected: false, loading: false, transactionMode: "preview", reason: "CONFIG_ENDPOINT_UNAVAILABLE", error: String(error) };
+  }
+  if (transactionModeEnabled()) await syncWallet(false);
+  render();
+}
+
+async function refreshBalances() {
+  if (!walletClient || !state.wallet.account || !state.config.connected) return;
+  const { contracts } = state.config;
+  try {
+    const [underlying, perpSr, perpJr, jrVault, srVault] = await Promise.all([
+      walletClient.readBalance(contracts.underlying, state.wallet.account),
+      walletClient.readBalance(contracts.perpSr, state.wallet.account),
+      walletClient.readBalance(contracts.perpJr, state.wallet.account),
+      walletClient.readBalance(contracts.jrVault, state.wallet.account),
+      walletClient.readBalance(contracts.srVault, state.wallet.account)
+    ]);
+    state.wallet.balances = Object.fromEntries(Object.entries({ underlying, perpSr, perpJr, jrVault, srVault }).map(([key, value]) => [key, value.toString()]));
+  } catch (error) {
+    state.wallet.error = providerErrorMessage(error);
+  }
+  render();
+}
+
+async function syncWallet(requestAccounts) {
+  if (!walletClient || !transactionModeEnabled()) return;
+  state.wallet.status = requestAccounts ? "connecting" : state.wallet.status;
+  state.wallet.error = null;
+  render();
+  try {
+    const next = await walletClient.accountState({ requestAccounts });
+    state.wallet = { ...state.wallet, ...next, status: next.connected ? "connected" : "disconnected", error: null, balances: next.account === state.wallet.account ? state.wallet.balances : null };
+    if (next.connected) await refreshBalances();
+  } catch (error) {
+    state.wallet.status = "error";
+    state.wallet.error = providerErrorMessage(error);
+    render();
+  }
+}
+
+async function switchNetwork() {
+  if (!walletClient) return;
+  try {
+    const next = await walletClient.switchToBase();
+    state.wallet = { ...state.wallet, ...next, status: next.connected ? "connected" : "disconnected", error: null };
+    if (next.connected) await refreshBalances();
+  } catch (error) {
+    state.wallet.error = providerErrorMessage(error);
+    render();
+  }
+}
+
+function resetTransaction() {
+  state.transaction = { phase: "idle", plan: null, hash: null, message: null, error: null };
+}
+
+function reviewTransaction() {
+  const asset = assetForRoute(state.route);
+  if (!asset || !state.quote || !state.wallet.account) return;
+  try {
+    const amount = parseDecimalToUnits(state.quoteAmount || "0", tradeContext(asset).inputDecimals);
+    const plan = buildExecutionPlan({
+      config: state.config,
+      product: asset.slug,
+      path: state.tradePath,
+      operation: state.tradeDirection,
+      amount,
+      quote: state.quote,
+      slippageBps: Number(state.slippageBps),
+      maxIters: Number(state.maxIters)
+    });
+    state.transaction = {
+      phase: "review",
+      plan,
+      hash: null,
+      message: plan.protection === "SIMULATION_ONLY_NO_ONCHAIN_MIN_OUT"
+        ? "Vault direct calls have no contract-level minOut. The wallet will simulate immediately before submission."
+        : "Minimum output is enforced by the selected contract call.",
+      error: null
+    };
+  } catch (error) {
+    state.transaction = { phase: "failed", plan: null, hash: null, message: null, error: providerErrorMessage(error) };
+  }
+  render();
+}
+
+async function confirmTransaction() {
+  if (!walletClient || !state.transaction.plan || !state.wallet.account) return;
+  const account = state.wallet.account;
+  try {
+    await walletClient.executePlan(state.transaction.plan, account, (update) => {
+      state.transaction = {
+        ...state.transaction,
+        phase: update.phase,
+        hash: update.hash || state.transaction.hash,
+        message: update.symbol ? `${update.symbol} · step ${(update.index ?? 0) + 1}` : state.transaction.message,
+        error: null
+      };
+      render();
+    });
+    await Promise.all([refreshBalances(), hydrateRuntime()]);
+  } catch (error) {
+    state.transaction = { ...state.transaction, phase: "failed", error: providerErrorMessage(error) };
+    render();
+  }
+}
+
 function navigate(path) {
   history.pushState({}, "", path);
   state.route = normalizeRoute(path);
@@ -390,6 +588,7 @@ function navigate(path) {
   state.quotePerpAmount = "";
   state.quote = null;
   state.quoteError = null;
+  resetTransaction();
   render();
   scrollTo({ top: 0, behavior: "instant" });
 }
@@ -409,28 +608,64 @@ document.addEventListener("click", (event) => {
     state.tradeDirection = button.dataset.value;
     state.quote = null;
     state.quoteError = null;
+    resetTransaction();
   }
   if (button.dataset.action === "path") {
     state.tradePath = button.dataset.value;
     state.quote = null;
     state.quoteError = null;
+    resetTransaction();
   }
   if (button.dataset.action === "simulate" && hasQuoteInput()) requestQuote();
+  if (button.dataset.action === "connect") syncWallet(true);
+  if (button.dataset.action === "switch-network") switchNetwork();
+  if (button.dataset.action === "refresh-balances") refreshBalances();
+  if (button.dataset.action === "review-transaction") reviewTransaction();
+  if (button.dataset.action === "confirm-transaction") confirmTransaction();
+  if (button.dataset.action === "cancel-transaction") {
+    resetTransaction();
+    render();
+  }
   if (button.dataset.action === "research-mode") alert("研究模式不会连接钱包、签名或广播交易。下一阶段将连接本地 Anvil 部署。");
-  if (button.dataset.action !== "research-mode" && button.dataset.action !== "simulate") {
+  if (["range", "panel", "direction", "path"].includes(button.dataset.action)) {
     render();
     if ((button.dataset.action === "direction" || button.dataset.action === "path") && hasQuoteInput()) requestQuote();
   }
 });
 
 document.addEventListener("input", (event) => {
-  if (event.target.matches("[data-amount]")) state.quoteAmount = event.target.value;
-  else if (event.target.matches("[data-perp-amount]")) state.quotePerpAmount = event.target.value;
-  else return;
-  state.quote = null;
-  state.quoteError = null;
+  if (event.target.matches("[data-amount]")) {
+    state.quoteAmount = event.target.value;
+    state.quote = null;
+    state.quoteError = null;
+    resetTransaction();
+  } else if (event.target.matches("[data-perp-amount]")) {
+    state.quotePerpAmount = event.target.value;
+    state.quote = null;
+    state.quoteError = null;
+    resetTransaction();
+  } else if (event.target.matches("[data-slippage]")) {
+    state.slippageBps = event.target.value;
+    resetTransaction();
+  } else if (event.target.matches("[data-max-iters]")) {
+    state.maxIters = event.target.value;
+    resetTransaction();
+  }
 });
 
 addEventListener("popstate", render);
+walletClient?.on("accountsChanged", (accounts) => {
+  const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
+  state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null };
+  resetTransaction();
+  if (account) refreshBalances();
+  render();
+});
+walletClient?.on("chainChanged", (chainHex) => {
+  state.wallet.chainId = Number(BigInt(chainHex));
+  resetTransaction();
+  render();
+});
 render();
 hydrateRuntime();
+hydrateConfig();

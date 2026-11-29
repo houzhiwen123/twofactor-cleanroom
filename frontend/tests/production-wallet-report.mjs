@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+const report = JSON.parse(await readFile(new URL("../fixtures/local-production-wallet.json", import.meta.url), "utf8"));
+assert.equal(report.schemaVersion, 1);
+assert.equal(report.classification, "SYNTHETIC-LOCAL/PRODUCTION-UI");
+assert.match(report.account, /^0x[0-9a-f]{40}$/);
+assert.equal(report.observation.sendCount, 2);
+assert.equal(report.observation.horizontalOverflow, false);
+assert.equal(report.narrowOverflow, false);
+for (const method of ["eth_call", "eth_estimateGas", "eth_sendTransaction", "eth_getTransactionReceipt"]) {
+  assert(report.observation.methods.includes(method), `missing ${method}`);
+}
+assert(report.observation.review.includes("CONFIRMED"));
+for (const screenshot of Object.values(report.screenshots)) {
+  const image = await readFile(new URL(`../fixtures/${screenshot.file}`, import.meta.url));
+  assert.equal(createHash("sha256").update(image).digest("hex"), screenshot.sha256);
+}
+
+console.log("frontend production wallet browser report checks: ok");
