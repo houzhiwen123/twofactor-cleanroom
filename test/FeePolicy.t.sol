@@ -16,6 +16,32 @@ contract FeePolicyTest is Test {
         policy = FeePolicy(address(proxy));
     }
 
+    function testDefaultConfigurationMatchesPinnedTargetLiveProfile() public view {
+        FeePolicy.Fees memory srFees = _readFees(true);
+        FeePolicy.Fees memory jrFees = _readFees(false);
+        bytes32 expectedHash = 0xc7a784edb4669a4107c6f7110cb5504c4eecb13a75ec19af1c44a97396920b4a;
+        assertEq(keccak256(abi.encode(srFees)), expectedHash);
+        assertEq(keccak256(abi.encode(jrFees)), expectedHash);
+        assertEq(srFees.basePerc, 0);
+        assertEq(srFees.flashBasePerc, 0);
+        assertEq(jrFees.basePerc, 0);
+        assertEq(jrFees.flashBasePerc, 0);
+
+        (uint64 srLag, FeePolicy.Range memory srLimits) = policy.perpSrDebasement();
+        assertEq(srLag, 168);
+        assertEq(srLimits.lower, 13_689_300_000_000);
+        assertEq(srLimits.upper, 1_642_710_500_000_000);
+
+        (uint64 jrLag, FeePolicy.Range memory jrLimits) = policy.perpJrDebasement();
+        assertEq(jrLag, 168);
+        assertEq(jrLimits.lower, 4_544_800_000_000);
+        assertEq(jrLimits.upper, 547_570_200_000_000);
+
+        assertEq(policy.perpSrAUMFeePerc(), 0);
+        assertEq(policy.perpJrAUMFeePerc(), 0);
+        assertEq(policy.protocolMaxOpFeePerc(), 0);
+    }
+
     function testComputeOpFeesGoldenVectors() public view {
         _assertFee(1e18, 1_200_000_000_000_000_000, 1e18, 1e18, 11_549_414_793_129_602);
         _assertFee(1_200_000_000_000_000_000, 1e18, 1e18, 1e18, 1_607_449_202_625_840);
@@ -180,6 +206,29 @@ contract FeePolicyTest is Test {
             subDRUp: rising, subDRDown: zero, vmDRUp: zero, vmDRDown: zero, basePerc: 0, flashBasePerc: 0
         });
         policy.updateFeeParams(fees, fees);
+    }
+
+    function _readFees(bool senior) private view returns (FeePolicy.Fees memory fees) {
+        if (senior) {
+            (
+                FeePolicy.Curve memory subDRUp,
+                FeePolicy.Curve memory subDRDown,
+                FeePolicy.Curve memory vmDRUp,
+                FeePolicy.Curve memory vmDRDown,
+                uint64 basePerc,
+                uint64 flashBasePerc
+            ) = policy.perpSrFees();
+            return FeePolicy.Fees(subDRUp, subDRDown, vmDRUp, vmDRDown, basePerc, flashBasePerc);
+        }
+        (
+            FeePolicy.Curve memory jrSubDRUp,
+            FeePolicy.Curve memory jrSubDRDown,
+            FeePolicy.Curve memory jrVmDRUp,
+            FeePolicy.Curve memory jrVmDRDown,
+            uint64 jrBasePerc,
+            uint64 jrFlashBasePerc
+        ) = policy.perpJrFees();
+        return FeePolicy.Fees(jrSubDRUp, jrSubDRDown, jrVmDRUp, jrVmDRDown, jrBasePerc, jrFlashBasePerc);
     }
 
     function _assertFee(uint256 subPre, uint256 subPost, uint256 vmPre, uint256 vmPost, uint256 expected) private view {

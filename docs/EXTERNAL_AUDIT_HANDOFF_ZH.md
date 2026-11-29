@@ -28,7 +28,7 @@
 ## 审计方必须知道的差异
 
 - 395 个目标公开函数中，373 个在固定证据和测试分支内标为 `EXACT_1_TO_1`。
-- 19 个入口明确与目标不同；CTO 建议保留 18 个安全加固，FeePolicy Genesis 配置待负责人批准。
+- 19 个入口明确与目标不同；CTO 建议保留 18 个安全加固，FeePolicy 已批准采用固定区块 `54,990,962` 的目标后期运行参数。
 - 3 个入口保留 `UNKNOWN`：自然 direct `mint2` 使用证据，以及两个 PairRouter 原始 Solidity 签名。
 - 研究合约可以复现目标较宽松的 Perp 资产行为，但生产合约故意使用 canonical manager/tranche 校验。
 - 这些分类不代表源码或字节码相同，也不代表可以替换目标现有代理 implementation。
@@ -74,6 +74,6 @@ git diff --check
 
 - 按严重度给出可复现问题、受影响资产和最小修复建议；
 - 单独评价 19 个已知差异是否确实提升安全性；
-- 单独评价 FeePolicy Genesis 参数和治理设置顺序；
+- 单独评价已批准 FeePolicy 运行参数、配置 manifest 和治理设置顺序；
 - 对每个修复提交重新检查资产守恒、失败原子性、尺寸和存储布局；
 - 最终报告明确区分 target compatibility、clean-room safety design 和尚未求证行为。

@@ -9,7 +9,9 @@ was broadcast.
 | File | Contents |
 |---|---|
 | AUDIT_CANDIDATE_ACCEPTANCE_20261129.md, audit-candidate-acceptance-20261129.json | Current audit-candidate gate at commit `20a776d`: 414 grouped local passes, all RPC-gated target probes and surveys resolved, 483 total passing invocations, runtime/layout/ABI/format checks, and explicit preservation of 19 confirmed divergences plus 3 UNKNOWN target rows |
-| target-divergence-decisions.json, ../docs/TARGET_DIVERGENCE_DECISIONS_ZH.md, ../script/check_target_divergence_decisions.py | Machine-checked CTO decision register for every non-exact target row: retain 18 safety hardenings, obtain owner approval for the FeePolicy genesis profile, preserve 3 bounded UNKNOWNs, and block strict whole-protocol 1:1 claims |
+| target-divergence-decisions.json, ../docs/TARGET_DIVERGENCE_DECISIONS_ZH.md, ../script/check_target_divergence_decisions.py | Machine-checked CTO decision register for every non-exact target row: retain 18 safety hardenings, use the user-approved pinned target live FeePolicy profile, preserve 3 bounded UNKNOWNs, and block strict whole-protocol 1:1 claims |
+| ../config/fee-policy-2factor-live-54990962.json | Approved production FeePolicy profile pinned to target block 54,990,962: zero base/flash/AUM/protocol fee, exact SR/JR dynamic curves and lag-168 Funding bounds; governance collector remains a deployment role |
+| FEE_POLICY_PRODUCTION_PROFILE_DECISION.md, ../test/FeePolicy.t.sol | User-approved adoption of the pinned target later operating profile, exact fresh-proxy configuration-hash regression and focused 9/9 passing verification |
 | ../docs/EXTERNAL_AUDIT_HANDOFF_ZH.md | Frozen smart-contract audit scope, known target differences, top security hypotheses, reproducible gates and required auditor deliverables |
 | reviewer_fork_versions.log | Full proxy / implementation addresses and codehashes at both blocks |
 | CONTROLLER_PROBES.md, CONTROLLER_PROBES_2.md | flashMint2/flashRedeem2/mint2, fees, pause, valueCap, JR liquidity, rebalance (raw OBS records) |

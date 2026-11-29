@@ -62,7 +62,7 @@ def main() -> None:
             + classes["RETAIN_STATE_CLEANUP"]
             + classes["RETAIN_FEE_CURVE_VALIDATION"]
         ),
-        "economicProfileDecision": classes["APPROVE_DEPLOYMENT_PROFILE"],
+        "economicProfileDecision": classes["ADOPT_TARGET_LIVE_PROFILE"],
         "evidenceBoundUnknowns": classes["BOUND_EVIDENCE_GAP"] + classes["ABI_METADATA_UNKNOWN"],
         "blocksStrictOneToOneClaim": len(actual),
         "pendingOwnerApproval": approvals,
