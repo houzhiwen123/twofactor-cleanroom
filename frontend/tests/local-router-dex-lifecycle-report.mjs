@@ -59,7 +59,30 @@ assert.equal(report.dexFailure.selector, "0x7d75c073");
 assert.equal(report.dexFailure.protocolBroadcastDelta, 0);
 assert.equal(report.dexFailure.balancesUnchanged, true);
 assert.equal(report.dexFailure.sessionUnchanged, true);
-assert.equal(report.browser.sentTransactions.length, 10);
+assert.equal(report.seniorRouter.deposit.underlyingIn, "100000");
+assert.equal(report.seniorRouter.deposit.expectedNotes, "800000000000000");
+assert.equal(report.seniorRouter.deposit.actualNotes, report.seniorRouter.deposit.expectedNotes);
+assert.equal(report.seniorRouter.minOutBoundary.expectedUnderlying, "80001");
+assert.equal(report.seniorRouter.minOutBoundary.attemptedMinUnderlying, "80002");
+assert.equal(report.seniorRouter.minOutBoundary.selector, "0x850c6f76");
+assert.equal(report.seniorRouter.minOutBoundary.protocolBroadcastDelta, 0);
+assert.equal(report.seniorRouter.minOutBoundary.balancesUnchanged, true);
+assert.equal(report.seniorRouter.resilience.amountIn, "1000000");
+assert.equal(report.seniorRouter.resilience.expectedNotes, "9600000000000000");
+assert.equal(report.seniorRouter.resilience.preSubmit.errorCode, -32099);
+assert.equal(report.seniorRouter.resilience.preSubmit.broadcastDelta, 0);
+assert.equal(report.seniorRouter.resilience.preSubmit.balancesUnchanged, true);
+assert.equal(report.seniorRouter.resilience.confirmation.broadcastDelta, 1);
+assert(report.seniorRouter.resilience.confirmation.statuses.includes("RPC_UNAVAILABLE"));
+assert(report.seniorRouter.resilience.confirmation.statuses.includes("CONFIRMED"));
+assert.equal(report.seniorRouter.resilience.confirmation.notesOut, report.seniorRouter.resilience.expectedNotes);
+assert.equal(report.seniorRouter.balances.final.srNotes, report.seniorRouter.balances.initial.srNotes);
+assert.equal(report.seniorRouter.supplies.final.srNotes, report.seniorRouter.supplies.initial.srNotes);
+assert.deepEqual(report.browser.injectedFailures, [
+  { method: "eth_sendTransaction", phase: "BEFORE_FORWARD" },
+  { method: "eth_getTransactionReceipt", phase: "AFTER_FORWARD" }
+]);
+assert.equal(report.browser.sentTransactions.length, 15);
 for (const method of [
   "eth_call", "eth_estimateGas", "eth_sendTransaction", "eth_getTransactionReceipt",
   "eth_getTransactionByHash", "eth_getBlockByHash", "eth_blockNumber"

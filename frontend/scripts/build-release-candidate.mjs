@@ -231,7 +231,21 @@ const report = {
     localRouterDexBoundarySelector: localRouterDexLifecycle.pairRouter.minOutBoundary.selector,
     localRouterDexFailureSelector: localRouterDexLifecycle.dexFailure.selector,
     localRouterDexFailureBroadcastDelta: localRouterDexLifecycle.dexFailure.protocolBroadcastDelta,
-    localRouterDexRetainedJuniorFee: localRouterDexLifecycle.pairRouter.retainedJuniorFee
+    localRouterDexRetainedJuniorFee: localRouterDexLifecycle.pairRouter.retainedJuniorFee,
+    localSeniorRouterNotesOut: localRouterDexLifecycle.seniorRouter.deposit.actualNotes,
+    localSeniorRouterBoundarySelector: localRouterDexLifecycle.seniorRouter.minOutBoundary.selector,
+    localSeniorRouterPreSubmitBroadcastDelta:
+      localRouterDexLifecycle.seniorRouter.resilience.preSubmit.broadcastDelta,
+    localSeniorRouterConfirmationBroadcastDelta:
+      localRouterDexLifecycle.seniorRouter.resilience.confirmation.broadcastDelta,
+    localSeniorRouterRecoveredFromRpcFailure:
+      localRouterDexLifecycle.seniorRouter.resilience.confirmation.statuses.includes("RPC_UNAVAILABLE")
+      && localRouterDexLifecycle.seniorRouter.resilience.confirmation.statuses.includes("CONFIRMED"),
+    localSeniorRouterRoundTripRestored:
+      localRouterDexLifecycle.seniorRouter.balances.final.srNotes
+      === localRouterDexLifecycle.seniorRouter.balances.initial.srNotes
+      && localRouterDexLifecycle.seniorRouter.supplies.final.srNotes
+      === localRouterDexLifecycle.seniorRouter.supplies.initial.srNotes
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes
