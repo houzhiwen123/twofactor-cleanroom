@@ -231,6 +231,14 @@ function walletControl() {
   return `<button class="connect-display connect-button" type="button" data-action="${action}" ${disabled ? "disabled" : ""} data-testid="wallet-button">${walletLabel()}</button>`;
 }
 
+function walletErrorBanner() {
+  if (!transactionModeEnabled() || !state.wallet.error) return "";
+  return `<aside class="wallet-error" role="alert" data-testid="wallet-error-banner">
+    <strong>WALLET REQUEST FAILED</strong>
+    <span>${esc(state.wallet.error)}</span>
+  </aside>`;
+}
+
 function transactionRecoveryBanner() {
   if (!transactionModeEnabled() || !state.wallet.account || state.wallet.chainId !== BASE_CHAIN.id) return "";
   const record = activeTransactionRecord() || latestTransactionRecord();
@@ -261,7 +269,7 @@ function shell(content) {
       <div class="brand-wrap"><button class="mobile-menu" type="button" aria-label="Open navigation">☰</button><a class="brand" href="/" data-route="/"><b>F</b><i>·</i><span>actor</span><small>⌄</small></a></div>
       <div class="topbar-actions"><span class="claude-link" aria-disabled="true"><b>✣</b> Ask Claude</span>${walletControl()}</div>
     </header>
-    <main class="content">${transactionRecoveryBanner()}${content}</main>
+    <main class="content">${walletErrorBanner()}${transactionRecoveryBanner()}${content}</main>
   </div>`;
 }
 
@@ -1300,7 +1308,7 @@ addEventListener("storage", (event) => {
 });
 walletClient?.on("accountsChanged", (accounts) => {
   const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
-  state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null };
+  state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null, error: null };
   state.transactionJournal = { status: "IDLE", records: [] };
   resetTransaction();
   closeFixedTermRedemption();
@@ -1315,10 +1323,32 @@ walletClient?.on("accountsChanged", (accounts) => {
 });
 walletClient?.on("chainChanged", (chainHex) => {
   state.wallet.chainId = Number(BigInt(chainHex));
+  state.wallet.error = null;
   state.transactionJournal = { status: "IDLE", records: [] };
   resetTransaction();
   if (state.wallet.chainId === BASE_CHAIN.id && state.wallet.account) reconcileTransactionJournal();
   render();
+});
+walletClient?.on("disconnect", (error) => {
+  state.wallet = {
+    ...state.wallet,
+    account: null,
+    connected: false,
+    status: "disconnected",
+    balances: null,
+    error: providerErrorMessage(error)
+  };
+  state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
+  closeFixedTermRedemption();
+  if (transactionJournalTimer !== null) {
+    clearTimeout(transactionJournalTimer);
+    transactionJournalTimer = null;
+  }
+  render();
+});
+walletClient?.on("connect", () => {
+  if (transactionModeEnabled()) syncWallet(false);
 });
 render();
 hydrateRuntime();

@@ -79,6 +79,7 @@ const sourceFiles = [
   "../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md",
   "../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md",
   "../evidence/LOCAL_TRANSACTION_CONFIRMATION_STATE_MACHINE.md",
+  "../evidence/WALLETCONNECT_HARDWARE_WALLET_ACCEPTANCE.md",
   "../evidence/LOCAL_BROWSER_PROTOCOL_LIFECYCLE.md",
   "../evidence/LOCAL_BROWSER_ROUTER_DEX_LIFECYCLE.md",
   "../keeper/local_anvil.py",
@@ -248,6 +249,18 @@ const report = {
     localTransactionWalletRejectionJournalRecords: localProductionWallet.walletRejectionRecovery.rejected.records.length,
     localTransactionWalletRejectionRetryConfirmed: localProductionWallet.walletRejectionRecovery.afterRetry.records
       .every((record) => record.status === "CONFIRMED"),
+    localWalletConnectRejectionSafe:
+      localProductionWallet.connectionRequestRecovery.rejected.sendLog.length === 0 &&
+      localProductionWallet.connectionRequestRecovery.rejected.recordCount === 0 &&
+      localProductionWallet.connectionRequestRecovery.recovered.error === null,
+    localWalletSwitchFailuresSafe:
+      localProductionWallet.networkSwitchRecovery.rejected.wallet === "SWITCH TO BASE" &&
+      localProductionWallet.networkSwitchRecovery.rpcFailure.wallet === "SWITCH TO BASE" &&
+      localProductionWallet.networkSwitchRecovery.recoveredViaAddChain.error === null,
+    localWalletProviderRecoverySafe:
+      localProductionWallet.providerTransportRecovery.disconnected.recoveryStatus === null &&
+      localProductionWallet.providerTransportRecovery.reconnected.recoveryStatus === "PENDING" &&
+      localProductionWallet.providerTransportRecovery.sendDelta === 0,
     localTransactionProductPathsConfirmed: Object.values(localProductionWallet.productRecoveryMatrix)
       .filter((product) => product.records.every((record) => record.status === "CONFIRMED")).length,
     localProtocolWalletTransactions: localProtocolWalletLifecycle.transactionCount,

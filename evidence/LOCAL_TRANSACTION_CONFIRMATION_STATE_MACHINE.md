@@ -101,6 +101,23 @@ and displays the rejection. A fresh explicit review and confirmation then comple
 and one protocol transaction. Wallet disconnect, account switch and rejection are recovery tests,
 not automatic retry behavior.
 
+Connection and network setup have separate real-browser vectors. Rejecting
+`eth_requestAccounts` with `4001` leaves the UI disconnected, visibly reports the error and creates
+zero journal/send records; a second explicit CONNECT succeeds. On a wrong chain, both a `4001`
+switch rejection and an injected `-32099` RPC failure preserve SWITCH TO BASE with zero records.
+The `4902` unknown-chain path calls `wallet_addEthereumChain`, reaches Base and clears the error
+without sending a protocol transaction.
+
+Provider transport recovery is also event-driven. A synthetic EIP-1193 `message` event has no
+effect on the pending journal, lock or send count. A `disconnect` event clears the account-bound UI
+and lock but does not delete its durable journal. Requests while offline fail visibly and create no
+new record. A later `connect` event resynchronizes the provider and restores the same pending record
+without broadcasting or replaying it. These are local browser guarantees, not target claims.
+
+Real WalletConnect and hardware-wallet validation still requires manual devices. The unexecuted,
+versioned release checklist is `evidence/WALLETCONNECT_HARDWARE_WALLET_ACCEPTANCE.md`; no connector
+or device is represented as accepted until its row is manually signed off.
+
 Three isolated product vectors also complete in the real browser:
 
 | Product | Entry | Wallet transactions | Final journal |

@@ -215,6 +215,8 @@ try {
     const protocolFailureStoreKey = "factor-cleanroom:test-wallet-protocol-prepare-failure";
     const approvalFailureTokenStoreKey = "factor-cleanroom:test-wallet-approval-prepare-failure-token";
     const rejectNextSendStoreKey = "factor-cleanroom:test-wallet-reject-next-send";
+    const connectFailureStoreKey = "factor-cleanroom:test-wallet-connect-failure";
+    const switchFailureStoreKey = "factor-cleanroom:test-wallet-switch-failure";
     const accountStoreKey = "factor-cleanroom:test-wallet-account";
     const chainStoreKey = "factor-cleanroom:test-wallet-chain";
     const readStored = (key, fallback) => {
@@ -228,6 +230,7 @@ try {
     let activeAccount = localStorage.getItem(accountStoreKey);
     if (activeAccount === null) activeAccount = ${JSON.stringify(account)};
     let activeChain = localStorage.getItem(chainStoreKey) || "0x2105";
+    let transportConnected = true;
     window.__walletMode = localStorage.getItem("factor-cleanroom:test-wallet-mode") || "confirmed";
     const word = (value) => BigInt(value).toString(16).padStart(64, "0");
     const addressFromWord = (data, offset) => "0x" + data.slice(offset + 24, offset + 64).toLowerCase();
@@ -244,19 +247,64 @@ try {
       localStorage.setItem(chainStoreKey, activeChain);
       emit("chainChanged", activeChain);
     };
+    window.__walletDisconnect = () => {
+      transportConnected = false;
+      const error = new Error("Provider transport disconnected");
+      error.code = 4900;
+      emit("disconnect", error);
+    };
+    window.__walletReconnect = () => {
+      transportConnected = true;
+      emit("connect", { chainId: activeChain });
+    };
+    window.__walletMessage = (payload) => emit("message", payload);
     window.__walletCalls = [];
     window.ethereum = {
       on(event, listener) { (listeners[event] ||= []).push(listener); },
       removeListener() {},
       async request({ method, params = [] }) {
         window.__walletCalls.push({ method, params });
-        if (method === "eth_accounts" || method === "eth_requestAccounts") return activeAccount ? [activeAccount] : [];
+        if (!transportConnected) {
+          const error = new Error("Provider transport disconnected");
+          error.code = 4900;
+          throw error;
+        }
+        if (method === "eth_accounts") return activeAccount ? [activeAccount] : [];
+        if (method === "eth_requestAccounts") {
+          const failure = localStorage.getItem(connectFailureStoreKey);
+          if (failure) {
+            localStorage.removeItem(connectFailureStoreKey);
+            const error = new Error(failure === "reject" ? "User rejected the request." : "Injected account request RPC failure");
+            error.code = failure === "reject" ? 4001 : -32099;
+            throw error;
+          }
+          if (!activeAccount) {
+            activeAccount = ${JSON.stringify(account)};
+            localStorage.setItem(accountStoreKey, activeAccount);
+            emit("accountsChanged", [activeAccount]);
+          }
+          return [activeAccount];
+        }
         if (method === "eth_chainId") return activeChain;
         if (method === "wallet_switchEthereumChain") {
+          const failure = localStorage.getItem(switchFailureStoreKey);
+          if (failure) {
+            localStorage.removeItem(switchFailureStoreKey);
+            const error = new Error(
+              failure === "reject" ? "User rejected the request."
+                : failure === "unknown-chain" ? "Unrecognized chain ID"
+                  : "Injected chain switch RPC failure"
+            );
+            error.code = failure === "reject" ? 4001 : failure === "unknown-chain" ? 4902 : -32099;
+            throw error;
+          }
           window.__walletSetChain(params[0]?.chainId || "0x2105");
           return null;
         }
-        if (method === "wallet_addEthereumChain") return null;
+        if (method === "wallet_addEthereumChain") {
+          window.__walletSetChain(params[0]?.chainId || "0x2105");
+          return null;
+        }
         if (method === "eth_call") {
           const call = params[0] || {};
           const data = call.data || "0x";
@@ -597,7 +645,7 @@ try {
   assert.equal(historyObservation.horizontalOverflow, false);
   assert(historyObservation.metrics.every((entry) => entry.endsWith("%")));
 
-  const resetWalletHarness = async (path) => {
+  const resetWalletHarness = async (path, { accountValue = account, chainValue = "0x2105" } = {}) => {
     await client.evaluate(`(() => {
       for (const key of Object.keys(localStorage)) {
         if (
@@ -606,9 +654,14 @@ try {
         ) localStorage.removeItem(key);
       }
       localStorage.setItem("factor-cleanroom:test-wallet-mode", "confirmed");
+      localStorage.setItem("factor-cleanroom:test-wallet-account", ${JSON.stringify(accountValue || "")});
+      localStorage.setItem("factor-cleanroom:test-wallet-chain", ${JSON.stringify(chainValue)});
     })()`);
     await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}${path}` });
-    await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+    const expected = accountValue
+      ? chainValue === "0x2105" ? `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")` : `document.querySelector('[data-testid="wallet-button"]')?.innerText === "SWITCH TO BASE"`
+      : `document.querySelector('[data-testid="wallet-button"]')?.innerText === "CONNECT"`;
+    await waitFor(client, expected);
   };
 
   const walletHarnessState = async () => await client.evaluate(`(() => {
@@ -857,6 +910,115 @@ try {
   assert(afterRejectedRetry.records.every((record) => record.status === "CONFIRMED"));
   const walletRejectionRecovery = { rejected, rejectedUi, afterRetry: afterRejectedRetry };
 
+  const walletFaultState = async () => await client.evaluate(`(() => {
+    const journalKeys = Object.keys(localStorage).filter((key) => key.startsWith("factor-cleanroom:transaction-journal:v1:"));
+    const records = journalKeys.flatMap((key) => JSON.parse(localStorage.getItem(key) || "{}").records || []);
+    return {
+      wallet: document.querySelector('[data-testid="wallet-button"]')?.innerText || "",
+      error: document.querySelector('[data-testid="wallet-error-banner"]')?.innerText || null,
+      recoveryStatus: document.querySelector('[data-testid="transaction-recovery-banner"]')?.dataset.status || null,
+      locked: document.querySelector('.app-shell')?.dataset.transactionLocked || null,
+      sendLog: JSON.parse(localStorage.getItem("factor-cleanroom:test-wallet-send-log") || "[]"),
+      recordCount: records.length,
+      methods: window.__walletCalls.map((entry) => entry.method)
+    };
+  })()`);
+
+  await resetWalletHarness("/junior", { accountValue: null });
+  await client.evaluate(`localStorage.setItem("factor-cleanroom:test-wallet-connect-failure", "reject")`);
+  await client.evaluate(`document.querySelector('[data-testid="wallet-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-error-banner"]')?.innerText.includes("Wallet request rejected by user")`);
+  const connectRejected = await walletFaultState();
+  assert.equal(connectRejected.wallet, "CONNECT");
+  assert.equal(connectRejected.locked, "false");
+  assert.equal(connectRejected.sendLog.length, 0);
+  assert.equal(connectRejected.recordCount, 0);
+  await client.evaluate(`document.querySelector('[data-testid="wallet-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+  const connectRecovered = await walletFaultState();
+  assert.equal(connectRecovered.error, null);
+  assert.equal(connectRecovered.sendLog.length, 0);
+  assert.equal(connectRecovered.recordCount, 0);
+  const connectionRequestRecovery = { rejected: connectRejected, recovered: connectRecovered };
+
+  await resetWalletHarness("/junior", { chainValue: "0x1" });
+  await client.evaluate(`localStorage.setItem("factor-cleanroom:test-wallet-switch-failure", "reject")`);
+  await client.evaluate(`document.querySelector('[data-testid="wallet-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-error-banner"]')?.innerText.includes("Wallet request rejected by user")`);
+  const switchRejected = await walletFaultState();
+  assert.equal(switchRejected.wallet, "SWITCH TO BASE");
+  assert.equal(switchRejected.sendLog.length, 0);
+  assert.equal(switchRejected.recordCount, 0);
+  await client.evaluate(`localStorage.setItem("factor-cleanroom:test-wallet-switch-failure", "rpc")`);
+  await client.evaluate(`document.querySelector('[data-testid="wallet-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-error-banner"]')?.innerText.includes("Injected chain switch RPC failure")`);
+  const switchRpcFailure = await walletFaultState();
+  assert.equal(switchRpcFailure.wallet, "SWITCH TO BASE");
+  assert.equal(switchRpcFailure.sendLog.length, 0);
+  assert.equal(switchRpcFailure.recordCount, 0);
+  await client.evaluate(`localStorage.setItem("factor-cleanroom:test-wallet-switch-failure", "unknown-chain")`);
+  await client.evaluate(`document.querySelector('[data-testid="wallet-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+  const switchRecovered = await walletFaultState();
+  assert.equal(switchRecovered.error, null);
+  assert.equal(switchRecovered.sendLog.length, 0);
+  assert.equal(switchRecovered.recordCount, 0);
+  assert(switchRecovered.methods.includes("wallet_switchEthereumChain"));
+  assert(switchRecovered.methods.includes("wallet_addEthereumChain"));
+  const networkSwitchRecovery = { rejected: switchRejected, rpcFailure: switchRpcFailure, recoveredViaAddChain: switchRecovered };
+
+  await resetWalletHarness("/junior");
+  await prepareMarketTrade();
+  await confirmMarketTrade();
+  await client.evaluate(`(() => {
+    const key = "factor-cleanroom:transaction-journal:v1:8453:" + ${JSON.stringify(account)}.toLowerCase();
+    const journal = JSON.parse(localStorage.getItem(key));
+    const protocol = journal.records.find((record) => record.kind === "protocol");
+    Object.assign(protocol, {
+      status: "PENDING", resumeStatus: null, confirmations: 0, finalized: false,
+      receipt: null, error: null, updatedAt: Date.now()
+    });
+    localStorage.setItem(key, JSON.stringify(journal));
+    localStorage.setItem("factor-cleanroom:test-wallet-mode", "pending");
+  })()`);
+  await client.send("Page.reload", { ignoreCache: true });
+  await waitFor(client, `document.querySelector('[data-testid="transaction-recovery-banner"]')?.dataset.status === "PENDING"`);
+  const transportBefore = await walletFaultState();
+  await client.evaluate(`window.__walletMessage({ type: "eth_subscription", data: { subscription: "0x1", result: "0x2" } })`);
+  await delay(100);
+  const afterMessage = await walletFaultState();
+  assert.equal(afterMessage.recoveryStatus, transportBefore.recoveryStatus);
+  assert.equal(afterMessage.locked, transportBefore.locked);
+  assert.equal(afterMessage.sendLog.length, transportBefore.sendLog.length);
+  assert.equal(afterMessage.recordCount, transportBefore.recordCount);
+  await client.evaluate(`window.__walletDisconnect()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText === "CONNECT"`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-error-banner"]')?.innerText.includes("Provider transport disconnected")`);
+  const disconnectedTransport = await walletFaultState();
+  assert.equal(disconnectedTransport.recoveryStatus, null);
+  assert.equal(disconnectedTransport.locked, "false");
+  assert.equal(disconnectedTransport.recordCount, transportBefore.recordCount);
+  await client.evaluate(`document.querySelector('[data-testid="wallet-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="wallet-error-banner"]')?.innerText.includes("Provider transport disconnected")`);
+  const offlineRetry = await walletFaultState();
+  assert.equal(offlineRetry.sendLog.length, transportBefore.sendLog.length);
+  assert.equal(offlineRetry.recordCount, transportBefore.recordCount);
+  await client.evaluate(`window.__walletReconnect()`);
+  await waitFor(client, `document.querySelector('[data-testid="transaction-recovery-banner"]')?.dataset.status === "PENDING"`);
+  const reconnectedTransport = await walletFaultState();
+  assert.equal(reconnectedTransport.error, null);
+  assert.equal(reconnectedTransport.locked, "true");
+  assert.equal(reconnectedTransport.sendLog.length, transportBefore.sendLog.length);
+  assert.equal(reconnectedTransport.recordCount, transportBefore.recordCount);
+  const providerTransportRecovery = {
+    before: transportBefore,
+    afterMessage,
+    disconnected: disconnectedTransport,
+    offlineRetry,
+    reconnected: reconnectedTransport,
+    sendDelta: reconnectedTransport.sendLog.length - transportBefore.sendLog.length
+  };
+
   await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(resolve(dirname(reportPath), "production-wallet-desktop.png"), desktopImage);
   await writeFile(resolve(dirname(reportPath), "production-wallet-narrow.png"), narrowImage);
@@ -881,6 +1043,9 @@ try {
     multiApprovalRestartRecovery,
     journalBindingIsolation,
     walletRejectionRecovery,
+    connectionRequestRecovery,
+    networkSwitchRecovery,
+    providerTransportRecovery,
     productRecoveryMatrix,
     narrowOverflow,
     portfolioObservation,

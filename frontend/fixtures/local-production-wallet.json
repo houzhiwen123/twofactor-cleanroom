@@ -368,6 +368,375 @@
       "locked": "false"
     }
   },
+  "connectionRequestRecovery": {
+    "rejected": {
+      "wallet": "CONNECT",
+      "error": "WALLET REQUEST FAILED\nWallet request rejected by user",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [],
+      "recordCount": 0,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_requestAccounts",
+        "eth_chainId"
+      ]
+    },
+    "recovered": {
+      "wallet": "0x0000…0063",
+      "error": null,
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [],
+      "recordCount": 0,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_requestAccounts",
+        "eth_chainId",
+        "eth_requestAccounts",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call"
+      ]
+    }
+  },
+  "networkSwitchRecovery": {
+    "rejected": {
+      "wallet": "SWITCH TO BASE",
+      "error": "WALLET REQUEST FAILED\nWallet request rejected by user",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [],
+      "recordCount": 0,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "wallet_switchEthereumChain"
+      ]
+    },
+    "rpcFailure": {
+      "wallet": "SWITCH TO BASE",
+      "error": "WALLET REQUEST FAILED\nInjected chain switch RPC failure",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [],
+      "recordCount": 0,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "wallet_switchEthereumChain",
+        "wallet_switchEthereumChain"
+      ]
+    },
+    "recoveredViaAddChain": {
+      "wallet": "0x0000…0063",
+      "error": null,
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [],
+      "recordCount": 0,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "wallet_switchEthereumChain",
+        "wallet_switchEthereumChain",
+        "wallet_switchEthereumChain",
+        "wallet_addEthereumChain",
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call"
+      ]
+    }
+  },
+  "providerTransportRecovery": {
+    "before": {
+      "wallet": "0x0000…0063",
+      "error": null,
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "recordCount": 2,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash"
+      ]
+    },
+    "afterMessage": {
+      "wallet": "0x0000…0063",
+      "error": null,
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "recordCount": 2,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash"
+      ]
+    },
+    "disconnected": {
+      "wallet": "CONNECT",
+      "error": "WALLET REQUEST FAILED\nProvider transport disconnected",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "recordCount": 2,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash"
+      ]
+    },
+    "offlineRetry": {
+      "wallet": "CONNECT",
+      "error": "WALLET REQUEST FAILED\nProvider transport disconnected",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "recordCount": 2,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_requestAccounts",
+        "eth_chainId"
+      ]
+    },
+    "reconnected": {
+      "wallet": "0x0000…0063",
+      "error": null,
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "recordCount": 2,
+      "methods": [
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_requestAccounts",
+        "eth_chainId",
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash"
+      ]
+    },
+    "sendDelta": 0
+  },
   "productRecoveryMatrix": {
     "junior": {
       "product": "junior",
