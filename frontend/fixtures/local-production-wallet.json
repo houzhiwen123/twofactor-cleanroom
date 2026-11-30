@@ -75,6 +75,156 @@
       "submitDisabled": true,
       "submitText": "REVIEW TRANSACTION",
       "sendDelta": 0
+    },
+    "reverted": {
+      "status": "REVERTED",
+      "text": "TRANSACTION REVERTED\nJOURNAL RECOVERED\n\nTransaction reverted onchain. No successful protocol state change was recorded.\n\n0x0000…0002 ↗",
+      "locked": "false",
+      "submitDisabled": true,
+      "submitText": "TRANSACTION REVERTED",
+      "sendDelta": 0
+    },
+    "replaced": {
+      "status": "REPLACED",
+      "text": "TRANSACTION REPLACED\nJOURNAL RECOVERED\n\nTransaction was replaced or dropped. Review the wallet before trying again.\n\n0x0000…0002 ↗",
+      "locked": "false",
+      "submitDisabled": true,
+      "submitText": "TRANSACTION REPLACED",
+      "sendDelta": 0
+    }
+  },
+  "approvalRestartRecovery": {
+    "beforeReload": {
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        }
+      ],
+      "records": [
+        {
+          "kind": "approval",
+          "status": "CONFIRMED",
+          "finalized": false
+        }
+      ],
+      "locked": "false"
+    },
+    "afterReload": {
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "records": [
+        {
+          "kind": "protocol",
+          "status": "CONFIRMED",
+          "finalized": false
+        },
+        {
+          "kind": "approval",
+          "status": "CONFIRMED",
+          "finalized": false
+        }
+      ],
+      "locked": "false"
+    },
+    "duplicateApprovals": 0
+  },
+  "productRecoveryMatrix": {
+    "junior": {
+      "product": "junior",
+      "path": "/junior",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "records": [
+        {
+          "kind": "protocol",
+          "status": "CONFIRMED",
+          "finalized": false
+        },
+        {
+          "kind": "approval",
+          "status": "CONFIRMED",
+          "finalized": false
+        }
+      ],
+      "locked": "false"
+    },
+    "senior": {
+      "product": "senior",
+      "path": "/senior",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "records": [
+        {
+          "kind": "protocol",
+          "status": "CONFIRMED",
+          "finalized": false
+        },
+        {
+          "kind": "approval",
+          "status": "CONFIRMED",
+          "finalized": false
+        }
+      ],
+      "locked": "false"
+    },
+    "usd": {
+      "product": "usd",
+      "path": "/keepers/advanced",
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000009",
+          "selector": "0xdb006a75",
+          "kind": "protocol"
+        }
+      ],
+      "records": [
+        {
+          "kind": "protocol",
+          "status": "CONFIRMED",
+          "finalized": false
+        }
+      ],
+      "locked": "false"
     }
   },
   "narrowOverflow": false,

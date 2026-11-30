@@ -55,10 +55,21 @@ assert.equal(report.evidence.localFixedTermCheckpointRepeatedScannedBlocks, 0);
 assert.deepEqual(report.evidence.localTransactionJournalStates, ["PENDING", "CONFIRMED", "REORGED"]);
 assert.equal(report.evidence.localTransactionJournalReloadRecords, 2);
 assert.equal(report.evidence.localTransactionJournalReloadRecovered, true);
-assert.deepEqual(report.evidence.localTransactionRecoveryStates, ["PENDING", "RPC_UNAVAILABLE", "REORGED", "CONFIRMED"]);
+assert.deepEqual(report.evidence.localTransactionRecoveryStates, [
+  "PENDING",
+  "RPC_UNAVAILABLE",
+  "REORGED",
+  "CONFIRMED",
+  "REVERTED",
+  "REPLACED"
+]);
 assert.equal(report.evidence.localTransactionAmbiguousStatesLocked, true);
 assert.equal(report.evidence.localTransactionConfirmedStateUnlocked, true);
+assert.equal(report.evidence.localTransactionTerminalStatesUnlocked, true);
 assert.equal(report.evidence.localTransactionDuplicateWalletTransactions, 0);
+assert.equal(report.evidence.localTransactionApprovalRestartDuplicateApprovals, 0);
+assert.equal(report.evidence.localTransactionApprovalRestartProtocolTransactions, 1);
+assert.equal(report.evidence.localTransactionProductPathsConfirmed, 3);
 assert.equal(report.evidence.localProtocolWalletTransactions, 4);
 assert.equal(report.evidence.localProtocolWalletConfirmed, 4);
 assert.equal(report.evidence.localProtocolWalletFailureBroadcastDelta, 0);

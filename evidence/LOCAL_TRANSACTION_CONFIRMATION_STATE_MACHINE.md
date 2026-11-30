@@ -70,9 +70,25 @@ JSON and unavailable storage. `frontend/tests/transactions.mjs` covers pending, 
 replaced, reorged, RPC-unavailable recovery and wrong-chain rejection.
 
 The real-browser regression freezes two confirmed records (approval plus protocol transaction),
-reloads the page and verifies `PENDING`, `RPC_UNAVAILABLE`, `REORGED` and `CONFIRMED` recovery from
-local storage. It also dispatches the confirm action twice in the same browser turn and observes
-exactly one approval plus one protocol transaction, with zero duplicate wallet transactions. The
-loopback Anvil report in `frontend/fixtures/local-transaction-journal-regression.json` records an
+reloads the page and verifies `PENDING`, `RPC_UNAVAILABLE`, `REORGED`, `CONFIRMED`, `REVERTED` and
+`REPLACED` recovery from local storage. The three ambiguous states stay locked; confirmed, reverted
+and replaced states unlock without sending another transaction. It also dispatches the confirm
+action twice in the same browser turn and observes exactly one approval plus one protocol
+transaction, with zero duplicate wallet transactions.
+
+The approval-restart vector confirms an approval, injects a failure before the protocol transaction
+can be submitted, reloads the browser, and repeats the review. Persisted allowance is observed by
+the normal preflight: the second attempt skips approval and sends exactly one protocol transaction.
+The combined log contains one approval and one protocol transaction, with zero duplicate approvals.
+
+Three isolated product vectors also complete in the real browser:
+
+| Product | Entry | Wallet transactions | Final journal |
+|---|---|---:|---|
+| Junior | `/junior` direct mint | 1 approval + 1 protocol | both `CONFIRMED` |
+| Senior | `/senior` direct mint | 1 approval + 1 protocol | both `CONFIRMED` |
+| USD | `/keepers/advanced` proportional redeem | 1 protocol | `CONFIRMED` |
+
+The loopback Anvil report in `frontend/fixtures/local-transaction-journal-regression.json` records an
 unlocked local transaction transitioning `PENDING -> CONFIRMED -> REORGED` after snapshot rollback;
 the snapshot is restored and no public transaction is sent.

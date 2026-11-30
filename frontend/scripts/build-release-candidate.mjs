@@ -225,7 +225,16 @@ const report = {
       localProductionWallet.recoveryStates.reorged
     ].every((state) => state.locked === "true" && state.sendDelta === 0),
     localTransactionConfirmedStateUnlocked: localProductionWallet.recoveryStates.confirmed.locked === "false",
+    localTransactionTerminalStatesUnlocked: [
+      localProductionWallet.recoveryStates.reverted,
+      localProductionWallet.recoveryStates.replaced
+    ].every((state) => state.locked === "false" && state.sendDelta === 0),
     localTransactionDuplicateWalletTransactions: localProductionWallet.duplicateSubmitProtection.duplicateWalletTransactions,
+    localTransactionApprovalRestartDuplicateApprovals: localProductionWallet.approvalRestartRecovery.duplicateApprovals,
+    localTransactionApprovalRestartProtocolTransactions:
+      localProductionWallet.approvalRestartRecovery.afterReload.sendLog.filter((entry) => entry.kind === "protocol").length,
+    localTransactionProductPathsConfirmed: Object.values(localProductionWallet.productRecoveryMatrix)
+      .filter((product) => product.records.every((record) => record.status === "CONFIRMED")).length,
     localProtocolWalletTransactions: localProtocolWalletLifecycle.transactionCount,
     localProtocolWalletConfirmed: localProtocolWalletLifecycle.journal.statuses.filter((status) => status === "CONFIRMED").length,
     localProtocolWalletFailureBroadcastDelta:

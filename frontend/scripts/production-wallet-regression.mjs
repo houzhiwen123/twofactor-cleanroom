@@ -164,7 +164,9 @@ const server = createHttpServer(async (request, response) => {
           : { underlyingOut: "0", perpOut: "3992878900" }
         : input.operation === "redeem"
           ? { underlyingOut: "137000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "24668775771025119", jrProtocolFee: "0" }
-          : { srOut: "0", jrOut: "90000000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "10000000000000000", jrProtocolFee: "0" },
+          : input.product === "senior"
+            ? { srOut: "90000000", jrOut: "0", srTotalFee: "10000000000000000", srProtocolFee: "0", jrTotalFee: "0", jrProtocolFee: "0" }
+            : { srOut: "0", jrOut: "90000000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "10000000000000000", jrProtocolFee: "0" },
       limits: null, availability: null,
       boundary: { minOut: "90000000", exact: { status: "SUCCESS" }, plusOne: { status: "REVERT", selector: "0xbc3944e7" } },
       simulation: { status: "SUCCESS", output: "0x", selector: null }
@@ -203,11 +205,24 @@ try {
   await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1440, screenHeight: 1000 });
   await client.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
     const listeners = {};
-    let sent = 0;
-    const sentTransactions = new Map();
+    const transactionStoreKey = "factor-cleanroom:test-wallet-transactions";
+    const allowanceStoreKey = "factor-cleanroom:test-wallet-allowances";
+    const sendCountStoreKey = "factor-cleanroom:test-wallet-send-count";
+    const sendLogStoreKey = "factor-cleanroom:test-wallet-send-log";
+    const protocolFailureStoreKey = "factor-cleanroom:test-wallet-protocol-prepare-failure";
+    const readStored = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+    };
+    let sent = Number(localStorage.getItem(sendCountStoreKey) || "0");
+    const sentTransactions = new Map(Object.entries(readStored(transactionStoreKey, {})));
+    const allowances = readStored(allowanceStoreKey, {});
+    const sendLog = readStored(sendLogStoreKey, []);
     const blockHash = "0x" + "ab".repeat(32);
     window.__walletMode = localStorage.getItem("factor-cleanroom:test-wallet-mode") || "confirmed";
     const word = (value) => BigInt(value).toString(16).padStart(64, "0");
+    const addressFromWord = (data, offset) => "0x" + data.slice(offset + 24, offset + 64).toLowerCase();
+    const allowanceKey = (token, owner, spender) => [token, owner, spender].map((value) => String(value).toLowerCase()).join(":");
+    const persistTransactions = () => localStorage.setItem(transactionStoreKey, JSON.stringify(Object.fromEntries(sentTransactions)));
     window.__walletCalls = [];
     window.ethereum = {
       on(event, listener) { (listeners[event] ||= []).push(listener); },
@@ -217,10 +232,15 @@ try {
         if (method === "eth_accounts" || method === "eth_requestAccounts") return [${JSON.stringify(account)}];
         if (method === "eth_chainId") return "0x2105";
         if (method === "eth_call") {
-          const data = params[0]?.data || "0x";
-          if (data.startsWith("0xdd62ed3e")) return "0x" + word(0);
+          const call = params[0] || {};
+          const data = call.data || "0x";
+          if (data.startsWith("0xdd62ed3e")) {
+            const owner = addressFromWord(data, 10);
+            const spender = addressFromWord(data, 74);
+            return "0x" + word(allowances[allowanceKey(call.to, owner, spender)] || 0);
+          }
           if (data.startsWith("0x70a08231")) {
-            const token = String(params[0]?.to || "").toLowerCase();
+            const token = String(call.to || "").toLowerCase();
             const balances = {
               [${JSON.stringify(contracts.perpJr.toLowerCase())}]: 8524106100n,
               [${JSON.stringify(contracts.perpSr.toLowerCase())}]: 8079698500n,
@@ -231,28 +251,53 @@ try {
             };
             return "0x" + word(balances[token] ?? 100000000n);
           }
+          if (
+            localStorage.getItem(protocolFailureStoreKey) === "1" &&
+            String(call.to || "").toLowerCase() === ${JSON.stringify(contracts.controller.toLowerCase())}
+          ) {
+            localStorage.removeItem(protocolFailureStoreKey);
+            const error = new Error("injected protocol preparation failure after approval");
+            error.code = -32098;
+            throw error;
+          }
           return "0x";
         }
         if (method === "eth_estimateGas") return "0x5208";
         if (method === "eth_sendTransaction") {
           sent += 1;
+          localStorage.setItem(sendCountStoreKey, String(sent));
           const hash = "0x" + sent.toString(16).padStart(64, "0");
-          sentTransactions.set(hash, { ...params[0], hash, nonce: "0x" + (sent - 1).toString(16), input: params[0].data });
+          const transaction = { ...params[0], hash, nonce: "0x" + (sent - 1).toString(16), input: params[0].data };
+          sentTransactions.set(hash, transaction);
+          persistTransactions();
+          const data = transaction.data || "0x";
+          const selector = data.slice(0, 10).toLowerCase();
+          if (selector === "0x095ea7b3") {
+            const spender = addressFromWord(data, 10);
+            const amount = BigInt("0x" + data.slice(74, 138)).toString();
+            allowances[allowanceKey(transaction.to, transaction.from, spender)] = amount;
+            localStorage.setItem(allowanceStoreKey, JSON.stringify(allowances));
+          }
+          sendLog.push({ hash, to: transaction.to, selector, kind: selector === "0x095ea7b3" ? "approval" : "protocol" });
+          localStorage.setItem(sendLogStoreKey, JSON.stringify(sendLog));
           return hash;
         }
         if (method === "eth_blockNumber") return "0x2";
-        if (method === "eth_getTransactionByHash") return sentTransactions.get(params[0]) || null;
+        if (method === "eth_getTransactionByHash") {
+          if (window.__walletMode === "replaced") return null;
+          return sentTransactions.get(params[0]) || null;
+        }
         if (method === "eth_getTransactionReceipt") {
-          if (window.__walletMode === "pending") return null;
+          if (window.__walletMode === "pending" || window.__walletMode === "replaced") return null;
           if (window.__walletMode === "rpc-unavailable") {
             const error = new Error("injected receipt RPC failure");
             error.code = -32099;
             throw error;
           }
-          return { transactionHash: params[0], status: "0x1", blockNumber: "0x1", blockHash };
+          return { transactionHash: params[0], status: window.__walletMode === "reverted" ? "0x0" : "0x1", blockNumber: "0x1", blockHash };
         }
         if (method === "eth_getBlockByHash") return window.__walletMode === "reorged" ? null : { number: "0x1", hash: blockHash };
-        if (method === "eth_getTransactionCount") return "0x0";
+        if (method === "eth_getTransactionCount") return window.__walletMode === "replaced" ? "0xffff" : "0x0";
         throw new Error("Unexpected mock wallet method " + method);
       }
     };
@@ -346,11 +391,19 @@ try {
       sendDelta: window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length - ${beforeClick}
     }))()`);
   };
+  const pendingRecovery = await observeRecoveryState({ mode: "pending", seedStatus: "PENDING", expectedStatus: "PENDING" });
+  const rpcUnavailableRecovery = await observeRecoveryState({ mode: "rpc-unavailable", seedStatus: "PENDING", expectedStatus: "RPC_UNAVAILABLE" });
+  const reorgedRecovery = await observeRecoveryState({ mode: "reorged", seedStatus: "REORGED", expectedStatus: "REORGED" });
+  const revertedRecovery = await observeRecoveryState({ mode: "reverted", seedStatus: "PENDING", expectedStatus: "REVERTED" });
+  const replacedRecovery = await observeRecoveryState({ mode: "replaced", seedStatus: "PENDING", expectedStatus: "REPLACED" });
+  const confirmedRecovery = await observeRecoveryState({ mode: "confirmed", seedStatus: "REORGED", expectedStatus: "CONFIRMED" });
   const recoveryStates = {
-    pending: await observeRecoveryState({ mode: "pending", seedStatus: "PENDING", expectedStatus: "PENDING" }),
-    rpcUnavailable: await observeRecoveryState({ mode: "rpc-unavailable", seedStatus: "PENDING", expectedStatus: "RPC_UNAVAILABLE" }),
-    reorged: await observeRecoveryState({ mode: "pending", seedStatus: "REORGED", expectedStatus: "REORGED" }),
-    confirmed: await observeRecoveryState({ mode: "confirmed", seedStatus: "REORGED", expectedStatus: "CONFIRMED" })
+    pending: pendingRecovery,
+    rpcUnavailable: rpcUnavailableRecovery,
+    reorged: reorgedRecovery,
+    confirmed: confirmedRecovery,
+    reverted: revertedRecovery,
+    replaced: replacedRecovery
   };
   for (const observation of [recoveryStates.pending, recoveryStates.rpcUnavailable, recoveryStates.reorged]) {
     assert.equal(observation.locked, "true");
@@ -360,6 +413,12 @@ try {
   }
   assert.equal(recoveryStates.confirmed.locked, "false");
   assert(recoveryStates.confirmed.text.includes("confirmed with 2 confirmations"));
+  assert.equal(recoveryStates.reverted.locked, "false");
+  assert(recoveryStates.reverted.text.includes("reverted onchain"));
+  assert.equal(recoveryStates.reverted.sendDelta, 0);
+  assert.equal(recoveryStates.replaced.locked, "false");
+  assert(recoveryStates.replaced.text.includes("replaced or dropped"));
+  assert.equal(recoveryStates.replaced.sendDelta, 0);
   await client.evaluate(`document.querySelector('[data-testid="trade-card"]').scrollIntoView({ block: "start" })`);
   await delay(100);
   const desktopImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
@@ -492,6 +551,117 @@ try {
   assert.equal(historyObservation.monthPointCount, historyEvents.length - 1);
   assert.equal(historyObservation.horizontalOverflow, false);
   assert(historyObservation.metrics.every((entry) => entry.endsWith("%")));
+
+  const resetWalletHarness = async (path) => {
+    await client.evaluate(`(() => {
+      for (const key of Object.keys(localStorage)) {
+        if (
+          key.startsWith("factor-cleanroom:transaction-journal:v1:") ||
+          key.startsWith("factor-cleanroom:test-wallet-")
+        ) localStorage.removeItem(key);
+      }
+      localStorage.setItem("factor-cleanroom:test-wallet-mode", "confirmed");
+    })()`);
+    await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}${path}` });
+    await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+  };
+
+  const walletHarnessState = async () => await client.evaluate(`(() => {
+    const key = Object.keys(localStorage).find((item) => item.startsWith("factor-cleanroom:transaction-journal:v1:"));
+    const journal = key ? JSON.parse(localStorage.getItem(key)) : { records: [] };
+    const sendLog = JSON.parse(localStorage.getItem("factor-cleanroom:test-wallet-send-log") || "[]");
+    return {
+      sendLog,
+      records: journal.records.map((record) => ({ kind: record.kind, status: record.status, finalized: record.finalized })),
+      locked: document.querySelector('.app-shell')?.dataset.transactionLocked || null
+    };
+  })()`);
+
+  const prepareMarketTrade = async () => {
+    await waitFor(client, `document.querySelector('[data-testid="trade-card"]')`);
+    await client.evaluate(`(() => {
+      document.querySelector('[data-action="direction"][data-value="mint"]').click();
+      document.querySelector('[data-action="path"][data-value="direct"]').click();
+      const amount = document.querySelector('[data-testid="amount-input"]');
+      amount.value = "1";
+      amount.dispatchEvent(new Event("input", { bubbles: true }));
+      document.querySelector('[data-testid="preview-button"]').click();
+    })()`);
+    await waitFor(client, `(() => {
+      const button = document.querySelector('[data-testid="submit-button"]');
+      return button?.innerText === "REVIEW TRANSACTION" && !button.disabled;
+    })()`);
+    await client.evaluate(`document.querySelector('[data-testid="submit-button"]').click()`);
+    await waitFor(client, `document.querySelector('[data-action="confirm-transaction"]')`);
+  };
+
+  const confirmMarketTrade = async () => {
+    await client.evaluate(`document.querySelector('[data-action="confirm-transaction"]').click()`);
+    await waitFor(
+      client,
+      `document.querySelector('[data-testid="transaction-review"] .transaction-review-head span')?.innerText === "CONFIRMED"`
+    );
+  };
+
+  const executeMarketProduct = async ({ path, product }) => {
+    await resetWalletHarness(path);
+    await prepareMarketTrade();
+    await confirmMarketTrade();
+    const result = await walletHarnessState();
+    assert.equal(result.sendLog.filter((entry) => entry.kind === "approval").length, 1);
+    assert.equal(result.sendLog.filter((entry) => entry.kind === "protocol").length, 1);
+    assert(result.records.every((record) => record.status === "CONFIRMED"));
+    return { product, path, ...result };
+  };
+
+  const juniorPath = await executeMarketProduct({ path: "/junior", product: "junior" });
+  const seniorPath = await executeMarketProduct({ path: "/senior", product: "senior" });
+
+  await resetWalletHarness("/keepers/advanced");
+  await waitFor(client, `document.querySelector('[data-keeper="senior"] [data-action="keeper-open"]')`);
+  await client.evaluate(`document.querySelector('[data-keeper="senior"] [data-action="keeper-open"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("Max")`);
+  await client.evaluate(`[...document.querySelectorAll('[data-action="keeper-percent"]')].find((node) => node.innerText === "Max").click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("4.376288 USDC")`);
+  await client.evaluate(`document.querySelector('[data-action="keeper-review"]').click()`);
+  await waitFor(client, `document.querySelector('[data-action="keeper-confirm"]')`);
+  await client.evaluate(`document.querySelector('[data-action="keeper-confirm"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("CONFIRMED")`);
+  const usdPathState = await walletHarnessState();
+  assert.equal(usdPathState.sendLog.filter((entry) => entry.kind === "approval").length, 0);
+  assert.equal(usdPathState.sendLog.filter((entry) => entry.kind === "protocol").length, 1);
+  assert(usdPathState.records.every((record) => record.status === "CONFIRMED"));
+  const usdPath = { product: "usd", path: "/keepers/advanced", ...usdPathState };
+  const productRecoveryMatrix = { junior: juniorPath, senior: seniorPath, usd: usdPath };
+
+  await resetWalletHarness("/junior");
+  await prepareMarketTrade();
+  await client.evaluate(`localStorage.setItem("factor-cleanroom:test-wallet-protocol-prepare-failure", "1")`);
+  await client.evaluate(`document.querySelector('[data-action="confirm-transaction"]').click()`);
+  await waitFor(
+    client,
+    `document.querySelector('[data-testid="transaction-review"] .transaction-review-head span')?.innerText === "FAILED"`
+  );
+  const approvalRestartBeforeReload = await walletHarnessState();
+  assert.equal(approvalRestartBeforeReload.sendLog.filter((entry) => entry.kind === "approval").length, 1);
+  assert.equal(approvalRestartBeforeReload.sendLog.filter((entry) => entry.kind === "protocol").length, 0);
+  assert.deepEqual(approvalRestartBeforeReload.records.map((record) => record.status), ["CONFIRMED"]);
+
+  await client.send("Page.reload", { ignoreCache: true });
+  await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+  await waitFor(client, `document.querySelector('[data-testid="transaction-recovery-banner"]')?.dataset.status === "CONFIRMED"`);
+  await prepareMarketTrade();
+  await confirmMarketTrade();
+  const approvalRestartAfterReload = await walletHarnessState();
+  assert.equal(approvalRestartAfterReload.sendLog.filter((entry) => entry.kind === "approval").length, 1);
+  assert.equal(approvalRestartAfterReload.sendLog.filter((entry) => entry.kind === "protocol").length, 1);
+  assert.equal(approvalRestartAfterReload.locked, "false");
+  const approvalRestartRecovery = {
+    beforeReload: approvalRestartBeforeReload,
+    afterReload: approvalRestartAfterReload,
+    duplicateApprovals: approvalRestartAfterReload.sendLog.filter((entry) => entry.kind === "approval").length - 1
+  };
+
   await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(resolve(dirname(reportPath), "production-wallet-desktop.png"), desktopImage);
   await writeFile(resolve(dirname(reportPath), "production-wallet-narrow.png"), narrowImage);
@@ -512,6 +682,8 @@ try {
     journalBeforeReload,
     journalAfterReload,
     recoveryStates,
+    approvalRestartRecovery,
+    productRecoveryMatrix,
     narrowOverflow,
     portfolioObservation,
     portfolioNarrowOverflow,
