@@ -15,6 +15,13 @@ For each run record: date, tester, browser/OS, wallet name and version, device m
 local manifest commit/hash, selected account, observed chain ID, case result, and a redacted evidence
 reference. Never store a seed, private key, pairing secret, full QR payload or wallet backup.
 
+The machine-readable status record is
+`frontend/fixtures/wallet-acceptance-status.json`. The release-candidate builder validates all 20
+case IDs, rejects duplicate or missing cases, and rejects `PASS`, `FAIL` or `BLOCKED` entries that
+lack a named owner, UTC timestamp, browser/OS/wallet versions, manifest commit, selected account,
+Base chain ID and redacted evidence. Hardware rows additionally require device and firmware
+versions. The current record is deliberately **0/20 PASS, 20/20 NOT_RUN, NOT_ACCEPTED**.
+
 ## WalletConnect session matrix
 
 | Case | Manual steps | Required result | Result / owner / date |

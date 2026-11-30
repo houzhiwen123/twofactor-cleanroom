@@ -317,6 +317,18 @@ estimate, protocol submission, canonical receipt confirmation, page reload, jour
 balance refresh, and narrow-screen overflow.
 It never reaches a public RPC or a real wallet.
 
+The browser-injected provider now crosses a narrow capability-validated adapter in
+`src/wallet-provider.js`. It requires the EIP-1193 `request`, `on`, and `removeListener` surface,
+forwards events without issuing a request during construction, and exposes the same adapter entry
+for a future WalletConnect connector. No WalletConnect SDK, project ID, remote relay, hardware
+device, private key, signature or broadcast is included in this repository stage.
+
+Run `npm run wallet-readiness-check` to verify the adapter contract and the machine-readable manual
+acceptance gate. `fixtures/wallet-acceptance-status.json` currently contains 20 `NOT_RUN` cases, so
+the release manifest must remain `NOT_ACCEPTED`; changing a row to `PASS` without complete owner,
+date, version, manifest and redacted evidence fields is rejected. The human checklist is
+`../evidence/WALLETCONNECT_HARDWARE_WALLET_ACCEPTANCE.md`.
+
 With a disposable chain-ID 8453 Anvil listening on loopback, `npm run transaction-journal-check`
 freezes the local `PENDING -> CONFIRMED -> REORGED` lifecycle using snapshot rollback. It uses only
 Anvil's unlocked local account and restores the snapshot; no private key, external signature or
@@ -337,8 +349,9 @@ allowed wallet methods to remain isolated behind explicit user actions.
 ## Remaining production gates
 
 1. Replace the local deployment manifest with a separately audited production deployment manifest.
-2. Add WalletConnect or another reviewed provider adapter; the current candidate supports injected
-   EIP-1193 wallets only.
+2. Instantiate a reviewed WalletConnect connector through the frozen EIP-1193 adapter, then execute
+   and sign off all 20 manual WalletConnect/hardware-wallet cases. The current candidate still uses
+   injected EIP-1193 wallets only and remains `NOT_ACCEPTED` for WalletConnect/hardware devices.
 3. Add an independent transaction-simulation provider and human-readable decoded events.
 4. Complete external smart-contract and frontend security audits before enabling real funds.
 5. Keep target post-signature receipt, replacement and recovery UX marked `UNKNOWN` until public

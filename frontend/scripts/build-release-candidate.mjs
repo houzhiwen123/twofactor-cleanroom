@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { validateWalletAcceptanceRecord } from "../src/wallet-acceptance.js";
 
 const frontendRoot = resolve(new URL("..", import.meta.url).pathname);
 const repositoryRoot = resolve(frontendRoot, "..");
@@ -40,10 +41,13 @@ const sourceFiles = [
   "fixtures/target-natural-portfolio/tranche-holder.png",
   "fixtures/target-public-route-observations.json",
   "fixtures/visual-parity-report.json",
+  "fixtures/wallet-acceptance-status.json",
   "src/app.js",
   "src/chart-data.js",
   "src/model.js",
   "src/transaction-journal.js",
+  "src/wallet-acceptance.js",
+  "src/wallet-provider.js",
   "src/wallet.js",
   "inventory-checkpoint.mjs",
   "scripts/production-wallet-regression.mjs",
@@ -60,6 +64,8 @@ const sourceFiles = [
   "scripts/build-natural-action-local-differential.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
+  "tests/wallet-acceptance.mjs",
+  "tests/wallet-provider.mjs",
   "tests/transaction-journal.mjs",
   "tests/transaction-journal-report.mjs",
   "tests/fixed-term-inventory-report.mjs",
@@ -112,7 +118,8 @@ const [
   localTransactionJournal,
   localProductionWallet,
   localProtocolWalletLifecycle,
-  localRouterDexLifecycle
+  localRouterDexLifecycle,
+  walletAcceptanceRecord
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
@@ -132,9 +139,17 @@ const [
   readJson("fixtures/local-transaction-journal-regression.json"),
   readJson("fixtures/local-production-wallet.json"),
   readJson("fixtures/local-protocol-wallet-lifecycle.json"),
-  readJson("fixtures/local-router-dex-lifecycle.json")
+  readJson("fixtures/local-router-dex-lifecycle.json"),
+  readJson("fixtures/wallet-acceptance-status.json")
 ]);
-const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
+const walletAcceptance = validateWalletAcceptanceRecord(walletAcceptanceRecord);
+const sourceEntries = await Promise.all([
+  "runtime.mjs",
+  "server.mjs",
+  "src/app.js",
+  "src/wallet-provider.js",
+  "src/wallet.js"
+].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
 const nonWalletSource = sourceEntries.filter(([relative]) => relative !== "src/wallet.js").map(([, source]) => source);
 const gatedCapabilities = ["eth_sendTransaction", "wallet_switchEthereumChain", "wallet_addEthereumChain"];
@@ -172,6 +187,8 @@ const report = {
     enabledBy: "FRONTEND_TRANSACTION_MODE=enabled",
     chainId: 8453,
     walletProvider: "EIP-1193",
+    providerAdapter: "CAPABILITY-VALIDATED",
+    walletConnectImplementation: "NOT_INSTALLED",
     preflight: ["allowance", "eth_call", "eth_estimateGas"],
     receiptConfirmation: true,
     canonicalBlockVerification: true,
@@ -209,6 +226,10 @@ const report = {
     targetLocalNaturalPreSignatureMatches: targetLocalNaturalActionDifferential.summary.preSignatureMatch,
     targetLocalNaturalActionGaps: targetLocalNaturalActionDifferential.summary.gaps,
     targetLocalNaturalPostSignatureUnknown: targetLocalNaturalActionDifferential.summary.targetPostSignatureUnknown,
+    manualWalletAcceptanceStatus: walletAcceptance.releaseStatus,
+    manualWalletAcceptanceCases: walletAcceptance.total,
+    manualWalletAcceptancePassed: walletAcceptance.passed,
+    manualWalletAcceptanceNotRun: walletAcceptance.notRun,
     localFixedTermInventoryBefore: localFixedTermInventory.before.bondCount,
     localFixedTermInventoryAfter: localFixedTermInventory.after.bondCount,
     localFixedTermEventCandidates: localFixedTermInventory.after.inventory.eventCandidates,

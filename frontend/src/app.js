@@ -1,5 +1,6 @@
 import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
 import { BASE_CHAIN, buildExecutionPlan, buildFixedTermRedemptionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
+import { resolveInjectedWalletProvider } from "./wallet-provider.js";
 import {
   readTransactionJournal,
   transactionBlocksSubmission,
@@ -17,7 +18,7 @@ import {
 } from "./chart-data.js";
 
 const app = document.querySelector("#app");
-const walletClient = createWalletClient(globalThis.ethereum);
+const walletClient = createWalletClient(resolveInjectedWalletProvider(globalThis));
 let state = {
   route: normalizeRoute(location.pathname),
   chartRange: "ALL",
