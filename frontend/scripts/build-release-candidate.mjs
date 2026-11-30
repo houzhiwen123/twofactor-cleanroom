@@ -30,6 +30,7 @@ const sourceFiles = [
   "fixtures/target-natural-portfolio-rounding.json",
   "fixtures/target-partial-tranche-boundary.json",
   "fixtures/target-natural-action-flows.json",
+  "fixtures/target-local-natural-action-differential.json",
   "fixtures/target-natural-portfolio/perp-holder.png",
   "fixtures/target-natural-portfolio/tranche-holder.png",
   "fixtures/target-public-route-observations.json",
@@ -45,6 +46,7 @@ const sourceFiles = [
   "scripts/analyze-target-natural-portfolio.mjs",
   "scripts/probe-target-partial-tranche-boundary.mjs",
   "scripts/probe-target-natural-action-flows.mjs",
+  "scripts/build-natural-action-local-differential.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
   "tests/production-wallet-report.mjs",
@@ -52,8 +54,10 @@ const sourceFiles = [
   "tests/chart-data.mjs",
   "tests/target-metric-portfolio-evidence.mjs",
   "tests/target-natural-action-evidence.mjs",
+  "tests/natural-action-differential.mjs",
   "../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md",
   "../evidence/TARGET_FRONTEND_NATURAL_ACTION_FLOWS.md",
+  "../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md",
   "runtime.mjs",
   "server.mjs",
   "styles.css",
@@ -76,7 +80,8 @@ const [
   targetChartProbes,
   targetNaturalPortfolio,
   targetPartialTrancheBoundary,
-  targetNaturalActionFlows
+  targetNaturalActionFlows,
+  targetLocalNaturalActionDifferential
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
@@ -90,7 +95,8 @@ const [
   readJson("fixtures/target-chart-formula-probes.json"),
   readJson("fixtures/target-natural-portfolio-rounding.json"),
   readJson("fixtures/target-partial-tranche-boundary.json"),
-  readJson("fixtures/target-natural-action-flows.json")
+  readJson("fixtures/target-natural-action-flows.json"),
+  readJson("fixtures/target-local-natural-action-differential.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -161,7 +167,10 @@ const report = {
     targetNaturalBlockedTransactionAttempts: targetNaturalActionFlows.safetySummary.blockedTransactionAttempts,
     targetNaturalSignatureAttempts: targetNaturalActionFlows.safetySummary.signatureAttempts,
     targetNaturalBroadcastAttempts: targetNaturalActionFlows.safetySummary.broadcastAttempts,
-    targetNaturalPostSignatureState: targetNaturalActionFlows.safetySummary.postSignatureOrBroadcastState
+    targetNaturalPostSignatureState: targetNaturalActionFlows.safetySummary.postSignatureOrBroadcastState,
+    targetLocalNaturalPreSignatureMatches: targetLocalNaturalActionDifferential.summary.preSignatureMatch,
+    targetLocalNaturalActionGaps: targetLocalNaturalActionDifferential.summary.gaps,
+    targetLocalNaturalPostSignatureUnknown: targetLocalNaturalActionDifferential.summary.targetPostSignatureUnknown
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

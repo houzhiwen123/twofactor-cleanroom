@@ -13,11 +13,13 @@ const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
 const contracts = {
   controller: address(1),
   underlying: address(2),
+  usd: address(8),
   perpSr: address(3),
   perpJr: address(4),
   srVault: address(5),
   jrVault: address(6),
-  underlyingRouter: address(7)
+  underlyingRouter: address(7),
+  usdVault: address(9)
 };
 const config = {
   transactionMode: "enabled",
@@ -25,7 +27,8 @@ const config = {
   contracts,
   products: {
     junior: { vault: contracts.jrVault, perp: contracts.perpJr },
-    senior: { vault: contracts.srVault, perp: contracts.perpSr }
+    senior: { vault: contracts.srVault, perp: contracts.perpSr },
+    usd: { vault: contracts.usdVault, perp: contracts.perpSr }
   }
 };
 
@@ -101,6 +104,23 @@ const vaultRedeem = buildExecutionPlan({
 });
 assert.equal(vaultRedeem.transaction.data.slice(0, 10), TX_SELECTORS.vaultRedeem);
 assert.equal(vaultRedeem.approvals.length, 0);
+
+const usdKeeperRedeem = buildExecutionPlan({
+  config,
+  product: "usd",
+  path: "vault",
+  operation: "redeem",
+  amount: "1000000000000000000",
+  quote: {
+    product: "usd",
+    path: "vault",
+    operation: "redeem",
+    fields: { underlyingOut: "4376288", perpOut: "630632100" }
+  }
+});
+assert.equal(usdKeeperRedeem.transaction.to, contracts.usdVault);
+assert.equal(usdKeeperRedeem.transaction.data.slice(0, 10), TX_SELECTORS.vaultRedeem);
+assert.equal(usdKeeperRedeem.approvals.length, 0);
 
 const routerMint = buildExecutionPlan({
   config,

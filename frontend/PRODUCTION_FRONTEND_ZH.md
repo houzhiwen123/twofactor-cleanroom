@@ -15,6 +15,8 @@
 - `fixtures/target-live-visual-baseline.json`：2026-11-29 只读抓取的当前官网 8 路由、桌面/手机结构与截图哈希；
 - `fixtures/visual-parity-report.json`：当前官网与本地实现的逐路由结构差分。
 - `fixtures/target-chart-semantics.json`：79 条公开 rebalance 记录的图表字段和收益口径推导。
+- `fixtures/target-natural-action-flows.json`：5 条自然非零持仓的目标签名前流程。
+- `fixtures/target-local-natural-action-differential.json`：上述目标流程与本地执行计划的逐项差分。
 
 ## 1:1 的准确边界
 
@@ -27,7 +29,7 @@
 
 1. 我们使用自己的 Factor 品牌、图标和 clean-room 图表，不复制 2Factor Logo、图片或前端 bundle；
 2. 图表序列和数值来自本地合约/固定 clean-room fixture，不冒充目标生产数据；
-3. 连接钱包后的弹窗、签名和完成态没有足够公开证据，继续标记 `UNKNOWN`；
+3. 已闭环 5 条自然持仓的签名前操作，其中 4 条本地匹配；签名、广播和完成态继续标记 `UNKNOWN`；
 4. 本地所有交易只指向我们自己的部署清单，不连接目标合约。
 
 ## 连接态与公开数据的新证据
@@ -47,8 +49,9 @@ SR 美元指数为 `perpSrPrice × underlyingPrice`，再按首末点真实时�
 显示解释，尚无第二状态排除其他平滑/取整规则，因此仍明确标为候选。
 
 本地新增 `/api/history`，只接受明确标记为 `LOCAL-CLEANROOM` 的本地历史文件。页面可以据此
-显示本地 Junior/Senior 曲线和范围切换，但不会把目标生产历史冒充为用户自己的数据。Junior
-7 天聚合与范围边界的精确目标语义仍标 `UNKNOWN`。
+显示本地 Junior/Senior 曲线和范围切换，但不会把目标生产历史冒充为用户自己的数据。
+Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范围边界使用以最新事件为锚点、
+包含临界点的 JavaScript 日历减法语义。
 
 ## 两种运行模式
 
@@ -78,7 +81,7 @@ SR 美元指数为 `perpSrPrice × underlyingPrice`，再按首末点真实时�
 ## 已实现页面
 
 - Markets、Junior、Senior、Portfolio、Dashboard；
-- Keepers 的 Get Started、Manage Vaults、Activity 公开结构；
+- Keepers 的 Get Started、Manage Vaults、Activity 公开结构，以及本地 Junior/USD Senior 按比例退出复核；
 - Junior/Senior 的 Direct、Vault、Router 报价和执行面板；
 - 连接钱包后的 cbBTC、SR、JR、Junior Notes、Senior Notes 余额；
 - 暂停、RPC 故障、ABI 清单不兼容、余额不足和 revert selector 展示；
@@ -107,6 +110,10 @@ SR 美元指数为 `perpSrPrice × underlyingPrice`，再按首末点真实时�
 - 本地历史数据的 Junior/Senior 指标、1M/ALL 范围切换及图表点数；
 - 全部页面无横向溢出。
 
+另外，5 条自然持仓签名前流程的目标/本地差分为 **4/5 匹配**：Junior/Senior Keeper
+退出和 Junior/Senior Perp 赎回已覆盖；固定期限 tranche 赎回因为缺少完整本地 Bond 清单和
+目标 `0x43027cbf` 的兼容批量 ABI，继续明确标为 `GAP`，不会伪装成已实现。
+
 运行：
 
 ```sh
@@ -123,5 +130,6 @@ npm run check
 3. 缺少独立的交易仿真供应商、监控、告警和事故开关；
 4. 整套协议仍需专业智能合约审计与前端供应链审计；
 5. 2Factor 未公开或没有天然历史证据的连接钱包细节仍标记为 `UNKNOWN`，不会猜测。
+6. 固定期限 Portfolio 赎回尚未实现；必须先闭环本地 Bond 清单和目标批量赎回 ABI。
 
 因此当前准确名称是“生产候选前端”，不是“已经可以接真实资金的生产前端”。

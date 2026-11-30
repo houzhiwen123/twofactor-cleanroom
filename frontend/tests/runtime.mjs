@@ -17,7 +17,8 @@ const contracts = {
   usdVault: "0x0000000000000000000000000000000000000006",
   underlyingRouter: "0x0000000000000000000000000000000000000007",
   underlying: "0x0000000000000000000000000000000000000008",
-  underlyingOracle: "0x0000000000000000000000000000000000000009"
+  underlyingOracle: "0x0000000000000000000000000000000000000009",
+  usd: "0x000000000000000000000000000000000000000a"
 };
 const keeper = "0x00000000000000000000000000000000000000a1";
 const reserveResult = `0x${word(32)}${word(100_000_000)}${word(64)}${word(1)}${word(BigInt(contracts.srVault))}${word(50_000_000)}`;
@@ -72,13 +73,13 @@ const fetchImpl = async (_url, options) => {
     if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0x18160ddd") result = `0x${word(700_000_000n)}`;
     if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0x5c975abb") result = `0x${word(0)}`;
     if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data === "0xaced1661") result = `0x${word(BigInt(keeper))}`;
-    if ([contracts.jrVault, contracts.srVault].includes(to) && data.startsWith("0x33bce7f7")) {
+    if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data.startsWith("0x33bce7f7")) {
       const underlyingMax = calldataWord(data, 0);
       const perpMax = calldataWord(data, 1);
       const used = underlyingMax < perpMax ? underlyingMax : perpMax;
       result = `0x${word(used * 9n)}${word(used)}${word(used)}`;
     }
-    if ([contracts.jrVault, contracts.srVault].includes(to) && data.startsWith("0xef98f884")) {
+    if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data.startsWith("0xef98f884")) {
       result = `0x${word(300n)}${word(400n)}`;
     }
     if (to === contracts.controller && data.startsWith("0x00a9fae0")) {
@@ -96,7 +97,7 @@ const fetchImpl = async (_url, options) => {
       if (calldataWord(data, 2) > 800n) error = revert("0x850c6f76");
       else result = `0x${word(800n)}`;
     }
-    if ([contracts.underlying, contracts.perpSr, contracts.perpJr].includes(to) && data.startsWith("0x70a08231")) {
+    if ([contracts.underlying, contracts.usd, contracts.perpSr, contracts.perpJr].includes(to) && data.startsWith("0x70a08231")) {
       result = `0x${word(150n)}`;
     }
   }
@@ -114,6 +115,8 @@ try {
   const previewConfig = await readFrontendConfig({ manifestPath });
   assert.equal(previewConfig.transactionMode, "preview");
   assert.equal(previewConfig.products.junior.vault, contracts.jrVault);
+  assert.equal(previewConfig.products.usd.vault, contracts.usdVault);
+  assert.equal(previewConfig.contracts.usd, contracts.usd);
   assert.equal(previewConfig.contracts.underlyingRouter, contracts.underlyingRouter);
   const transactionConfig = await readFrontendConfig({ manifestPath, transactionMode: "enabled" });
   assert.equal(transactionConfig.transactionMode, "enabled");
@@ -176,6 +179,16 @@ try {
   assert.equal(seniorVaultPairMint.limits.perpUnlimited, false);
   assert.equal(seniorVaultPairMint.limits.limitingLeg, "UNDERLYING");
   assert.equal(seniorVaultPairMint.calldata, `0x33bce7f7${word(100n)}${word(250n)}`);
+
+  const usdKeeperRedeem = await previewLocalQuote({
+    manifestPath,
+    fetchImpl,
+    request: { product: "usd", path: "vault", operation: "redeem", amount: "100" }
+  });
+  assert.equal(usdKeeperRedeem.target, contracts.usdVault);
+  assert.equal(usdKeeperRedeem.fields.underlyingOut, "300");
+  assert.equal(usdKeeperRedeem.fields.perpOut, "400");
+  assert.equal(usdKeeperRedeem.calldata.slice(0, 10), "0xef98f884");
 
   const seniorVaultExactMint = await previewLocalQuote({
     manifestPath,

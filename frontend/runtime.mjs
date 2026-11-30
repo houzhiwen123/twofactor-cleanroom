@@ -36,7 +36,7 @@ export const READ_ONLY_ABI = Object.freeze({
     broadcast: false
   }),
   quote: Object.freeze({
-    products: Object.freeze(["junior", "senior"]),
+    products: Object.freeze(["junior", "senior", "usd"]),
     paths: Object.freeze(["direct", "vault", "router"]),
     operations: Object.freeze(["mint", "redeem"]),
     requestFields: Object.freeze(["product", "path", "operation", "amount", "perpAmount"]),
@@ -291,10 +291,12 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
   const contracts = {
     controller: requireAddress(manifest.contracts, "controller"),
     underlying: requireAddress(manifest.contracts, "underlying"),
+    usd: requireAddress(manifest.contracts, "usd"),
     perpSr: requireAddress(manifest.contracts, "perpSr"),
     perpJr: requireAddress(manifest.contracts, "perpJr"),
     jrVault: requireAddress(manifest.contracts, "jrVault"),
     srVault: requireAddress(manifest.contracts, "srVault"),
+    usdVault: requireAddress(manifest.contracts, "usdVault"),
     underlyingRouter: requireAddress(manifest.contracts, "underlyingRouter")
   };
   const enabled = transactionMode === "enabled";
@@ -309,9 +311,10 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
     contracts,
     products: {
       junior: { vault: contracts.jrVault, perp: contracts.perpJr },
-      senior: { vault: contracts.srVault, perp: contracts.perpSr }
+      senior: { vault: contracts.srVault, perp: contracts.perpSr },
+      usd: { vault: contracts.usdVault, perp: contracts.perpSr }
     },
-    decimals: { underlying: 8, perp: 8, notes: 18 },
+    decimals: { underlying: 8, usd: 6, perp: 8, notes: 18 },
     deployment: {
       blockNumber: manifest.blockNumber ?? null,
       blockHash: manifest.blockHash ?? null
@@ -345,7 +348,15 @@ function quoteProduct(manifest, product) {
       side: "senior"
     };
   }
-  throw new Error("quote product must be junior or senior");
+  if (product === "usd") {
+    return {
+      vault: requireAddress(manifest.contracts, "usdVault"),
+      perp: requireAddress(manifest.contracts, "perpSr"),
+      base: requireAddress(manifest.contracts, "usd"),
+      side: "senior"
+    };
+  }
+  throw new Error("quote product must be junior, senior or usd");
 }
 
 function classifyVaultLimit(amount, perpMax, perpUnlimited, fields) {
@@ -428,6 +439,7 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
   const operation = request?.operation;
   const path = request?.path;
   const amount = BigInt(request?.amount ?? "0");
+  if (request?.product === "usd" && path !== "vault") throw new Error("usd quotes only support the vault path");
   if (amount < 0n) throw new Error("quote amount must be non-negative");
   if (amount === 0n && !(path === "vault" && operation === "mint")) {
     throw new Error("quote amount must be positive");
@@ -461,7 +473,7 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
       const quoteActor = manifest.preview?.quoteActor;
       if (typeof quoteActor === "string" && /^0x[0-9a-fA-F]{40}$/.test(quoteActor)) {
         const [underlyingBalance, perpBalance] = await Promise.all([
-          readTokenBalance(safeRpcUrl, requireAddress(manifest.contracts, "underlying"), quoteActor, fetchImpl),
+          readTokenBalance(safeRpcUrl, product.base || requireAddress(manifest.contracts, "underlying"), quoteActor, fetchImpl),
           readTokenBalance(safeRpcUrl, product.perp, quoteActor, fetchImpl)
         ]);
         const insufficientUnderlying = underlyingBalance < BigInt(fields.underlyingIn);

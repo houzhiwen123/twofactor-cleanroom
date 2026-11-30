@@ -42,10 +42,10 @@ export const KEEPER_PUBLIC_SURFACE = Object.freeze({
     }
   ],
   unknowns: [
-    "Connected Portfolio balances and position layout",
-    "Connected Keeper deposit and withdrawal states",
-    "Keeper modal transaction steps after NEXT",
-    "Wallet-specific activity and capacity behavior"
+    "Target Keeper state after a signed transaction and broadcast",
+    "Dual-Keeper deposit and withdrawal execution",
+    "Wallet-specific activity and capacity behavior",
+    "Target fixed-tranche batch redeem ABI beyond the observed selector"
   ]
 });
 

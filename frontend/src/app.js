@@ -28,7 +28,20 @@ let state = {
   wallet: { status: walletClient ? "disconnected" : "unavailable", account: null, chainId: null, balances: null, error: null },
   slippageBps: "50",
   maxIters: "1",
-  transaction: { phase: "idle", plan: null, hash: null, message: null, error: null }
+  transaction: { phase: "idle", plan: null, hash: null, message: null, error: null },
+  keeperWithdrawal: {
+    product: null,
+    amount: "",
+    quote: null,
+    quoteLoading: false,
+    quoteError: null,
+    quoteNonce: 0,
+    phase: "closed",
+    plan: null,
+    txPhase: "idle",
+    hash: null,
+    error: null
+  }
 };
 
 const esc = (value) => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -247,6 +260,15 @@ function transactionPhaseLabel() {
   return labels[state.transaction.phase] || state.transaction.phase.toUpperCase();
 }
 
+function directRedeemFeeRows(asset) {
+  if (state.tradePath !== "direct" || state.tradeDirection !== "redeem" || !state.quote?.fields) return "";
+  const prefix = asset.slug === "senior" ? "sr" : "jr";
+  const total = BigInt(state.quote.fields[`${prefix}TotalFee`] || 0);
+  const protocol = BigInt(state.quote.fields[`${prefix}ProtocolFee`] || 0);
+  const flash = total > protocol ? total - protocol : 0n;
+  return `<div><dt>Fees</dt><dd>${formatPercentWad(total)}</dd></div><div><dt>Protocol</dt><dd>${formatPercentWad(protocol)}</dd></div><div><dt>Flash</dt><dd>${formatPercentWad(flash)}</dd></div>`;
+}
+
 function transactionReview(asset) {
   const plan = state.transaction.plan;
   if (!transactionModeEnabled() || (!plan && state.transaction.phase === "idle")) return "";
@@ -258,7 +280,7 @@ function transactionReview(asset) {
     : "";
   return `<section class="transaction-review" data-testid="transaction-review">
     <div class="transaction-review-head"><span>${transactionPhaseLabel()}</span>${hash}</div>
-    ${plan ? `<dl><div><dt>Expected</dt><dd>${state.tradePath === "vault" ? quotePrimary(asset) : `${formatUnits(plan.expectedOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18)} ${esc(tradeContext(asset).outputSymbol)}`}</dd></div><div><dt>Minimum</dt><dd>${plan.protection === "ONCHAIN_MIN_OUT" ? formatUnits(plan.minOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18) : "NOT IN VAULT ABI"}</dd></div><div><dt>Protection</dt><dd>${esc(plan.protection)}</dd></div></dl><ul>${approvalRows}</ul>` : ""}
+    ${plan ? `<dl><div><dt>Expected</dt><dd>${state.tradePath === "vault" ? quotePrimary(asset) : `${formatUnits(plan.expectedOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18)} ${esc(tradeContext(asset).outputSymbol)}`}</dd></div><div><dt>Minimum cbBTC to receive</dt><dd>${plan.protection === "ONCHAIN_MIN_OUT" ? formatUnits(plan.minOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18) : "NOT IN VAULT ABI"}</dd></div>${directRedeemFeeRows(asset)}<div><dt>Protection</dt><dd>${esc(plan.protection)}</dd></div></dl><ul>${approvalRows}</ul>` : ""}
     ${state.transaction.message ? `<p>${esc(state.transaction.message)}</p>` : ""}
     ${state.transaction.error ? `<p class="transaction-error">${esc(state.transaction.error)}</p>` : ""}
     ${state.transaction.phase === "review" ? `<div class="transaction-actions"><button type="button" data-action="cancel-transaction">CANCEL</button><button type="button" data-action="confirm-transaction">CONFIRM IN WALLET</button></div>` : ""}
@@ -278,10 +300,12 @@ function tradeCard(asset) {
   const isMint = state.tradeDirection === "mint";
   const context = tradeContext(asset);
   const showPairLimit = state.tradePath === "vault" && isMint;
+  const showRedeemPercentages = !isMint && state.tradePath === "direct";
   const primaryLabel = state.quoteLoading ? "SIMULATING…" : hasQuoteInput() ? "PREVIEW QUOTE" : "ENTER AN AMOUNT";
   const output = hasQuoteInput() ? quotePrimary(asset) : "0.00";
   return `<aside class="trade-card" aria-label="Protocol transaction form" data-testid="trade-card">
     ${pauseNotice(asset)}
+    ${showRedeemPercentages ? `<div class="trade-percentages" data-testid="trade-percent-controls">${[25, 50, 75, 100].map((percent) => `<button type="button" data-action="trade-percent" data-value="${percent}" ${tradeInputBalance(asset) === 0n ? "disabled" : ""}>${percent === 100 ? "MAX" : `${percent}%`}</button>`).join("")}</div>` : ""}
     <label><span>SEND</span><input inputmode="decimal" placeholder="0.0" value="${esc(state.quoteAmount)}" data-amount data-testid="amount-input" /><b>${context.inputSymbol}</b><small>$0.00</small></label>
     ${showPairLimit ? `<label class="pair-limit"><span>PAIR LIMIT · BLANK = MAX</span><input inputmode="decimal" placeholder="MAX" value="${esc(state.quotePerpAmount)}" data-perp-amount data-testid="perp-input" /><b>${asset.symbol} MAX</b></label>` : ""}
     <button class="trade-arrow" type="button" data-action="direction" data-value="${isMint ? "redeem" : "mint"}" aria-label="Reverse transaction">↓</button>
@@ -409,26 +433,83 @@ function keepersPage() {
     ${localKeeperTasks()}`);
 }
 
-function keeperPositionState() {
-  return `<div class="keeper-position" data-testid="keeper-wallet-state"><span>YOUR POSITION&nbsp;&nbsp;ⓘ</span><strong>—</strong><small>Wallet not connected</small></div>`;
+function keeperProduct(cardId) {
+  return cardId === "junior" ? "junior" : "usd";
+}
+
+function keeperMetadata(product) {
+  return product === "junior"
+    ? { title: "cbBTC-Jr Keeper", vaultKey: "jrVault", baseSymbol: "cbBTC", baseDecimals: 8, perpSymbol: "cbBTC-Jr" }
+    : { title: "cbBTC-Sr Keeper", vaultKey: "usdVault", baseSymbol: "USDC", baseDecimals: 6, perpSymbol: "cbBTC-Sr" };
+}
+
+function keeperNoteBalance(product) {
+  const key = keeperMetadata(product).vaultKey;
+  return BigInt(state.wallet.balances?.[key] || 0);
+}
+
+function keeperPositionState(card) {
+  if (!state.wallet.account) {
+    return `<div class="keeper-position" data-testid="keeper-wallet-state"><span>YOUR POSITION&nbsp;&nbsp;ⓘ</span><strong>—</strong><small>Wallet not connected</small></div>`;
+  }
+  const product = keeperProduct(card.id);
+  const notes = keeperNoteBalance(product);
+  return `<div class="keeper-position" data-testid="keeper-wallet-state"><span>YOUR POSITION&nbsp;&nbsp;ⓘ</span><strong>${formatDisplayUnits(notes, 18)}</strong><small>${notes === 0n ? "No local keeper notes" : "LOCAL CLEAN-ROOM NOTES"}</small></div>`;
+}
+
+function keeperWithdrawalOutput() {
+  const action = state.keeperWithdrawal;
+  if (!action.quote?.fields) return "—";
+  const meta = keeperMetadata(action.product);
+  return `${formatDisplayUnits(action.quote.fields.underlyingOut, meta.baseDecimals)} ${meta.baseSymbol} + ${formatDisplayUnits(action.quote.fields.perpOut, 8)} ${meta.perpSymbol}`;
+}
+
+function keeperWithdrawalModal() {
+  const action = state.keeperWithdrawal;
+  if (!action.product) return "";
+  const meta = keeperMetadata(action.product);
+  const balance = keeperNoteBalance(action.product);
+  let share = "0.00";
+  try {
+    const amount = parseDecimalToUnits(action.amount || "0", 18);
+    if (balance !== 0n) {
+      const basis = BigInt(amount) * 10_000n / balance;
+      share = `${basis / 100n}.${(basis % 100n).toString().padStart(2, "0")}`;
+    }
+  } catch {}
+  const quoteReady = Boolean(action.quote?.fields) && !action.quoteLoading;
+  const amountStep = `<div class="keeper-modal-body">
+      <p class="eyebrow">REDEEM</p>
+      <div class="keeper-percentages">${[[25,"25%"],[50,"50%"],[75,"75%"],[100,"Max"]].map(([value, label]) => `<button type="button" data-action="keeper-percent" data-value="${value}">${label}</button>`).join("")}</div>
+      <p class="keeper-share">${share}% of your balance</p>
+      <label class="keeper-amount"><span>KEEPER NOTES</span><input inputmode="decimal" placeholder="0.0" value="${esc(action.amount)}" data-keeper-amount /><small>${formatExactUnits(balance, 18)} available</small></label>
+      <div class="keeper-receive"><span>RECEIVE</span><strong>${keeperWithdrawalOutput()}</strong><small>${meta.baseSymbol} + ${meta.perpSymbol}</small></div>
+      <p class="keeper-proportional">Proportional exit at the current ratio. No DEX, no slippage.</p>
+      ${action.quoteError ? `<p class="transaction-error">${esc(action.quoteError)}</p>` : ""}
+      <div class="keeper-modal-actions"><button type="button" data-action="keeper-preview" ${action.amount ? "" : "disabled"}>${action.quoteLoading ? "SIMULATING…" : quoteReady ? "REFRESH QUOTE" : "PREVIEW"}</button><button type="button" data-action="keeper-review" ${quoteReady ? "" : "disabled"}>NEXT</button></div>
+    </div>`;
+  const reviewStep = `<div class="keeper-modal-body"><p class="eyebrow">REVIEW WITHDRAWAL</p><dl class="keeper-review-list"><div><dt>Redeem</dt><dd>${esc(action.amount)} keeper notes</dd></div><div><dt>Receive</dt><dd>${keeperWithdrawalOutput()}</dd></div><div><dt>Execution</dt><dd>PROPORTIONAL · NO DEX</dd></div><div><dt>Slippage</dt><dd>NONE IN VAULT ABI</dd></div></dl><p>The wallet performs one final local simulation before asking you to submit.</p><div class="keeper-modal-actions"><button type="button" data-action="keeper-back">BACK</button><button type="button" data-action="keeper-confirm">WITHDRAW</button></div></div>`;
+  const resultStep = `<div class="keeper-modal-body"><p class="eyebrow">${esc(action.txPhase.toUpperCase())}</p><p>${action.txPhase === "confirmed" ? "Withdrawal confirmed on the connected local chain." : action.error ? esc(action.error) : "Waiting for the connected wallet…"}</p>${action.hash ? `<code>${esc(action.hash)}</code>` : ""}<div class="keeper-modal-actions"><button type="button" data-action="keeper-close">CLOSE</button></div></div>`;
+  return `<div class="keeper-modal-backdrop" data-testid="keeper-withdraw-modal"><section class="keeper-modal" role="dialog" aria-modal="true" aria-label="Withdraw from ${esc(meta.title)}"><header><h2>Withdraw from ${esc(meta.title)}</h2><button type="button" data-action="keeper-close" aria-label="Close">×</button></header>${action.phase === "amount" ? amountStep : action.phase === "review" ? reviewStep : resultStep}</section></div>`;
 }
 
 function keeperAdvancedCard(card) {
-  const vault = state.runtime.connected && card.id !== "both" ? state.runtime.vaults[card.id] : null;
-  const localTvl = vault ? `${formatUnits(vault.tvl, 8)} cbBTC` : card.id === "junior" ? "$202,825" : "$89,824";
+  const vaultName = card.id === "junior" ? "junior" : "usd";
+  const vault = state.runtime.connected && card.id !== "both" ? state.runtime.vaults[vaultName] : null;
+  const localTvl = vault ? `${formatUnits(vault.tvl, card.id === "junior" ? 8 : 6)} ${card.id === "junior" ? "cbBTC" : "USDC"}` : card.id === "junior" ? "$202,825" : "$89,824";
   const metricValue = card.id === "junior" ? "1.33x" : "5.12%";
   const deployed = card.id === "junior" ? "100%" : "58%";
   const deployedDetail = card.id === "junior" ? "$202,825 deployed · $0 idle" : "$52,098 deployed · $37,726 idle";
   return `<article class="keeper-advanced-card" data-testid="keeper-advanced-card" data-keeper="${card.id}">
     <div class="keeper-vault-head"><div class="keeper-coin"><span>${card.id === "junior" ? "₿" : "$"}</span></div><div><h2>${card.title}</h2><p>${card.description}</p></div><span class="keeper-live">● LIVE</span></div>
-    <div class="keeper-position-actions">${keeperPositionState()}<div class="keeper-vault-actions"><button type="button" disabled>DEPOSIT</button><button type="button" disabled>WITHDRAW</button></div></div>
+    <div class="keeper-position-actions">${keeperPositionState(card)}<div class="keeper-vault-actions"><button type="button" disabled>DEPOSIT</button><button type="button" data-action="keeper-open" data-value="${keeperProduct(card.id)}" ${!transactionModeEnabled() || keeperNoteBalance(keeperProduct(card.id)) === 0n ? "disabled" : ""}>WITHDRAW</button></div></div>
     <dl><div><dt>TVL&nbsp;&nbsp;ⓘ</dt><dd>${localTvl}</dd><small>${vault ? "LOCAL CLEAN-ROOM" : "USD"}</small></div><div><dt>${card.metricLabel === "YIELD" ? "CURRENT RATE" : "EFFECTIVE MULTIPLIER"}&nbsp;&nbsp;ⓘ</dt><dd>${metricValue}</dd><small>${card.id === "junior" ? "cbBTC-Jr at 1.33x" : "cbBTC-Sr at 9.00%"}</small></div><div><dt>DEPLOYED&nbsp;&nbsp;ⓘ</dt><dd>${deployed}</dd><i style="--deployed:${deployed}"></i><small>${deployedDetail}</small></div></dl>
   </article>`;
 }
 
 function keepersAdvancedPage() {
   const [, junior, senior] = KEEPER_PUBLIC_SURFACE.cards;
-  return shell(`<section class="page-head keeper-page-head page-head--plain"><h1>Keepers</h1>${keeperTabs()}</section><section class="keeper-advanced-grid">${keeperAdvancedCard(junior)}${keeperAdvancedCard(senior)}</section>`);
+  return shell(`<section class="page-head keeper-page-head page-head--plain"><h1>Keepers</h1>${keeperTabs()}</section><section class="keeper-advanced-grid">${keeperAdvancedCard(junior)}${keeperAdvancedCard(senior)}</section>${keeperWithdrawalModal()}`);
 }
 
 function keepersActivityPage() {
@@ -460,6 +541,41 @@ function formatUnits(value, decimals) {
   const scale = 10n ** BigInt(decimals);
   const fraction = ((amount % scale) * 10_000n / scale).toString().padStart(4, "0").replace(/0+$/, "");
   return fraction ? `${amount / scale}.${fraction}` : (amount / scale).toString();
+}
+
+function formatExactUnits(value, decimals) {
+  const amount = BigInt(value || 0);
+  const scale = 10n ** BigInt(decimals);
+  const whole = amount / scale;
+  const fraction = (amount % scale).toString().padStart(decimals, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
+function formatDisplayUnits(value, decimals, precision = 6) {
+  const exact = formatExactUnits(value, decimals);
+  const [whole, fraction = ""] = exact.split(".");
+  const shortened = fraction.slice(0, precision).replace(/0+$/, "");
+  return shortened ? `${whole}.${shortened}` : whole;
+}
+
+function tradeInputBalance(asset) {
+  if (!state.wallet.balances || state.tradeDirection !== "redeem") return 0n;
+  if (state.tradePath === "direct") return BigInt(asset.slug === "senior" ? state.wallet.balances.perpSr || 0 : state.wallet.balances.perpJr || 0);
+  return BigInt(asset.slug === "senior" ? state.wallet.balances.srVault || 0 : state.wallet.balances.jrVault || 0);
+}
+
+function setTradePercentage(percent) {
+  const asset = assetForRoute(state.route);
+  if (!asset || state.tradeDirection !== "redeem") return;
+  const balance = tradeInputBalance(asset);
+  if (balance === 0n) return;
+  const amount = balance * BigInt(percent) / 100n;
+  state.quoteAmount = formatExactUnits(amount, tradeContext(asset).inputDecimals);
+  state.quote = null;
+  state.quoteError = null;
+  resetTransaction();
+  render();
+  requestQuote();
 }
 
 function parseDecimalToUnits(value, decimals) {
@@ -511,6 +627,120 @@ async function requestQuote() {
   }
 }
 
+function closeKeeperWithdrawal() {
+  state.keeperWithdrawal = {
+    product: null,
+    amount: "",
+    quote: null,
+    quoteLoading: false,
+    quoteError: null,
+    quoteNonce: state.keeperWithdrawal.quoteNonce + 1,
+    phase: "closed",
+    plan: null,
+    txPhase: "idle",
+    hash: null,
+    error: null
+  };
+}
+
+function openKeeperWithdrawal(product) {
+  if (!transactionModeEnabled() || !state.wallet.account || keeperNoteBalance(product) === 0n) return;
+  closeKeeperWithdrawal();
+  state.keeperWithdrawal = { ...state.keeperWithdrawal, product, phase: "amount" };
+  render();
+}
+
+function setKeeperPercentage(percent) {
+  const action = state.keeperWithdrawal;
+  if (!action.product) return;
+  const balance = keeperNoteBalance(action.product);
+  const amount = balance * BigInt(percent) / 100n;
+  state.keeperWithdrawal = {
+    ...action,
+    amount: formatExactUnits(amount, 18),
+    quote: null,
+    quoteError: null,
+    plan: null,
+    phase: "amount"
+  };
+  render();
+  requestKeeperQuote();
+}
+
+async function requestKeeperQuote() {
+  const action = state.keeperWithdrawal;
+  if (!action.product || !action.amount) return;
+  const nonce = action.quoteNonce + 1;
+  state.keeperWithdrawal = { ...action, quote: null, quoteError: null, quoteLoading: true, quoteNonce: nonce };
+  render();
+  try {
+    const amount = parseDecimalToUnits(action.amount, 18);
+    if (BigInt(amount) === 0n) throw new Error("金额必须大于 0");
+    if (BigInt(amount) > keeperNoteBalance(action.product)) throw new Error("金额超过本地钱包持有的 keeper notes");
+    const response = await fetch("/api/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ product: action.product, path: "vault", operation: "redeem", amount })
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+    if (state.keeperWithdrawal.quoteNonce !== nonce) return;
+    state.keeperWithdrawal = { ...state.keeperWithdrawal, quote: payload, quoteError: null };
+  } catch (error) {
+    if (state.keeperWithdrawal.quoteNonce !== nonce) return;
+    state.keeperWithdrawal = { ...state.keeperWithdrawal, quoteError: error instanceof Error ? error.message : String(error) };
+  } finally {
+    if (state.keeperWithdrawal.quoteNonce === nonce) {
+      state.keeperWithdrawal = { ...state.keeperWithdrawal, quoteLoading: false };
+      render();
+    }
+  }
+}
+
+function reviewKeeperWithdrawal() {
+  const action = state.keeperWithdrawal;
+  if (!action.product || !action.quote || !state.wallet.account) return;
+  try {
+    const amount = parseDecimalToUnits(action.amount, 18);
+    const plan = buildExecutionPlan({
+      config: state.config,
+      product: action.product,
+      path: "vault",
+      operation: "redeem",
+      amount,
+      quote: action.quote,
+      slippageBps: 0
+    });
+    state.keeperWithdrawal = { ...action, phase: "review", plan, txPhase: "review", error: null };
+  } catch (error) {
+    state.keeperWithdrawal = { ...action, phase: "failed", txPhase: "failed", error: providerErrorMessage(error) };
+  }
+  render();
+}
+
+async function confirmKeeperWithdrawal() {
+  const action = state.keeperWithdrawal;
+  if (!walletClient || !action.plan || !state.wallet.account) return;
+  try {
+    state.keeperWithdrawal = { ...action, phase: "progress", txPhase: "simulation", error: null };
+    render();
+    await walletClient.executePlan(action.plan, state.wallet.account, (update) => {
+      state.keeperWithdrawal = {
+        ...state.keeperWithdrawal,
+        phase: "progress",
+        txPhase: update.phase,
+        hash: update.hash || state.keeperWithdrawal.hash,
+        error: null
+      };
+      render();
+    });
+    await Promise.all([refreshBalances(), hydrateRuntime()]);
+  } catch (error) {
+    state.keeperWithdrawal = { ...state.keeperWithdrawal, phase: "failed", txPhase: "failed", error: providerErrorMessage(error) };
+    render();
+  }
+}
+
 async function hydrateRuntime() {
   try {
     const response = await fetch("/api/runtime", { headers: { accept: "application/json" } });
@@ -549,14 +779,16 @@ async function refreshBalances() {
   if (!walletClient || !state.wallet.account || !state.config.connected) return;
   const { contracts } = state.config;
   try {
-    const [underlying, perpSr, perpJr, jrVault, srVault] = await Promise.all([
+    const [underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault] = await Promise.all([
       walletClient.readBalance(contracts.underlying, state.wallet.account),
+      walletClient.readBalance(contracts.usd, state.wallet.account),
       walletClient.readBalance(contracts.perpSr, state.wallet.account),
       walletClient.readBalance(contracts.perpJr, state.wallet.account),
       walletClient.readBalance(contracts.jrVault, state.wallet.account),
-      walletClient.readBalance(contracts.srVault, state.wallet.account)
+      walletClient.readBalance(contracts.srVault, state.wallet.account),
+      walletClient.readBalance(contracts.usdVault, state.wallet.account)
     ]);
-    state.wallet.balances = Object.fromEntries(Object.entries({ underlying, perpSr, perpJr, jrVault, srVault }).map(([key, value]) => [key, value.toString()]));
+    state.wallet.balances = Object.fromEntries(Object.entries({ underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault }).map(([key, value]) => [key, value.toString()]));
   } catch (error) {
     state.wallet.error = providerErrorMessage(error);
   }
@@ -654,6 +886,7 @@ function navigate(path) {
   state.quotePerpAmount = "";
   state.quote = null;
   state.quoteError = null;
+  closeKeeperWithdrawal();
   resetTransaction();
   render();
   scrollTo({ top: 0, behavior: "instant" });
@@ -683,6 +916,20 @@ document.addEventListener("click", (event) => {
     resetTransaction();
   }
   if (button.dataset.action === "simulate" && hasQuoteInput()) requestQuote();
+  if (button.dataset.action === "trade-percent") setTradePercentage(Number(button.dataset.value));
+  if (button.dataset.action === "keeper-open") openKeeperWithdrawal(button.dataset.value);
+  if (button.dataset.action === "keeper-close") {
+    closeKeeperWithdrawal();
+    render();
+  }
+  if (button.dataset.action === "keeper-percent") setKeeperPercentage(Number(button.dataset.value));
+  if (button.dataset.action === "keeper-preview") requestKeeperQuote();
+  if (button.dataset.action === "keeper-review") reviewKeeperWithdrawal();
+  if (button.dataset.action === "keeper-back") {
+    state.keeperWithdrawal = { ...state.keeperWithdrawal, phase: "amount", plan: null, txPhase: "idle", error: null };
+    render();
+  }
+  if (button.dataset.action === "keeper-confirm") confirmKeeperWithdrawal();
   if (button.dataset.action === "connect") syncWallet(true);
   if (button.dataset.action === "switch-network") switchNetwork();
   if (button.dataset.action === "refresh-balances") refreshBalances();
@@ -716,6 +963,17 @@ document.addEventListener("input", (event) => {
   } else if (event.target.matches("[data-max-iters]")) {
     state.maxIters = event.target.value;
     resetTransaction();
+  } else if (event.target.matches("[data-keeper-amount]")) {
+    state.keeperWithdrawal = {
+      ...state.keeperWithdrawal,
+      amount: event.target.value,
+      quote: null,
+      quoteError: null,
+      plan: null,
+      phase: "amount",
+      txPhase: "idle",
+      error: null
+    };
   }
 });
 

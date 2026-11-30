@@ -6,7 +6,7 @@
   "observation": {
     "title": "junior · Factor Cleanroom",
     "wallet": "0x0000…0063",
-    "review": "CONFIRMED\n0x0000…0002 ↗\nExpected\n0.9 cbBTC-Jr\nMinimum\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1",
+    "review": "CONFIRMED\n0x0000…0002 ↗\nExpected\n0.9 cbBTC-Jr\nMinimum cbBTC to receive\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1",
     "sendCount": 2,
     "methods": [
       "eth_accounts",
@@ -20,11 +20,29 @@
   },
   "narrowOverflow": false,
   "portfolioObservation": {
-    "text": "Portfolio\n$164,000.00\nTOTAL USD VALUE\n2.00000 BTC\nTOTAL BTC CLAIMS\nCLASS\tBALANCE\tBTC CLAIM\tUSD VALUE\n\ncbBTC-Jr\n\t1\t1.00000\t$82,000.00\n\ncbBTC-Sr\n\t1\t1.00000\t$82,000.00\n▱\nFixed-term Tranches\n\nThe table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.\n\nCLASS\tMATURITY\tID\tBALANCE\tBTC CLAIM\tUSD VALUE\nNo fixed-term tranches",
+    "text": "Portfolio\n$13,615,119.77\nTOTAL USD VALUE\n166.03805 BTC\nTOTAL BTC CLAIMS\nCLASS\tBALANCE\tBTC CLAIM\tUSD VALUE\n\ncbBTC-Jr\n\t85.241\t85.24106\t$6,989,767.00\n\ncbBTC-Sr\n\t80.7969\t80.79699\t$6,625,352.77\n▱\nFixed-term Tranches\n\nThe table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.\n\nCLASS\tMATURITY\tID\tBALANCE\tBTC CLAIM\tUSD VALUE\nNo fixed-term tranches",
     "evidence": "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER",
     "horizontalOverflow": false
   },
   "portfolioNarrowOverflow": false,
+  "juniorKeeperObservation": {
+    "text": "Withdraw from cbBTC-Jr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nRedeem\n0.000474271839185754 keeper notes\nReceive\n0 cbBTC + 39.928789 cbBTC-Jr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
+    "noteBalance": "0.000474",
+    "sendCount": 0,
+    "horizontalOverflow": false
+  },
+  "seniorKeeperObservation": {
+    "text": "Withdraw from cbBTC-Sr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nRedeem\n10.672408 keeper notes\nReceive\n4.376288 USDC + 6.306321 cbBTC-Sr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
+    "noteBalance": "10.672408",
+    "sendCount": 0,
+    "horizontalOverflow": false
+  },
+  "perpRedeemObservation": {
+    "amount": "80.796985",
+    "text": "REVIEW REQUIRED\nExpected\n0.0013 cbBTC\nMinimum cbBTC to receive\n0.0013\nFees\n0.0000%\nProtocol\n0.0000%\nFlash\n0.0000%\nProtection\nONCHAIN_MIN_OUT\ncbBTC-Sr\n0x0000…0001\n\nMinimum output is enforced by the selected contract call.\n\nCANCEL\nCONFIRM IN WALLET",
+    "sendCount": 0,
+    "horizontalOverflow": false
+  },
   "historyObservation": {
     "classification": "LOCAL-CLEANROOM HISTORY / TARGET-BLACK-BOX FORMULA",
     "metrics": [
@@ -39,19 +57,19 @@
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "0efa89be7cc0f3c89e72a9e38acc1ab18aa35ab0e784c7c53cacf892fb087ca1"
+      "sha256": "bc4f4641c069b9a7cd73d9f35cb55d93d9d7721bc9d7c3830b27f4381433b4dd"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",
-      "sha256": "8b12cc95ce2c570b0dfbb64214b43414a1b5bf6371a75fbe57ea40f5d4626845"
+      "sha256": "15f27b4a0731df5bdf108ec2b8e4f00934b38d6a1d95c5a41bd20b2773c457bd"
     },
     "portfolioDesktop": {
       "file": "production-wallet-portfolio-desktop.png",
-      "sha256": "ac30e1b8d684d057337f9ccd4277a1739c166ab5bf68e86522dd83f096f044a6"
+      "sha256": "9d3d78b3361fd9dde7a8b925c5a6492178bc678447c6ca3a572af7a5e787ebab"
     },
     "portfolioNarrow": {
       "file": "production-wallet-portfolio-narrow.png",
-      "sha256": "caae1151825709960a9020735c76c3a5cf6f2b08752c4c0a08fe996909dbd2f3"
+      "sha256": "078717c2c989451e4d3d8564ccce2ec14f58016499401ff2e7e962ca68453052"
     }
   }
 }

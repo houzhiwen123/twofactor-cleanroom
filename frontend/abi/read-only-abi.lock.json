@@ -47,7 +47,7 @@
       "broadcast": false
     },
     "quote": {
-      "products": ["junior", "senior"],
+      "products": ["junior", "senior", "usd"],
       "paths": ["direct", "vault", "router"],
       "operations": ["mint", "redeem"],
       "requestFields": ["product", "path", "operation", "amount", "perpAmount"],

@@ -87,7 +87,7 @@ Target AUM, rates, and historical charts remain clearly classified fixed public 
 | `/portfolio` | Target-confirmed disconnected state plus local connected-wallet balances |
 | `/dash` | Target-confirmed dashboard field set and reserve tables |
 | `/keepers` | Target-confirmed public Keeper vault cards; local maintenance probes are separated below |
-| `/keepers/advanced` | Target-confirmed disconnected structure with LOCAL/UNKNOWN values and no transaction controls |
+| `/keepers/advanced` | Target-confirmed public structure plus local Junior and USD Senior proportional-withdraw reviews |
 | `/keepers/activity` | Target-confirmed table shape; real target wallet/transaction rows are intentionally not mirrored |
 
 ## Quote and execution paths
@@ -223,6 +223,15 @@ See `fixtures/target-natural-action-flows.json` and
 `TARGET-CONFIRMED` only through the pre-signature UI/request boundary; no post-signature behavior
 is claimed.
 
+`npm run natural-action-diff` compares those frozen target requests with the local production-wallet
+regression. Four of five flows match through the observable pre-signature boundary: both Keeper
+withdrawals use Vault `redeem` without approval, and both Perp redemptions first request the observed
+ERC20 approval. The fixed-term tranche flow remains an explicit gap because the local frontend has
+neither a complete Bond inventory nor a target-compatible implementation of the observed
+`0x43027cbf` batch request. See
+`fixtures/target-local-natural-action-differential.json` and
+`../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md`.
+
 ## Read-only failure-state matrix
 
 With the local research devnet still running:
@@ -305,3 +314,5 @@ allowed wallet methods to remain isolated behind explicit user actions.
    EIP-1193 wallets only.
 3. Add an independent transaction-simulation provider and human-readable decoded events.
 4. Complete external smart-contract and frontend security audits before enabling real funds.
+5. Implement fixed-term Portfolio redemption only after its Bond inventory and observed batch ABI
+   are closed with public evidence; do not substitute the current local single-tranche method.

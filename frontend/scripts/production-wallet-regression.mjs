@@ -16,7 +16,7 @@ const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
 const account = address(99);
 const contracts = {
   controller: address(1), underlying: address(2), perpSr: address(3), perpJr: address(4),
-  srVault: address(5), jrVault: address(6), underlyingRouter: address(7)
+  srVault: address(5), jrVault: address(6), underlyingRouter: address(7), usd: address(8), usdVault: address(9)
 };
 const delay = (milliseconds) => new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
@@ -97,8 +97,8 @@ const server = createHttpServer(async (request, response) => {
       connected: true, schemaVersion: 1, classification: "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
       transactionMode: "enabled", chainId: 8453, chainHex: "0x2105", explorerUrl: "https://basescan.org",
       contracts,
-      products: { junior: { vault: contracts.jrVault, perp: contracts.perpJr }, senior: { vault: contracts.srVault, perp: contracts.perpSr } },
-      decimals: { underlying: 8, perp: 8, notes: 18 }
+      products: { junior: { vault: contracts.jrVault, perp: contracts.perpJr }, senior: { vault: contracts.srVault, perp: contracts.perpSr }, usd: { vault: contracts.usdVault, perp: contracts.perpSr } },
+      decimals: { underlying: 8, usd: 6, perp: 8, notes: 18 }
     });
     return;
   }
@@ -140,7 +140,13 @@ const server = createHttpServer(async (request, response) => {
       product: input.product, path: input.path, operation: input.operation, amount: input.amount,
       target: contracts.controller,
       calldata: `0x00a9fae0${"0".repeat(256)}`,
-      fields: { srOut: "0", jrOut: "90000000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "10000000000000000", jrProtocolFee: "0" },
+      fields: input.path === "vault" && input.operation === "redeem"
+        ? input.product === "usd"
+          ? { underlyingOut: "4376288", perpOut: "630632100" }
+          : { underlyingOut: "0", perpOut: "3992878900" }
+        : input.operation === "redeem"
+          ? { underlyingOut: "137000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "24668775771025119", jrProtocolFee: "0" }
+          : { srOut: "0", jrOut: "90000000", srTotalFee: "0", srProtocolFee: "0", jrTotalFee: "10000000000000000", jrProtocolFee: "0" },
       limits: null, availability: null,
       boundary: { minOut: "90000000", exact: { status: "SUCCESS" }, plusOne: { status: "REVERT", selector: "0xbc3944e7" } },
       simulation: { status: "SUCCESS", output: "0x", selector: null }
@@ -192,7 +198,16 @@ try {
         if (method === "eth_call") {
           const data = params[0]?.data || "0x";
           if (data.startsWith("0xdd62ed3e")) return "0x" + word(0);
-          if (data.startsWith("0x70a08231")) return "0x" + word(100000000);
+          if (data.startsWith("0x70a08231")) {
+            const token = String(params[0]?.to || "").toLowerCase();
+            const balances = {
+              [${JSON.stringify(contracts.perpJr.toLowerCase())}]: 8524106100n,
+              [${JSON.stringify(contracts.perpSr.toLowerCase())}]: 8079698500n,
+              [${JSON.stringify(contracts.jrVault.toLowerCase())}]: 474271839185754n,
+              [${JSON.stringify(contracts.usdVault.toLowerCase())}]: 10672408000000000000n
+            };
+            return "0x" + word(balances[token] ?? 100000000n);
+          }
           return "0x";
         }
         if (method === "eth_estimateGas") return "0x5208";
@@ -250,8 +265,8 @@ try {
   }))()`);
   assert.equal(portfolioObservation.horizontalOverflow, false);
   assert.equal(portfolioObservation.evidence, "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER");
-  assert(portfolioObservation.text.includes("$164,000.00"));
-  assert(portfolioObservation.text.includes("2.00000 BTC"));
+  assert(portfolioObservation.text.includes("$13,615,119.77"));
+  assert(portfolioObservation.text.includes("166.03805 BTC"));
   assert(portfolioObservation.text.includes("cbBTC-Jr"));
   assert(portfolioObservation.text.includes("cbBTC-Sr"));
   assert(portfolioObservation.text.includes("No fixed-term tranches"));
@@ -261,6 +276,58 @@ try {
   assert.equal(portfolioNarrowOverflow, false);
   const portfolioNarrowImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
   await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1440, screenHeight: 1000 });
+  await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/keepers/advanced` });
+  await waitFor(client, `document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]') && !document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]').disabled`);
+  const sendCountBeforeKeeper = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
+  await client.evaluate(`document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("Max")`);
+  await client.evaluate(`[...document.querySelectorAll('[data-action="keeper-percent"]')].find((node) => node.innerText === "Max").click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("39.928789")`);
+  await client.evaluate(`document.querySelector('[data-action="keeper-review"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("PROPORTIONAL · NO DEX")`);
+  const juniorKeeperObservation = await client.evaluate(`(() => ({
+    text: document.querySelector('[data-testid="keeper-withdraw-modal"]').innerText,
+    noteBalance: document.querySelector('[data-keeper="junior"] [data-testid="keeper-wallet-state"] strong').innerText,
+    sendCount: window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length,
+    horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+  }))()`);
+  assert.equal(juniorKeeperObservation.sendCount, sendCountBeforeKeeper, "keeper review must not send a transaction");
+  assert.equal(juniorKeeperObservation.noteBalance, "0.000474");
+  assert.equal(juniorKeeperObservation.horizontalOverflow, false);
+  await client.evaluate(`document.querySelector('[data-action="keeper-close"]').click()`);
+  await client.evaluate(`document.querySelector('[data-keeper="senior"] [data-action="keeper-open"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("Max")`);
+  await client.evaluate(`[...document.querySelectorAll('[data-action="keeper-percent"]')].find((node) => node.innerText === "Max").click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("4.376288 USDC")`);
+  await client.evaluate(`document.querySelector('[data-action="keeper-review"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("6.306321 cbBTC-Sr")`);
+  const seniorKeeperObservation = await client.evaluate(`(() => ({
+    text: document.querySelector('[data-testid="keeper-withdraw-modal"]').innerText,
+    noteBalance: document.querySelector('[data-keeper="senior"] [data-testid="keeper-wallet-state"] strong').innerText,
+    sendCount: window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length,
+    horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+  }))()`);
+  assert.equal(seniorKeeperObservation.sendCount, sendCountBeforeKeeper, "keeper review must remain pre-signature");
+  assert.equal(seniorKeeperObservation.noteBalance, "10.672408");
+  assert.equal(seniorKeeperObservation.horizontalOverflow, false);
+  await client.evaluate(`document.querySelector('[data-action="keeper-close"]').click()`);
+  await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/senior` });
+  await waitFor(client, `document.querySelector('[data-testid="trade-card"]')`);
+  await client.evaluate(`document.querySelector('[data-action="direction"][data-value="redeem"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="trade-percent-controls"]')`);
+  await client.evaluate(`[...document.querySelectorAll('[data-action="trade-percent"]')].find((node) => node.innerText === "MAX").click()`);
+  await waitFor(client, `document.querySelector('[data-testid="submit-button"]')?.innerText === "REVIEW TRANSACTION"`);
+  await client.evaluate(`document.querySelector('[data-testid="submit-button"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="transaction-review"]')?.innerText.includes("Minimum cbBTC to receive")`);
+  const perpRedeemObservation = await client.evaluate(`(() => ({
+    amount: document.querySelector('[data-testid="amount-input"]').value,
+    text: document.querySelector('[data-testid="transaction-review"]').innerText,
+    sendCount: window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length,
+    horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+  }))()`);
+  assert.equal(perpRedeemObservation.amount, "80.796985");
+  assert.equal(perpRedeemObservation.sendCount, sendCountBeforeKeeper, "perp review must remain pre-signature");
+  assert.equal(perpRedeemObservation.horizontalOverflow, false);
   await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/senior` });
   await waitFor(client, `document.querySelector('[data-product="senior"] .chart-card')?.dataset.historyClassification?.startsWith("LOCAL-CLEANROOM")`);
   const historyObservation = await client.evaluate(`(() => {
@@ -296,6 +363,9 @@ try {
     narrowOverflow,
     portfolioObservation,
     portfolioNarrowOverflow,
+    juniorKeeperObservation,
+    seniorKeeperObservation,
+    perpRedeemObservation,
     historyObservation,
     screenshots: {
       desktop: { file: "production-wallet-desktop.png", sha256: sha256(desktopImage) },
