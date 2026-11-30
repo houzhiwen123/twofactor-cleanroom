@@ -44,6 +44,25 @@ checked until twelve confirmations, allowing a shallow reorg to move them to `RE
 reload restores the bounded journal and resumes polling. Portfolio and runtime refresh only after a
 record first transitions to `CONFIRMED`; a transaction hash alone never triggers a success refresh.
 
+## User-visible recovery and submission lock
+
+The production UI now derives its submission lock from the durable journal instead of only from the
+current page component. `SUBMITTED`, `PENDING`, `RPC_UNAVAILABLE` and `REORGED` all block every
+frontend signing entry point until observation reaches a terminal state. The same lock covers the
+main trade form, Keeper withdrawal and fixed-term tranche redemption.
+
+| Journal state | UI message | New submission |
+|---|---|---|
+| `SUBMITTED` / `PENDING` | Waiting for Base confirmation; do not resubmit | blocked |
+| `RPC_UNAVAILABLE` | Hash saved; automatic recovery continues | blocked |
+| `REORGED` | Transaction is not final; monitoring continues | blocked |
+| `CONFIRMED` | Confirmation count shown | allowed |
+| `REVERTED` / `REPLACED` | Terminal failure/replacement shown | allowed after review |
+
+The status banner is route-independent, so navigation does not clear an ambiguous transaction. A
+synchronous in-memory guard also closes the interval before the wallet returns a hash. This is a
+local safety design and not a claim about target 2Factor post-signature behavior.
+
 ## Verification
 
 `frontend/tests/transaction-journal.mjs` covers journal schema, binding, idempotent upsert, corrupt
@@ -51,7 +70,9 @@ JSON and unavailable storage. `frontend/tests/transactions.mjs` covers pending, 
 replaced, reorged, RPC-unavailable recovery and wrong-chain rejection.
 
 The real-browser regression freezes two confirmed records (approval plus protocol transaction),
-reloads the page and verifies that the confirmation state is recovered from local storage. The
+reloads the page and verifies `PENDING`, `RPC_UNAVAILABLE`, `REORGED` and `CONFIRMED` recovery from
+local storage. It also dispatches the confirm action twice in the same browser turn and observes
+exactly one approval plus one protocol transaction, with zero duplicate wallet transactions. The
 loopback Anvil report in `frontend/fixtures/local-transaction-journal-regression.json` records an
 unlocked local transaction transitioning `PENDING -> CONFIRMED -> REORGED` after snapshot rollback;
 the snapshot is restored and no public transaction is sent.

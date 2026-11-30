@@ -82,7 +82,13 @@ async function waitFor(client, expression, timeoutMs = 15_000) {
     if (await client.evaluate(expression)) return;
     await delay(50);
   }
-  throw new Error(`timed out: ${expression}`);
+  const diagnostic = await client.evaluate(`(() => ({
+    title: document.title,
+    body: document.body?.innerText?.slice(0, 2000) || "",
+    review: document.querySelector('[data-testid="transaction-review"]')?.innerText || "",
+    submit: document.querySelector('[data-testid="submit-button"]')?.innerText || ""
+  }))()`);
+  throw new Error(`timed out: ${expression}\n${JSON.stringify(diagnostic)}`);
 }
 
 const mime = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
@@ -200,6 +206,7 @@ try {
     let sent = 0;
     const sentTransactions = new Map();
     const blockHash = "0x" + "ab".repeat(32);
+    window.__walletMode = localStorage.getItem("factor-cleanroom:test-wallet-mode") || "confirmed";
     const word = (value) => BigInt(value).toString(16).padStart(64, "0");
     window.__walletCalls = [];
     window.ethereum = {
@@ -235,8 +242,16 @@ try {
         }
         if (method === "eth_blockNumber") return "0x2";
         if (method === "eth_getTransactionByHash") return sentTransactions.get(params[0]) || null;
-        if (method === "eth_getTransactionReceipt") return { transactionHash: params[0], status: "0x1", blockNumber: "0x1", blockHash };
-        if (method === "eth_getBlockByHash") return { number: "0x1", hash: blockHash };
+        if (method === "eth_getTransactionReceipt") {
+          if (window.__walletMode === "pending") return null;
+          if (window.__walletMode === "rpc-unavailable") {
+            const error = new Error("injected receipt RPC failure");
+            error.code = -32099;
+            throw error;
+          }
+          return { transactionHash: params[0], status: "0x1", blockNumber: "0x1", blockHash };
+        }
+        if (method === "eth_getBlockByHash") return window.__walletMode === "reorged" ? null : { number: "0x1", hash: blockHash };
         if (method === "eth_getTransactionCount") return "0x0";
         throw new Error("Unexpected mock wallet method " + method);
       }
@@ -252,11 +267,16 @@ try {
     document.querySelector('[data-testid="preview-button"]').click();
   })()`);
   await waitFor(client, `document.querySelector('[data-testid="submit-button"]')?.innerText === "REVIEW TRANSACTION"`);
+  await delay(150);
   await client.evaluate(`document.querySelector('[data-testid="submit-button"]').click()`);
   await waitFor(client, `document.querySelector('[data-testid="transaction-review"]')?.innerText.includes("ONCHAIN_MIN_OUT")`);
   const before = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
   assert.equal(before, 0, "review must not submit a transaction");
-  await client.evaluate(`document.querySelector('[data-action="confirm-transaction"]').click()`);
+  await client.evaluate(`(() => {
+    const confirm = document.querySelector('[data-action="confirm-transaction"]');
+    confirm.click();
+    confirm.click();
+  })()`);
   await waitFor(client, `document.querySelector('[data-testid="transaction-review"]')?.innerText.includes("CONFIRMED")`);
   const observation = await client.evaluate(`(() => ({
     title: document.title,
@@ -292,6 +312,54 @@ try {
   })()`);
   assert.equal(journalAfterReload.recordCount, 2);
   assert(journalAfterReload.recoveredReview.includes("CONFIRMED"));
+  const observeRecoveryState = async ({ mode, seedStatus, expectedStatus }) => {
+    await client.evaluate(`(() => {
+      const key = Object.keys(localStorage).find((item) => item.startsWith("factor-cleanroom:transaction-journal:v1:"));
+      const journal = JSON.parse(localStorage.getItem(key));
+      const protocol = journal.records.find((record) => record.kind === "protocol");
+      const approval = journal.records.find((record) => record.kind === "approval");
+      if (approval?.status === "CONFIRMED") approval.finalized = true;
+      Object.assign(protocol, {
+        status: ${JSON.stringify(seedStatus)},
+        resumeStatus: null,
+        confirmations: 0,
+        finalized: false,
+        receipt: null,
+        error: null,
+        updatedAt: Date.now()
+      });
+      localStorage.setItem(key, JSON.stringify(journal));
+      localStorage.setItem("factor-cleanroom:test-wallet-mode", ${JSON.stringify(mode)});
+    })()`);
+    await client.send("Page.reload", { ignoreCache: true });
+    await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+    await waitFor(client, `document.querySelector('[data-testid="transaction-recovery-banner"]')?.dataset.status === ${JSON.stringify(expectedStatus)}`);
+    const beforeClick = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
+    await client.evaluate(`document.querySelector('[data-testid="submit-button"]')?.click()`);
+    await delay(50);
+    return await client.evaluate(`(() => ({
+      status: document.querySelector('[data-testid="transaction-recovery-banner"]')?.dataset.status,
+      text: document.querySelector('[data-testid="transaction-recovery-banner"]')?.innerText || "",
+      locked: document.querySelector('.app-shell')?.dataset.transactionLocked,
+      submitDisabled: Boolean(document.querySelector('[data-testid="submit-button"]')?.disabled),
+      submitText: document.querySelector('[data-testid="submit-button"]')?.innerText || "",
+      sendDelta: window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length - ${beforeClick}
+    }))()`);
+  };
+  const recoveryStates = {
+    pending: await observeRecoveryState({ mode: "pending", seedStatus: "PENDING", expectedStatus: "PENDING" }),
+    rpcUnavailable: await observeRecoveryState({ mode: "rpc-unavailable", seedStatus: "PENDING", expectedStatus: "RPC_UNAVAILABLE" }),
+    reorged: await observeRecoveryState({ mode: "pending", seedStatus: "REORGED", expectedStatus: "REORGED" }),
+    confirmed: await observeRecoveryState({ mode: "confirmed", seedStatus: "REORGED", expectedStatus: "CONFIRMED" })
+  };
+  for (const observation of [recoveryStates.pending, recoveryStates.rpcUnavailable, recoveryStates.reorged]) {
+    assert.equal(observation.locked, "true");
+    assert.equal(observation.submitDisabled, true);
+    assert.equal(observation.sendDelta, 0);
+    assert(observation.text.includes("Do not resubmit"));
+  }
+  assert.equal(recoveryStates.confirmed.locked, "false");
+  assert(recoveryStates.confirmed.text.includes("confirmed with 2 confirmations"));
   await client.evaluate(`document.querySelector('[data-testid="trade-card"]').scrollIntoView({ block: "start" })`);
   await delay(100);
   const desktopImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
@@ -435,8 +503,15 @@ try {
     browser: version.Browser,
     account,
     observation,
+    duplicateSubmitProtection: {
+      confirmClicks: 2,
+      expectedWalletTransactions: 2,
+      actualWalletTransactions: observation.sendCount,
+      duplicateWalletTransactions: observation.sendCount - 2
+    },
     journalBeforeReload,
     journalAfterReload,
+    recoveryStates,
     narrowOverflow,
     portfolioObservation,
     portfolioNarrowOverflow,

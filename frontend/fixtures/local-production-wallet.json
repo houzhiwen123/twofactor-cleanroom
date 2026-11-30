@@ -21,6 +21,12 @@
     ],
     "horizontalOverflow": false
   },
+  "duplicateSubmitProtection": {
+    "confirmClicks": 2,
+    "expectedWalletTransactions": 2,
+    "actualWalletTransactions": 2,
+    "duplicateWalletTransactions": 0
+  },
   "journalBeforeReload": {
     "key": "factor-cleanroom:transaction-journal:v1:8453:0x0000000000000000000000000000000000000063",
     "recordCount": 2,
@@ -35,7 +41,41 @@
       "CONFIRMED",
       "CONFIRMED"
     ],
-    "recoveredReview": "CONFIRMED\n0x0000…0002 ↗\n\nRecovered local transaction journal · CONFIRMED · 2 confirmations"
+    "recoveredReview": "CONFIRMED\n0x0000…0002 ↗\n\nTransaction confirmed with 2 confirmations."
+  },
+  "recoveryStates": {
+    "pending": {
+      "status": "PENDING",
+      "text": "TRANSACTION PENDING\nSUBMISSION LOCKED\n\nTransaction is pending with 0 confirmations. Do not resubmit.\n\n0x0000…0002 ↗",
+      "locked": "true",
+      "submitDisabled": true,
+      "submitText": "TRANSACTION PENDING",
+      "sendDelta": 0
+    },
+    "rpcUnavailable": {
+      "status": "RPC_UNAVAILABLE",
+      "text": "RPC UNAVAILABLE\nSUBMISSION LOCKED\n\nRPC is temporarily unavailable. The transaction hash is saved and recovery will continue automatically. Do not resubmit.\n\n0x0000…0002 ↗",
+      "locked": "true",
+      "submitDisabled": true,
+      "submitText": "RPC UNAVAILABLE",
+      "sendDelta": 0
+    },
+    "reorged": {
+      "status": "REORGED",
+      "text": "REORG DETECTED\nSUBMISSION LOCKED\n\nA chain reorganization was detected. The transaction is not final and monitoring will continue. Do not resubmit.\n\n0x0000…0002 ↗",
+      "locked": "true",
+      "submitDisabled": true,
+      "submitText": "REORG DETECTED",
+      "sendDelta": 0
+    },
+    "confirmed": {
+      "status": "CONFIRMED",
+      "text": "CONFIRMED\nJOURNAL RECOVERED\n\nTransaction confirmed with 2 confirmations.\n\n0x0000…0002 ↗",
+      "locked": "false",
+      "submitDisabled": true,
+      "submitText": "REVIEW TRANSACTION",
+      "sendDelta": 0
+    }
   },
   "narrowOverflow": false,
   "portfolioObservation": {
@@ -84,19 +124,19 @@
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "c86bb33d0c072f4095c2d4caaa7d0a0d363fd6ab509a4e1201a12134ab66815c"
+      "sha256": "4779b47ca04766e68b0351e5dbd85752e5b116c1f1f49cda26fc86722efd3701"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",
-      "sha256": "765f50e46db39405c1124749e3867eb3501348d6a580426b13ffdf91dfe4b65a"
+      "sha256": "d67763af24e474e16424dacf85e16d82a136460b48a41210e8e6da9996b4915a"
     },
     "portfolioDesktop": {
       "file": "production-wallet-portfolio-desktop.png",
-      "sha256": "60b52b4cff37b198c9867c80c9aa1b74624a9c5c43dfa1de884d659b588c4b80"
+      "sha256": "301504f3866bf2f9ff79c8bb85b1effdc0e85d90a4da8615b6df305104917040"
     },
     "portfolioNarrow": {
       "file": "production-wallet-portfolio-narrow.png",
-      "sha256": "45d1fb21774b5d6ac89390cf94dfea5ed6b743bbd2299f3308d3505b7be576c7"
+      "sha256": "b1e51380c5b1d04933cf0448f4a872870723ce0a666340142fec8fa1b563bd59"
     }
   }
 }

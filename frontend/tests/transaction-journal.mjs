@@ -3,7 +3,9 @@ import {
   createTransactionRecord,
   journalStorageKey,
   readTransactionJournal,
+  transactionBlocksSubmission,
   transactionNeedsPolling,
+  transactionStatusMessage,
   upsertTransactionRecord,
   writeTransactionJournal
 } from "../src/transaction-journal.js";
@@ -30,6 +32,8 @@ assert.equal(record.status, "SUBMITTED");
 assert.equal(record.dataSelector, "0x12345678");
 assert.equal(record.dataBytes, 36);
 assert.equal(transactionNeedsPolling(record), true);
+assert.equal(transactionBlocksSubmission(record), true);
+assert.match(transactionStatusMessage(record), /Do not resubmit/);
 assert.equal(readTransactionJournal(storage, binding).status, "MISSING");
 
 let records = upsertTransactionRecord([], record, binding);
@@ -80,5 +84,18 @@ assert.equal(writeTransactionJournal(deniedStorage, binding, [record]), false);
 
 const replaced = { ...record, status: "REPLACED", finalized: true, updatedAt: 300 };
 assert.equal(transactionNeedsPolling(replaced), false);
+assert.equal(transactionBlocksSubmission(replaced), false);
+assert.match(transactionStatusMessage(replaced), /replaced or dropped/);
+
+for (const status of ["SUBMITTED", "PENDING", "REORGED", "RPC_UNAVAILABLE"]) {
+  assert.equal(transactionBlocksSubmission({ status }), true, `${status} must lock duplicate submission`);
+}
+for (const status of ["CONFIRMED", "REVERTED", "REPLACED"]) {
+  assert.equal(transactionBlocksSubmission({ status }), false, `${status} must release duplicate submission lock`);
+}
+assert.match(transactionStatusMessage({ ...record, status: "PENDING", confirmations: 1 }), /1 confirmation\./);
+assert.match(transactionStatusMessage({ ...record, status: "RPC_UNAVAILABLE" }), /recovery will continue automatically/);
+assert.match(transactionStatusMessage({ ...record, status: "REORGED" }), /chain reorganization/);
+assert.match(transactionStatusMessage({ ...record, status: "CONFIRMED", confirmations: 2 }), /2 confirmations\./);
 
 console.log("frontend transaction journal checks: ok");

@@ -200,3 +200,22 @@ export function writeTransactionJournal(storage, binding, records) {
 export function transactionNeedsPolling(record) {
   return record.finalized !== true && record.status !== "REPLACED";
 }
+
+export function transactionBlocksSubmission(record) {
+  return ["SUBMITTED", "PENDING", "REORGED", "RPC_UNAVAILABLE"].includes(record?.status);
+}
+
+export function transactionStatusMessage(record) {
+  const subject = record?.kind === "approval" ? "Token approval" : "Transaction";
+  const confirmations = Number.isSafeInteger(record?.confirmations) ? record.confirmations : 0;
+  const messages = {
+    SUBMITTED: `${subject} submitted. Waiting for Base to return a receipt. Do not resubmit.`,
+    PENDING: `${subject} is pending with ${confirmations} confirmation${confirmations === 1 ? "" : "s"}. Do not resubmit.`,
+    RPC_UNAVAILABLE: `RPC is temporarily unavailable. The ${subject.toLowerCase()} hash is saved and recovery will continue automatically. Do not resubmit.`,
+    REORGED: `A chain reorganization was detected. The ${subject.toLowerCase()} is not final and monitoring will continue. Do not resubmit.`,
+    CONFIRMED: `${subject} confirmed with ${confirmations} confirmation${confirmations === 1 ? "" : "s"}.`,
+    REVERTED: `${subject} reverted onchain. No successful protocol state change was recorded.`,
+    REPLACED: `${subject} was replaced or dropped. Review the wallet before trying again.`
+  };
+  return messages[record?.status] || `${subject} status is unavailable.`;
+}

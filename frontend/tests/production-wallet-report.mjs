@@ -7,11 +7,29 @@ assert.equal(report.schemaVersion, 1);
 assert.equal(report.classification, "SYNTHETIC-LOCAL/PRODUCTION-UI");
 assert.match(report.account, /^0x[0-9a-f]{40}$/);
 assert.equal(report.observation.sendCount, 2);
+assert.deepEqual(report.duplicateSubmitProtection, {
+  confirmClicks: 2,
+  expectedWalletTransactions: 2,
+  actualWalletTransactions: 2,
+  duplicateWalletTransactions: 0
+});
 assert.equal(report.observation.horizontalOverflow, false);
 assert.equal(report.journalBeforeReload.recordCount, 2);
 assert(report.journalBeforeReload.statuses.every((status) => status === "CONFIRMED"));
 assert.equal(report.journalAfterReload.recordCount, 2);
 assert(report.journalAfterReload.recoveredReview.includes("CONFIRMED"));
+assert.equal(report.recoveryStates.pending.status, "PENDING");
+assert.equal(report.recoveryStates.pending.locked, "true");
+assert.equal(report.recoveryStates.pending.sendDelta, 0);
+assert.match(report.recoveryStates.pending.submitText, /PENDING/);
+assert.equal(report.recoveryStates.rpcUnavailable.status, "RPC_UNAVAILABLE");
+assert.equal(report.recoveryStates.rpcUnavailable.locked, "true");
+assert.match(report.recoveryStates.rpcUnavailable.text, /recovery will continue automatically/);
+assert.equal(report.recoveryStates.reorged.status, "REORGED");
+assert.equal(report.recoveryStates.reorged.locked, "true");
+assert.match(report.recoveryStates.reorged.text, /chain reorganization/);
+assert.equal(report.recoveryStates.confirmed.status, "CONFIRMED");
+assert.equal(report.recoveryStates.confirmed.locked, "false");
 assert.equal(report.narrowOverflow, false);
 assert.equal(report.portfolioNarrowOverflow, false);
 assert.equal(report.portfolioObservation.evidence, "TARGET-OBSERVED/LOCAL-CLEANROOM-INVENTORY");

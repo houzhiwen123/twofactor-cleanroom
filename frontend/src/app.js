@@ -2,7 +2,9 @@ import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetF
 import { BASE_CHAIN, buildExecutionPlan, buildFixedTermRedemptionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
 import {
   readTransactionJournal,
+  transactionBlocksSubmission,
   transactionNeedsPolling,
+  transactionStatusMessage,
   upsertTransactionRecord,
   writeTransactionJournal
 } from "./transaction-journal.js";
@@ -111,6 +113,7 @@ function transactionModeEnabled() {
 
 let transactionJournalTimer = null;
 let transactionJournalSyncing = false;
+let transactionSubmissionInFlight = false;
 
 function journalStorage() {
   try {
@@ -123,6 +126,25 @@ function journalStorage() {
 function journalBinding() {
   if (!state.wallet.account || state.wallet.chainId !== BASE_CHAIN.id) return null;
   return { chainId: state.wallet.chainId, account: state.wallet.account };
+}
+
+function currentTransactionRecords() {
+  const binding = journalBinding();
+  if (!binding) return state.transactionJournal.records || [];
+  const stored = readTransactionJournal(journalStorage(), binding);
+  return stored.status === "LOADED" ? stored.records : state.transactionJournal.records || [];
+}
+
+function latestTransactionRecord({ activeOnly = false } = {}) {
+  return currentTransactionRecords().find((record) => !activeOnly || transactionBlocksSubmission(record)) || null;
+}
+
+function activeTransactionRecord() {
+  return latestTransactionRecord({ activeOnly: true });
+}
+
+function transactionSubmissionLocked() {
+  return transactionSubmissionInFlight || Boolean(activeTransactionRecord());
 }
 
 function transactionPhaseFromRecord(record) {
@@ -142,9 +164,7 @@ function persistTransactionRecord(record) {
   const records = upsertTransactionRecord(baseRecords, record, binding);
   const persisted = writeTransactionJournal(journalStorage(), binding, records);
   state.transactionJournal = { status: persisted ? "LOADED" : "UNAVAILABLE", records };
-  if (["CONFIRMED", "REVERTED", "REORGED", "RPC_UNAVAILABLE"].includes(record.status)) {
-    scheduleTransactionJournalSync();
-  }
+  if (transactionNeedsPolling(record)) scheduleTransactionJournalSync();
 }
 
 function scheduleTransactionJournalSync() {
@@ -180,7 +200,7 @@ async function reconcileTransactionJournal() {
         ...state.transaction,
         phase: transactionPhaseFromRecord(latest),
         hash: latest.hash,
-        message: `Recovered local transaction journal · ${latest.status} · ${latest.confirmations} confirmations`,
+        message: transactionStatusMessage(latest),
         error: latest.error
       };
     }
@@ -211,12 +231,27 @@ function walletControl() {
   return `<button class="connect-display connect-button" type="button" data-action="${action}" ${disabled ? "disabled" : ""} data-testid="wallet-button">${walletLabel()}</button>`;
 }
 
+function transactionRecoveryBanner() {
+  if (!transactionModeEnabled() || !state.wallet.account || state.wallet.chainId !== BASE_CHAIN.id) return "";
+  const record = activeTransactionRecord() || latestTransactionRecord();
+  if (!record) return "";
+  const locked = transactionBlocksSubmission(record);
+  const tone = record.status === "CONFIRMED"
+    ? "confirmed"
+    : ["REVERTED", "REPLACED"].includes(record.status) ? "failed" : "attention";
+  const hash = `<a href="${esc(state.config.explorerUrl)}/tx/${esc(record.hash)}" target="_blank" rel="noreferrer">${shortAddress(record.hash)} ↗</a>`;
+  return `<aside class="transaction-recovery transaction-recovery--${tone}" role="status" data-testid="transaction-recovery-banner" data-status="${esc(record.status)}" data-locked="${locked ? "true" : "false"}">
+    <div><strong>${transactionPhaseLabel(transactionPhaseFromRecord(record))}</strong><span>${locked ? "SUBMISSION LOCKED" : "JOURNAL RECOVERED"}</span></div>
+    <p>${esc(transactionStatusMessage(record))}</p>${hash}
+  </aside>`;
+}
+
 function shell(content) {
   const nav = ROUTES.map((item) => {
     const active = state.route === item.path || (item.path === "/keepers" && state.route.startsWith("/keepers/"));
     return `<a class="nav-link ${active ? "is-active" : ""}" href="${item.path}" data-route="${item.path}" aria-label="${item.label}" title="${item.label}"><span>${item.icon}</span><em>${item.label}</em></a>`;
   }).join("");
-  return `<div class="app-shell" data-runtime="${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}" data-runtime-status="${esc(state.runtime.reason || (state.runtime.connected ? "CONNECTED" : "UNKNOWN"))}" data-transaction-mode="${transactionModeEnabled() ? "enabled" : "preview"}">
+  return `<div class="app-shell" data-runtime="${state.runtime.connected ? "LOCAL-CLEANROOM RPC" : RESEARCH_STATES.dataSource}" data-runtime-status="${esc(state.runtime.reason || (state.runtime.connected ? "CONNECTED" : "UNKNOWN"))}" data-transaction-mode="${transactionModeEnabled() ? "enabled" : "preview"}" data-transaction-locked="${transactionSubmissionLocked() ? "true" : "false"}">
     <div class="network-bar"><span class="live-dot"></span><span>Live on <strong>BASE Network</strong></span><span class="rocket">⌁</span><span class="telegram">（clean-room deployment）</span><span class="network-meta">${transactionModeEnabled() ? "TRANSACTION MODE" : "SAFE PREVIEW"}</span></div>
     <aside class="sidebar">
       <a class="side-mark" href="/" data-route="/" aria-label="Markets"><span>◇</span></a>
@@ -226,7 +261,7 @@ function shell(content) {
       <div class="brand-wrap"><button class="mobile-menu" type="button" aria-label="Open navigation">☰</button><a class="brand" href="/" data-route="/"><b>F</b><i>·</i><span>actor</span><small>⌄</small></a></div>
       <div class="topbar-actions"><span class="claude-link" aria-disabled="true"><b>✣</b> Ask Claude</span>${walletControl()}</div>
     </header>
-    <main class="content">${content}</main>
+    <main class="content">${transactionRecoveryBanner()}${content}</main>
   </div>`;
 }
 
@@ -338,7 +373,7 @@ function quoteTrace() {
   return `<details class="quote-trace" data-testid="quote-trace"><summary>CALLDATA / REVERT PREVIEW</summary><dl><div><dt>Evidence</dt><dd>${esc(state.quote.classification)}</dd></div><div><dt>Path</dt><dd>${esc(state.quote.path.toUpperCase())}</dd></div><div><dt>Target</dt><dd>${shortAddress(state.quote.target)}</dd></div><div><dt>Status</dt><dd>${esc(state.quote.simulation.status)}</dd></div><div><dt>Selector</dt><dd>${esc(state.quote.simulation.selector || state.quote.calldata.slice(0, 10))}</dd></div>${limits}${availability}${boundary}</dl><code>${esc(state.quote.calldata)}</code></details>`;
 }
 
-function transactionPhaseLabel() {
+function transactionPhaseLabel(phase = state.transaction.phase) {
   const labels = {
     idle: "READY",
     review: "REVIEW REQUIRED",
@@ -356,7 +391,7 @@ function transactionPhaseLabel() {
     confirmed: "CONFIRMED",
     failed: "FAILED"
   };
-  return labels[state.transaction.phase] || state.transaction.phase.toUpperCase();
+  return labels[phase] || phase.toUpperCase();
 }
 
 function directRedeemFeeRows(asset) {
@@ -391,8 +426,14 @@ function transactionButton() {
   if (!walletClient) return `<button class="primary-button is-disabled" type="button" disabled>INSTALL WALLET</button>`;
   if (!state.wallet.account) return `<button class="primary-button" type="button" data-action="connect" data-testid="submit-button">CONNECT WALLET</button>`;
   if (state.wallet.chainId !== BASE_CHAIN.id) return `<button class="primary-button" type="button" data-action="switch-network" data-testid="submit-button">SWITCH TO BASE</button>`;
+  const active = activeTransactionRecord();
+  const locked = transactionSubmissionInFlight || Boolean(active);
   const busy = !["idle", "review", "confirmed", "failed"].includes(state.transaction.phase);
-  return `<button class="primary-button ${state.quote && !busy ? "" : "is-disabled"}" type="button" data-action="review-transaction" data-testid="submit-button" ${state.quote && !busy ? "" : "disabled"}>${busy ? transactionPhaseLabel() : "REVIEW TRANSACTION"}</button>`;
+  const enabled = Boolean(state.quote) && !busy && !locked;
+  const label = active
+    ? transactionPhaseLabel(transactionPhaseFromRecord(active))
+    : transactionSubmissionInFlight ? "WALLET REQUEST ACTIVE" : busy ? transactionPhaseLabel() : "REVIEW TRANSACTION";
+  return `<button class="primary-button ${enabled ? "" : "is-disabled"}" type="button" data-action="review-transaction" data-testid="submit-button" ${enabled ? "" : "disabled"}>${label}</button>`;
 }
 
 function tradeCard(asset) {
@@ -861,7 +902,7 @@ async function requestKeeperQuote() {
 
 function reviewKeeperWithdrawal() {
   const action = state.keeperWithdrawal;
-  if (!action.product || !action.quote || !state.wallet.account) return;
+  if (!action.product || !action.quote || !state.wallet.account || transactionSubmissionLocked()) return;
   try {
     const amount = parseDecimalToUnits(action.amount, 18);
     const plan = buildExecutionPlan({
@@ -882,7 +923,8 @@ function reviewKeeperWithdrawal() {
 
 async function confirmKeeperWithdrawal() {
   const action = state.keeperWithdrawal;
-  if (!walletClient || !action.plan || !state.wallet.account) return;
+  if (!walletClient || !action.plan || !state.wallet.account || transactionSubmissionLocked()) return;
+  transactionSubmissionInFlight = true;
   try {
     state.keeperWithdrawal = { ...action, phase: "progress", txPhase: "simulation", error: null };
     render();
@@ -900,6 +942,9 @@ async function confirmKeeperWithdrawal() {
     await Promise.all([refreshBalances(), hydrateRuntime()]);
   } catch (error) {
     state.keeperWithdrawal = { ...state.keeperWithdrawal, phase: "failed", txPhase: "failed", error: providerErrorMessage(error) };
+    render();
+  } finally {
+    transactionSubmissionInFlight = false;
     render();
   }
 }
@@ -1003,12 +1048,27 @@ async function switchNetwork() {
 }
 
 function resetTransaction() {
-  state.transaction = { phase: "idle", plan: null, hash: null, message: null, error: null };
+  const active = activeTransactionRecord();
+  state.transaction = active
+    ? {
+        phase: transactionPhaseFromRecord(active),
+        plan: null,
+        hash: active.hash,
+        message: transactionStatusMessage(active),
+        error: active.error
+      }
+    : { phase: "idle", plan: null, hash: null, message: null, error: null };
 }
 
 function reviewTransaction() {
   const asset = assetForRoute(state.route);
   if (!asset || !state.quote || !state.wallet.account) return;
+  const active = activeTransactionRecord();
+  if (transactionSubmissionInFlight || active) {
+    if (active) resetTransaction();
+    render();
+    return;
+  }
   try {
     const amount = parseDecimalToUnits(state.quoteAmount || "0", tradeContext(asset).inputDecimals);
     const plan = buildExecutionPlan({
@@ -1037,8 +1097,16 @@ function reviewTransaction() {
 }
 
 async function confirmTransaction() {
-  if (!walletClient || !state.transaction.plan || !state.wallet.account) return;
+  if (!walletClient || !state.transaction.plan || !state.wallet.account || transactionSubmissionLocked()) return;
   const account = state.wallet.account;
+  transactionSubmissionInFlight = true;
+  state.transaction = {
+    ...state.transaction,
+    phase: "simulation",
+    message: "Final simulation is running before the wallet can broadcast.",
+    error: null
+  };
+  render();
   try {
     await walletClient.executePlan(state.transaction.plan, account, (update) => {
       if (update.record) persistTransactionRecord(update.record);
@@ -1055,6 +1123,9 @@ async function confirmTransaction() {
   } catch (error) {
     state.transaction = { ...state.transaction, phase: "failed", error: providerErrorMessage(error) };
     render();
+  } finally {
+    transactionSubmissionInFlight = false;
+    render();
   }
 }
 
@@ -1068,6 +1139,7 @@ function openFixedTermRedemption() {
 }
 
 function reviewFixedTermRedemption() {
+  if (transactionSubmissionLocked()) return;
   try {
     const mature = fixedTermBondsWithBalances().filter((bond) => bond.isMature);
     if (mature.length === 0) throw new Error("no mature fixed-term tranche is available to redeem");
@@ -1090,7 +1162,10 @@ function reviewFixedTermRedemption() {
 }
 
 async function confirmFixedTermRedemption() {
-  if (!walletClient || !state.fixedTermRedemption.plan || !state.wallet.account) return;
+  if (!walletClient || !state.fixedTermRedemption.plan || !state.wallet.account || transactionSubmissionLocked()) return;
+  transactionSubmissionInFlight = true;
+  state.fixedTermRedemption = { ...state.fixedTermRedemption, phase: "simulation", error: null };
+  render();
   try {
     await walletClient.executePlan(state.fixedTermRedemption.plan, state.wallet.account, (update) => {
       if (update.record) persistTransactionRecord(update.record);
@@ -1105,6 +1180,9 @@ async function confirmFixedTermRedemption() {
     await Promise.all([refreshBalances(), hydrateRuntime()]);
   } catch (error) {
     state.fixedTermRedemption = { ...state.fixedTermRedemption, phase: "failed", error: providerErrorMessage(error) };
+    render();
+  } finally {
+    transactionSubmissionInFlight = false;
     render();
   }
 }
