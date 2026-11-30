@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "fdf3fdb4945d36760a25b488c9bba5a4016f3ae7",
+  "repositoryHead": "9a2426ab943f60feff9f1a39e0b6d31ff613478a",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -153,7 +153,11 @@
       "REORGED"
     ],
     "localTransactionJournalReloadRecords": 2,
-    "localTransactionJournalReloadRecovered": true
+    "localTransactionJournalReloadRecovered": true,
+    "localProtocolWalletTransactions": 4,
+    "localProtocolWalletConfirmed": 4,
+    "localProtocolWalletFailureBroadcastDelta": 0,
+    "localProtocolWalletRoundTripRestored": true
   },
   "unknownStates": [
     "Connected Portfolio balances and position layout",
@@ -168,6 +172,8 @@
     "fixtures/local-fixed-term-inventory-regression.json": "d98a495e17e3216e53c56772693433cf0992cb8b008125f6220226ef9fc9c2b0",
     "fixtures/local-public-route-matrix.json": "0138dfee9e26fdd1e0ccff004c99c91de8c2debd1efc47df0330ff9afde392a9",
     "fixtures/local-production-wallet.json": "7776ec7298db936bf1a6a0ecf870422f19e8f45468f24e13feef143c39009247",
+    "fixtures/local-protocol-wallet-lifecycle.json": "410346c469e6fefbe1bbaa90d44f3f504a4682b409a05443f9db8173524abb50",
+    "fixtures/local-protocol-wallet-lifecycle.png": "413ebfa71eb9fa202fc3bad732ebb4a9678acdc6c29512fe15022322df61d810",
     "fixtures/local-transaction-journal-regression.json": "220a3e7cd85e59a75e9e6311646d903fa332fd1af828ac4c3f7d07ca15a7616d",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
     "fixtures/target-live-visual-baseline.json": "6305c66b633c881c2db2547793c0f7fde93b8baf0d2849219ec5ea3bcc1cc42d",
@@ -195,6 +201,7 @@
     "src/wallet.js": "8cf9221dea52e55c4719f512633e55d8f74142a0fbd33232d7489e29077a4641",
     "inventory-checkpoint.mjs": "0c4e89c32ff6c51b793fd0ca774b4c1832aca083d50c8a150c46bb0b1803afe3",
     "scripts/production-wallet-regression.mjs": "2d108725bef707cff698c32f8372d775706c50c5eda399b07423b36a79ae7ca1",
+    "scripts/local-protocol-wallet-lifecycle.mjs": "4141d6ec35cfd04d927b4a963af49d72af612976a31118638f1a84783319152a",
     "scripts/transaction-journal-regression.mjs": "a004df88f2b3a5d73ee22834fdb57e0c44d06891ee155100f210c5427bdf82ce",
     "scripts/fixed-term-inventory-regression.mjs": "57ede8808469fae15f580271af5b146ae84a56dddf58de105b105935e88caa6b",
     "scripts/capture-target-visual-baseline.mjs": "a0e4309774187652c82f1506bdfa2fd88d76036445c27d0867bdade0dc94f155",
@@ -211,6 +218,7 @@
     "tests/fixed-term-inventory-report.mjs": "dd3024cdac1b94a125ddec90f4dd83a237a7194b4b174357d205bdeb8d861755",
     "tests/inventory-checkpoint.mjs": "6e02d601adbd505ebafe19a51b0efb56156da85366c0210ca3f4e160c57c4b22",
     "tests/production-wallet-report.mjs": "31c326c9e357f431758c94dc0b8eef873a00594f1adaa72ac69575b1598697d7",
+    "tests/local-protocol-wallet-lifecycle-report.mjs": "947de6a31aee3fc3997bdaa98c1645b65ab47478565c37c6159793e1140a47c8",
     "tests/target-connected-data-evidence.mjs": "04abdaa7a2e992eba1c4e12cb00ef31aa8015a1deb1a46a34a7dbec054fa3374",
     "tests/chart-data.mjs": "77f1b65b80010e7bd4912c11dd5a48e0d1886802f58d4b6e32718aa96e07cd77",
     "tests/target-metric-portfolio-evidence.mjs": "0ce5d0a6cc6565b15a17c1d48378c869f118ae4aa983b4cb1cf27b44e07aa520",
@@ -223,12 +231,13 @@
     "../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md": "4ea9ffc077d137261a4ddb473c288a08e9e0dd904bac881e62a85adac8acb52e",
     "../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md": "7efe1fb8a94d63bbff00c7e9c7d32c3cbb74242cd3c61fa3bcda990bfd838117",
     "../evidence/LOCAL_TRANSACTION_CONFIRMATION_STATE_MACHINE.md": "f9872cdec552c2ac39dc68edb9ca00e1ae443c493f07d12c8dd4b79fed4a83ce",
+    "../evidence/LOCAL_BROWSER_PROTOCOL_LIFECYCLE.md": "4c113680a61592e32a7d016b149fbaa6091eea7f2cc0e76e522d51203ca9bdc0",
     "../keeper/local_anvil.py": "adc622e91b2b63b93129befc3188a4259a74ca78594e023db33e06e25f6f66fc",
     "../keeper_tests/test_local_anvil.py": "28ababcde1e82d938d0a17d28bd8143cb005711060a4459d0f69914c06c9fe28",
     "runtime.mjs": "32bd449b766424064c0d50d8e897a498c3c67dcc91c3b045b064411e9fe7d0c3",
     "server.mjs": "348cf12bfcc3218f240f7fc555917bc0d5bc7925981127b11d4b8dd6eb0fa73d",
     "styles.css": "24a2093ccca70038233977c861558b595f2e9b6db69bb5e72b97feee75f74427",
-    "package.json": "380f0a8114ff7fb443031549468ec905fc73079cb5c8a135676a45330b3e7c94",
+    "package.json": "c1f6ba4470cb7956bde2fec7c08e999c26b6629072f24f09c9e2b24fda6c1498",
     "README.md": "752439278cd3d69401ddd1cd920657a699f038e74d020b4652a47ba6f0c06f22"
   }
 }
