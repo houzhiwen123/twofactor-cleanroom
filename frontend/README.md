@@ -202,6 +202,27 @@ of a BTC/USD claim. Therefore no available natural state combines a partial bala
 displayed claim; floor-versus-ceil remains explicitly `UNKNOWN` rather than inferred. See
 `../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md`.
 
+## Natural-holder action-flow evidence
+
+`npm run target-natural-actions` connects the target frontend to a read-only EIP-1193 provider
+using two public addresses with natural non-zero positions. The provider has no private key and
+refuses every signature and transaction method. The probe walks five rendered flows up to the
+wallet boundary:
+
+- mature fixed-term tranche redeem;
+- Junior and Senior Keeper proportional withdrawals;
+- Junior and Senior Perp redemption, including fee and minimum-output confirmation.
+
+The frozen observation records five blocked `eth_sendTransaction` attempts, zero signature calls
+and zero broadcasts. Fixed-term redeem and both Keeper withdrawals expose their target transaction
+destination and selector. Both Perp flows stop at the required ERC20 approval, so the subsequent
+Controller transaction remains explicitly `UNKNOWN`.
+
+See `fixtures/target-natural-action-flows.json` and
+`../evidence/TARGET_FRONTEND_NATURAL_ACTION_FLOWS.md`. These results are
+`TARGET-CONFIRMED` only through the pre-signature UI/request boundary; no post-signature behavior
+is claimed.
+
 ## Read-only failure-state matrix
 
 With the local research devnet still running:

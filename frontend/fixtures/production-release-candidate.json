@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "b835e3ef4b7089eea569b3b4980733e9912d74ce",
+  "repositoryHead": "e2fcc8a35d23164f45c10746e93515260e0911ea",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -127,7 +127,12 @@
     "targetRangeBoundaryExactStates": 12,
     "targetNaturalPortfolioExactRows": 3,
     "targetPartialMatureTrancheBoundary": "BOUNDED-NO-NATURAL-PARTIAL-MATURE-VECTOR",
-    "targetNaturalPartialMatureVectors": 0
+    "targetNaturalPartialMatureVectors": 0,
+    "targetNaturalActionFlows": 5,
+    "targetNaturalBlockedTransactionAttempts": 5,
+    "targetNaturalSignatureAttempts": 0,
+    "targetNaturalBroadcastAttempts": 0,
+    "targetNaturalPostSignatureState": "UNKNOWN"
   },
   "unknownStates": [
     "Connected Portfolio balances and position layout",
@@ -154,6 +159,7 @@
     "fixtures/target-natural-portfolio-scan.json": "cac45e5f944ac5fd8d4375071a0824d98f52d4b35681fb617b9cc19f7fd5b825",
     "fixtures/target-natural-portfolio-rounding.json": "740aae86b2a3eff9fcf7f2a6e1b85a073750c396fc8051d2edd50ad5dd734933",
     "fixtures/target-partial-tranche-boundary.json": "d1b5cc0586476f23ad072103154c22bc3b65b9358bb609d0941a2848d3e0a24f",
+    "fixtures/target-natural-action-flows.json": "1807cfd2e62e4afc705431664f9481662b7fc34b5126657889f3c9e60afc4367",
     "fixtures/target-natural-portfolio/perp-holder.png": "209ed2a2c7083cde9fc7ff40a4fa13376a041542ead6b4e0473ce1a1e7b2f4dd",
     "fixtures/target-natural-portfolio/tranche-holder.png": "52a0290ae2c13211de586983adafd0ccb05c102cd37483831d3b886d13ce3da6",
     "fixtures/target-public-route-observations.json": "ee53036a2f2d4301ea621347d070adb81394b44d26b87bc120a38b751acbbef5",
@@ -168,17 +174,20 @@
     "scripts/analyze-target-chart-semantics.mjs": "5c204a113e07c0d5a5783bd2dc24a355c2094b6e17ed0e464930cfb36bbb37a3",
     "scripts/analyze-target-natural-portfolio.mjs": "61d551511e370d1d31ea8f6abe6d2e2b33fa442f07d42d0dfa8149c158926784",
     "scripts/probe-target-partial-tranche-boundary.mjs": "ba53d8d3d6d34433bed60245a9b0c6f6a6880f2124f8807852d890308e245e6f",
+    "scripts/probe-target-natural-action-flows.mjs": "7264571880fc9d4b1c46f2183c917c7bc912e0aa9c71122a36b24f5ef26ab5db",
     "scripts/visual-parity-regression.mjs": "8066f6069ecde67f5190f38d9a98d6e1d8921db7d45fcd9eac57b0dcf5a0e6ae",
     "tests/transactions.mjs": "426c17585b9fad6b84e4d4a1c4fd73028ce40a81a9541941dde7d9bd12e07a95",
     "tests/production-wallet-report.mjs": "3843f6c89d6627e4e851bb968d24f5de6e85663c7d28ab236c9fa717fe836618",
     "tests/target-connected-data-evidence.mjs": "04abdaa7a2e992eba1c4e12cb00ef31aa8015a1deb1a46a34a7dbec054fa3374",
     "tests/chart-data.mjs": "77f1b65b80010e7bd4912c11dd5a48e0d1886802f58d4b6e32718aa96e07cd77",
     "tests/target-metric-portfolio-evidence.mjs": "0ce5d0a6cc6565b15a17c1d48378c869f118ae4aa983b4cb1cf27b44e07aa520",
+    "tests/target-natural-action-evidence.mjs": "0b934f7461d72aa67cbb332b8ae7a6840a8139bd572914515b365e113ac0a961",
     "../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md": "6011b0404b5baddd3386b27589aa1c28f82dcb7b955069a904a01ce2e9cb0083",
+    "../evidence/TARGET_FRONTEND_NATURAL_ACTION_FLOWS.md": "d6104439f3dedd76fcc4fb1c2600d09d695cf39b93e1f76ce722e4bd75ed5978",
     "runtime.mjs": "b28b5dfa2d521569a7d6425054911b2a9e46c02c72cc3ed71425a62036133c32",
     "server.mjs": "02210e12f2e357aad85ce42df2a7ae32450428b43ad82ed7878ece4f75cd9553",
     "styles.css": "034a7944bbe20cb550c8fba704aecefef97c731f97902c86e4e2e827e90fe7d6",
-    "package.json": "632015ba7bc4dff4ddf2669d25bc132ab69307e9ce2f7fbd6f64fd875658f8ca",
-    "README.md": "f264c594d90c63294a396fea9172b7d661c222c410f713b327f98b752945dc8f"
+    "package.json": "bbc9e7bad73347896da081e89b103b63bd843208ef963869ec41add90d7f0522",
+    "README.md": "02e218ffb523d0a6b5117e704ba43672c3ccd62ed7125ecf062f839b244caf77"
   }
 }
