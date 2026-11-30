@@ -143,6 +143,231 @@
     },
     "duplicateApprovals": 0
   },
+  "multiApprovalRestartRecovery": {
+    "afterFirstApproval": {
+      "failurePoint": "second-approval",
+      "beforeReload": {
+        "sendLog": [
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          }
+        ],
+        "records": [
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          }
+        ],
+        "locked": "false"
+      },
+      "afterReload": {
+        "sendLog": [
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          },
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000004",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          },
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000006",
+            "selector": "0xe2bbb158",
+            "kind": "protocol"
+          }
+        ],
+        "records": [
+          {
+            "kind": "protocol",
+            "status": "CONFIRMED",
+            "finalized": false
+          },
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          },
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          }
+        ],
+        "locked": "false"
+      },
+      "duplicateApprovals": 0
+    },
+    "afterBothApprovals": {
+      "failurePoint": "protocol",
+      "beforeReload": {
+        "sendLog": [
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          },
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000004",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          }
+        ],
+        "records": [
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          },
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          }
+        ],
+        "locked": "false"
+      },
+      "afterReload": {
+        "sendLog": [
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          },
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000004",
+            "selector": "0x095ea7b3",
+            "kind": "approval"
+          },
+          {
+            "hash": "0x0000000000000000000000000000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000006",
+            "selector": "0xe2bbb158",
+            "kind": "protocol"
+          }
+        ],
+        "records": [
+          {
+            "kind": "protocol",
+            "status": "CONFIRMED",
+            "finalized": false
+          },
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          },
+          {
+            "kind": "approval",
+            "status": "CONFIRMED",
+            "finalized": false
+          }
+        ],
+        "locked": "false"
+      },
+      "duplicateApprovals": 0
+    }
+  },
+  "journalBindingIsolation": {
+    "primaryAccount": "0x0000000000000000000000000000000000000063",
+    "alternateAccount": "0x0000000000000000000000000000000000000064",
+    "basePrimary": {
+      "wallet": "0x0000…0063",
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendCount": 2
+    },
+    "alternate": {
+      "wallet": "0x0000…0064",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendCount": 2
+    },
+    "restoredAccount": {
+      "wallet": "0x0000…0063",
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendCount": 2
+    },
+    "wrongChain": {
+      "wallet": "SWITCH TO BASE",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendCount": 2
+    },
+    "restoredChain": {
+      "wallet": "0x0000…0063",
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendCount": 2
+    },
+    "disconnected": {
+      "wallet": "CONNECT",
+      "recoveryStatus": null,
+      "locked": "false",
+      "sendCount": 2
+    },
+    "reconnected": {
+      "wallet": "0x0000…0063",
+      "recoveryStatus": "PENDING",
+      "locked": "true",
+      "sendCount": 2
+    },
+    "sendDelta": 0
+  },
+  "walletRejectionRecovery": {
+    "rejected": {
+      "sendLog": [],
+      "records": [],
+      "locked": "false"
+    },
+    "rejectedUi": {
+      "text": "FAILED\nExpected\n0.9 cbBTC-Jr\nMinimum cbBTC to receive\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1\n\nWallet request rejected by user",
+      "submitDisabled": false,
+      "locked": "false"
+    },
+    "afterRetry": {
+      "sendLog": [
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "to": "0x0000000000000000000000000000000000000002",
+          "selector": "0x095ea7b3",
+          "kind": "approval"
+        },
+        {
+          "hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+          "to": "0x0000000000000000000000000000000000000001",
+          "selector": "0x00a9fae0",
+          "kind": "protocol"
+        }
+      ],
+      "records": [
+        {
+          "kind": "protocol",
+          "status": "CONFIRMED",
+          "finalized": false
+        },
+        {
+          "kind": "approval",
+          "status": "CONFIRMED",
+          "finalized": false
+        }
+      ],
+      "locked": "false"
+    }
+  },
   "productRecoveryMatrix": {
     "junior": {
       "product": "junior",

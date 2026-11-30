@@ -233,6 +233,21 @@ const report = {
     localTransactionApprovalRestartDuplicateApprovals: localProductionWallet.approvalRestartRecovery.duplicateApprovals,
     localTransactionApprovalRestartProtocolTransactions:
       localProductionWallet.approvalRestartRecovery.afterReload.sendLog.filter((entry) => entry.kind === "protocol").length,
+    localTransactionMultiApprovalRestartVectors: Object.keys(localProductionWallet.multiApprovalRestartRecovery).length,
+    localTransactionMultiApprovalRestartDuplicateApprovals: Object.values(localProductionWallet.multiApprovalRestartRecovery)
+      .reduce((total, recovery) => total + recovery.duplicateApprovals, 0),
+    localTransactionJournalBindingIsolation:
+      localProductionWallet.journalBindingIsolation.alternate.locked === "false" &&
+      localProductionWallet.journalBindingIsolation.restoredAccount.recoveryStatus === "PENDING" &&
+      localProductionWallet.journalBindingIsolation.wrongChain.locked === "false" &&
+      localProductionWallet.journalBindingIsolation.restoredChain.recoveryStatus === "PENDING" &&
+      localProductionWallet.journalBindingIsolation.disconnected.recoveryStatus === null &&
+      localProductionWallet.journalBindingIsolation.reconnected.recoveryStatus === "PENDING" &&
+      localProductionWallet.journalBindingIsolation.sendDelta === 0,
+    localTransactionWalletRejectionBroadcasts: localProductionWallet.walletRejectionRecovery.rejected.sendLog.length,
+    localTransactionWalletRejectionJournalRecords: localProductionWallet.walletRejectionRecovery.rejected.records.length,
+    localTransactionWalletRejectionRetryConfirmed: localProductionWallet.walletRejectionRecovery.afterRetry.records
+      .every((record) => record.status === "CONFIRMED"),
     localTransactionProductPathsConfirmed: Object.values(localProductionWallet.productRecoveryMatrix)
       .filter((product) => product.records.every((record) => record.status === "CONFIRMED")).length,
     localProtocolWalletTransactions: localProtocolWalletLifecycle.transactionCount,

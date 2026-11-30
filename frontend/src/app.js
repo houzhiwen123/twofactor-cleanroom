@@ -1301,8 +1301,8 @@ addEventListener("storage", (event) => {
 walletClient?.on("accountsChanged", (accounts) => {
   const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
   state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null };
-  resetTransaction();
   state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
   closeFixedTermRedemption();
   if (account) {
     refreshBalances();
@@ -1315,8 +1315,8 @@ walletClient?.on("accountsChanged", (accounts) => {
 });
 walletClient?.on("chainChanged", (chainHex) => {
   state.wallet.chainId = Number(BigInt(chainHex));
-  resetTransaction();
   state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
   if (state.wallet.chainId === BASE_CHAIN.id && state.wallet.account) reconcileTransactionJournal();
   render();
 });

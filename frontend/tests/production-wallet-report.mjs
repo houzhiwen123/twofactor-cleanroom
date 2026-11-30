@@ -44,6 +44,32 @@ assert.equal(report.approvalRestartRecovery.afterReload.sendLog.length, 2);
 assert.deepEqual(report.approvalRestartRecovery.afterReload.sendLog.map((entry) => entry.kind), ["approval", "protocol"]);
 assert.equal(report.approvalRestartRecovery.duplicateApprovals, 0);
 assert.equal(report.approvalRestartRecovery.afterReload.locked, "false");
+for (const recovery of Object.values(report.multiApprovalRestartRecovery)) {
+  assert.equal(recovery.duplicateApprovals, 0);
+  assert.equal(recovery.afterReload.sendLog.filter((entry) => entry.kind === "approval").length, 2);
+  assert.equal(recovery.afterReload.sendLog.filter((entry) => entry.kind === "protocol").length, 1);
+  assert(recovery.afterReload.records.every((record) => record.status === "CONFIRMED"));
+}
+assert.equal(report.multiApprovalRestartRecovery.afterFirstApproval.beforeReload.sendLog.length, 1);
+assert.equal(report.multiApprovalRestartRecovery.afterBothApprovals.beforeReload.sendLog.length, 2);
+assert.equal(report.journalBindingIsolation.basePrimary.locked, "true");
+assert.equal(report.journalBindingIsolation.alternate.locked, "false");
+assert.equal(report.journalBindingIsolation.alternate.recoveryStatus, null);
+assert.equal(report.journalBindingIsolation.restoredAccount.recoveryStatus, "PENDING");
+assert.equal(report.journalBindingIsolation.wrongChain.wallet, "SWITCH TO BASE");
+assert.equal(report.journalBindingIsolation.wrongChain.locked, "false");
+assert.equal(report.journalBindingIsolation.restoredChain.recoveryStatus, "PENDING");
+assert.equal(report.journalBindingIsolation.disconnected.wallet, "CONNECT");
+assert.equal(report.journalBindingIsolation.disconnected.recoveryStatus, null);
+assert.equal(report.journalBindingIsolation.reconnected.recoveryStatus, "PENDING");
+assert.equal(report.journalBindingIsolation.sendDelta, 0);
+assert.equal(report.walletRejectionRecovery.rejected.sendLog.length, 0);
+assert.equal(report.walletRejectionRecovery.rejected.records.length, 0);
+assert.equal(report.walletRejectionRecovery.rejectedUi.locked, "false");
+assert.equal(report.walletRejectionRecovery.rejectedUi.submitDisabled, false);
+assert.match(report.walletRejectionRecovery.rejectedUi.text, /Wallet request rejected by user/);
+assert.deepEqual(report.walletRejectionRecovery.afterRetry.sendLog.map((entry) => entry.kind), ["approval", "protocol"]);
+assert(report.walletRejectionRecovery.afterRetry.records.every((record) => record.status === "CONFIRMED"));
 assert.deepEqual(Object.keys(report.productRecoveryMatrix), ["junior", "senior", "usd"]);
 for (const product of Object.values(report.productRecoveryMatrix)) {
   assert(product.records.every((record) => record.status === "CONFIRMED"));

@@ -81,6 +81,26 @@ can be submitted, reloads the browser, and repeats the review. Persisted allowan
 the normal preflight: the second attempt skips approval and sends exactly one protocol transaction.
 The combined log contains one approval and one protocol transaction, with zero duplicate approvals.
 
+The two-token Vault mint adds two restart boundaries. When the browser stops after the cbBTC
+approval, reload sends only the missing Perp approval and the Vault deposit. When both approvals
+are already confirmed and final simulation fails, reload sends only the Vault deposit. Both logs
+contain exactly one approval per token plus one protocol transaction, with zero duplicate
+approvals.
+
+Account and chain isolation is exercised through actual EIP-1193 `accountsChanged` and
+`chainChanged` events. A pending Base record for account A is invisible and does not lock the UI
+after switching to account B or another chain; switching back restores that exact pending record.
+Disconnecting the provider clears the account-specific recovery panel and lock, while reconnecting
+restores account A's pending record. These switches submit zero transactions. The event handler
+clears the old in-memory journal before resetting the transaction panel, preventing the disconnected
+view from displaying the previous account's pending transaction.
+
+The user-rejection vector injects EIP-1193 error `4001` on the first wallet submission. No hash,
+journal record, allowance or send-log entry is created; the UI enters `FAILED`, remains unlocked,
+and displays the rejection. A fresh explicit review and confirmation then completes one approval
+and one protocol transaction. Wallet disconnect, account switch and rejection are recovery tests,
+not automatic retry behavior.
+
 Three isolated product vectors also complete in the real browser:
 
 | Product | Entry | Wallet transactions | Final journal |
