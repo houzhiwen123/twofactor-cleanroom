@@ -1,6 +1,12 @@
 import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
 import { BASE_CHAIN, buildExecutionPlan, buildFixedTermRedemptionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
 import {
+  readTransactionJournal,
+  transactionNeedsPolling,
+  upsertTransactionRecord,
+  writeTransactionJournal
+} from "./transaction-journal.js";
+import {
   buildAssetHistory,
   formatExposure,
   formatPercent,
@@ -29,6 +35,7 @@ let state = {
   slippageBps: "50",
   maxIters: "1",
   transaction: { phase: "idle", plan: null, hash: null, message: null, error: null },
+  transactionJournal: { status: "IDLE", records: [] },
   fixedTermRedemption: { phase: "closed", plan: null, hash: null, error: null },
   keeperWithdrawal: {
     product: null,
@@ -100,6 +107,93 @@ function assetPresentation(asset) {
 
 function transactionModeEnabled() {
   return state.config.connected && state.config.transactionMode === "enabled";
+}
+
+let transactionJournalTimer = null;
+let transactionJournalSyncing = false;
+
+function journalStorage() {
+  try {
+    return globalThis.localStorage || null;
+  } catch {
+    return null;
+  }
+}
+
+function journalBinding() {
+  if (!state.wallet.account || state.wallet.chainId !== BASE_CHAIN.id) return null;
+  return { chainId: state.wallet.chainId, account: state.wallet.account };
+}
+
+function transactionPhaseFromRecord(record) {
+  if (record.status === "CONFIRMED") return "confirmed";
+  if (record.status === "REVERTED") return "reverted";
+  if (record.status === "REPLACED") return "replaced";
+  if (record.status === "REORGED") return "reorged";
+  if (record.status === "RPC_UNAVAILABLE") return "rpc-unavailable";
+  return record.kind === "approval" ? "approval-pending" : "transaction-pending";
+}
+
+function persistTransactionRecord(record) {
+  const binding = journalBinding();
+  if (!binding || !record) return;
+  const stored = readTransactionJournal(journalStorage(), binding);
+  const baseRecords = stored.status === "LOADED" ? stored.records : state.transactionJournal.records || [];
+  const records = upsertTransactionRecord(baseRecords, record, binding);
+  const persisted = writeTransactionJournal(journalStorage(), binding, records);
+  state.transactionJournal = { status: persisted ? "LOADED" : "UNAVAILABLE", records };
+  if (["CONFIRMED", "REVERTED", "REORGED", "RPC_UNAVAILABLE"].includes(record.status)) {
+    scheduleTransactionJournalSync();
+  }
+}
+
+function scheduleTransactionJournalSync() {
+  if (transactionJournalTimer !== null) clearTimeout(transactionJournalTimer);
+  transactionJournalTimer = null;
+  if (!state.transactionJournal.records.some(transactionNeedsPolling)) return;
+  transactionJournalTimer = setTimeout(() => {
+    reconcileTransactionJournal();
+  }, 4_000);
+}
+
+async function reconcileTransactionJournal() {
+  const binding = journalBinding();
+  if (!walletClient || !binding || transactionJournalSyncing) return;
+  transactionJournalSyncing = true;
+  try {
+    const loaded = readTransactionJournal(journalStorage(), binding);
+    const before = new Map(loaded.records.map((record) => [record.hash, record.status]));
+    const records = [];
+    let confirmedNow = false;
+    for (const record of loaded.records) {
+      const next = transactionNeedsPolling(record)
+        ? await walletClient.inspectTransaction(record)
+        : record;
+      if (next.status === "CONFIRMED" && before.get(next.hash) !== "CONFIRMED") confirmedNow = true;
+      records.push(next);
+    }
+    const persisted = writeTransactionJournal(journalStorage(), binding, records);
+    state.transactionJournal = { status: persisted ? loaded.status : "UNAVAILABLE", records };
+    const latest = records.find((record) => record.kind === "protocol") || records[0];
+    if (latest && (state.transaction.phase === "idle" || state.transaction.hash === latest.hash)) {
+      state.transaction = {
+        ...state.transaction,
+        phase: transactionPhaseFromRecord(latest),
+        hash: latest.hash,
+        message: `Recovered local transaction journal · ${latest.status} · ${latest.confirmations} confirmations`,
+        error: latest.error
+      };
+    }
+    render();
+    if (confirmedNow) await Promise.all([refreshBalances(), hydrateRuntime()]);
+  } catch (error) {
+    state.transactionJournal = { ...state.transactionJournal, status: "ERROR" };
+    state.wallet.error = providerErrorMessage(error);
+    render();
+  } finally {
+    transactionJournalSyncing = false;
+    scheduleTransactionJournalSync();
+  }
 }
 
 function walletLabel() {
@@ -255,6 +349,10 @@ function transactionPhaseLabel() {
     simulation: "FINAL SIMULATION",
     "transaction-signature": "TRANSACTION SIGNATURE",
     "transaction-pending": "TRANSACTION PENDING",
+    reorged: "REORG DETECTED",
+    replaced: "TRANSACTION REPLACED",
+    reverted: "TRANSACTION REVERTED",
+    "rpc-unavailable": "RPC UNAVAILABLE",
     confirmed: "CONFIRMED",
     failed: "FAILED"
   };
@@ -789,6 +887,7 @@ async function confirmKeeperWithdrawal() {
     state.keeperWithdrawal = { ...action, phase: "progress", txPhase: "simulation", error: null };
     render();
     await walletClient.executePlan(action.plan, state.wallet.account, (update) => {
+      if (update.record) persistTransactionRecord(update.record);
       state.keeperWithdrawal = {
         ...state.keeperWithdrawal,
         phase: "progress",
@@ -877,7 +976,10 @@ async function syncWallet(requestAccounts) {
   try {
     const next = await walletClient.accountState({ requestAccounts });
     state.wallet = { ...state.wallet, ...next, status: next.connected ? "connected" : "disconnected", error: null, balances: next.account === state.wallet.account ? state.wallet.balances : null };
-    if (next.connected) await refreshBalances();
+    if (next.connected) {
+      await refreshBalances();
+      await reconcileTransactionJournal();
+    }
   } catch (error) {
     state.wallet.status = "error";
     state.wallet.error = providerErrorMessage(error);
@@ -890,7 +992,10 @@ async function switchNetwork() {
   try {
     const next = await walletClient.switchToBase();
     state.wallet = { ...state.wallet, ...next, status: next.connected ? "connected" : "disconnected", error: null };
-    if (next.connected) await refreshBalances();
+    if (next.connected) {
+      await refreshBalances();
+      await reconcileTransactionJournal();
+    }
   } catch (error) {
     state.wallet.error = providerErrorMessage(error);
     render();
@@ -936,6 +1041,7 @@ async function confirmTransaction() {
   const account = state.wallet.account;
   try {
     await walletClient.executePlan(state.transaction.plan, account, (update) => {
+      if (update.record) persistTransactionRecord(update.record);
       state.transaction = {
         ...state.transaction,
         phase: update.phase,
@@ -987,6 +1093,7 @@ async function confirmFixedTermRedemption() {
   if (!walletClient || !state.fixedTermRedemption.plan || !state.wallet.account) return;
   try {
     await walletClient.executePlan(state.fixedTermRedemption.plan, state.wallet.account, (update) => {
+      if (update.record) persistTransactionRecord(update.record);
       state.fixedTermRedemption = {
         ...state.fixedTermRedemption,
         phase: update.phase,
@@ -1110,17 +1217,29 @@ document.addEventListener("input", (event) => {
 });
 
 addEventListener("popstate", render);
+addEventListener("storage", (event) => {
+  if (event.key?.startsWith("factor-cleanroom:transaction-journal:v1:")) reconcileTransactionJournal();
+});
 walletClient?.on("accountsChanged", (accounts) => {
   const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
   state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null };
   resetTransaction();
+  state.transactionJournal = { status: "IDLE", records: [] };
   closeFixedTermRedemption();
-  if (account) refreshBalances();
+  if (account) {
+    refreshBalances();
+    reconcileTransactionJournal();
+  } else if (transactionJournalTimer !== null) {
+    clearTimeout(transactionJournalTimer);
+    transactionJournalTimer = null;
+  }
   render();
 });
 walletClient?.on("chainChanged", (chainHex) => {
   state.wallet.chainId = Number(BigInt(chainHex));
   resetTransaction();
+  state.transactionJournal = { status: "IDLE", records: [] };
+  if (state.wallet.chainId === BASE_CHAIN.id && state.wallet.account) reconcileTransactionJournal();
   render();
 });
 render();

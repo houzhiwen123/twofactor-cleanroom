@@ -8,6 +8,10 @@ assert.equal(report.classification, "SYNTHETIC-LOCAL/PRODUCTION-UI");
 assert.match(report.account, /^0x[0-9a-f]{40}$/);
 assert.equal(report.observation.sendCount, 2);
 assert.equal(report.observation.horizontalOverflow, false);
+assert.equal(report.journalBeforeReload.recordCount, 2);
+assert(report.journalBeforeReload.statuses.every((status) => status === "CONFIRMED"));
+assert.equal(report.journalAfterReload.recordCount, 2);
+assert(report.journalAfterReload.recoveredReview.includes("CONFIRMED"));
 assert.equal(report.narrowOverflow, false);
 assert.equal(report.portfolioNarrowOverflow, false);
 assert.equal(report.portfolioObservation.evidence, "TARGET-OBSERVED/LOCAL-CLEANROOM-INVENTORY");
@@ -36,7 +40,15 @@ assert.equal(report.historyObservation.allPointCount, 11);
 assert.equal(report.historyObservation.monthPointCount, 10);
 assert.match(report.historyObservation.classification, /^LOCAL-CLEANROOM/);
 assert.equal(report.historyObservation.horizontalOverflow, false);
-for (const method of ["eth_call", "eth_estimateGas", "eth_sendTransaction", "eth_getTransactionReceipt"]) {
+for (const method of [
+  "eth_call",
+  "eth_estimateGas",
+  "eth_sendTransaction",
+  "eth_getTransactionReceipt",
+  "eth_getTransactionByHash",
+  "eth_getBlockByHash",
+  "eth_blockNumber"
+]) {
   assert(report.observation.methods.includes(method), `missing ${method}`);
 }
 assert(report.observation.review.includes("CONFIRMED"));

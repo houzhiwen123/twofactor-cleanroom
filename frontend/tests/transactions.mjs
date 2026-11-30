@@ -9,6 +9,7 @@ import {
   encodeCall,
   encodeUintWord
 } from "../src/wallet.js";
+import { createTransactionRecord } from "../src/transaction-journal.js";
 
 const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
 const contracts = {
@@ -181,6 +182,8 @@ assert.throws(() => buildFixedTermRedemptionPlan({ config, redeemOps: [] }), /at
 const account = address(99);
 const calls = [];
 let sendIndex = 0;
+const sentTransactions = new Map();
+const blockHash = `0x${"ab".repeat(32)}`;
 const provider = {
   request: async ({ method, params }) => {
     calls.push({ method, params });
@@ -195,9 +198,20 @@ const provider = {
     if (method === "eth_estimateGas") return "0x5208";
     if (method === "eth_sendTransaction") {
       sendIndex += 1;
-      return `0x${sendIndex.toString(16).padStart(64, "0")}`;
+      const hash = `0x${sendIndex.toString(16).padStart(64, "0")}`;
+      sentTransactions.set(hash, { ...params[0], hash, nonce: `0x${(sendIndex - 1).toString(16)}`, input: params[0].data });
+      return hash;
     }
-    if (method === "eth_getTransactionReceipt") return { status: "0x1", blockNumber: "0x1" };
+    if (method === "eth_blockNumber") return "0x2";
+    if (method === "eth_getTransactionByHash") return sentTransactions.get(params[0]) || null;
+    if (method === "eth_getTransactionReceipt") return {
+      transactionHash: params[0],
+      status: "0x1",
+      blockNumber: "0x1",
+      blockHash
+    };
+    if (method === "eth_getBlockByHash") return { number: "0x1", hash: blockHash };
+    if (method === "eth_getTransactionCount") return "0x0";
     throw new Error(`unexpected method ${method}`);
   },
   on: () => {},
@@ -207,18 +221,111 @@ const client = createWalletClient(provider);
 assert.equal((await client.readBalance(contracts.underlying, account)).toString(), "123");
 const updates = [];
 const result = await client.executePlan(directMint, account, (update) => updates.push(update.phase));
-assert.equal(result.receipt.status, "0x1");
+assert.equal(result.receipt.status, "1");
 assert.deepEqual(updates, [
   "approval-signature",
+  "approval-pending",
   "approval-pending",
   "approval-confirmed",
   "simulation",
   "transaction-signature",
   "transaction-pending",
+  "transaction-pending",
   "confirmed"
 ]);
 assert.equal(calls.filter((call) => call.method === "eth_sendTransaction").length, 2);
 assert.equal(calls.find((call) => call.method === "eth_sendTransaction").params[0].data.slice(0, 10), TX_SELECTORS.approve);
+
+const trackedHash = `0x${"cd".repeat(32)}`;
+const trackedBlockHash = `0x${"ef".repeat(32)}`;
+const trackedTransaction = {
+  from: account,
+  to: contracts.controller,
+  data: directMint.transaction.data,
+  value: "0x0"
+};
+const scenario = {
+  chainId: "0x2105",
+  head: "0x10",
+  transaction: { ...trackedTransaction, input: trackedTransaction.data, hash: trackedHash, nonce: "0x5" },
+  receipt: null,
+  block: { number: "0xf", hash: trackedBlockHash },
+  confirmedNonce: "0x5",
+  rpcUnavailable: false
+};
+const trackingProvider = {
+  request: async ({ method }) => {
+    if (method === "eth_chainId") return scenario.chainId;
+    if (scenario.rpcUnavailable) throw new Error("rpc offline");
+    if (method === "eth_blockNumber") return scenario.head;
+    if (method === "eth_getTransactionReceipt") return scenario.receipt;
+    if (method === "eth_getTransactionByHash") return scenario.transaction;
+    if (method === "eth_getBlockByHash") return scenario.block;
+    if (method === "eth_getTransactionCount") return scenario.confirmedNonce;
+    throw new Error(`unexpected tracking method ${method}`);
+  }
+};
+const trackingClient = createWalletClient(trackingProvider);
+let tracked = createTransactionRecord({
+  chainId: 8453,
+  account,
+  hash: trackedHash,
+  transaction: trackedTransaction,
+  kind: "protocol",
+  now: 1
+});
+tracked = await trackingClient.inspectTransaction(tracked, { now: 2 });
+assert.equal(tracked.status, "PENDING");
+assert.equal(tracked.nonce, "5");
+
+scenario.receipt = {
+  transactionHash: trackedHash,
+  status: "0x1",
+  blockNumber: "0xf",
+  blockHash: trackedBlockHash
+};
+tracked = await trackingClient.inspectTransaction(tracked, { now: 3 });
+assert.equal(tracked.status, "CONFIRMED");
+assert.equal(tracked.confirmations, 2);
+assert.equal(tracked.finalized, false);
+
+scenario.receipt = null;
+scenario.transaction = null;
+tracked = await trackingClient.inspectTransaction(tracked, { now: 4 });
+assert.equal(tracked.status, "REORGED");
+assert.equal(tracked.receipt, null);
+
+scenario.rpcUnavailable = true;
+tracked = await trackingClient.inspectTransaction(tracked, { now: 5 });
+assert.equal(tracked.status, "RPC_UNAVAILABLE");
+assert.equal(tracked.resumeStatus, "REORGED");
+
+scenario.rpcUnavailable = false;
+scenario.transaction = { ...trackedTransaction, input: trackedTransaction.data, hash: trackedHash, nonce: "0x5" };
+tracked = await trackingClient.inspectTransaction(tracked, { now: 6 });
+assert.equal(tracked.status, "PENDING");
+
+scenario.transaction = null;
+scenario.confirmedNonce = "0x6";
+tracked = await trackingClient.inspectTransaction(tracked, { now: 7 });
+assert.equal(tracked.status, "REPLACED");
+assert.equal(tracked.finalized, true);
+
+scenario.head = "0x20";
+scenario.confirmedNonce = "0x5";
+scenario.transaction = { ...trackedTransaction, input: trackedTransaction.data, hash: trackedHash, nonce: "0x5" };
+scenario.receipt = {
+  transactionHash: trackedHash,
+  status: "0x0",
+  blockNumber: "0xf",
+  blockHash: trackedBlockHash
+};
+const reverted = await trackingClient.inspectTransaction({ ...tracked, status: "PENDING", finalized: false }, { now: 8 });
+assert.equal(reverted.status, "REVERTED");
+assert.equal(reverted.finalized, true);
+
+scenario.chainId = "0x7a69";
+await assert.rejects(trackingClient.inspectTransaction(reverted, { now: 9 }), /wallet must be on chain/);
 
 assert.throws(() => buildExecutionPlan({ ...directMint, config: { ...config, transactionMode: "preview" } }), /disabled/);
 assert.equal(encodeCall(TX_SELECTORS.approve, [encodeAddressWord(address(9)), encodeUintWord(10)]).slice(0, 10), TX_SELECTORS.approve);

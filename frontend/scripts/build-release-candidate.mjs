@@ -17,6 +17,7 @@ const sourceFiles = [
   "fixtures/local-fixed-term-inventory-regression.json",
   "fixtures/local-public-route-matrix.json",
   "fixtures/local-production-wallet.json",
+  "fixtures/local-transaction-journal-regression.json",
   "fixtures/local-vault-pair-quotes.json",
   "fixtures/target-live-visual-baseline.json",
   "fixtures/target-connected-data-observations.json",
@@ -39,9 +40,11 @@ const sourceFiles = [
   "src/app.js",
   "src/chart-data.js",
   "src/model.js",
+  "src/transaction-journal.js",
   "src/wallet.js",
   "inventory-checkpoint.mjs",
   "scripts/production-wallet-regression.mjs",
+  "scripts/transaction-journal-regression.mjs",
   "scripts/fixed-term-inventory-regression.mjs",
   "scripts/capture-target-visual-baseline.mjs",
   "scripts/observe-target-connected-data.mjs",
@@ -52,6 +55,8 @@ const sourceFiles = [
   "scripts/build-natural-action-local-differential.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
+  "tests/transaction-journal.mjs",
+  "tests/transaction-journal-report.mjs",
   "tests/fixed-term-inventory-report.mjs",
   "tests/inventory-checkpoint.mjs",
   "tests/production-wallet-report.mjs",
@@ -66,6 +71,7 @@ const sourceFiles = [
   "../evidence/TARGET_FIXED_TERM_PORTFOLIO_CLOSURE.md",
   "../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md",
   "../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md",
+  "../evidence/LOCAL_TRANSACTION_CONFIRMATION_STATE_MACHINE.md",
   "../keeper/local_anvil.py",
   "../keeper_tests/test_local_anvil.py",
   "runtime.mjs",
@@ -92,7 +98,9 @@ const [
   targetPartialTrancheBoundary,
   targetNaturalActionFlows,
   targetLocalNaturalActionDifferential,
-  localFixedTermInventory
+  localFixedTermInventory,
+  localTransactionJournal,
+  localProductionWallet
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
@@ -108,7 +116,9 @@ const [
   readJson("fixtures/target-partial-tranche-boundary.json"),
   readJson("fixtures/target-natural-action-flows.json"),
   readJson("fixtures/target-local-natural-action-differential.json"),
-  readJson("fixtures/local-fixed-term-inventory-regression.json")
+  readJson("fixtures/local-fixed-term-inventory-regression.json"),
+  readJson("fixtures/local-transaction-journal-regression.json"),
+  readJson("fixtures/local-production-wallet.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -149,7 +159,9 @@ const report = {
     chainId: 8453,
     walletProvider: "EIP-1193",
     preflight: ["allowance", "eth_call", "eth_estimateGas"],
-    receiptConfirmation: true
+    receiptConfirmation: true,
+    canonicalBlockVerification: true,
+    durableJournalRecovery: true
   },
   httpBoundary: routeReport.httpBoundary,
   capabilityAudit,
@@ -189,7 +201,10 @@ const report = {
     localFixedTermDuplicateRows: localFixedTermInventory.idempotence.duplicateRows,
     localFixedTermCheckpointAfterStatus: localFixedTermInventory.checkpoint.afterStatus,
     localFixedTermCheckpointRepeatedStatus: localFixedTermInventory.checkpoint.repeatedStatus,
-    localFixedTermCheckpointRepeatedScannedBlocks: localFixedTermInventory.checkpoint.repeatedScannedBlocks
+    localFixedTermCheckpointRepeatedScannedBlocks: localFixedTermInventory.checkpoint.repeatedScannedBlocks,
+    localTransactionJournalStates: localTransactionJournal.states.map((state) => state.status),
+    localTransactionJournalReloadRecords: localProductionWallet.journalAfterReload.recordCount,
+    localTransactionJournalReloadRecovered: localProductionWallet.journalAfterReload.recoveredReview.includes("CONFIRMED")
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

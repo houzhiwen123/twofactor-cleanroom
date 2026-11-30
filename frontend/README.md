@@ -16,7 +16,7 @@ source, bundles, logos, fonts, charts, or other proprietary assets.
 The frontend has two explicit modes. Safe preview is the default and never requests a wallet or
 broadcasts. Transaction mode is opt-in and adds an EIP-1193 wallet, Base network enforcement,
 allowance checks, exact approvals, final `eth_call`, gas estimation, wallet submission, receipt
-confirmation, and connected portfolio balances. Target observations remain evidence only; every
+canonical-block confirmation, durable browser recovery, and connected portfolio balances. Target observations remain evidence only; every
 transaction targets addresses from our own version-locked clean-room deployment manifest.
 
 ## Run
@@ -70,8 +70,8 @@ The environment flag only exposes the controls. Every approval and protocol tran
 requires an explicit browser-wallet confirmation. No private key, mnemonic, or signer is accepted
 by the frontend server.
 
-The server-side adapter accepts loopback RPC only and uses `eth_chainId`, `eth_blockNumber`, and
-`eth_call`. Transaction methods exist only in `src/wallet.js`, are reachable only after the
+The server-side adapter accepts loopback RPC only and uses the frozen read surface in
+`abi/read-only-abi.lock.json`. Transaction methods exist only in `src/wallet.js`, are reachable only after the
 environment gate and explicit user actions, and go through the injected wallet provider. Once
 connected, the Dashboard replaces
 the matching research values with local Controller `subDR`, `vmDR`, pause state, and SR/JR supply.
@@ -313,8 +313,14 @@ FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json npm run 
 
 `npm run production-check` injects an isolated mock EIP-1193 provider into headless Chrome and
 executes the whole UI sequence: wallet discovery, quote, review, approval, final simulation, gas
-estimate, protocol submission, receipt confirmation, balance refresh, and narrow-screen overflow.
+estimate, protocol submission, canonical receipt confirmation, page reload, journal recovery,
+balance refresh, and narrow-screen overflow.
 It never reaches a public RPC or a real wallet.
+
+With a disposable chain-ID 8453 Anvil listening on loopback, `npm run transaction-journal-check`
+freezes the local `PENDING -> CONFIRMED -> REORGED` lifecycle using snapshot rollback. It uses only
+Anvil's unlocked local account and restores the snapshot; no private key, external signature or
+public-chain transaction is used.
 
 The resulting `fixtures/production-release-candidate.json` binds the Git baseline, all eight
 implemented routes, allowed endpoints and RPC methods, security response headers, browser evidence
@@ -335,5 +341,5 @@ allowed wallet methods to remain isolated behind explicit user actions.
    EIP-1193 wallets only.
 3. Add an independent transaction-simulation provider and human-readable decoded events.
 4. Complete external smart-contract and frontend security audits before enabling real funds.
-5. Extend the fixed-term Bond inventory whenever later local issuance adds a new SR/JR pair
-   are closed with public evidence; do not substitute the current local single-tranche method.
+5. Keep target post-signature receipt, replacement and recovery UX marked `UNKNOWN` until public
+   evidence exists; the durable journal is our local production design, not a target-compatibility claim.

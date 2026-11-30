@@ -58,7 +58,7 @@ Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范�
 | 模式 | 默认 | 能力 |
 |---|---:|---|
 | `preview` | 是 | 本地状态读取、报价、calldata、revert selector、minOut 边界；不访问钱包 |
-| `enabled` | 否 | 注入式 EIP-1193 钱包、Base 网络校验、授权、最终模拟、gas 估算、提交和 receipt 确认 |
+| `enabled` | 否 | 注入式 EIP-1193 钱包、Base 网络校验、授权、最终模拟、gas 估算、提交、canonical receipt 确认和刷新恢复 |
 
 交易模式必须由服务器显式设置 `FRONTEND_TRANSACTION_MODE=enabled`。页面不会读取私钥、
 助记词或服务器 signer。每个授权和主交易都由用户在钱包内确认。
@@ -75,8 +75,14 @@ Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范�
 
 ```text
 报价 → 用户复核 → allowance 检查 → 必要时精确授权
-     → 主交易 eth_call → gas 估算 → 钱包确认 → 等待 receipt → 刷新余额
+     → 主交易 eth_call → gas 估算 → 钱包确认 → canonical receipt + 确认深度 → 刷新余额
 ```
+
+浏览器只把交易 hash 视为 `SUBMITTED`，不会直接显示成功。交易 journal 按 chainId 和账户
+隔离，并记录 nonce、目标、calldata selector/长度和 receipt 区块；页面刷新后继续检查
+`PENDING / CONFIRMED / REVERTED / REPLACED / REORGED / RPC_UNAVAILABLE`。只有首次进入
+`CONFIRMED` 才刷新 Portfolio。该机制属于本地生产安全设计，目标 2Factor 的签名后状态仍为
+`UNKNOWN`。
 
 ## 已实现页面
 
@@ -131,6 +137,7 @@ BondsManager `BondCreated` 日志发现候选，再用 Manager 和两侧 Tranche
 ```sh
 cd frontend
 npm run production-check
+npm run transaction-journal-check # 需要本地 chainId 8453 Anvil
 npm run visual-check
 npm run check
 ```
@@ -142,6 +149,7 @@ npm run check
 3. 缺少独立的交易仿真供应商、监控、告警和事故开关；
 4. 整套协议仍需专业智能合约审计与前端供应链审计；
 5. 2Factor 未公开或没有天然历史证据的连接钱包细节仍标记为 `UNKNOWN`，不会猜测。
-6. 固定期限 Portfolio 赎回尚未实现；必须先闭环本地 Bond 清单和目标批量赎回 ABI。
+6. 目标 2Factor 的签名后 receipt、replacement、重组提示和最终余额刷新仍缺公开证据；不得把
+   本地 transaction journal 写成目标已确认行为。
 
 因此当前准确名称是“生产候选前端”，不是“已经可以接真实资金的生产前端”。

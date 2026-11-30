@@ -14,9 +14,28 @@
       "eth_call",
       "eth_estimateGas",
       "eth_sendTransaction",
-      "eth_getTransactionReceipt"
+      "eth_blockNumber",
+      "eth_getTransactionReceipt",
+      "eth_getTransactionByHash",
+      "eth_getBlockByHash"
     ],
     "horizontalOverflow": false
+  },
+  "journalBeforeReload": {
+    "key": "factor-cleanroom:transaction-journal:v1:8453:0x0000000000000000000000000000000000000063",
+    "recordCount": 2,
+    "statuses": [
+      "CONFIRMED",
+      "CONFIRMED"
+    ]
+  },
+  "journalAfterReload": {
+    "recordCount": 2,
+    "statuses": [
+      "CONFIRMED",
+      "CONFIRMED"
+    ],
+    "recoveredReview": "CONFIRMED\n0x0000…0002 ↗\n\nRecovered local transaction journal · CONFIRMED · 2 confirmations"
   },
   "narrowOverflow": false,
   "portfolioObservation": {
@@ -27,7 +46,7 @@
   "portfolioNarrowOverflow": false,
   "fixedTermObservation": {
     "text": "Redeem Tranches\n×\n\n1 bonds eligible (1 mature, 0 ready to mature)\n\nBond 0x1234 · Mature\n0.00081 cbBTC\nTOTAL REDEMPTION\n0.00081 cbBTC\nEvidence\nTARGET REQUEST / LOCAL EXECUTION\nSelector\n0x43027cbf\nProtection\nFINAL_SIMULATION_NO_ONCHAIN_MIN_OUT\nCANCEL\nCONFIRMED",
-    "sendCount": 3,
+    "sendCount": 1,
     "target": "0x000000000000000000000000000000000000000a",
     "selector": "0x43027cbf",
     "arrayLength": "1",
@@ -65,11 +84,11 @@
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "bc4f4641c069b9a7cd73d9f35cb55d93d9d7721bc9d7c3830b27f4381433b4dd"
+      "sha256": "c86bb33d0c072f4095c2d4caaa7d0a0d363fd6ab509a4e1201a12134ab66815c"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",
-      "sha256": "15f27b4a0731df5bdf108ec2b8e4f00934b38d6a1d95c5a41bd20b2773c457bd"
+      "sha256": "765f50e46db39405c1124749e3867eb3501348d6a580426b13ffdf91dfe4b65a"
     },
     "portfolioDesktop": {
       "file": "production-wallet-portfolio-desktop.png",

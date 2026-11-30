@@ -198,6 +198,8 @@ try {
   await client.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
     const listeners = {};
     let sent = 0;
+    const sentTransactions = new Map();
+    const blockHash = "0x" + "ab".repeat(32);
     const word = (value) => BigInt(value).toString(16).padStart(64, "0");
     window.__walletCalls = [];
     window.ethereum = {
@@ -225,8 +227,17 @@ try {
           return "0x";
         }
         if (method === "eth_estimateGas") return "0x5208";
-        if (method === "eth_sendTransaction") { sent += 1; return "0x" + sent.toString(16).padStart(64, "0"); }
-        if (method === "eth_getTransactionReceipt") return { status: "0x1", blockNumber: "0x1" };
+        if (method === "eth_sendTransaction") {
+          sent += 1;
+          const hash = "0x" + sent.toString(16).padStart(64, "0");
+          sentTransactions.set(hash, { ...params[0], hash, nonce: "0x" + (sent - 1).toString(16), input: params[0].data });
+          return hash;
+        }
+        if (method === "eth_blockNumber") return "0x2";
+        if (method === "eth_getTransactionByHash") return sentTransactions.get(params[0]) || null;
+        if (method === "eth_getTransactionReceipt") return { transactionHash: params[0], status: "0x1", blockNumber: "0x1", blockHash };
+        if (method === "eth_getBlockByHash") return { number: "0x1", hash: blockHash };
+        if (method === "eth_getTransactionCount") return "0x0";
         throw new Error("Unexpected mock wallet method " + method);
       }
     };
@@ -260,6 +271,27 @@ try {
   assert(observation.methods.includes("eth_call"));
   assert(observation.methods.includes("eth_estimateGas"));
   assert(observation.review.includes("CONFIRMED"));
+  const journalBeforeReload = await client.evaluate(`(() => {
+    const key = Object.keys(localStorage).find((item) => item.startsWith("factor-cleanroom:transaction-journal:v1:"));
+    const journal = key ? JSON.parse(localStorage.getItem(key)) : null;
+    return { key, recordCount: journal?.records?.length || 0, statuses: journal?.records?.map((record) => record.status) || [] };
+  })()`);
+  assert.equal(journalBeforeReload.recordCount, 2);
+  assert(journalBeforeReload.statuses.every((status) => status === "CONFIRMED"));
+  await client.send("Page.reload", { ignoreCache: true });
+  await waitFor(client, `document.querySelector('[data-testid="wallet-button"]')?.innerText.includes("0x0000")`);
+  await waitFor(client, `document.querySelector('[data-testid="transaction-review"]')?.innerText.includes("CONFIRMED")`);
+  const journalAfterReload = await client.evaluate(`(() => {
+    const key = Object.keys(localStorage).find((item) => item.startsWith("factor-cleanroom:transaction-journal:v1:"));
+    const journal = key ? JSON.parse(localStorage.getItem(key)) : null;
+    return {
+      recordCount: journal?.records?.length || 0,
+      statuses: journal?.records?.map((record) => record.status) || [],
+      recoveredReview: document.querySelector('[data-testid="transaction-review"]')?.innerText || ""
+    };
+  })()`);
+  assert.equal(journalAfterReload.recordCount, 2);
+  assert(journalAfterReload.recoveredReview.includes("CONFIRMED"));
   await client.evaluate(`document.querySelector('[data-testid="trade-card"]').scrollIntoView({ block: "start" })`);
   await delay(100);
   const desktopImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
@@ -403,6 +435,8 @@ try {
     browser: version.Browser,
     account,
     observation,
+    journalBeforeReload,
+    journalAfterReload,
     narrowOverflow,
     portfolioObservation,
     portfolioNarrowOverflow,

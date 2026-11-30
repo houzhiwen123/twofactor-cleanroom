@@ -52,11 +52,16 @@ assert.equal(report.evidence.localFixedTermDuplicateRows, 0);
 assert.equal(report.evidence.localFixedTermCheckpointAfterStatus, "RESUMED");
 assert.equal(report.evidence.localFixedTermCheckpointRepeatedStatus, "RESUMED");
 assert.equal(report.evidence.localFixedTermCheckpointRepeatedScannedBlocks, 0);
+assert.deepEqual(report.evidence.localTransactionJournalStates, ["PENDING", "CONFIRMED", "REORGED"]);
+assert.equal(report.evidence.localTransactionJournalReloadRecords, 2);
+assert.equal(report.evidence.localTransactionJournalReloadRecovered, true);
 assert(report.capabilityAudit.every((item) => item.present === false && item.allowed === false));
 assert(report.gatedAudit.every((item) => item.presentInWalletModule && !item.presentOutsideWalletModule));
 assert.equal(report.transactionMode.default, "preview");
 assert.equal(report.transactionMode.chainId, 8453);
 assert.equal(report.transactionMode.receiptConfirmation, true);
+assert.equal(report.transactionMode.canonicalBlockVerification, true);
+assert.equal(report.transactionMode.durableJournalRecovery, true);
 assert(report.unknownStates.length > 0);
 
 for (const [relative, expected] of Object.entries(report.sourceHashes)) {

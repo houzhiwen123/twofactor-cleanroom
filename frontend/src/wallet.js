@@ -1,3 +1,5 @@
+import { createTransactionRecord, normalizeTransactionRecord, summarizeCalldata } from "./transaction-journal.js";
+
 export const BASE_CHAIN = Object.freeze({
   id: 8453,
   hexId: "0x2105",
@@ -309,17 +311,188 @@ export function createWalletClient(provider = globalThis?.ethereum) {
     return tx;
   }
 
-  async function waitForReceipt(hash, { timeoutMs = 180_000, pollMs = 1_200 } = {}) {
+  function transactionMatchesRecord(transaction, record) {
+    if (!transaction) return true;
+    const summary = summarizeCalldata(transaction.input ?? transaction.data ?? "0x");
+    return String(transaction.hash || record.hash).toLowerCase() === record.hash &&
+      requireAddress(transaction.from, "observed transaction sender").toLowerCase() === record.account &&
+      requireAddress(transaction.to, "observed transaction target").toLowerCase() === record.to &&
+      summary.dataSelector === record.dataSelector &&
+      summary.dataBytes === record.dataBytes &&
+      BigInt(transaction.value || "0x0") === BigInt(record.value);
+  }
+
+  async function inspectTransaction(inputRecord, { requiredConfirmations = 2, finalityConfirmations = 12, now = Date.now() } = {}) {
+    const record = normalizeTransactionRecord(inputRecord);
+    if (!Number.isSafeInteger(requiredConfirmations) || requiredConfirmations < 1) throw new Error("required confirmations are invalid");
+    if (!Number.isSafeInteger(finalityConfirmations) || finalityConfirmations < requiredConfirmations) {
+      throw new Error("finality confirmations are invalid");
+    }
+    let activeChain;
+    try {
+      activeChain = Number(BigInt(await request("eth_chainId")));
+    } catch (error) {
+      return normalizeTransactionRecord({
+        ...record,
+        status: "RPC_UNAVAILABLE",
+        resumeStatus: record.status === "RPC_UNAVAILABLE" ? record.resumeStatus : record.status,
+        updatedAt: now,
+        error: providerErrorMessage(error)
+      });
+    }
+    if (activeChain !== record.chainId) throw new Error(`wallet must be on chain ${record.chainId}`);
+    const previousStatus = record.status === "RPC_UNAVAILABLE" ? record.resumeStatus || "SUBMITTED" : record.status;
+    try {
+      const [headHex, receipt, transaction] = await Promise.all([
+        request("eth_blockNumber"),
+        request("eth_getTransactionReceipt", [record.hash]),
+        request("eth_getTransactionByHash", [record.hash])
+      ]);
+      if (transaction && !transactionMatchesRecord(transaction, record)) throw new Error("observed transaction metadata mismatch");
+      const nonce = transaction?.nonce === undefined || transaction?.nonce === null
+        ? record.nonce
+        : BigInt(transaction.nonce).toString();
+      if (receipt) {
+        if (receipt.transactionHash && String(receipt.transactionHash).toLowerCase() !== record.hash) {
+          throw new Error("receipt transaction hash mismatch");
+        }
+        const blockHash = String(receipt.blockHash || "").toLowerCase();
+        const blockNumber = BigInt(receipt.blockNumber);
+        const canonical = await request("eth_getBlockByHash", [blockHash, false]);
+        if (
+          !canonical ||
+          String(canonical.hash || "").toLowerCase() !== blockHash ||
+          BigInt(canonical.number) !== blockNumber
+        ) {
+          return normalizeTransactionRecord({
+            ...record,
+            nonce,
+            status: "REORGED",
+            resumeStatus: null,
+            confirmations: 0,
+            finalized: false,
+            updatedAt: now,
+            error: null
+          });
+        }
+        const head = BigInt(headHex);
+        const confirmations = head >= blockNumber ? Number(head - blockNumber + 1n) : 0;
+        const successful = BigInt(receipt.status ?? "0x0") === 1n;
+        const status = confirmations >= requiredConfirmations
+          ? successful ? "CONFIRMED" : "REVERTED"
+          : "PENDING";
+        return normalizeTransactionRecord({
+          ...record,
+          nonce,
+          status,
+          resumeStatus: null,
+          confirmations,
+          finalized: confirmations >= finalityConfirmations,
+          receipt: {
+            blockNumber: blockNumber.toString(),
+            blockHash,
+            status: BigInt(receipt.status ?? "0x0").toString()
+          },
+          updatedAt: now,
+          error: null
+        });
+      }
+      if (record.receipt) {
+        return normalizeTransactionRecord({
+          ...record,
+          nonce,
+          status: "REORGED",
+          resumeStatus: null,
+          confirmations: 0,
+          finalized: false,
+          receipt: null,
+          updatedAt: now,
+          error: null
+        });
+      }
+      if (transaction) {
+        return normalizeTransactionRecord({
+          ...record,
+          nonce,
+          status: "PENDING",
+          resumeStatus: null,
+          confirmations: 0,
+          finalized: false,
+          updatedAt: now,
+          error: null
+        });
+      }
+      if (nonce !== null) {
+        const confirmedNonce = BigInt(await request("eth_getTransactionCount", [record.account, "latest"]));
+        if (confirmedNonce > BigInt(nonce)) {
+          return normalizeTransactionRecord({
+            ...record,
+            nonce,
+            status: "REPLACED",
+            resumeStatus: null,
+            confirmations: 0,
+            finalized: true,
+            updatedAt: now,
+            error: null
+          });
+        }
+      }
+      return normalizeTransactionRecord({
+        ...record,
+        nonce,
+        status: previousStatus === "REORGED" ? "REORGED" : previousStatus === "SUBMITTED" ? "SUBMITTED" : "PENDING",
+        resumeStatus: null,
+        confirmations: 0,
+        finalized: false,
+        updatedAt: now,
+        error: null
+      });
+    } catch (error) {
+      return normalizeTransactionRecord({
+        ...record,
+        status: "RPC_UNAVAILABLE",
+        resumeStatus: previousStatus,
+        updatedAt: now,
+        error: providerErrorMessage(error)
+      });
+    }
+  }
+
+  async function waitForReceipt(hash, { timeoutMs = 180_000, pollMs = 1_200, requiredConfirmations = 2 } = {}) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
       const receipt = await request("eth_getTransactionReceipt", [hash]);
       if (receipt) {
         if (BigInt(receipt.status ?? "0x0") !== 1n) throw new Error(`transaction failed: ${hash}`);
-        return receipt;
+        const [headHex, canonical] = await Promise.all([
+          request("eth_blockNumber"),
+          request("eth_getBlockByHash", [receipt.blockHash, false])
+        ]);
+        if (
+          canonical &&
+          String(canonical.hash || "").toLowerCase() === String(receipt.blockHash || "").toLowerCase() &&
+          BigInt(headHex) - BigInt(receipt.blockNumber) + 1n >= BigInt(requiredConfirmations)
+        ) return receipt;
       }
       await new Promise((resolve) => setTimeout(resolve, pollMs));
     }
     throw new Error(`transaction receipt timed out: ${hash}`);
+  }
+
+  async function waitForTransaction(record, onStatus, options = {}) {
+    const timeoutMs = options.timeoutMs ?? 180_000;
+    const pollMs = options.pollMs ?? 1_200;
+    const deadline = Date.now() + timeoutMs;
+    let current = record;
+    while (Date.now() < deadline) {
+      current = await inspectTransaction(current, options);
+      onStatus(current);
+      if (current.status === "CONFIRMED") return current;
+      if (current.status === "REVERTED") throw new Error(`transaction failed: ${current.hash}`);
+      if (current.status === "REPLACED") throw new Error(`transaction replaced: ${current.hash}`);
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+    }
+    throw new Error(`transaction confirmation timed out: ${record.hash}`);
   }
 
   async function executePlan(plan, account, onUpdate = () => {}) {
@@ -341,19 +514,40 @@ export function createWalletClient(provider = globalThis?.ethereum) {
         value: "0x0"
       });
       const hash = await request("eth_sendTransaction", [approvalTx]);
-      onUpdate({ phase: "approval-pending", index, symbol: item.symbol, hash });
-      await waitForReceipt(hash);
-      onUpdate({ phase: "approval-confirmed", index, symbol: item.symbol, hash });
+      let record = createTransactionRecord({
+        chainId: plan.chainId,
+        account,
+        hash,
+        transaction: approvalTx,
+        kind: "approval",
+        stepIndex: index
+      });
+      onUpdate({ phase: "approval-pending", index, symbol: item.symbol, hash, record });
+      record = await waitForTransaction(record, (next) => {
+        record = next;
+        onUpdate({ phase: "approval-pending", index, symbol: item.symbol, hash, record });
+      });
+      onUpdate({ phase: "approval-confirmed", index, symbol: item.symbol, hash, record });
     }
 
     onUpdate({ phase: "simulation" });
     const prepared = await prepareTransaction(account, plan.transaction);
     onUpdate({ phase: "transaction-signature" });
     const hash = await request("eth_sendTransaction", [prepared]);
-    onUpdate({ phase: "transaction-pending", hash });
-    const receipt = await waitForReceipt(hash);
-    onUpdate({ phase: "confirmed", hash, receipt });
-    return { hash, receipt };
+    let record = createTransactionRecord({
+      chainId: plan.chainId,
+      account,
+      hash,
+      transaction: prepared,
+      kind: "protocol"
+    });
+    onUpdate({ phase: "transaction-pending", hash, record });
+    record = await waitForTransaction(record, (next) => {
+      record = next;
+      onUpdate({ phase: "transaction-pending", hash, record });
+    });
+    onUpdate({ phase: "confirmed", hash, receipt: record.receipt, record });
+    return { hash, receipt: record.receipt, record };
   }
 
   function on(event, listener) {
@@ -361,5 +555,5 @@ export function createWalletClient(provider = globalThis?.ethereum) {
     return () => provider.removeListener?.(event, listener);
   }
 
-  return { accountState, executePlan, on, readAllowance, readBalance, switchToBase, waitForReceipt };
+  return { accountState, executePlan, inspectTransaction, on, readAllowance, readBalance, switchToBase, waitForReceipt };
 }
