@@ -842,6 +842,9 @@ async function hydrateConfig() {
 async function refreshBalances() {
   if (!walletClient || !state.wallet.account || !state.config.connected) return;
   const { contracts } = state.config;
+  const fixedTermInventory = state.runtime.connected && Array.isArray(state.runtime.fixedTermBonds)
+    ? state.runtime.fixedTermBonds.map((bond) => ({ senior: bond.senior.token, junior: bond.junior.token }))
+    : state.config.fixedTermBonds || [];
   try {
     const [underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault, fixedTerm] = await Promise.all([
       walletClient.readBalance(contracts.underlying, state.wallet.account),
@@ -851,7 +854,7 @@ async function refreshBalances() {
       walletClient.readBalance(contracts.jrVault, state.wallet.account),
       walletClient.readBalance(contracts.srVault, state.wallet.account),
       walletClient.readBalance(contracts.usdVault, state.wallet.account),
-      Promise.all((state.config.fixedTermBonds || []).map(async (bond) => ({
+      Promise.all(fixedTermInventory.map(async (bond) => ({
         senior: (await walletClient.readBalance(bond.senior, state.wallet.account)).toString(),
         junior: (await walletClient.readBalance(bond.junior, state.wallet.account)).toString()
       })))

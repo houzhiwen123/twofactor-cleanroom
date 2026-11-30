@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "370dbde97f996fe41cf08fa1cf5f230bca1f9698",
+  "repositoryHead": "5439492e9c4d326a472be069fd2243bed7f9daf4",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -37,7 +37,8 @@
     "rpcMethods": [
       "eth_chainId",
       "eth_blockNumber",
-      "eth_call"
+      "eth_call",
+      "eth_getLogs"
     ],
     "loopbackOnly": true,
     "signing": false,
@@ -135,7 +136,11 @@
     "targetNaturalPostSignatureState": "UNKNOWN",
     "targetLocalNaturalPreSignatureMatches": 5,
     "targetLocalNaturalActionGaps": 0,
-    "targetLocalNaturalPostSignatureUnknown": 5
+    "targetLocalNaturalPostSignatureUnknown": 5,
+    "localFixedTermInventoryBefore": 2,
+    "localFixedTermInventoryAfter": 3,
+    "localFixedTermEventCandidates": 2,
+    "localFixedTermDuplicateRows": 0
   },
   "unknownStates": [
     "Connected Portfolio balances and position layout",
@@ -144,10 +149,11 @@
     "Wallet-specific activity and capacity behavior"
   ],
   "sourceHashes": {
-    "abi/read-only-abi.lock.json": "cabe970ebadf6f299580d59d67280d7924e1991b1605469bae1a82d3725bf3ea",
-    "fixtures/local-browser-layout.json": "2001922942abd82e508b484d908d5e09bf7ec7212ce5ccfd8c5a1ad952b1a5fd",
+    "abi/read-only-abi.lock.json": "12600ad31e3a21ce0ebb9505d383ead262f67a4625b79c56067a9510984643c4",
+    "fixtures/local-browser-layout.json": "2702f9a348196f8dd72b2d47f5f2f5706be90c4608889001eb32a3b69921a2e9",
     "fixtures/local-failure-state-matrix.json": "3f4361bdfd8590b74bb84c52146594a688c6ffd42cfe82fa52b84ecc65043b2c",
-    "fixtures/local-public-route-matrix.json": "dbb4185ef942b0f8bbadcc38607e73daefa5bc5e1155f060fd0499234c986639",
+    "fixtures/local-fixed-term-inventory-regression.json": "285c5a1fdf082328e2bbb6368d4e6497e055613dfa98b1aa8ab4e988b3e49672",
+    "fixtures/local-public-route-matrix.json": "dd82ec442cf70a744f992be87dd272503e221a96e8ed0df6c1d948ad4fb83ba7",
     "fixtures/local-production-wallet.json": "6086860d9d94ecd062410849ec322fd8a0fdbfb395d63a4ab7362dd602021ebc",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
     "fixtures/target-live-visual-baseline.json": "6305c66b633c881c2db2547793c0f7fde93b8baf0d2849219ec5ea3bcc1cc42d",
@@ -168,11 +174,12 @@
     "fixtures/target-natural-portfolio/tranche-holder.png": "52a0290ae2c13211de586983adafd0ccb05c102cd37483831d3b886d13ce3da6",
     "fixtures/target-public-route-observations.json": "ee53036a2f2d4301ea621347d070adb81394b44d26b87bc120a38b751acbbef5",
     "fixtures/visual-parity-report.json": "6b1e2450ab75f47ccba5189fef91c3ff19a6bc0a4611811551de1e8d43103f39",
-    "src/app.js": "254516648c4a9a4661a0c100a548b26abfaf4e09d2801e518a2ea72d344af6ad",
+    "src/app.js": "f51863ece685bfe6482f0ab45415720eb677618ff82457c5c9bfc86a263373a7",
     "src/chart-data.js": "c73c3cca7ea4636400ad506623791c791f5860c56f0c8798a9d50e899e1daa78",
     "src/model.js": "48260226e7ee9cea07bba5462b4eae117f48ebc68ab8664aa62d68ac51202373",
     "src/wallet.js": "3cd141cfb96921831b5eae7c917ac22294570d512a81b912ad778c1a93e68901",
     "scripts/production-wallet-regression.mjs": "6603de3573f1b5b8ef491dcb115d24622035f9265d7ee8a4df286655fc56c77b",
+    "scripts/fixed-term-inventory-regression.mjs": "6191ce1424655226c6105c38bb74ccc036988cbd44a92b8c20ccf6e17793cdec",
     "scripts/capture-target-visual-baseline.mjs": "a0e4309774187652c82f1506bdfa2fd88d76036445c27d0867bdade0dc94f155",
     "scripts/observe-target-connected-data.mjs": "9a1c21b6aee3677fcd72cc3acf25372302d211bd1b8b9ee9b902b6d02d7f2b05",
     "scripts/analyze-target-chart-semantics.mjs": "5c204a113e07c0d5a5783bd2dc24a355c2094b6e17ed0e464930cfb36bbb37a3",
@@ -182,6 +189,7 @@
     "scripts/build-natural-action-local-differential.mjs": "75a6cf690a2e33fd50a6709cb33c617c7310ef9c56d55ef4798fad77f2a216ca",
     "scripts/visual-parity-regression.mjs": "8066f6069ecde67f5190f38d9a98d6e1d8921db7d45fcd9eac57b0dcf5a0e6ae",
     "tests/transactions.mjs": "273267d7c1fe1f156ba79515d17be93ac82c3261bc2175889967f7e4933e0f71",
+    "tests/fixed-term-inventory-report.mjs": "cf21c3099c848845a1939a9e2f903ebc7bc9a11f2768bc2d128b0476f3784762",
     "tests/production-wallet-report.mjs": "fe8456005f8dbf0a32920d64c528f69be5759e8fe2994a62c3c85410cb225c5f",
     "tests/target-connected-data-evidence.mjs": "04abdaa7a2e992eba1c4e12cb00ef31aa8015a1deb1a46a34a7dbec054fa3374",
     "tests/chart-data.mjs": "77f1b65b80010e7bd4912c11dd5a48e0d1886802f58d4b6e32718aa96e07cd77",
@@ -192,12 +200,13 @@
     "../evidence/TARGET_FRONTEND_NATURAL_ACTION_FLOWS.md": "d6104439f3dedd76fcc4fb1c2600d09d695cf39b93e1f76ce722e4bd75ed5978",
     "../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md": "262864d0899ce73566855b6455866fa748191d838cedfc9685c442593e5a3c9a",
     "../evidence/TARGET_FIXED_TERM_PORTFOLIO_CLOSURE.md": "9e91342cc03908e94fba7c975b5f60db1247310705622f5e2e44f3be5ed8a02d",
+    "../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md": "3858d1e639a75c88fceb6e4d363b62d2f9f3228c1d16521b429168f5d98cf83b",
     "../keeper/local_anvil.py": "adc622e91b2b63b93129befc3188a4259a74ca78594e023db33e06e25f6f66fc",
     "../keeper_tests/test_local_anvil.py": "28ababcde1e82d938d0a17d28bd8143cb005711060a4459d0f69914c06c9fe28",
-    "runtime.mjs": "e2849ef3f5e92446b72f9e8fd30dae4da3b7211f6c659e12020ed7d3e25c186f",
+    "runtime.mjs": "8148ee7553aed9de7cedc19d7f48d71965ed3ecc7e2ef647f15406ffe7f61f47",
     "server.mjs": "02210e12f2e357aad85ce42df2a7ae32450428b43ad82ed7878ece4f75cd9553",
     "styles.css": "24a2093ccca70038233977c861558b595f2e9b6db69bb5e72b97feee75f74427",
-    "package.json": "6d143d98d7cb89586d495ebbf6adea2c49bdbd3f33514522dd76c2b972ea87dc",
-    "README.md": "65a3df30a588788595aff5dc23b16bbb2aa3096eb3741c363401a89ab7b38096"
+    "package.json": "99ec49d3c168add26f6c576bb1ccf9c5132ac58bf8501f10a53804eb9528deff",
+    "README.md": "e04dd00fe90062e7ade24142c0c6a1cb3ac02db5e2202001fbaf90c25e5dfdf1"
   }
 }

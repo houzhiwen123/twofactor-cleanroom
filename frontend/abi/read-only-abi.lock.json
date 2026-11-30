@@ -21,6 +21,8 @@
     "controllerFlashRedeem": "0x6366884c",
     "getTvl": "0x97b3fcaa",
     "getValidPrice": "0x27c17194",
+    "isValidBond": "0x11220719",
+    "isValidTranche": "0x1e917fba",
     "keeper": "0xaced1661",
     "paused": "0x5c975abb",
     "reserves": "0x75172a8b",
@@ -43,7 +45,7 @@
         { "method": "GET", "path": "/api/runtime" },
         { "method": "POST", "path": "/api/quote" }
       ],
-      "rpcMethods": ["eth_chainId", "eth_blockNumber", "eth_call"],
+      "rpcMethods": ["eth_chainId", "eth_blockNumber", "eth_call", "eth_getLogs"],
       "loopbackOnly": true,
       "signing": false,
       "broadcast": false
@@ -92,6 +94,7 @@
         "reserves",
         "vaults",
         "fixedTermBonds",
+        "fixedTermInventory",
         "keeperTasks"
       ],
       "disconnectedFields": ["connected", "classification", "reason"]

@@ -97,6 +97,11 @@ Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范�
 - Direct/Router 使用向下取整的用户 slippage floor；
 - Vault ABI 没有 `minOut`，前端不得伪装成有链上滑点保护。
 
+固定期限持仓清单采用本地事件驱动发现：manifest 保留第一期安全种子，后续从配置好的
+BondsManager `BondCreated` 日志发现候选，再用 Manager 和两侧 Tranche 元数据重新验证。日志
+不能直接注入资产地址；removed 日志忽略、重复 bond 去重、冲突 pair 拒绝。该机制属于我们
+自己的 `LOCAL-CLEANROOM/BNB-DESIGN`，不宣称是目标 2Factor 的内部索引架构。
+
 ## 验收
 
 当前自动化覆盖：
@@ -113,7 +118,7 @@ Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范�
 另外，5 条自然持仓签名前流程的目标/本地差分现为 **5/5 匹配**：Junior/Senior Keeper
 退出、Junior/Senior Perp 赎回和固定期限 tranche 批量赎回均已覆盖。固定期限入口使用
 目标已确认的 `redeemAll((bytes32,uint256,uint256)[])` / `0x43027cbf`，本地 manifest 提供
-明确的 Bond 清单，运行时逐对验证 SR/JR tranche 后才构造交易。目标签名后的实际状态变化
+第一期种子，后续 Bond 由事件自动发现；运行时逐对验证 SR/JR tranche 后才构造交易。目标签名后的实际状态变化
 仍标为 `UNKNOWN`，不把本地成功写成目标已验证。
 
 运行：

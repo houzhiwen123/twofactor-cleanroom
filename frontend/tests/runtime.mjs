@@ -21,12 +21,16 @@ const contracts = {
   usd: "0x000000000000000000000000000000000000000a",
   manager: "0x000000000000000000000000000000000000000b",
   firstBondSr: "0x000000000000000000000000000000000000000c",
-  firstBondJr: "0x000000000000000000000000000000000000000d"
+  firstBondJr: "0x000000000000000000000000000000000000000d",
+  secondBondSr: "0x000000000000000000000000000000000000000e",
+  secondBondJr: "0x000000000000000000000000000000000000000f"
 };
 const keeper = "0x00000000000000000000000000000000000000a1";
 const bondID = 0x1234n;
+const secondBondID = 0x5678n;
+const bondCreatedTopic = "0xfac2dd8c87748a58b4fff414cd12defff6d76fc0dfca0af352480a0c5a8190c9";
 const reserveResult = `0x${word(32)}${word(100_000_000)}${word(64)}${word(1)}${word(BigInt(contracts.srVault))}${word(50_000_000)}`;
-const trancheDataResult = (isSenior) => `0x${[
+const trancheDataResult = (isSenior, id = bondID, senior = contracts.firstBondSr, junior = contracts.firstBondJr) => `0x${[
   1_000n,
   isSenior ? 600n : 400n,
   1_000n,
@@ -36,12 +40,28 @@ const trancheDataResult = (isSenior) => `0x${[
   0n,
   600_000_000_000_000_000n,
   isSenior ? 600_000_000_000_000_000n : 400_000_000_000_000_000n,
-  bondID,
+  id,
   isSenior ? 1n : 0n,
-  BigInt(isSenior ? contracts.firstBondSr : contracts.firstBondJr),
-  BigInt(isSenior ? contracts.firstBondJr : contracts.firstBondSr),
+  BigInt(isSenior ? senior : junior),
+  BigInt(isSenior ? junior : senior),
   BigInt(contracts.manager)
 ].map(word).join("")}`;
+const secondBondLog = {
+  address: contracts.manager,
+  topics: [bondCreatedTopic, `0x${word(secondBondID)}`],
+  data: `0x${[
+    BigInt(contracts.underlying),
+    600_000_000_000_000_000n,
+    1_900_000_000n,
+    BigInt(contracts.secondBondSr),
+    BigInt(contracts.secondBondJr),
+    82_000n * 10n ** 18n
+  ].map(word).join("")}`,
+  blockNumber: "0x6e",
+  transactionIndex: "0x1",
+  logIndex: "0x2",
+  removed: false
+};
 const calldataWord = (data, index) => BigInt(`0x${data.slice(10 + index * 64, 10 + (index + 1) * 64)}`);
 const revert = (selector) => ({ code: 3, message: "execution reverted", data: selector });
 
@@ -49,6 +69,7 @@ await writeFile(manifestPath, JSON.stringify({
   schemaVersion: 2,
   classification: "LOCAL-CLEANROOM/BNB-DESIGN",
   chainId: 8453,
+  blockNumber: 100,
   rpcUrl: "http://127.0.0.1:8545",
   roles: { admin: keeper, keeper },
   preview: { classification: "SYNTHETIC-LOCAL", quoteActor: keeper, persistentTransactionsDisabled: true },
@@ -79,6 +100,15 @@ const fetchImpl = async (_url, options) => {
   let error;
   if (request.method === "eth_chainId") result = "0x2105";
   if (request.method === "eth_blockNumber") result = "0x7b";
+  if (request.method === "eth_getLogs") {
+    assert.deepEqual(request.params[0], {
+      address: contracts.manager,
+      fromBlock: "0x65",
+      toBlock: "0x7b",
+      topics: [bondCreatedTopic]
+    });
+    result = [secondBondLog];
+  }
   if (request.method === "eth_call") {
     const { to, data } = request.params[0];
     if (to === contracts.controller && data === "0xf44cd123") result = `0x${word(1_053_565_000_000_000_000n)}${word(1_000_000_000_000_000_000n)}`;
@@ -88,7 +118,18 @@ const fetchImpl = async (_url, options) => {
     if (to === contracts.underlyingOracle && data === "0x27c17194") result = `0x${word(82_000n * 10n ** 18n)}`;
     if (to === contracts.firstBondSr && data === "0x73d4a13a") result = trancheDataResult(true);
     if (to === contracts.firstBondJr && data === "0x73d4a13a") result = trancheDataResult(false);
-    if (to === contracts.manager && data.startsWith("0x065dad8f")) result = `0x${word(1_800_000_000n)}`;
+    if (to === contracts.secondBondSr && data === "0x73d4a13a") {
+      result = trancheDataResult(true, secondBondID, contracts.secondBondSr, contracts.secondBondJr);
+    }
+    if (to === contracts.secondBondJr && data === "0x73d4a13a") {
+      result = trancheDataResult(false, secondBondID, contracts.secondBondSr, contracts.secondBondJr);
+    }
+    if (to === contracts.manager && data.startsWith("0x065dad8f")) {
+      result = `0x${word(calldataWord(data, 0) === secondBondID ? 1_900_000_000n : 1_800_000_000n)}`;
+    }
+    if (to === contracts.manager && (data.startsWith("0x11220719") || data.startsWith("0x1e917fba"))) {
+      result = `0x${word(1)}`;
+    }
     if (to === contracts.perpSr && data === "0x18160ddd") result = `0x${word(123_000_000n)}`;
     if (to === contracts.perpJr && data === "0x18160ddd") result = `0x${word(456_000_000n)}`;
     if ((to === contracts.perpSr || to === contracts.perpJr) && data === "0x75172a8b") result = reserveResult;
@@ -176,11 +217,61 @@ try {
   assert.equal(snapshot.vaults.junior.tvl, "800000000");
   assert.equal(snapshot.vaults.usd.keeper, null);
   assert.equal(snapshot.vaults.usd.paused, null);
-  assert.equal(snapshot.fixedTermBonds.length, 1);
+  assert.equal(snapshot.fixedTermBonds.length, 2);
   assert.equal(snapshot.fixedTermBonds[0].bondID, `0x${word(bondID)}`);
   assert.equal(snapshot.fixedTermBonds[0].maturityDate, "1800000000");
+  assert.equal(snapshot.fixedTermBonds[0].source, "MANIFEST_SEED");
   assert.equal(snapshot.fixedTermBonds[0].senior.trancheClaim, "600");
   assert.equal(snapshot.fixedTermBonds[0].junior.trancheClaim, "400");
+  assert.equal(snapshot.fixedTermBonds[1].bondID, `0x${word(secondBondID)}`);
+  assert.equal(snapshot.fixedTermBonds[1].maturityDate, "1900000000");
+  assert.equal(snapshot.fixedTermBonds[1].source, "BOND_CREATED_LOG");
+  assert.equal(snapshot.fixedTermBonds[1].observedBlockNumber, 110);
+  assert.deepEqual(snapshot.fixedTermInventory, {
+    classification: "LOCAL-CLEANROOM/EVENT-BACKED",
+    fromBlock: 101,
+    toBlock: 123,
+    manifestSeeds: 1,
+    eventCandidates: 1,
+    verifiedBonds: 2,
+    maxScanBlocks: 250000
+  });
+  const withInventoryLogs = (logs) => async (url, options) => {
+    const request = JSON.parse(options.body);
+    if (request.method !== "eth_getLogs") return fetchImpl(url, options);
+    return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: logs }) };
+  };
+  const removedSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl: withInventoryLogs([{ ...secondBondLog, removed: true }])
+  });
+  assert.equal(removedSnapshot.fixedTermBonds.length, 1);
+  assert.equal(removedSnapshot.fixedTermInventory.eventCandidates, 0);
+  const duplicateSeedLog = {
+    ...secondBondLog,
+    topics: [bondCreatedTopic, `0x${word(bondID)}`],
+    data: `0x${[
+      BigInt(contracts.underlying),
+      600_000_000_000_000_000n,
+      1_800_000_000n,
+      BigInt(contracts.firstBondSr),
+      BigInt(contracts.firstBondJr),
+      82_000n * 10n ** 18n
+    ].map(word).join("")}`
+  };
+  const duplicateSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl: withInventoryLogs([duplicateSeedLog])
+  });
+  assert.equal(duplicateSnapshot.fixedTermBonds.length, 1);
+  assert.equal(duplicateSnapshot.fixedTermInventory.eventCandidates, 1);
+  await assert.rejects(
+    readRuntimeSnapshot({
+      manifestPath,
+      fetchImpl: withInventoryLogs([{ ...secondBondLog, address: contracts.controller }])
+    }),
+    /wrong manager/
+  );
   assert.equal(snapshot.keeperTasks.length, 7);
   assert.equal(snapshot.keeperTasks[0].status, "EXECUTABLE");
 

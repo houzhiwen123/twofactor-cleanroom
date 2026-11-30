@@ -14,6 +14,7 @@ const sourceFiles = [
   "abi/read-only-abi.lock.json",
   "fixtures/local-browser-layout.json",
   "fixtures/local-failure-state-matrix.json",
+  "fixtures/local-fixed-term-inventory-regression.json",
   "fixtures/local-public-route-matrix.json",
   "fixtures/local-production-wallet.json",
   "fixtures/local-vault-pair-quotes.json",
@@ -40,6 +41,7 @@ const sourceFiles = [
   "src/model.js",
   "src/wallet.js",
   "scripts/production-wallet-regression.mjs",
+  "scripts/fixed-term-inventory-regression.mjs",
   "scripts/capture-target-visual-baseline.mjs",
   "scripts/observe-target-connected-data.mjs",
   "scripts/analyze-target-chart-semantics.mjs",
@@ -49,6 +51,7 @@ const sourceFiles = [
   "scripts/build-natural-action-local-differential.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
+  "tests/fixed-term-inventory-report.mjs",
   "tests/production-wallet-report.mjs",
   "tests/target-connected-data-evidence.mjs",
   "tests/chart-data.mjs",
@@ -59,6 +62,7 @@ const sourceFiles = [
   "../evidence/TARGET_FRONTEND_NATURAL_ACTION_FLOWS.md",
   "../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md",
   "../evidence/TARGET_FIXED_TERM_PORTFOLIO_CLOSURE.md",
+  "../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md",
   "../keeper/local_anvil.py",
   "../keeper_tests/test_local_anvil.py",
   "runtime.mjs",
@@ -84,7 +88,8 @@ const [
   targetNaturalPortfolio,
   targetPartialTrancheBoundary,
   targetNaturalActionFlows,
-  targetLocalNaturalActionDifferential
+  targetLocalNaturalActionDifferential,
+  localFixedTermInventory
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
@@ -99,7 +104,8 @@ const [
   readJson("fixtures/target-natural-portfolio-rounding.json"),
   readJson("fixtures/target-partial-tranche-boundary.json"),
   readJson("fixtures/target-natural-action-flows.json"),
-  readJson("fixtures/target-local-natural-action-differential.json")
+  readJson("fixtures/target-local-natural-action-differential.json"),
+  readJson("fixtures/local-fixed-term-inventory-regression.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -173,7 +179,11 @@ const report = {
     targetNaturalPostSignatureState: targetNaturalActionFlows.safetySummary.postSignatureOrBroadcastState,
     targetLocalNaturalPreSignatureMatches: targetLocalNaturalActionDifferential.summary.preSignatureMatch,
     targetLocalNaturalActionGaps: targetLocalNaturalActionDifferential.summary.gaps,
-    targetLocalNaturalPostSignatureUnknown: targetLocalNaturalActionDifferential.summary.targetPostSignatureUnknown
+    targetLocalNaturalPostSignatureUnknown: targetLocalNaturalActionDifferential.summary.targetPostSignatureUnknown,
+    localFixedTermInventoryBefore: localFixedTermInventory.before.bondCount,
+    localFixedTermInventoryAfter: localFixedTermInventory.after.bondCount,
+    localFixedTermEventCandidates: localFixedTermInventory.after.inventory.eventCandidates,
+    localFixedTermDuplicateRows: localFixedTermInventory.idempotence.duplicateRows
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

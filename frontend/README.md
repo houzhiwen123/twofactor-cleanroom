@@ -128,8 +128,8 @@ and balance sufficiency. It contains no wallet, private key, signature, or broad
 
 ## Frozen server-side read ABI and gated wallet surface
 
-`abi/read-only-abi.lock.json` freezes the runtime exports, 15 selectors, three local API endpoints,
-three permitted JSON-RPC methods, request/response field order, evidence classifications, quote
+`abi/read-only-abi.lock.json` freezes the runtime exports, 21 selectors, four local API endpoints,
+four permitted JSON-RPC methods, request/response field order, evidence classifications, quote
 states, and stable DOM test identifiers. `npm run check` compares the implementation and locked
 quote fixtures with this manifest. The production-candidate manifest separately verifies that
 `eth_sendTransaction`, network switching, and network addition occur only in `src/wallet.js`; raw
@@ -228,10 +228,26 @@ regression. All five flows now match through the observable pre-signature bounda
 withdrawals use Vault `redeem` without approval, both Perp redemptions first request the observed
 ERC20 approval, and fixed-term redemption uses the exact
 `redeemAll((bytes32,uint256,uint256)[])` selector `0x43027cbf`. The local deployment manifest provides
-the authoritative tranche inventory and the runtime validates every SR/JR pair before the wallet
-plan is built. Target post-signature behavior remains unknown. See
+the first authoritative tranche pair; later pairs are discovered from the configured local
+BondsManager's `BondCreated` logs. The runtime validates every SR/JR pair against Manager and
+Tranche state before the wallet plan is built. Target post-signature behavior remains unknown. See
 `fixtures/target-local-natural-action-differential.json` and
 `../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md`.
+
+The event inventory scan is pinned to the snapshot block, paged in 5,000-block chunks and capped at
+250,000 blocks. Removed logs are ignored; duplicate bond IDs are deduplicated only when their
+verified tranche pair agrees. Portfolio balance reads and `redeemAll` use the verified runtime
+inventory rather than stopping at the manifest seed. The state-changing integration check is kept
+separate from RC because it advances and mutates only the ephemeral local Anvil:
+
+```sh
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json \
+FRONTEND_RPC_URL=http://127.0.0.1:8545 \
+npm run inventory-check
+```
+
+It uses Anvil auto-impersonation without a key or signature and never broadcasts to a public chain.
+See `../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md`.
 
 ## Read-only failure-state matrix
 

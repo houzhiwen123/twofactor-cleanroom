@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/EVENT-BACKED-INVENTORY",
+  "safety": {
+    "loopbackOnly": true,
+    "autoImpersonatedAnvilAccount": true,
+    "privateKeyUsed": false,
+    "signatureUsed": false,
+    "publicChainBroadcast": false
+  },
+  "manifest": {
+    "path": "LOCAL/.keeper/research-devnet/deployment.json",
+    "deploymentBlock": 7,
+    "manager": "0x0C7F7040BBfc098538fF17E05c1863f213d11978",
+    "issuer": "0xa999Af8FC10d8392764630Da244306A2629f3932"
+  },
+  "issuance": {
+    "nextIssueTimestamp": "1801162801",
+    "transactionHash": "0x29e8f023176a2a7f89216cac3fa69d622ecc95ee0f3da511f6b71ca8042d9e26",
+    "blockNumber": 9
+  },
+  "before": {
+    "blockNumber": 8,
+    "bondCount": 2,
+    "inventory": {
+      "classification": "LOCAL-CLEANROOM/EVENT-BACKED",
+      "fromBlock": 8,
+      "toBlock": 8,
+      "manifestSeeds": 1,
+      "eventCandidates": 1,
+      "verifiedBonds": 2,
+      "maxScanBlocks": 250000
+    }
+  },
+  "after": {
+    "blockNumber": 9,
+    "bondCount": 3,
+    "inventory": {
+      "classification": "LOCAL-CLEANROOM/EVENT-BACKED",
+      "fromBlock": 8,
+      "toBlock": 9,
+      "manifestSeeds": 1,
+      "eventCandidates": 2,
+      "verifiedBonds": 3,
+      "maxScanBlocks": 250000
+    },
+    "discovered": [
+      {
+        "bondID": "0xedde10f0433ebc4659105698cb4e7cd95b5dcab350a748cb98b778d5a7c2a51b",
+        "senior": "0xad5f3c0037b75883f3005c933c5e24ffc6eddd1c",
+        "junior": "0x73f3ac86d9a4e6a2c6aca0ed10d5cafb0136cea6",
+        "maturityDate": "1802977200",
+        "observedBlockNumber": 8,
+        "observedTransactionIndex": 0,
+        "observedLogIndex": 4
+      },
+      {
+        "bondID": "0xe1db4c3dc2b2dab18db5136b5916187411f88987c9170101c51d2ce3522d0022",
+        "senior": "0x26d142802e24ae34744964af7ac1662c847ee35c",
+        "junior": "0x85e59278e4a52d1dbb47d4c81a0fc14da496ee8d",
+        "maturityDate": "1803582000",
+        "observedBlockNumber": 9,
+        "observedTransactionIndex": 0,
+        "observedLogIndex": 4
+      }
+    ]
+  },
+  "idempotence": {
+    "repeatedBondCount": 3,
+    "duplicateRows": 0
+  }
+}

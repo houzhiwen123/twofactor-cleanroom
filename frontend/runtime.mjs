@@ -11,6 +11,8 @@ export const READ_SELECTORS = Object.freeze({
   routerRedeemUnderlying: "0x62c73c62",
   getTvl: "0x97b3fcaa",
   getValidPrice: "0x27c17194",
+  isValidBond: "0x11220719",
+  isValidTranche: "0x1e917fba",
   keeper: "0xaced1661",
   paused: "0x5c975abb",
   reserves: "0x75172a8b",
@@ -32,7 +34,7 @@ export const READ_ONLY_ABI = Object.freeze({
       Object.freeze({ method: "GET", path: "/api/runtime" }),
       Object.freeze({ method: "POST", path: "/api/quote" })
     ]),
-    rpcMethods: Object.freeze(["eth_chainId", "eth_blockNumber", "eth_call"]),
+    rpcMethods: Object.freeze(["eth_chainId", "eth_blockNumber", "eth_call", "eth_getLogs"]),
     loopbackOnly: true,
     signing: false,
     broadcast: false
@@ -81,6 +83,7 @@ export const READ_ONLY_ABI = Object.freeze({
       "reserves",
       "vaults",
       "fixedTermBonds",
+      "fixedTermInventory",
       "keeperTasks"
     ]),
     disconnectedFields: Object.freeze(["connected", "classification", "reason"])
@@ -115,6 +118,9 @@ const KEEPER_TASKS = Object.freeze([
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 const MAX_UINT256 = (1n << 256n) - 1n;
+const MAX_FIXED_TERM_SCAN_BLOCKS = 250_000n;
+const FIXED_TERM_LOG_CHUNK_BLOCKS = 5_000n;
+const BOND_CREATED_TOPIC = "0xfac2dd8c87748a58b4fff414cd12defff6d76fc0dfca0af352480a0c5a8190c9";
 
 export function requireLoopbackRpc(value) {
   const url = new URL(value);
@@ -280,7 +286,12 @@ function fixedTermBondPairs(manifest) {
   return pairs.map((pair, inventoryIndex) => ({
     senior: requireAddress(pair, "senior"),
     junior: requireAddress(pair, "junior"),
-    inventoryIndex
+    inventoryIndex,
+    source: "MANIFEST_SEED",
+    expectedBondID: null,
+    observedBlockNumber: null,
+    observedTransactionIndex: null,
+    observedLogIndex: null
   }));
 }
 
@@ -317,7 +328,11 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
     firstBondSr: requireAddress(manifest.contracts, "firstBondSr"),
     firstBondJr: requireAddress(manifest.contracts, "firstBondJr")
   };
-  const fixedTermBonds = fixedTermBondPairs(manifest);
+  const fixedTermBonds = fixedTermBondPairs(manifest).map(({ senior, junior, inventoryIndex }) => ({
+    senior,
+    junior,
+    inventoryIndex
+  }));
   const enabled = transactionMode === "enabled";
   return {
     connected: true,
@@ -374,9 +389,87 @@ function decodeTrancheData(value) {
   };
 }
 
-async function readFixedTermBonds(safeRpcUrl, manifest, fetchImpl) {
+function blockQuantity(value) {
+  return `0x${BigInt(value).toString(16)}`;
+}
+
+function decodeBondCreatedLog(log, manager, underlying) {
+  if (log?.removed === true) return null;
+  if (typeof log?.address !== "string" || log.address.toLowerCase() !== manager.toLowerCase()) {
+    throw new Error("fixed-term inventory log has the wrong manager");
+  }
+  if (!Array.isArray(log.topics) || log.topics.length !== 2 || log.topics[0]?.toLowerCase() !== BOND_CREATED_TOPIC) {
+    throw new Error("fixed-term inventory log has an unexpected topic layout");
+  }
+  if (!/^0x[0-9a-fA-F]{64}$/.test(log.topics[1] || "")) {
+    throw new Error("fixed-term inventory log has an invalid bond id");
+  }
+  const words = decodeWords(log.data);
+  if (words.length !== 6) throw new Error("fixed-term inventory log has an unexpected data layout");
+  const eventUnderlying = wordAddress(words[0]);
+  if (eventUnderlying.toLowerCase() !== underlying.toLowerCase()) {
+    throw new Error("fixed-term inventory log has an unexpected underlying asset");
+  }
+  const senior = wordAddress(words[3]);
+  const junior = wordAddress(words[4]);
+  if (senior.toLowerCase() === junior.toLowerCase()) {
+    throw new Error("fixed-term inventory log repeats the same tranche address");
+  }
+  return {
+    senior,
+    junior,
+    source: "BOND_CREATED_LOG",
+    expectedBondID: log.topics[1].toLowerCase(),
+    observedBlockNumber: Number(BigInt(log.blockNumber)),
+    observedTransactionIndex: Number(BigInt(log.transactionIndex)),
+    observedLogIndex: Number(BigInt(log.logIndex))
+  };
+}
+
+async function scanFixedTermBondPairs(safeRpcUrl, manifest, toBlockHex, fetchImpl) {
   const manager = requireAddress(manifest.contracts, "manager");
-  return Promise.all(fixedTermBondPairs(manifest).map(async ({ senior, junior, inventoryIndex }) => {
+  const underlying = requireAddress(manifest.contracts, "underlying");
+  if (!Number.isSafeInteger(manifest.blockNumber) || manifest.blockNumber < 0) {
+    throw new Error("deployment manifest is missing a safe inventory start block");
+  }
+  const fromBlock = BigInt(manifest.blockNumber) + 1n;
+  const toBlock = BigInt(toBlockHex);
+  if (toBlock < fromBlock) return [];
+  if (toBlock - fromBlock + 1n > MAX_FIXED_TERM_SCAN_BLOCKS) {
+    throw new Error("fixed-term inventory scan exceeds the bounded local range");
+  }
+  const logs = [];
+  for (let start = fromBlock; start <= toBlock; start += FIXED_TERM_LOG_CHUNK_BLOCKS) {
+    const end = start + FIXED_TERM_LOG_CHUNK_BLOCKS - 1n < toBlock
+      ? start + FIXED_TERM_LOG_CHUNK_BLOCKS - 1n
+      : toBlock;
+    const page = await rpcRequest(safeRpcUrl, "eth_getLogs", [{
+      address: manager,
+      fromBlock: blockQuantity(start),
+      toBlock: blockQuantity(end),
+      topics: [BOND_CREATED_TOPIC]
+    }], fetchImpl);
+    if (!Array.isArray(page)) throw new Error("fixed-term inventory log response is not an array");
+    logs.push(...page);
+  }
+  return logs
+    .map((log) => decodeBondCreatedLog(log, manager, underlying))
+    .filter(Boolean)
+    .sort((left, right) =>
+      left.observedBlockNumber - right.observedBlockNumber ||
+      left.observedTransactionIndex - right.observedTransactionIndex ||
+      left.observedLogIndex - right.observedLogIndex
+    );
+}
+
+async function readFixedTermBonds(safeRpcUrl, manifest, toBlockHex, fetchImpl) {
+  const manager = requireAddress(manifest.contracts, "manager");
+  const candidates = [
+    ...fixedTermBondPairs(manifest),
+    ...await scanFixedTermBondPairs(safeRpcUrl, manifest, toBlockHex, fetchImpl)
+  ];
+  const validated = await Promise.all(candidates.map(async (candidate) => {
+    const { senior, junior } = candidate;
     const [seniorHex, juniorHex] = await Promise.all([
       ethCall(safeRpcUrl, senior, READ_SELECTORS.trancheData, fetchImpl),
       ethCall(safeRpcUrl, junior, READ_SELECTORS.trancheData, fetchImpl)
@@ -391,28 +484,72 @@ async function readFixedTermBonds(safeRpcUrl, manifest, fetchImpl) {
       seniorData.counterpart.toLowerCase() !== junior.toLowerCase() ||
       juniorData.counterpart.toLowerCase() !== senior.toLowerCase() ||
       seniorData.manager.toLowerCase() !== manager.toLowerCase() ||
-      juniorData.manager.toLowerCase() !== manager.toLowerCase()
+      juniorData.manager.toLowerCase() !== manager.toLowerCase() ||
+      (candidate.expectedBondID !== null && seniorData.bondID !== candidate.expectedBondID)
     ) {
-      throw new Error(`fixed-term bond inventory mismatch at index ${inventoryIndex}`);
+      throw new Error("fixed-term bond inventory metadata mismatch");
     }
-    const maturityHex = await ethCall(
-      safeRpcUrl,
-      manager,
-      calldata(READ_SELECTORS.bondMaturityDate, [seniorData.bondID.slice(2)]),
-      fetchImpl
-    );
+    const [maturityHex, validBondHex, validSeniorHex, validJuniorHex] = await Promise.all([
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.bondMaturityDate, [seniorData.bondID.slice(2)]), fetchImpl),
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidBond, [seniorData.bondID.slice(2)]), fetchImpl),
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidTranche, [encodeAddress(senior)]), fetchImpl),
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidTranche, [encodeAddress(junior)]), fetchImpl)
+    ]);
     const maturityWords = decodeWords(maturityHex);
-    if (maturityWords.length !== 1) throw new Error("unexpected bond maturity result shape");
+    const validBondWords = decodeWords(validBondHex);
+    const validSeniorWords = decodeWords(validSeniorHex);
+    const validJuniorWords = decodeWords(validJuniorHex);
+    if (
+      maturityWords.length !== 1 || validBondWords.length !== 1 ||
+      validSeniorWords.length !== 1 || validJuniorWords.length !== 1
+    ) {
+      throw new Error("unexpected fixed-term manager result shape");
+    }
+    if (validBondWords[0] === 0n || validSeniorWords[0] === 0n || validJuniorWords[0] === 0n) {
+      throw new Error("fixed-term inventory is not registered by the configured manager");
+    }
     return {
-      inventoryIndex,
       bondID: seniorData.bondID,
       maturityDate: maturityWords[0].toString(),
       isMature: seniorData.isMature && juniorData.isMature,
       secondsToMaturity: seniorData.secondsToMaturity,
+      source: candidate.source,
+      observedBlockNumber: candidate.observedBlockNumber,
+      observedTransactionIndex: candidate.observedTransactionIndex,
+      observedLogIndex: candidate.observedLogIndex,
       senior: seniorData,
       junior: juniorData
     };
   }));
+  const bonds = [];
+  const byBondID = new Map();
+  for (const bond of validated) {
+    const existing = byBondID.get(bond.bondID);
+    if (existing) {
+      if (
+        existing.senior.token.toLowerCase() !== bond.senior.token.toLowerCase() ||
+        existing.junior.token.toLowerCase() !== bond.junior.token.toLowerCase()
+      ) {
+        throw new Error("fixed-term inventory contains conflicting tranche pairs");
+      }
+      continue;
+    }
+    const normalized = { ...bond, inventoryIndex: bonds.length };
+    byBondID.set(bond.bondID, normalized);
+    bonds.push(normalized);
+  }
+  return {
+    bonds,
+    inventory: {
+      classification: "LOCAL-CLEANROOM/EVENT-BACKED",
+      fromBlock: manifest.blockNumber + 1,
+      toBlock: Number(BigInt(toBlockHex)),
+      manifestSeeds: candidates.filter((candidate) => candidate.source === "MANIFEST_SEED").length,
+      eventCandidates: candidates.filter((candidate) => candidate.source === "BOND_CREATED_LOG").length,
+      verifiedBonds: bonds.length,
+      maxScanBlocks: Number(MAX_FIXED_TERM_SCAN_BLOCKS)
+    }
+  };
 }
 
 function quoteProduct(manifest, product) {
@@ -679,9 +816,11 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     senior: requireAddress(manifest.contracts, "srVault"),
     usd: requireAddress(manifest.contracts, "usdVault")
   };
+  const [chainIdHex, blockHex] = await Promise.all([
+    rpcRequest(safeRpcUrl, "eth_chainId", [], fetchImpl),
+    rpcRequest(safeRpcUrl, "eth_blockNumber", [], fetchImpl)
+  ]);
   const [
-    chainIdHex,
-    blockHex,
     deviationHex,
     userPausedHex,
     systemPausedHex,
@@ -691,10 +830,8 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     underlyingPriceHex,
     srReservesHex,
     jrReservesHex,
-    fixedTermBonds
+    fixedTermResult
   ] = await Promise.all([
-    rpcRequest(safeRpcUrl, "eth_chainId", [], fetchImpl),
-    rpcRequest(safeRpcUrl, "eth_blockNumber", [], fetchImpl),
     ethCall(safeRpcUrl, controller, READ_SELECTORS.systemDeviations, fetchImpl),
     ethCall(safeRpcUrl, controller, READ_SELECTORS.userOpsPaused, fetchImpl),
     ethCall(safeRpcUrl, controller, READ_SELECTORS.systemOpsPaused, fetchImpl),
@@ -704,7 +841,7 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     ethCall(safeRpcUrl, underlyingOracle, READ_SELECTORS.getValidPrice, fetchImpl),
     ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl),
     ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl),
-    readFixedTermBonds(safeRpcUrl, manifest, fetchImpl)
+    readFixedTermBonds(safeRpcUrl, manifest, blockHex, fetchImpl)
   ]);
 
   const chainId = Number(BigInt(chainIdHex));
@@ -789,7 +926,8 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
       junior: decodeReserveTokens(jrReservesHex)
     },
     vaults,
-    fixedTermBonds,
+    fixedTermBonds: fixedTermResult.bonds,
+    fixedTermInventory: fixedTermResult.inventory,
     keeperTasks
   };
 }
