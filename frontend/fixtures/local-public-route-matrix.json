@@ -28,7 +28,7 @@
           "screenshot": "local-visual/markets-desktop.png",
           "screenshotSha256": "66d88b2c973dad8f8a584213f3b70cd26276827678038d3ac58492b39f0fc209",
           "title": "Markets · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/",
+          "url": "http://127.0.0.1:51820/",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -201,7 +201,7 @@
           "screenshot": "local-visual/junior-desktop.png",
           "screenshotSha256": "a6238654334c4d2515527d5d054ed9300bb8ef5c651a8f55d858158cbdcd28a2",
           "title": "junior · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/junior",
+          "url": "http://127.0.0.1:51820/junior",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -386,7 +386,7 @@
           "screenshot": "local-visual/senior-desktop.png",
           "screenshotSha256": "9060fd143152b9ce4b8ad05bd5476444cf35dd2cc25bd8209a3656e79c9dcebe",
           "title": "senior · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/senior",
+          "url": "http://127.0.0.1:51820/senior",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -569,7 +569,7 @@
           "screenshot": "local-visual/portfolio-disconnected-desktop.png",
           "screenshotSha256": "8fc2d529c81314b70f7ba83226afa6caf8162161b3ebb8eaef5b6e0403728ccb",
           "title": "portfolio · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/portfolio",
+          "url": "http://127.0.0.1:51820/portfolio",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -730,7 +730,7 @@
           "screenshot": "local-visual/dashboard-desktop.png",
           "screenshotSha256": "016d79eb10954c862449ce613be4340035c53c6187d38d1326b15ab608d55f44",
           "title": "dash · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/dash",
+          "url": "http://127.0.0.1:51820/dash",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -908,9 +908,9 @@
           "id": "keepers-get-started",
           "path": "/keepers",
           "screenshot": "local-visual/keepers-get-started-desktop.png",
-          "screenshotSha256": "10ce3dad97df2e8ac9c870911afe37949fe72caa8864cc77a844a0307c006e98",
+          "screenshotSha256": "b6095d41c0401f2cedb140728796c5a69e03e742d060d57b0fabb61479710bf2",
           "title": "keepers · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/keepers",
+          "url": "http://127.0.0.1:51820/keepers",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -1110,7 +1110,7 @@
           "screenshot": "local-visual/keepers-manage-vaults-desktop.png",
           "screenshotSha256": "cb59ac57cad552e6f6ac92118a1b9acb919490ff1e5cc441d81ed35712436ecd",
           "title": "keepers/advanced · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/keepers/advanced",
+          "url": "http://127.0.0.1:51820/keepers/advanced",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -1305,7 +1305,7 @@
           "screenshot": "local-visual/keepers-activity-desktop.png",
           "screenshotSha256": "4bf437bedd656f7a82a77b0b98069d5f86be9adb72446311dd669861f344a828",
           "title": "keepers/activity · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/keepers/activity",
+          "url": "http://127.0.0.1:51820/keepers/activity",
           "viewport": {
             "width": 1440,
             "height": 1000
@@ -1512,7 +1512,7 @@
           "screenshot": "local-visual/markets-narrow.png",
           "screenshotSha256": "e99de3796438d10a9d2ebd7532b69bfa862f38736e1873cbed971c44c84adb3a",
           "title": "Markets · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/",
+          "url": "http://127.0.0.1:51820/",
           "viewport": {
             "width": 390,
             "height": 844
@@ -1685,7 +1685,7 @@
           "screenshot": "local-visual/junior-narrow.png",
           "screenshotSha256": "1652e481fe33649e9121c82eb621f96dca8155849b56ed1622ac08c2eb95f0b6",
           "title": "junior · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/junior",
+          "url": "http://127.0.0.1:51820/junior",
           "viewport": {
             "width": 390,
             "height": 844
@@ -1870,7 +1870,7 @@
           "screenshot": "local-visual/senior-narrow.png",
           "screenshotSha256": "028bf26a75419a0b8a4ec1c4fdd675520dd86bb715a8e482e2e34aaaf07d537b",
           "title": "senior · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/senior",
+          "url": "http://127.0.0.1:51820/senior",
           "viewport": {
             "width": 390,
             "height": 844
@@ -2051,9 +2051,9 @@
           "id": "portfolio-disconnected",
           "path": "/portfolio",
           "screenshot": "local-visual/portfolio-disconnected-narrow.png",
-          "screenshotSha256": "8d97959c2a3524899035d267d08066a75f98301960421fef14c2e87858f5c27d",
+          "screenshotSha256": "1460b56f0354b8e2c5951d5ade2a83a42f8695dc26bf778b492c713a2afbaf20",
           "title": "portfolio · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/portfolio",
+          "url": "http://127.0.0.1:51820/portfolio",
           "viewport": {
             "width": 390,
             "height": 844
@@ -2214,7 +2214,7 @@
           "screenshot": "local-visual/dashboard-narrow.png",
           "screenshotSha256": "9a0ff41ade63ee325fd16d6d49deb709ada536e7f7fa33bb51a1cb1a8ede8f60",
           "title": "dash · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/dash",
+          "url": "http://127.0.0.1:51820/dash",
           "viewport": {
             "width": 390,
             "height": 844
@@ -2392,9 +2392,9 @@
           "id": "keepers-get-started",
           "path": "/keepers",
           "screenshot": "local-visual/keepers-get-started-narrow.png",
-          "screenshotSha256": "5f07c63a1aa63588a3282aa18b0fca77c5ee655bae058c3d0086476d354a701b",
+          "screenshotSha256": "13973d4a4cf57b50cdbb0cdae0f951c4707a4134ae68980d61318d3132564958",
           "title": "keepers · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/keepers",
+          "url": "http://127.0.0.1:51820/keepers",
           "viewport": {
             "width": 390,
             "height": 844
@@ -2594,7 +2594,7 @@
           "screenshot": "local-visual/keepers-manage-vaults-narrow.png",
           "screenshotSha256": "5e0d9558d5b1b758af3ce76111b87c85314d9c92341dcc7918d3eb0badcf1f74",
           "title": "keepers/advanced · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/keepers/advanced",
+          "url": "http://127.0.0.1:51820/keepers/advanced",
           "viewport": {
             "width": 390,
             "height": 844
@@ -2789,7 +2789,7 @@
           "screenshot": "local-visual/keepers-activity-narrow.png",
           "screenshotSha256": "c36c64d3eb36b76f5dbff2ca1ce73ecebb7fca297bb0f15618d2caacc32eb4d4",
           "title": "keepers/activity · Factor Cleanroom",
-          "url": "http://127.0.0.1:56853/keepers/activity",
+          "url": "http://127.0.0.1:51820/keepers/activity",
           "viewport": {
             "width": 390,
             "height": 844

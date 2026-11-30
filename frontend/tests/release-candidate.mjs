@@ -36,6 +36,8 @@ assert.equal(report.evidence.targetChartCurrentApyExactMatches, 7);
 assert.equal(report.evidence.targetJuniorSevenDayExactMatches, 5);
 assert.equal(report.evidence.targetRangeBoundaryExactStates, 12);
 assert.equal(report.evidence.targetNaturalPortfolioExactRows, 3);
+assert.equal(report.evidence.targetPartialMatureTrancheBoundary, "BOUNDED-NO-NATURAL-PARTIAL-MATURE-VECTOR");
+assert.equal(report.evidence.targetNaturalPartialMatureVectors, 0);
 assert(report.capabilityAudit.every((item) => item.present === false && item.allowed === false));
 assert(report.gatedAudit.every((item) => item.presentInWalletModule && !item.presentOutsideWalletModule));
 assert.equal(report.transactionMode.default, "preview");

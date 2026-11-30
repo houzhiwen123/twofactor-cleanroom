@@ -193,10 +193,14 @@ use inclusive JavaScript calendar cutoffs anchored to the latest history event; 
 
 The separate natural-holder Portfolio observation used two public addresses with real non-zero
 positions and a read-only provider. Perp JR, Perp SR, and one mature fixed-term JR tranche all
-matched the target BTC/USD display from frozen integer inputs and the public Oracle price. The one
-remaining sub-branch is partial-holder tranche claim division: the available mature holder owns the
-whole observed tranche supply, so that vector cannot distinguish floor from ceil for a partial
-holder. See `../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md`.
+matched the target BTC/USD display from frozen integer inputs and the public Oracle price.
+
+`npm run target-partial-tranche-boundary` closes the search boundary around the remaining division
+question. The same holder naturally owned only part of the tranche at block `51,777,385`, but every
+other unit had been burned before maturity. Three current partial tranche rows display `-` instead
+of a BTC/USD claim. Therefore no available natural state combines a partial balance with a mature
+displayed claim; floor-versus-ceil remains explicitly `UNKNOWN` rather than inferred. See
+`../evidence/TARGET_FRONTEND_METRICS_AND_PORTFOLIO_CLOSURE.md`.
 
 ## Read-only failure-state matrix
 

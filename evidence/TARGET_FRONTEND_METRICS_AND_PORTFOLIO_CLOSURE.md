@@ -36,7 +36,11 @@ Machine-readable derivation: `frontend/fixtures/target-natural-portfolio-roundin
 
 ## Remaining UNKNOWN
 
-The natural mature tranche holder owns the entire observed JR tranche supply. That vector proves the fixed-term tranche BTC/USD display rounding, but it does not independently distinguish floor from ceil for a partial-holder claim division. A naturally funded partial holder, or another public target output exposing more claim precision, is required to close that sub-branch without fabrication.
+The bounded follow-up found a real partial-holder history for the same address and tranche: at Base block `51,777,385`, the holder owned `7,081,492,348` units out of `557,643,460,666`. However, by block `52,953,159`—one block before maturity—the remaining supply had already been burned and the holder owned the entire `7,081,492,348` supply. The mature transaction and current state preserve that whole-supply condition.
+
+The same natural address currently owns three partial, non-mature tranche positions, but the target Portfolio displays `-` for both BTC Claim and USD Value on those rows. Therefore the public state space exposes either a partial balance without a claim, or a mature claim with a whole-supply holder; it does not expose both conditions together. The exact partial-holder mature claim division remains `UNKNOWN`, now with a bounded and reproducible non-hit rather than an unbounded search request.
+
+Machine evidence: `frontend/fixtures/target-partial-tranche-boundary.json`.
 
 ## Reproduction
 
@@ -46,6 +50,7 @@ Local, fixture-only verification:
 cd frontend
 node scripts/analyze-target-chart-semantics.mjs
 node scripts/analyze-target-natural-portfolio.mjs
+node scripts/probe-target-partial-tranche-boundary.mjs
 node tests/target-metric-portfolio-evidence.mjs
 npm run rc-check
 ```

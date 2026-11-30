@@ -3,14 +3,15 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const readJson = async (name) => JSON.parse(await readFile(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
-const [apy, charts, currentRanges, marchRanges, monthEndRanges, portfolio, rounding] = await Promise.all([
+const [apy, charts, currentRanges, marchRanges, monthEndRanges, portfolio, rounding, partialBoundary] = await Promise.all([
   readJson("target-apy-rounding-probes.json"),
   readJson("target-chart-formula-probes.json"),
   readJson("target-range-boundary-probes.json"),
   readJson("target-range-boundary-probes-march.json"),
   readJson("target-range-boundary-probes-month-end.json"),
   readJson("target-natural-portfolio-observations.json"),
-  readJson("target-natural-portfolio-rounding.json")
+  readJson("target-natural-portfolio-rounding.json"),
+  readJson("target-partial-tranche-boundary.json")
 ]);
 
 assert.equal(apy.observations.length, 7);
@@ -61,9 +62,20 @@ assert(rounding.positions.every((entry) => entry.displayMatches));
 assert.deepEqual(rounding.positions.map((entry) => entry.claimSats), ["89091", "140458", "81307"]);
 assert.deepEqual(rounding.positions.map((entry) => entry.target.usdValue), ["$53.33", "$84.08", "$48.67"]);
 
+assert.equal(partialBoundary.classification, "TARGET-PUBLIC-READ-ONLY/BOUNDED-PARTIAL-MATURE-TRANCHE-CLOSURE");
+assert.equal(partialBoundary.boundaries.matureClaimableSideCount, 1);
+assert.equal(partialBoundary.snapshots.historicalPartial.isPartial, true);
+assert.equal(partialBoundary.snapshots.immediatelyBeforeMaturity.isPartial, false);
+assert.equal(partialBoundary.snapshots.immediatelyAfterMaturity.isPartial, false);
+assert.equal(partialBoundary.snapshots.latest.isPartial, false);
+assert(partialBoundary.activePartialTargetRows.length > 0);
+assert(partialBoundary.activePartialTargetRows.every((entry) => entry.claimDivisionObservable === false));
+assert.equal(partialBoundary.conclusion.status, "BOUNDED-NO-NATURAL-PARTIAL-MATURE-VECTOR");
+assert.equal(partialBoundary.conclusion.exactPartialHolderClaimDivisionDiscriminated, false);
+
 for (const observation of portfolio.observations) {
   const bytes = await readFile(new URL(`../fixtures/${observation.screenshot}`, import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), observation.screenshotSha256);
 }
 
-console.log("frontend target metric/portfolio evidence checks: APY 7/7, Junior 5/5, ranges 12/12, natural rows 3/3");
+console.log("frontend target metric/portfolio evidence checks: APY 7/7, Junior 5/5, ranges 12/12, natural rows 3/3, partial-mature boundary closed");

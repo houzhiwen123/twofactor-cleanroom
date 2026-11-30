@@ -28,6 +28,7 @@ const sourceFiles = [
   "fixtures/target-natural-portfolio-observations.json",
   "fixtures/target-natural-portfolio-scan.json",
   "fixtures/target-natural-portfolio-rounding.json",
+  "fixtures/target-partial-tranche-boundary.json",
   "fixtures/target-natural-portfolio/perp-holder.png",
   "fixtures/target-natural-portfolio/tranche-holder.png",
   "fixtures/target-public-route-observations.json",
@@ -41,6 +42,7 @@ const sourceFiles = [
   "scripts/observe-target-connected-data.mjs",
   "scripts/analyze-target-chart-semantics.mjs",
   "scripts/analyze-target-natural-portfolio.mjs",
+  "scripts/probe-target-partial-tranche-boundary.mjs",
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
   "tests/production-wallet-report.mjs",
@@ -68,7 +70,8 @@ const [
   targetChartSemantics,
   targetApy,
   targetChartProbes,
-  targetNaturalPortfolio
+  targetNaturalPortfolio,
+  targetPartialTrancheBoundary
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
@@ -80,7 +83,8 @@ const [
   readJson("fixtures/target-chart-semantics.json"),
   readJson("fixtures/target-apy-rounding-probes.json"),
   readJson("fixtures/target-chart-formula-probes.json"),
-  readJson("fixtures/target-natural-portfolio-rounding.json")
+  readJson("fixtures/target-natural-portfolio-rounding.json"),
+  readJson("fixtures/target-partial-tranche-boundary.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -144,7 +148,9 @@ const report = {
     targetChartCurrentApyExactMatches: targetApy.observations.filter((entry) => entry.observed.current === entry.compoundedFormatted36525).length,
     targetJuniorSevenDayExactMatches: targetChartProbes.exposureObservations.length,
     targetRangeBoundaryExactStates: 12,
-    targetNaturalPortfolioExactRows: targetNaturalPortfolio.positions.filter((entry) => entry.displayMatches).length
+    targetNaturalPortfolioExactRows: targetNaturalPortfolio.positions.filter((entry) => entry.displayMatches).length,
+    targetPartialMatureTrancheBoundary: targetPartialTrancheBoundary.conclusion.status,
+    targetNaturalPartialMatureVectors: targetPartialTrancheBoundary.conclusion.partialAtMaturityObserved ? 1 : 0
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes
