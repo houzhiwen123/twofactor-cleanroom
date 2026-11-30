@@ -40,6 +40,7 @@ const sourceFiles = [
   "src/chart-data.js",
   "src/model.js",
   "src/wallet.js",
+  "inventory-checkpoint.mjs",
   "scripts/production-wallet-regression.mjs",
   "scripts/fixed-term-inventory-regression.mjs",
   "scripts/capture-target-visual-baseline.mjs",
@@ -52,6 +53,7 @@ const sourceFiles = [
   "scripts/visual-parity-regression.mjs",
   "tests/transactions.mjs",
   "tests/fixed-term-inventory-report.mjs",
+  "tests/inventory-checkpoint.mjs",
   "tests/production-wallet-report.mjs",
   "tests/target-connected-data-evidence.mjs",
   "tests/chart-data.mjs",
@@ -63,6 +65,7 @@ const sourceFiles = [
   "../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md",
   "../evidence/TARGET_FIXED_TERM_PORTFOLIO_CLOSURE.md",
   "../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md",
+  "../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md",
   "../keeper/local_anvil.py",
   "../keeper_tests/test_local_anvil.py",
   "runtime.mjs",
@@ -183,7 +186,10 @@ const report = {
     localFixedTermInventoryBefore: localFixedTermInventory.before.bondCount,
     localFixedTermInventoryAfter: localFixedTermInventory.after.bondCount,
     localFixedTermEventCandidates: localFixedTermInventory.after.inventory.eventCandidates,
-    localFixedTermDuplicateRows: localFixedTermInventory.idempotence.duplicateRows
+    localFixedTermDuplicateRows: localFixedTermInventory.idempotence.duplicateRows,
+    localFixedTermCheckpointAfterStatus: localFixedTermInventory.checkpoint.afterStatus,
+    localFixedTermCheckpointRepeatedStatus: localFixedTermInventory.checkpoint.repeatedStatus,
+    localFixedTermCheckpointRepeatedScannedBlocks: localFixedTermInventory.checkpoint.repeatedScannedBlocks
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

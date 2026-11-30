@@ -129,7 +129,7 @@ and balance sufficiency. It contains no wallet, private key, signature, or broad
 ## Frozen server-side read ABI and gated wallet surface
 
 `abi/read-only-abi.lock.json` freezes the runtime exports, 21 selectors, four local API endpoints,
-four permitted JSON-RPC methods, request/response field order, evidence classifications, quote
+five permitted JSON-RPC methods, request/response field order, evidence classifications, quote
 states, and stable DOM test identifiers. `npm run check` compares the implementation and locked
 quote fixtures with this manifest. The production-candidate manifest separately verifies that
 `eth_sendTransaction`, network switching, and network addition occur only in `src/wallet.js`; raw
@@ -234,11 +234,14 @@ Tranche state before the wallet plan is built. Target post-signature behavior re
 `fixtures/target-local-natural-action-differential.json` and
 `../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md`.
 
-The event inventory scan is pinned to the snapshot block, paged in 5,000-block chunks and capped at
-250,000 blocks. Removed logs are ignored; duplicate bond IDs are deduplicated only when their
-verified tranche pair agrees. Portfolio balance reads and `redeemAll` use the verified runtime
-inventory rather than stopping at the manifest seed. The state-changing integration check is kept
-separate from RC because it advances and mutates only the ephemeral local Anvil:
+The event inventory scan is pinned to the snapshot block and paged in 5,000-block chunks. A
+versioned local checkpoint binds its cursor to the chain, Manager, underlying, deployment block and
+canonical block hash, so normal reads scan only the incremental range even after the chain has run
+past 250,000 blocks. A mismatch or reorg discards the cache and rebuilds canonical history. Removed
+logs are ignored; duplicate bond IDs are deduplicated only when their verified tranche pair agrees.
+Portfolio balance reads and `redeemAll` use the verified runtime inventory rather than stopping at
+the manifest seed. The state-changing integration check is kept separate from RC because it
+advances and mutates only the ephemeral local Anvil:
 
 ```sh
 FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/research-devnet/deployment.json \
@@ -247,7 +250,8 @@ npm run inventory-check
 ```
 
 It uses Anvil auto-impersonation without a key or signature and never broadcasts to a public chain.
-See `../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md`.
+See `../evidence/LOCAL_FIXED_TERM_EVENT_INVENTORY.md` and
+`../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md`.
 
 ## Read-only failure-state matrix
 

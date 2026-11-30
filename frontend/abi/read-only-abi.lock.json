@@ -45,7 +45,7 @@
         { "method": "GET", "path": "/api/runtime" },
         { "method": "POST", "path": "/api/quote" }
       ],
-      "rpcMethods": ["eth_chainId", "eth_blockNumber", "eth_call", "eth_getLogs"],
+      "rpcMethods": ["eth_chainId", "eth_blockNumber", "eth_getBlockByNumber", "eth_call", "eth_getLogs"],
       "loopbackOnly": true,
       "signing": false,
       "broadcast": false

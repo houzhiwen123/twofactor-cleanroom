@@ -13,6 +13,12 @@ assert.deepEqual(report.safety, {
   publicChainBroadcast: false
 });
 assert.equal(report.after.bondCount, report.before.bondCount + 1);
+assert.equal(report.checkpoint.afterStatus, "RESUMED");
+assert.equal(report.checkpoint.repeatedStatus, "RESUMED");
+assert.equal(report.checkpoint.afterScannedBlocks, report.after.blockNumber - report.before.blockNumber);
+assert.equal(report.checkpoint.repeatedScannedBlocks, 0);
+assert.equal(report.checkpoint.cursorBlock, report.after.blockNumber);
+assert.match(report.checkpoint.cursorHash, /^0x[0-9a-f]{64}$/);
 assert.equal(report.after.inventory.verifiedBonds, report.after.bondCount);
 assert(report.after.inventory.eventCandidates >= 1);
 assert(report.after.discovered.length >= 1);

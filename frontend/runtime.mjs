@@ -34,7 +34,7 @@ export const READ_ONLY_ABI = Object.freeze({
       Object.freeze({ method: "GET", path: "/api/runtime" }),
       Object.freeze({ method: "POST", path: "/api/quote" })
     ]),
-    rpcMethods: Object.freeze(["eth_chainId", "eth_blockNumber", "eth_call", "eth_getLogs"]),
+    rpcMethods: Object.freeze(["eth_chainId", "eth_blockNumber", "eth_getBlockByNumber", "eth_call", "eth_getLogs"]),
     loopbackOnly: true,
     signing: false,
     broadcast: false
@@ -118,9 +118,10 @@ const KEEPER_TASKS = Object.freeze([
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 const MAX_UINT256 = (1n << 256n) - 1n;
-const MAX_FIXED_TERM_SCAN_BLOCKS = 250_000n;
 const FIXED_TERM_LOG_CHUNK_BLOCKS = 5_000n;
+const MAX_FIXED_TERM_CHECKPOINT_CANDIDATES = 4_096;
 const BOND_CREATED_TOPIC = "0xfac2dd8c87748a58b4fff414cd12defff6d76fc0dfca0af352480a0c5a8190c9";
+const FIXED_TERM_CHECKPOINT_CLASSIFICATION = "LOCAL-CLEANROOM/FIXED-TERM-INVENTORY-CHECKPOINT";
 
 export function requireLoopbackRpc(value) {
   const url = new URL(value);
@@ -393,6 +394,29 @@ function blockQuantity(value) {
   return `0x${BigInt(value).toString(16)}`;
 }
 
+function requireBlockHash(value, label) {
+  if (typeof value !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(value)) {
+    throw new Error(`${label} is not a block hash`);
+  }
+  return value.toLowerCase();
+}
+
+function requireSafeBlockNumber(value, label) {
+  const number = typeof value === "number" ? value : Number(BigInt(value));
+  if (!Number.isSafeInteger(number) || number < 0) throw new Error(`${label} is not a safe block number`);
+  return number;
+}
+
+async function readBlockIdentity(safeRpcUrl, blockTag, fetchImpl) {
+  const block = await rpcRequest(safeRpcUrl, "eth_getBlockByNumber", [blockTag, false], fetchImpl);
+  if (block === null) return null;
+  if (typeof block !== "object") throw new Error("unexpected block response shape");
+  return {
+    blockNumber: requireSafeBlockNumber(block.number, "block number"),
+    blockHash: requireBlockHash(block.hash, "block hash")
+  };
+}
+
 function decodeBondCreatedLog(log, manager, underlying) {
   if (log?.removed === true) return null;
   if (typeof log?.address !== "string" || log.address.toLowerCase() !== manager.toLowerCase()) {
@@ -426,18 +450,12 @@ function decodeBondCreatedLog(log, manager, underlying) {
   };
 }
 
-async function scanFixedTermBondPairs(safeRpcUrl, manifest, toBlockHex, fetchImpl) {
+async function scanFixedTermBondPairs(safeRpcUrl, manifest, fromBlockValue, toBlockValue, fetchImpl) {
   const manager = requireAddress(manifest.contracts, "manager");
   const underlying = requireAddress(manifest.contracts, "underlying");
-  if (!Number.isSafeInteger(manifest.blockNumber) || manifest.blockNumber < 0) {
-    throw new Error("deployment manifest is missing a safe inventory start block");
-  }
-  const fromBlock = BigInt(manifest.blockNumber) + 1n;
-  const toBlock = BigInt(toBlockHex);
+  const fromBlock = BigInt(fromBlockValue);
+  const toBlock = BigInt(toBlockValue);
   if (toBlock < fromBlock) return [];
-  if (toBlock - fromBlock + 1n > MAX_FIXED_TERM_SCAN_BLOCKS) {
-    throw new Error("fixed-term inventory scan exceeds the bounded local range");
-  }
   const logs = [];
   for (let start = fromBlock; start <= toBlock; start += FIXED_TERM_LOG_CHUNK_BLOCKS) {
     const end = start + FIXED_TERM_LOG_CHUNK_BLOCKS - 1n < toBlock
@@ -462,11 +480,130 @@ async function scanFixedTermBondPairs(safeRpcUrl, manifest, toBlockHex, fetchImp
     );
 }
 
-async function readFixedTermBonds(safeRpcUrl, manifest, toBlockHex, fetchImpl) {
+function normalizeCheckpointCandidate(candidate, deploymentBlock, cursorBlock) {
+  if (candidate?.source !== "BOND_CREATED_LOG") throw new Error("checkpoint candidate has the wrong source");
+  const senior = requireAddress(candidate, "senior");
+  const junior = requireAddress(candidate, "junior");
+  if (senior.toLowerCase() === junior.toLowerCase()) throw new Error("checkpoint candidate repeats a tranche");
+  if (typeof candidate.expectedBondID !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(candidate.expectedBondID)) {
+    throw new Error("checkpoint candidate has an invalid bond id");
+  }
+  const observedBlockNumber = requireSafeBlockNumber(candidate.observedBlockNumber, "candidate block number");
+  const observedTransactionIndex = requireSafeBlockNumber(candidate.observedTransactionIndex, "candidate transaction index");
+  const observedLogIndex = requireSafeBlockNumber(candidate.observedLogIndex, "candidate log index");
+  if (observedBlockNumber <= deploymentBlock || observedBlockNumber > cursorBlock) {
+    throw new Error("checkpoint candidate is outside the cursor range");
+  }
+  return {
+    senior,
+    junior,
+    source: "BOND_CREATED_LOG",
+    expectedBondID: candidate.expectedBondID.toLowerCase(),
+    observedBlockNumber,
+    observedTransactionIndex,
+    observedLogIndex
+  };
+}
+
+function mergeEventCandidates(candidates) {
+  const byBondID = new Map();
+  const sorted = [...candidates].sort((left, right) =>
+    left.observedBlockNumber - right.observedBlockNumber ||
+    left.observedTransactionIndex - right.observedTransactionIndex ||
+    left.observedLogIndex - right.observedLogIndex
+  );
+  for (const candidate of sorted) {
+    const existing = byBondID.get(candidate.expectedBondID);
+    if (existing) {
+      if (
+        existing.senior.toLowerCase() !== candidate.senior.toLowerCase() ||
+        existing.junior.toLowerCase() !== candidate.junior.toLowerCase()
+      ) {
+        throw new Error("fixed-term checkpoint contains conflicting tranche pairs");
+      }
+      continue;
+    }
+    byBondID.set(candidate.expectedBondID, candidate);
+  }
+  return [...byBondID.values()];
+}
+
+function parseInventoryCheckpoint(checkpoint, { chainId, manager, underlying, deploymentBlock }) {
+  if (checkpoint === null || checkpoint === undefined) return { accepted: false, reason: "MISSING" };
+  try {
+    if (
+      checkpoint.schemaVersion !== 1 ||
+      checkpoint.classification !== FIXED_TERM_CHECKPOINT_CLASSIFICATION ||
+      checkpoint.chainId !== chainId ||
+      String(checkpoint.manager || "").toLowerCase() !== manager.toLowerCase() ||
+      String(checkpoint.underlying || "").toLowerCase() !== underlying.toLowerCase() ||
+      checkpoint.deploymentBlock !== deploymentBlock
+    ) {
+      return { accepted: false, reason: "BINDING_MISMATCH" };
+    }
+    const cursorBlock = requireSafeBlockNumber(checkpoint.cursor?.blockNumber, "checkpoint cursor");
+    const cursorHash = requireBlockHash(checkpoint.cursor?.blockHash, "checkpoint cursor hash");
+    if (cursorBlock < deploymentBlock) throw new Error("checkpoint cursor predates deployment");
+    if (!Array.isArray(checkpoint.candidates) || checkpoint.candidates.length > MAX_FIXED_TERM_CHECKPOINT_CANDIDATES) {
+      throw new Error("checkpoint candidate list is invalid");
+    }
+    const candidates = mergeEventCandidates(checkpoint.candidates.map((candidate) =>
+      normalizeCheckpointCandidate(candidate, deploymentBlock, cursorBlock)
+    ));
+    return { accepted: true, cursorBlock, cursorHash, candidates };
+  } catch {
+    return { accepted: false, reason: "INVALID" };
+  }
+}
+
+async function readFixedTermBonds(
+  safeRpcUrl,
+  manifest,
+  chainId,
+  headBlock,
+  fetchImpl,
+  inventoryCheckpoint,
+  inventoryCheckpointLoadStatus
+) {
   const manager = requireAddress(manifest.contracts, "manager");
+  const underlying = requireAddress(manifest.contracts, "underlying");
+  const deploymentBlock = requireSafeBlockNumber(manifest.blockNumber, "deployment manifest inventory start block");
+  const parsed = parseInventoryCheckpoint(inventoryCheckpoint, { chainId, manager, underlying, deploymentBlock });
+  let eventCandidates = [];
+  let scanFromBlock = deploymentBlock + 1;
+  let checkpointStatus = inventoryCheckpointLoadStatus === "CORRUPT" ? "CORRUPT_REBUILT" : "COLD_START";
+  if (parsed.accepted) {
+    const canonicalCursor = parsed.cursorBlock === headBlock.blockNumber
+      ? headBlock
+      : parsed.cursorBlock < headBlock.blockNumber
+        ? await readBlockIdentity(safeRpcUrl, blockQuantity(parsed.cursorBlock), fetchImpl)
+        : null;
+    if (canonicalCursor?.blockHash === parsed.cursorHash) {
+      eventCandidates = parsed.candidates;
+      scanFromBlock = parsed.cursorBlock + 1;
+      checkpointStatus = "RESUMED";
+    } else {
+      checkpointStatus = "REORG_REBUILT";
+    }
+  } else if (parsed.reason === "BINDING_MISMATCH") {
+    checkpointStatus = "BINDING_MISMATCH_REBUILT";
+  } else if (parsed.reason === "INVALID") {
+    checkpointStatus = "INVALID_REBUILT";
+  }
+  const scannedCandidates = await scanFixedTermBondPairs(
+    safeRpcUrl,
+    manifest,
+    scanFromBlock,
+    headBlock.blockNumber,
+    fetchImpl
+  );
+  eventCandidates = mergeEventCandidates([...eventCandidates, ...scannedCandidates]);
+  if (eventCandidates.length > MAX_FIXED_TERM_CHECKPOINT_CANDIDATES) {
+    throw new Error("fixed-term checkpoint candidate limit exceeded");
+  }
   const candidates = [
     ...fixedTermBondPairs(manifest),
-    ...await scanFixedTermBondPairs(safeRpcUrl, manifest, toBlockHex, fetchImpl)
+    ...eventCandidates
   ];
   const validated = await Promise.all(candidates.map(async (candidate) => {
     const { senior, junior } = candidate;
@@ -538,16 +675,37 @@ async function readFixedTermBonds(safeRpcUrl, manifest, toBlockHex, fetchImpl) {
     byBondID.set(bond.bondID, normalized);
     bonds.push(normalized);
   }
+  const confirmedHead = await readBlockIdentity(safeRpcUrl, blockQuantity(headBlock.blockNumber), fetchImpl);
+  if (confirmedHead?.blockHash !== headBlock.blockHash) {
+    throw new Error("chain changed while building the fixed-term inventory checkpoint");
+  }
   return {
     bonds,
     inventory: {
       classification: "LOCAL-CLEANROOM/EVENT-BACKED",
-      fromBlock: manifest.blockNumber + 1,
-      toBlock: Number(BigInt(toBlockHex)),
+      fromBlock: deploymentBlock + 1,
+      toBlock: headBlock.blockNumber,
+      scanFromBlock,
+      scannedBlocks: Math.max(0, headBlock.blockNumber - scanFromBlock + 1),
+      logPageBlocks: Number(FIXED_TERM_LOG_CHUNK_BLOCKS),
+      checkpointStatus,
+      checkpointCursorBlock: headBlock.blockNumber,
       manifestSeeds: candidates.filter((candidate) => candidate.source === "MANIFEST_SEED").length,
       eventCandidates: candidates.filter((candidate) => candidate.source === "BOND_CREATED_LOG").length,
-      verifiedBonds: bonds.length,
-      maxScanBlocks: Number(MAX_FIXED_TERM_SCAN_BLOCKS)
+      verifiedBonds: bonds.length
+    },
+    checkpoint: {
+      schemaVersion: 1,
+      classification: FIXED_TERM_CHECKPOINT_CLASSIFICATION,
+      chainId,
+      manager,
+      underlying,
+      deploymentBlock,
+      cursor: {
+        blockNumber: headBlock.blockNumber,
+        blockHash: headBlock.blockHash
+      },
+      candidates: eventCandidates
     }
   };
 }
@@ -784,7 +942,14 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
   };
 }
 
-export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fetch } = {}) {
+export async function readRuntimeSnapshot({
+  manifestPath,
+  rpcUrl,
+  fetchImpl = fetch,
+  inventoryCheckpoint = null,
+  inventoryCheckpointLoadStatus = "MISSING",
+  persistInventoryCheckpoint = null
+} = {}) {
   if (!manifestPath) {
     return { connected: false, classification: "LOCAL-CLEANROOM", reason: "NO_DEPLOYMENT_MANIFEST" };
   }
@@ -820,6 +985,14 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     rpcRequest(safeRpcUrl, "eth_chainId", [], fetchImpl),
     rpcRequest(safeRpcUrl, "eth_blockNumber", [], fetchImpl)
   ]);
+  const chainId = Number(BigInt(chainIdHex));
+  if (chainId !== 8453 || (manifest.chainId !== undefined && Number(manifest.chainId) !== chainId)) {
+    throw new Error(`unexpected local chain id ${chainId}`);
+  }
+  const headBlock = await readBlockIdentity(safeRpcUrl, blockHex, fetchImpl);
+  if (headBlock === null || headBlock.blockNumber !== Number(BigInt(blockHex))) {
+    throw new Error("runtime head block changed while pinning the snapshot");
+  }
   const [
     deviationHex,
     userPausedHex,
@@ -841,13 +1014,16 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     ethCall(safeRpcUrl, underlyingOracle, READ_SELECTORS.getValidPrice, fetchImpl),
     ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl),
     ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl),
-    readFixedTermBonds(safeRpcUrl, manifest, blockHex, fetchImpl)
+    readFixedTermBonds(
+      safeRpcUrl,
+      manifest,
+      chainId,
+      headBlock,
+      fetchImpl,
+      inventoryCheckpoint,
+      inventoryCheckpointLoadStatus
+    )
   ]);
-
-  const chainId = Number(BigInt(chainIdHex));
-  if (chainId !== 8453 || (manifest.chainId !== undefined && Number(manifest.chainId) !== chainId)) {
-    throw new Error(`unexpected local chain id ${chainId}`);
-  }
 
   const deviations = decodeWords(deviationHex);
   const userPaused = decodeWords(userPausedHex);
@@ -897,13 +1073,17 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     target: requireAddress(manifest.contracts, targetKey),
     ...(await simulateCall(safeRpcUrl, taskFrom, requireAddress(manifest.contracts, targetKey), calldata, benign, fetchImpl))
   })));
+  if (persistInventoryCheckpoint !== null) {
+    if (typeof persistInventoryCheckpoint !== "function") throw new Error("invalid inventory checkpoint writer");
+    await persistInventoryCheckpoint(fixedTermResult.checkpoint);
+  }
 
   return {
     connected: true,
     classification: String(manifest.classification),
     chainId,
-    blockNumber: Number(BigInt(blockHex)),
-    blockHash: manifest.blockHash || null,
+    blockNumber: headBlock.blockNumber,
+    blockHash: headBlock.blockHash,
     rpc: "LOOPBACK",
     controller,
     perpSr,

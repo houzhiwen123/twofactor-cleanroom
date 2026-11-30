@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
+import { readInventoryCheckpoint, writeInventoryCheckpoint } from "./inventory-checkpoint.mjs";
 import { previewLocalQuote, readFrontendConfig, readHistorySnapshot, readRuntimeSnapshot } from "./runtime.mjs";
 
 const root = new URL(".", import.meta.url).pathname;
@@ -14,6 +15,11 @@ const mime = {
 };
 
 const defaultManifest = resolve(root, "../.keeper/anvil-e2e/deployment.json");
+const inventoryCheckpointPath = resolve(
+  root,
+  process.env.FRONTEND_FIXED_TERM_CHECKPOINT || "../.keeper/frontend/fixed-term-inventory-checkpoint.json"
+);
+let runtimeInventoryQueue = Promise.resolve();
 const securityHeaders = {
   "content-security-policy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
   "permissions-policy": "camera=(), geolocation=(), microphone=()",
@@ -40,6 +46,21 @@ async function readJsonBody(request) {
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+}
+
+function readRuntimeWithCheckpoint() {
+  const task = runtimeInventoryQueue.then(async () => {
+    const loaded = await readInventoryCheckpoint(inventoryCheckpointPath);
+    return readRuntimeSnapshot({
+      manifestPath: process.env.FRONTEND_DEPLOYMENT_MANIFEST || defaultManifest,
+      rpcUrl: process.env.FRONTEND_RPC_URL,
+      inventoryCheckpoint: loaded.checkpoint,
+      inventoryCheckpointLoadStatus: loaded.status,
+      persistInventoryCheckpoint: (checkpoint) => writeInventoryCheckpoint(inventoryCheckpointPath, checkpoint)
+    });
+  });
+  runtimeInventoryQueue = task.then(() => undefined, () => undefined);
+  return task;
 }
 
 createServer(async (request, response) => {
@@ -70,10 +91,7 @@ createServer(async (request, response) => {
       return;
     }
     try {
-      const snapshot = await readRuntimeSnapshot({
-        manifestPath: process.env.FRONTEND_DEPLOYMENT_MANIFEST || defaultManifest,
-        rpcUrl: process.env.FRONTEND_RPC_URL
-      });
+      const snapshot = await readRuntimeWithCheckpoint();
       sendJson(response, 200, snapshot);
     } catch (error) {
       sendJson(response, 503, {

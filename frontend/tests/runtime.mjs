@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { decodeReserveTokens, decodeWords, previewLocalQuote, readFrontendConfig, readHistorySnapshot, readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
 
 const word = (value) => BigInt(value).toString(16).padStart(64, "0");
+const blockQuantity = (value) => `0x${BigInt(value).toString(16)}`;
 const temp = await mkdtemp(join(tmpdir(), "twofactor-frontend-runtime-"));
 const manifestPath = join(temp, "deployment.json");
 const historyPath = join(temp, "history.json");
@@ -29,6 +30,10 @@ const keeper = "0x00000000000000000000000000000000000000a1";
 const bondID = 0x1234n;
 const secondBondID = 0x5678n;
 const bondCreatedTopic = "0xfac2dd8c87748a58b4fff414cd12defff6d76fc0dfca0af352480a0c5a8190c9";
+const headHash = `0x${"ab".repeat(32)}`;
+const longCursorHash = `0x${"cd".repeat(32)}`;
+const longHeadHash = `0x${"ef".repeat(32)}`;
+const reorgHeadHash = `0x${"12".repeat(32)}`;
 const reserveResult = `0x${word(32)}${word(100_000_000)}${word(64)}${word(1)}${word(BigInt(contracts.srVault))}${word(50_000_000)}`;
 const trancheDataResult = (isSenior, id = bondID, senior = contracts.firstBondSr, junior = contracts.firstBondJr) => `0x${[
   1_000n,
@@ -100,6 +105,11 @@ const fetchImpl = async (_url, options) => {
   let error;
   if (request.method === "eth_chainId") result = "0x2105";
   if (request.method === "eth_blockNumber") result = "0x7b";
+  if (request.method === "eth_getBlockByNumber") {
+    assert.equal(request.params[0], "0x7b");
+    assert.equal(request.params[1], false);
+    result = { number: "0x7b", hash: headHash };
+  }
   if (request.method === "eth_getLogs") {
     assert.deepEqual(request.params[0], {
       address: contracts.manager,
@@ -200,10 +210,16 @@ try {
   }));
   await assert.rejects(readHistorySnapshot({ historyPath }), /refusing history not classified LOCAL-CLEANROOM/);
 
-  const snapshot = await readRuntimeSnapshot({ manifestPath, fetchImpl });
+  let storedCheckpoint;
+  const snapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl,
+    persistInventoryCheckpoint: async (checkpoint) => { storedCheckpoint = checkpoint; }
+  });
   assert.equal(snapshot.connected, true);
   assert.equal(snapshot.chainId, 8453);
   assert.equal(snapshot.blockNumber, 123);
+  assert.equal(snapshot.blockHash, headHash);
   assert.equal(snapshot.state.subDrWad, "1053565000000000000");
   assert.equal(snapshot.state.vmDrWad, "1000000000000000000");
   assert.equal(snapshot.state.userOpsPaused, false);
@@ -231,16 +247,141 @@ try {
     classification: "LOCAL-CLEANROOM/EVENT-BACKED",
     fromBlock: 101,
     toBlock: 123,
+    scanFromBlock: 101,
+    scannedBlocks: 23,
+    logPageBlocks: 5000,
+    checkpointStatus: "COLD_START",
+    checkpointCursorBlock: 123,
     manifestSeeds: 1,
     eventCandidates: 1,
-    verifiedBonds: 2,
-    maxScanBlocks: 250000
+    verifiedBonds: 2
   });
+  assert.equal(storedCheckpoint.cursor.blockNumber, 123);
+  assert.equal(storedCheckpoint.cursor.blockHash, headHash);
+  assert.equal(storedCheckpoint.candidates.length, 1);
+
+  let resumedLogCalls = 0;
+  const resumedFetch = async (url, options) => {
+    const request = JSON.parse(options.body);
+    if (request.method === "eth_getLogs") {
+      resumedLogCalls += 1;
+      throw new Error("a current checkpoint must not rescan logs");
+    }
+    return fetchImpl(url, options);
+  };
+  const resumedSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl: resumedFetch,
+    inventoryCheckpoint: storedCheckpoint,
+    inventoryCheckpointLoadStatus: "LOADED"
+  });
+  assert.equal(resumedLogCalls, 0);
+  assert.equal(resumedSnapshot.fixedTermBonds.length, 2);
+  assert.equal(resumedSnapshot.fixedTermInventory.checkpointStatus, "RESUMED");
+  assert.equal(resumedSnapshot.fixedTermInventory.scannedBlocks, 0);
+
+  const longCursorBlock = 300_000;
+  const longHeadBlock = 300_010;
+  let longScanRange;
+  const longFetch = async (url, options) => {
+    const request = JSON.parse(options.body);
+    if (request.method === "eth_blockNumber") {
+      return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: blockQuantity(longHeadBlock) }) };
+    }
+    if (request.method === "eth_getBlockByNumber") {
+      const number = request.params[0] === blockQuantity(longCursorBlock) ? longCursorBlock : longHeadBlock;
+      const hash = number === longCursorBlock ? longCursorHash : longHeadHash;
+      return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: { number: blockQuantity(number), hash } }) };
+    }
+    if (request.method === "eth_getLogs") {
+      longScanRange = request.params[0];
+      return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: [] }) };
+    }
+    return fetchImpl(url, options);
+  };
+  const longCheckpoint = {
+    ...storedCheckpoint,
+    cursor: { blockNumber: longCursorBlock, blockHash: longCursorHash }
+  };
+  const longSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl: longFetch,
+    inventoryCheckpoint: longCheckpoint,
+    inventoryCheckpointLoadStatus: "LOADED"
+  });
+  assert.deepEqual(longScanRange, {
+    address: contracts.manager,
+    fromBlock: blockQuantity(longCursorBlock + 1),
+    toBlock: blockQuantity(longHeadBlock),
+    topics: [bondCreatedTopic]
+  });
+  assert.equal(longSnapshot.fixedTermInventory.checkpointStatus, "RESUMED");
+  assert.equal(longSnapshot.fixedTermInventory.scannedBlocks, 10);
+  assert.equal(longSnapshot.fixedTermBonds.length, 2);
+
+  const reorgFetch = async (url, options) => {
+    const request = JSON.parse(options.body);
+    if (request.method === "eth_getBlockByNumber") {
+      return { ok: true, status: 200, json: async () => ({
+        jsonrpc: "2.0",
+        id: 1,
+        result: { number: "0x7b", hash: reorgHeadHash }
+      }) };
+    }
+    return fetchImpl(url, options);
+  };
+  const reorgSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl: reorgFetch,
+    inventoryCheckpoint: storedCheckpoint,
+    inventoryCheckpointLoadStatus: "LOADED"
+  });
+  assert.equal(reorgSnapshot.fixedTermInventory.checkpointStatus, "REORG_REBUILT");
+  assert.equal(reorgSnapshot.fixedTermInventory.scanFromBlock, 101);
+  assert.equal(reorgSnapshot.fixedTermBonds.length, 2);
+
+  const bindingSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl,
+    inventoryCheckpoint: { ...storedCheckpoint, manager: contracts.controller },
+    inventoryCheckpointLoadStatus: "LOADED"
+  });
+  assert.equal(bindingSnapshot.fixedTermInventory.checkpointStatus, "BINDING_MISMATCH_REBUILT");
+  assert.equal(bindingSnapshot.fixedTermBonds.length, 2);
+
+  const wrongChainSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl,
+    inventoryCheckpoint: { ...storedCheckpoint, chainId: 31337 },
+    inventoryCheckpointLoadStatus: "LOADED"
+  });
+  assert.equal(wrongChainSnapshot.fixedTermInventory.checkpointStatus, "BINDING_MISMATCH_REBUILT");
+  assert.equal(wrongChainSnapshot.fixedTermInventory.scanFromBlock, 101);
+  assert.equal(wrongChainSnapshot.fixedTermBonds.length, 2);
+
+  const corruptSnapshot = await readRuntimeSnapshot({
+    manifestPath,
+    fetchImpl,
+    inventoryCheckpoint: null,
+    inventoryCheckpointLoadStatus: "CORRUPT"
+  });
+  assert.equal(corruptSnapshot.fixedTermInventory.checkpointStatus, "CORRUPT_REBUILT");
+  assert.equal(corruptSnapshot.fixedTermInventory.scanFromBlock, 101);
+  assert.equal(corruptSnapshot.fixedTermBonds.length, 2);
   const withInventoryLogs = (logs) => async (url, options) => {
     const request = JSON.parse(options.body);
     if (request.method !== "eth_getLogs") return fetchImpl(url, options);
     return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: logs }) };
   };
+  const oversizedCandidateSet = Array.from({ length: 4_097 }, (_, index) => ({
+    ...secondBondLog,
+    topics: [bondCreatedTopic, `0x${word(BigInt(index + 1))}`],
+    logIndex: blockQuantity(index)
+  }));
+  await assert.rejects(
+    readRuntimeSnapshot({ manifestPath, fetchImpl: withInventoryLogs(oversizedCandidateSet) }),
+    /candidate limit exceeded/
+  );
   const removedSnapshot = await readRuntimeSnapshot({
     manifestPath,
     fetchImpl: withInventoryLogs([{ ...secondBondLog, removed: true }])

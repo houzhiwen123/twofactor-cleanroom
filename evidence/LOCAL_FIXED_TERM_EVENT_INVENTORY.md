@@ -35,13 +35,14 @@ accepted only after all of the following live checks pass:
 - Scan start: manifest deployment block plus one. The first Bond remains the manifest seed.
 - Scan end: the block number pinned at the start of the runtime snapshot.
 - Page size: 5,000 blocks.
-- Maximum range: 250,000 blocks. A larger unsynchronized range fails explicitly instead of causing
-  an unbounded request.
+- Each RPC page is bounded to 5,000 blocks. The later durable-checkpoint phase removed the old
+  250,000-block lifetime cap; normal reads scan only after the verified cursor, while a missing or
+  invalid cursor rebuilds canonical history from deployment.
 - Logs marked `removed` are ignored.
 - Candidates are ordered by block, transaction index and log index.
 - A repeated bond ID with the same verified pair is deduplicated. A conflicting pair is rejected.
-- The inventory is reconstructed on every snapshot, so an Anvil reorg does not leave a persistent
-  stale row.
+- The durable extension verifies the cursor block hash. A mismatch discards cached candidates and
+  reconstructs the inventory from canonical history.
 
 ## Real local multi-issue regression
 
@@ -68,3 +69,5 @@ included automatically. The manifest list remains a safe fallback when the runti
 
 This does not change the remaining target boundary: target post-signature receipts, events and
 balance changes remain `UNKNOWN`.
+
+See `LOCAL_FIXED_TERM_CHECKPOINT.md` for the durable cursor and reorg-recovery extension.

@@ -102,6 +102,11 @@ BondsManager `BondCreated` 日志发现候选，再用 Manager 和两侧 Tranche
 不能直接注入资产地址；removed 日志忽略、重复 bond 去重、冲突 pair 拒绝。该机制属于我们
 自己的 `LOCAL-CLEANROOM/BNB-DESIGN`，不宣称是目标 2Factor 的内部索引架构。
 
+长期运行由服务端 checkpoint 负责：游标绑定 chainId、Manager、underlying、部署块和区块哈希，
+正常请求只扫描新增区块。checkpoint 损坏、绑定不一致或游标区块发生重组时，缓存会被拒绝并从
+部署块重建；候选在每次读取时仍需通过 Manager 与两侧 Tranche 校验。磁盘文件采用临时文件
+原子替换，浏览器不能提交或修改游标。
+
 ## 验收
 
 当前自动化覆盖：

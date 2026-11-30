@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { readInventoryCheckpoint, writeInventoryCheckpoint } from "../inventory-checkpoint.mjs";
 import { readRuntimeSnapshot, requireLoopbackRpc } from "../runtime.mjs";
 
 const frontendRoot = resolve(new URL("..", import.meta.url).pathname);
@@ -11,6 +12,10 @@ const manifestPath = resolve(
 const reportPath = resolve(
   frontendRoot,
   process.env.FRONTEND_FIXED_TERM_INVENTORY_REPORT || "fixtures/local-fixed-term-inventory-regression.json"
+);
+const checkpointPath = resolve(
+  frontendRoot,
+  process.env.FRONTEND_FIXED_TERM_CHECKPOINT || "../.keeper/frontend/fixed-term-inventory-regression.json"
 );
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 assert.match(String(manifest.classification), /LOCAL-CLEANROOM/);
@@ -33,7 +38,18 @@ const admin = manifest.roles?.admin;
 assert.match(issuer || "", /^0x[0-9a-fA-F]{40}$/);
 assert.match(admin || "", /^0x[0-9a-fA-F]{40}$/);
 
-const before = await readRuntimeSnapshot({ manifestPath, rpcUrl });
+async function checkpointedSnapshot() {
+  const loaded = await readInventoryCheckpoint(checkpointPath);
+  return readRuntimeSnapshot({
+    manifestPath,
+    rpcUrl,
+    inventoryCheckpoint: loaded.checkpoint,
+    inventoryCheckpointLoadStatus: loaded.status,
+    persistInventoryCheckpoint: (checkpoint) => writeInventoryCheckpoint(checkpointPath, checkpoint)
+  });
+}
+
+const before = await checkpointedSnapshot();
 assert.equal(before.connected, true);
 const [lastWindowHex, intervalHex] = await Promise.all([
   rpc("eth_call", [{ to: issuer, data: "0x7c46dc2b" }, "latest"]),
@@ -53,14 +69,21 @@ const transactionHash = await rpc("eth_sendTransaction", [{
 const receipt = await rpc("eth_getTransactionReceipt", [transactionHash]);
 assert.equal(receipt?.status, "0x1", "local Bond issuance failed");
 
-const after = await readRuntimeSnapshot({ manifestPath, rpcUrl });
-const repeated = await readRuntimeSnapshot({ manifestPath, rpcUrl });
+const after = await checkpointedSnapshot();
+const repeated = await checkpointedSnapshot();
 assert.equal(after.fixedTermBonds.length, before.fixedTermBonds.length + 1);
 assert.equal(repeated.fixedTermBonds.length, after.fixedTermBonds.length, "event inventory is not idempotent");
 const discovered = after.fixedTermBonds.filter((bond) => bond.source === "BOND_CREATED_LOG");
 assert(discovered.length >= 1, "new Bond was not discovered from the manager event");
 assert(after.fixedTermInventory.eventCandidates >= 1);
 assert.equal(after.fixedTermInventory.verifiedBonds, after.fixedTermBonds.length);
+assert.equal(after.fixedTermInventory.checkpointStatus, "RESUMED");
+assert.equal(after.fixedTermInventory.scannedBlocks, after.blockNumber - before.blockNumber);
+assert.equal(repeated.fixedTermInventory.checkpointStatus, "RESUMED");
+assert.equal(repeated.fixedTermInventory.scannedBlocks, 0);
+const storedCheckpoint = await readInventoryCheckpoint(checkpointPath);
+assert.equal(storedCheckpoint.status, "LOADED");
+assert.equal(storedCheckpoint.checkpoint.cursor.blockNumber, repeated.blockNumber);
 
 const report = {
   schemaVersion: 1,
@@ -77,6 +100,16 @@ const report = {
     deploymentBlock: manifest.blockNumber,
     manager: manifest.contracts.manager,
     issuer
+  },
+  checkpoint: {
+    path: "LOCAL/.keeper/frontend/fixed-term-inventory-regression.json",
+    beforeStatus: before.fixedTermInventory.checkpointStatus,
+    afterStatus: after.fixedTermInventory.checkpointStatus,
+    repeatedStatus: repeated.fixedTermInventory.checkpointStatus,
+    afterScannedBlocks: after.fixedTermInventory.scannedBlocks,
+    repeatedScannedBlocks: repeated.fixedTermInventory.scannedBlocks,
+    cursorBlock: storedCheckpoint.checkpoint.cursor.blockNumber,
+    cursorHash: storedCheckpoint.checkpoint.cursor.blockHash
   },
   issuance: {
     nextIssueTimestamp: nextIssueTimestamp.toString(),
