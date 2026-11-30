@@ -10,8 +10,8 @@
   },
   "summary": {
     "total": 5,
-    "preSignatureMatch": 4,
-    "gaps": 1,
+    "preSignatureMatch": 5,
+    "gaps": 0,
     "targetPostSignatureUnknown": 5
   },
   "rows": [
@@ -28,10 +28,13 @@
         "blocked": true
       },
       "local": {
-        "status": "NOT_IMPLEMENTED",
-        "reason": "The local Portfolio has no complete bond inventory or target-compatible batch-redeem ABI."
+        "status": "IMPLEMENTED",
+        "selector": "0x43027cbf",
+        "approvals": 0,
+        "target": "0x000000000000000000000000000000000000000a",
+        "browserText": "Redeem Tranches\n×\n\n1 bonds eligible (1 mature, 0 ready to mature)\n\nBond 0x1234 · Mature\n0.00081 cbBTC\nTOTAL REDEMPTION\n0.00081 cbBTC\nEvidence\nTARGET REQUEST / LOCAL EXECUTION\nSelector\n0x43027cbf\nProtection\nFINAL_SIMULATION_NO_ONCHAIN_MIN_OUT\nCANCEL\nCONFIRMED"
       },
-      "comparison": "GAP",
+      "comparison": "PRE_SIGNATURE_MATCH",
       "postSignature": "TARGET_UNKNOWN"
     },
     {

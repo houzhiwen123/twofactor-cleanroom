@@ -18,10 +18,30 @@ const contracts = {
   underlyingRouter: "0x0000000000000000000000000000000000000007",
   underlying: "0x0000000000000000000000000000000000000008",
   underlyingOracle: "0x0000000000000000000000000000000000000009",
-  usd: "0x000000000000000000000000000000000000000a"
+  usd: "0x000000000000000000000000000000000000000a",
+  manager: "0x000000000000000000000000000000000000000b",
+  firstBondSr: "0x000000000000000000000000000000000000000c",
+  firstBondJr: "0x000000000000000000000000000000000000000d"
 };
 const keeper = "0x00000000000000000000000000000000000000a1";
+const bondID = 0x1234n;
 const reserveResult = `0x${word(32)}${word(100_000_000)}${word(64)}${word(1)}${word(BigInt(contracts.srVault))}${word(50_000_000)}`;
+const trancheDataResult = (isSenior) => `0x${[
+  1_000n,
+  isSenior ? 600n : 400n,
+  1_000n,
+  isSenior ? 0n : 2_000_000_000_000_000_000n,
+  82_000n * 10n ** 18n,
+  1n,
+  0n,
+  600_000_000_000_000_000n,
+  isSenior ? 600_000_000_000_000_000n : 400_000_000_000_000_000n,
+  bondID,
+  isSenior ? 1n : 0n,
+  BigInt(isSenior ? contracts.firstBondSr : contracts.firstBondJr),
+  BigInt(isSenior ? contracts.firstBondJr : contracts.firstBondSr),
+  BigInt(contracts.manager)
+].map(word).join("")}`;
 const calldataWord = (data, index) => BigInt(`0x${data.slice(10 + index * 64, 10 + (index + 1) * 64)}`);
 const revert = (selector) => ({ code: 3, message: "execution reverted", data: selector });
 
@@ -66,6 +86,9 @@ const fetchImpl = async (_url, options) => {
     if (to === contracts.controller && data === "0x282e21b1") result = `0x${word(0)}`;
     if (to === contracts.controller && data === "0xf1238945") result = `0x${word(123_000_000n)}${word(246_000_000n)}${word(0n)}${word(456_000_000n)}${word(912_000_000n)}${word(1_333_333_333_333_333_333n)}${word(224n)}${word(288n)}`;
     if (to === contracts.underlyingOracle && data === "0x27c17194") result = `0x${word(82_000n * 10n ** 18n)}`;
+    if (to === contracts.firstBondSr && data === "0x73d4a13a") result = trancheDataResult(true);
+    if (to === contracts.firstBondJr && data === "0x73d4a13a") result = trancheDataResult(false);
+    if (to === contracts.manager && data.startsWith("0x065dad8f")) result = `0x${word(1_800_000_000n)}`;
     if (to === contracts.perpSr && data === "0x18160ddd") result = `0x${word(123_000_000n)}`;
     if (to === contracts.perpJr && data === "0x18160ddd") result = `0x${word(456_000_000n)}`;
     if ((to === contracts.perpSr || to === contracts.perpJr) && data === "0x75172a8b") result = reserveResult;
@@ -118,6 +141,8 @@ try {
   assert.equal(previewConfig.products.usd.vault, contracts.usdVault);
   assert.equal(previewConfig.contracts.usd, contracts.usd);
   assert.equal(previewConfig.contracts.underlyingRouter, contracts.underlyingRouter);
+  assert.equal(previewConfig.contracts.manager, contracts.manager);
+  assert.deepEqual(previewConfig.fixedTermBonds, [{ senior: contracts.firstBondSr, junior: contracts.firstBondJr, inventoryIndex: 0 }]);
   const transactionConfig = await readFrontendConfig({ manifestPath, transactionMode: "enabled" });
   assert.equal(transactionConfig.transactionMode, "enabled");
   assert.equal(transactionConfig.chainId, 8453);
@@ -151,6 +176,11 @@ try {
   assert.equal(snapshot.vaults.junior.tvl, "800000000");
   assert.equal(snapshot.vaults.usd.keeper, null);
   assert.equal(snapshot.vaults.usd.paused, null);
+  assert.equal(snapshot.fixedTermBonds.length, 1);
+  assert.equal(snapshot.fixedTermBonds[0].bondID, `0x${word(bondID)}`);
+  assert.equal(snapshot.fixedTermBonds[0].maturityDate, "1800000000");
+  assert.equal(snapshot.fixedTermBonds[0].senior.trancheClaim, "600");
+  assert.equal(snapshot.fixedTermBonds[0].junior.trancheClaim, "400");
   assert.equal(snapshot.keeperTasks.length, 7);
   assert.equal(snapshot.keeperTasks[0].status, "EXECUTABLE");
 

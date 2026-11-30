@@ -13,6 +13,7 @@ export const TX_SELECTORS = Object.freeze({
   balanceOf: "0x70a08231",
   controllerFlashMint: "0x00a9fae0",
   controllerFlashRedeem: "0x6366884c",
+  bondsManagerRedeemAll: "0x43027cbf",
   vaultDeposit: "0xe2bbb158",
   vaultRedeem: "0xdb006a75",
   routerDepositUnderlying: "0x13297e55",
@@ -45,6 +46,55 @@ export function encodeAddressWord(value) {
 export function encodeCall(selector, words = []) {
   if (!/^0x[0-9a-fA-F]{8}$/.test(selector)) throw new Error("invalid function selector");
   return `${selector.toLowerCase()}${words.join("")}`;
+}
+
+function encodeBytes32Word(value, label) {
+  if (typeof value !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(value)) {
+    throw new Error(`${label} is not a valid bytes32`);
+  }
+  return value.slice(2).toLowerCase();
+}
+
+export function encodeFixedTermRedeemAll(redeemOps) {
+  if (!Array.isArray(redeemOps) || redeemOps.length === 0) {
+    throw new Error("at least one fixed-term bond is required");
+  }
+  const body = redeemOps.flatMap((op, index) => {
+    const bondID = encodeBytes32Word(op?.bondID, `bond ${index} id`);
+    const srAmtAvail = requireUint(op?.srAmtAvail ?? 0, `bond ${index} senior amount`);
+    const jrAmtAvail = requireUint(op?.jrAmtAvail ?? 0, `bond ${index} junior amount`);
+    if (srAmtAvail === 0n && jrAmtAvail === 0n) {
+      throw new Error(`bond ${index} has no tranche balance to redeem`);
+    }
+    return [bondID, encodeUintWord(srAmtAvail), encodeUintWord(jrAmtAvail)];
+  });
+  return encodeCall(TX_SELECTORS.bondsManagerRedeemAll, [
+    encodeUintWord(32),
+    encodeUintWord(redeemOps.length),
+    ...body
+  ]);
+}
+
+export function buildFixedTermRedemptionPlan({ config, redeemOps, expectedUnderlying = 0 }) {
+  if (config?.transactionMode !== "enabled") throw new Error("transaction mode is disabled");
+  const manager = requireAddress(config?.contracts?.manager, "BondsManager");
+  const expectedOut = requireUint(expectedUnderlying, "expected underlying output");
+  return {
+    chainId: Number(config.chainId),
+    product: "fixed-term",
+    path: "portfolio",
+    operation: "redeem",
+    amount: redeemOps.reduce(
+      (total, op) => total + requireUint(op?.srAmtAvail ?? 0, "senior amount") + requireUint(op?.jrAmtAvail ?? 0, "junior amount"),
+      0n
+    ).toString(),
+    expectedOut: expectedOut.toString(),
+    minOut: "0",
+    slippageBps: 0,
+    protection: "FINAL_SIMULATION_NO_ONCHAIN_MIN_OUT",
+    approvals: [],
+    transaction: { to: manager, data: encodeFixedTermRedeemAll(redeemOps), value: "0x0" }
+  };
 }
 
 function decodeUintResult(value) {

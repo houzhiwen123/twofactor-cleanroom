@@ -18,16 +18,17 @@ Classification:
 
 | Flow | Target pre-signature request | Local implementation | Result |
 |---|---|---|---|
-| Fixed-term tranche redeem | target selector `0x43027cbf` | no complete local Bond inventory or target-compatible batch-redeem ABI | **GAP** |
+| Fixed-term tranche redeem | BondsManager `redeemAll((bytes32,uint256,uint256)[])`, selector `0x43027cbf`, no prior approval | explicit local manifest inventory, wallet tranche balances, integer claim quote and the same batch selector | **MATCH through request** |
 | Junior Keeper withdraw | Vault `redeem`, selector `0xdb006a75`, no prior approval | proportional local JR Vault redeem, no prior approval | **MATCH** |
 | Senior Keeper withdraw | USD Vault `redeem`, selector `0xdb006a75`, no prior approval | proportional local USD Vault redeem, no prior approval | **MATCH** |
 | Junior Perp redeem | Perp approval, selector `0x095ea7b3` | Perp approval followed by local Controller `flashRedeem2` plan | **MATCH through approval** |
 | Senior Perp redeem | Perp approval, selector `0x095ea7b3` | Perp approval followed by local Controller `flashRedeem2` plan | **MATCH through approval** |
 
-Summary: **4/5 pre-signature flows match; 1/5 is an explicit implementation gap.** All five target
+Summary: **5/5 pre-signature flows match; no remaining request-layer gap.** All five target
 post-signature outcomes remain unknown. In particular, the target Perp probe was stopped at the
 approval request, so the local Controller selector after approval is not claimed as target-confirmed
-frontend behavior even though the local protocol plan is executable.
+frontend behavior even though the local protocol plan is executable. The target fixed-term probe
+was also stopped at the wallet request; its post-transaction state remains `UNKNOWN`.
 
 The machine-readable comparison is
 `frontend/fixtures/target-local-natural-action-differential.json`. It is regenerated and validated by:
@@ -52,13 +53,14 @@ The production-wallet regression now exercises the following without a public RP
 These are synthetic local regression vectors. They prove the local UI and calldata planner are
 internally consistent; they do not turn the synthetic balances into target history.
 
-## Remaining closure condition
+## Fixed-term closure and remaining boundary
 
-Fixed-term redemption can only be marked matched after the local application has both:
+The local deployment manifest now carries an explicit Bond/tranche inventory. The runtime validates
+each SR/JR pair against its Tranche metadata, reads wallet balances, applies
+`floor(balance * trancheClaim / trancheSupply)`, and builds the already evidence-backed exact ABI
+`redeemAll((bytes32,uint256,uint256)[])`. The browser regression proves that review sends nothing,
+then explicit confirmation submits one manager call with selector `0x43027cbf` and no approval.
 
-1. an authoritative local Bond/tranche inventory with claimable balances; and
-2. an evidence-backed mapping from the observed target selector `0x43027cbf` to a local ABI and
-   parameter layout.
-
-Until then, the Portfolio must not expose a fake fixed-term transaction control or reuse the local
-`redeemMature(bytes32,bool,uint256)` selector as if it were the observed target batch call.
+This closes the local request path, not the target's post-signature behavior. The initial manifest
+contains the first issued Bond. Any later locally issued Bond must be appended to the authoritative
+inventory by the deployment/indexing pipeline before its wallet position can appear in Portfolio.

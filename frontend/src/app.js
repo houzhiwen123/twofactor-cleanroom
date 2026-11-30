@@ -1,5 +1,5 @@
 import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
-import { BASE_CHAIN, buildExecutionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
+import { BASE_CHAIN, buildExecutionPlan, buildFixedTermRedemptionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
 import {
   buildAssetHistory,
   formatExposure,
@@ -29,6 +29,7 @@ let state = {
   slippageBps: "50",
   maxIters: "1",
   transaction: { phase: "idle", plan: null, hash: null, message: null, error: null },
+  fixedTermRedemption: { phase: "closed", plan: null, hash: null, error: null },
   keeperWithdrawal: {
     product: null,
     amount: "",
@@ -335,6 +336,60 @@ function assetPage() {
   </section>`);
 }
 
+function fixedTermBondsWithBalances() {
+  const inventory = state.runtime.connected && Array.isArray(state.runtime.fixedTermBonds)
+    ? state.runtime.fixedTermBonds
+    : [];
+  const walletBalances = state.wallet.balances?.fixedTerm || [];
+  return inventory.map((bond) => {
+    const balances = walletBalances[bond.inventoryIndex] || {};
+    const seniorBalance = BigInt(balances.senior || 0);
+    const juniorBalance = BigInt(balances.junior || 0);
+    const sideClaim = (balance, side) => {
+      const supply = BigInt(side.totalSupply || 0);
+      return supply === 0n ? 0n : balance * BigInt(side.trancheClaim || 0) / supply;
+    };
+    return {
+      ...bond,
+      seniorBalance,
+      juniorBalance,
+      seniorClaim: sideClaim(seniorBalance, bond.senior),
+      juniorClaim: sideClaim(juniorBalance, bond.junior)
+    };
+  }).filter((bond) => bond.seniorBalance > 0n || bond.juniorBalance > 0n);
+}
+
+function fixedTermMaturityLabel(bond) {
+  if (bond.isMature || BigInt(bond.secondsToMaturity || 0) === 0n) return "Now";
+  const timestamp = Number(bond.maturityDate || 0) * 1_000;
+  return Number.isSafeInteger(timestamp) && timestamp > 0
+    ? new Date(timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : "Pending";
+}
+
+function fixedTermRedemptionModal(bonds) {
+  if (state.fixedTermRedemption.phase === "closed") return "";
+  const mature = bonds.filter((bond) => bond.isMature);
+  const ready = bonds.filter((bond) => !bond.isMature && BigInt(bond.secondsToMaturity || 0) === 0n);
+  const totalClaim = mature.reduce((sum, bond) => sum + bond.seniorClaim + bond.juniorClaim, 0n);
+  const phase = state.fixedTermRedemption.phase;
+  const rows = bonds.map((bond) => `<div><span>Bond 0x${esc(bond.bondID.slice(-4))} · ${bond.isMature ? "Mature" : "Pending"}</span><b>${formatDisplayUnits(bond.seniorClaim + bond.juniorClaim, 8, 5)} cbBTC</b></div>`).join("");
+  const plan = state.fixedTermRedemption.plan;
+  return `<div class="keeper-modal-backdrop" data-testid="fixed-term-modal"><section class="keeper-modal fixed-term-modal"><header><h2>Redeem Tranches</h2><button type="button" data-action="fixed-term-close" aria-label="Close">×</button></header><div class="keeper-modal-body">
+    <p class="eyebrow">${bonds.length} bonds eligible (${mature.length} mature, ${ready.length} ready to mature)</p>
+    ${ready.length ? `<p class="fixed-term-warning">${ready.length} tranche bond${ready.length === 1 ? " is" : "s are"} at maturity but not settled. This redemption selects only already mature bonds.</p>` : ""}
+    <div class="fixed-term-bond-list">${rows}</div>
+    <dl class="keeper-review-list"><div><dt>TOTAL REDEMPTION</dt><dd>${formatDisplayUnits(totalClaim, 8, 5)} cbBTC</dd></div><div><dt>Evidence</dt><dd>TARGET REQUEST / LOCAL EXECUTION</dd></div>${plan ? `<div><dt>Selector</dt><dd>${plan.transaction.data.slice(0, 10)}</dd></div><div><dt>Protection</dt><dd>${esc(plan.protection)}</dd></div>` : ""}</dl>
+    ${state.fixedTermRedemption.error ? `<p class="transaction-error">${esc(state.fixedTermRedemption.error)}</p>` : ""}
+    <div class="keeper-modal-actions">
+      <button type="button" data-action="fixed-term-close">CANCEL</button>
+      ${phase === "open" ? `<button type="button" data-action="fixed-term-review" ${mature.length ? "" : "disabled"}>REDEEM SELECTED</button>` : ""}
+      ${phase === "review" ? `<button type="button" data-action="fixed-term-confirm">CONFIRM IN WALLET</button>` : ""}
+      ${!["open", "review"].includes(phase) ? `<button type="button" disabled>${esc(phase.replaceAll("-", " ").toUpperCase())}</button>` : ""}
+    </div>
+  </div></section></div>`;
+}
+
 function portfolioPage() {
   if (!state.wallet.account) {
     return shell(`<section class="portfolio-page portfolio-page--empty" data-testid="portfolio-disconnected"><div class="empty-state"><div class="empty-icon"><span>$</span></div><h2>Portfolio</h2><p>Connect your wallet to view your portfolio.</p>${transactionModeEnabled() ? `<button class="primary-button" type="button" data-action="connect">CONNECT WALLET</button>` : ""}</div></section>`);
@@ -347,7 +402,9 @@ function portfolioPage() {
   };
   const jrClaim = balances && runtime ? claim(balances.perpJr, runtime.jrReserveValue, runtime.jrTotalSupply) : 0n;
   const srClaim = balances && runtime ? claim(balances.perpSr, runtime.srReserveValue, runtime.srTotalSupply) : 0n;
-  const totalClaim = jrClaim + srClaim;
+  const fixedTermBonds = fixedTermBondsWithBalances();
+  const fixedTermClaim = fixedTermBonds.reduce((sum, bond) => sum + bond.seniorClaim + bond.juniorClaim, 0n);
+  const totalClaim = jrClaim + srClaim + fixedTermClaim;
   const usdValue = (btcClaim) => runtime ? btcClaim * BigInt(runtime.underlyingPriceWad) / 100_000_000n : 0n;
   const totalUsd = usdValue(totalClaim);
   const formatBtc = (value) => (Number(value) / 100_000_000).toFixed(5);
@@ -359,7 +416,14 @@ function portfolioPage() {
       ["sr", "cbBTC-Sr", balances.perpSr, srClaim]
     ].map(([tone, label, balance, btcClaim]) => `<tr><td><span class="portfolio-asset portfolio-asset--${tone}"><i></i><b>${label}</b></span></td><td>${formatUnits(balance, 8)}</td><td>${valueCell(btcClaim, formatBtc)}</td><td>${valueCell(usdValue(btcClaim), formatUsd)}</td></tr>`).join("")
     : `<tr><td colspan="4" class="portfolio-loading">Loading wallet balances…</td></tr>`;
-  return shell(`<section class="portfolio-page portfolio-page--connected" data-testid="portfolio-connected" data-evidence="TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER"><h1>Portfolio</h1><div class="portfolio-summary"><strong>${balances && runtime ? formatUsd(totalUsd) : "$0.00"}</strong><small>TOTAL USD VALUE</small><b>${balances && runtime ? `${formatBtc(totalClaim)} BTC` : "0.00000 BTC"}</b><small>TOTAL BTC CLAIMS</small></div><div class="portfolio-holdings"><table><thead><tr><th>CLASS</th><th>BALANCE</th><th>BTC CLAIM</th><th>USD VALUE</th></tr></thead><tbody>${rows}</tbody></table></div><section class="portfolio-tranches"><h2><span>▱</span> Fixed-term Tranches</h2><p>The table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.</p><div class="portfolio-holdings"><table><thead><tr><th>CLASS</th><th>MATURITY</th><th>ID</th><th>BALANCE</th><th>BTC CLAIM</th><th>USD VALUE</th></tr></thead><tbody><tr><td colspan="6" class="portfolio-none">No fixed-term tranches</td></tr></tbody></table></div></section></section>`);
+  const trancheRows = fixedTermBonds.length
+    ? fixedTermBonds.flatMap((bond) => [
+      { bond, tone: "sr", label: "cbBTC-Srt", token: bond.senior.token, balance: bond.seniorBalance, btcClaim: bond.seniorClaim },
+      { bond, tone: "jr", label: "cbBTC-Jrt", token: bond.junior.token, balance: bond.juniorBalance, btcClaim: bond.juniorClaim }
+    ]).filter((row) => row.balance > 0n).map(({ bond, tone, label, token, balance, btcClaim }) => `<tr><td><span class="portfolio-asset portfolio-asset--${tone}"><i></i><b>${label}</b></span></td><td>${fixedTermMaturityLabel(bond)}</td><td>${shortAddress(token)}</td><td>${formatUnits(balance, 8)}</td><td>${valueCell(btcClaim, formatBtc)}</td><td>${valueCell(usdValue(btcClaim), formatUsd)}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="portfolio-none">No fixed-term tranches</td></tr>`;
+  const redeemable = fixedTermBonds.some((bond) => bond.isMature);
+  return shell(`<section class="portfolio-page portfolio-page--connected" data-testid="portfolio-connected" data-evidence="TARGET-OBSERVED/LOCAL-CLEANROOM-INVENTORY"><h1>Portfolio</h1><div class="portfolio-summary"><strong>${balances && runtime ? formatUsd(totalUsd) : "$0.00"}</strong><small>TOTAL USD VALUE</small><b>${balances && runtime ? `${formatBtc(totalClaim)} BTC` : "0.00000 BTC"}</b><small>TOTAL BTC CLAIMS</small></div><div class="portfolio-holdings"><table><thead><tr><th>CLASS</th><th>BALANCE</th><th>BTC CLAIM</th><th>USD VALUE</th></tr></thead><tbody>${rows}</tbody></table></div><section class="portfolio-tranches"><div class="portfolio-tranche-head"><h2><span>▱</span> Fixed-term Tranches</h2>${transactionModeEnabled() && redeemable ? `<button type="button" class="ghost-button" data-action="fixed-term-open">REDEEM FIXED TRANCHES</button>` : ""}</div><p>The table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.</p><div class="portfolio-holdings"><table><thead><tr><th>CLASS</th><th>MATURITY</th><th>ID</th><th>BALANCE</th><th>BTC CLAIM</th><th>USD VALUE</th></tr></thead><tbody>${trancheRows}</tbody></table></div></section>${fixedTermRedemptionModal(fixedTermBonds)}</section>`);
 }
 
 function metric(label, value, wide = false) {
@@ -779,16 +843,23 @@ async function refreshBalances() {
   if (!walletClient || !state.wallet.account || !state.config.connected) return;
   const { contracts } = state.config;
   try {
-    const [underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault] = await Promise.all([
+    const [underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault, fixedTerm] = await Promise.all([
       walletClient.readBalance(contracts.underlying, state.wallet.account),
       walletClient.readBalance(contracts.usd, state.wallet.account),
       walletClient.readBalance(contracts.perpSr, state.wallet.account),
       walletClient.readBalance(contracts.perpJr, state.wallet.account),
       walletClient.readBalance(contracts.jrVault, state.wallet.account),
       walletClient.readBalance(contracts.srVault, state.wallet.account),
-      walletClient.readBalance(contracts.usdVault, state.wallet.account)
+      walletClient.readBalance(contracts.usdVault, state.wallet.account),
+      Promise.all((state.config.fixedTermBonds || []).map(async (bond) => ({
+        senior: (await walletClient.readBalance(bond.senior, state.wallet.account)).toString(),
+        junior: (await walletClient.readBalance(bond.junior, state.wallet.account)).toString()
+      })))
     ]);
-    state.wallet.balances = Object.fromEntries(Object.entries({ underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault }).map(([key, value]) => [key, value.toString()]));
+    state.wallet.balances = {
+      ...Object.fromEntries(Object.entries({ underlying, usd, perpSr, perpJr, jrVault, srVault, usdVault }).map(([key, value]) => [key, value.toString()])),
+      fixedTerm
+    };
   } catch (error) {
     state.wallet.error = providerErrorMessage(error);
   }
@@ -878,6 +949,56 @@ async function confirmTransaction() {
   }
 }
 
+function closeFixedTermRedemption() {
+  state.fixedTermRedemption = { phase: "closed", plan: null, hash: null, error: null };
+}
+
+function openFixedTermRedemption() {
+  state.fixedTermRedemption = { phase: "open", plan: null, hash: null, error: null };
+  render();
+}
+
+function reviewFixedTermRedemption() {
+  try {
+    const mature = fixedTermBondsWithBalances().filter((bond) => bond.isMature);
+    if (mature.length === 0) throw new Error("no mature fixed-term tranche is available to redeem");
+    const redeemOps = mature.map((bond) => ({
+      bondID: bond.bondID,
+      srAmtAvail: bond.seniorBalance.toString(),
+      jrAmtAvail: bond.juniorBalance.toString()
+    }));
+    const expectedUnderlying = mature.reduce((sum, bond) => sum + bond.seniorClaim + bond.juniorClaim, 0n);
+    state.fixedTermRedemption = {
+      phase: "review",
+      plan: buildFixedTermRedemptionPlan({ config: state.config, redeemOps, expectedUnderlying }),
+      hash: null,
+      error: null
+    };
+  } catch (error) {
+    state.fixedTermRedemption = { phase: "failed", plan: null, hash: null, error: providerErrorMessage(error) };
+  }
+  render();
+}
+
+async function confirmFixedTermRedemption() {
+  if (!walletClient || !state.fixedTermRedemption.plan || !state.wallet.account) return;
+  try {
+    await walletClient.executePlan(state.fixedTermRedemption.plan, state.wallet.account, (update) => {
+      state.fixedTermRedemption = {
+        ...state.fixedTermRedemption,
+        phase: update.phase,
+        hash: update.hash || state.fixedTermRedemption.hash,
+        error: null
+      };
+      render();
+    });
+    await Promise.all([refreshBalances(), hydrateRuntime()]);
+  } catch (error) {
+    state.fixedTermRedemption = { ...state.fixedTermRedemption, phase: "failed", error: providerErrorMessage(error) };
+    render();
+  }
+}
+
 function navigate(path) {
   history.pushState({}, "", path);
   state.route = normalizeRoute(path);
@@ -887,6 +1008,7 @@ function navigate(path) {
   state.quote = null;
   state.quoteError = null;
   closeKeeperWithdrawal();
+  closeFixedTermRedemption();
   resetTransaction();
   render();
   scrollTo({ top: 0, behavior: "instant" });
@@ -917,6 +1039,13 @@ document.addEventListener("click", (event) => {
   }
   if (button.dataset.action === "simulate" && hasQuoteInput()) requestQuote();
   if (button.dataset.action === "trade-percent") setTradePercentage(Number(button.dataset.value));
+  if (button.dataset.action === "fixed-term-open") openFixedTermRedemption();
+  if (button.dataset.action === "fixed-term-close") {
+    closeFixedTermRedemption();
+    render();
+  }
+  if (button.dataset.action === "fixed-term-review") reviewFixedTermRedemption();
+  if (button.dataset.action === "fixed-term-confirm") confirmFixedTermRedemption();
   if (button.dataset.action === "keeper-open") openKeeperWithdrawal(button.dataset.value);
   if (button.dataset.action === "keeper-close") {
     closeKeeperWithdrawal();
@@ -982,6 +1111,7 @@ walletClient?.on("accountsChanged", (accounts) => {
   const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
   state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null };
   resetTransaction();
+  closeFixedTermRedemption();
   if (account) refreshBalances();
   render();
 });

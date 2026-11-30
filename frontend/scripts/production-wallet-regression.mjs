@@ -16,8 +16,10 @@ const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
 const account = address(99);
 const contracts = {
   controller: address(1), underlying: address(2), perpSr: address(3), perpJr: address(4),
-  srVault: address(5), jrVault: address(6), underlyingRouter: address(7), usd: address(8), usdVault: address(9)
+  srVault: address(5), jrVault: address(6), underlyingRouter: address(7), usd: address(8), usdVault: address(9),
+  manager: address(10), firstBondSr: address(11), firstBondJr: address(12)
 };
+const bondID = `0x${0x1234n.toString(16).padStart(64, "0")}`;
 const delay = (milliseconds) => new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const historyTimestamps = [1_000_000, ...Array.from({ length: 10 }, (_, index) => 6_184_000 + index * 86_400)];
@@ -98,6 +100,7 @@ const server = createHttpServer(async (request, response) => {
       transactionMode: "enabled", chainId: 8453, chainHex: "0x2105", explorerUrl: "https://basescan.org",
       contracts,
       products: { junior: { vault: contracts.jrVault, perp: contracts.perpJr }, senior: { vault: contracts.srVault, perp: contracts.perpSr }, usd: { vault: contracts.usdVault, perp: contracts.perpSr } },
+      fixedTermBonds: [{ senior: contracts.firstBondSr, junior: contracts.firstBondJr, inventoryIndex: 0 }],
       decimals: { underlying: 8, usd: 6, perp: 8, notes: 18 }
     });
     return;
@@ -118,7 +121,16 @@ const server = createHttpServer(async (request, response) => {
       reserves: { senior: { underlyingBal: "0", tranches: [] }, junior: { underlyingBal: "0", tranches: [] } },
       vaults: {
         junior: { tvl: "0", paused: false }, senior: { tvl: "0", paused: false }, usd: { tvl: "0", paused: null }
-      }
+      },
+      fixedTermBonds: [{
+        inventoryIndex: 0,
+        bondID,
+        maturityDate: "1790000000",
+        isMature: true,
+        secondsToMaturity: "0",
+        senior: { token: contracts.firstBondSr, totalSupply: "100000000000", trancheClaim: "0" },
+        junior: { token: contracts.firstBondJr, totalSupply: "100000000000", trancheClaim: "1143907" }
+      }]
     });
     return;
   }
@@ -204,7 +216,9 @@ try {
               [${JSON.stringify(contracts.perpJr.toLowerCase())}]: 8524106100n,
               [${JSON.stringify(contracts.perpSr.toLowerCase())}]: 8079698500n,
               [${JSON.stringify(contracts.jrVault.toLowerCase())}]: 474271839185754n,
-              [${JSON.stringify(contracts.usdVault.toLowerCase())}]: 10672408000000000000n
+              [${JSON.stringify(contracts.usdVault.toLowerCase())}]: 10672408000000000000n,
+              [${JSON.stringify(contracts.firstBondSr.toLowerCase())}]: 0n,
+              [${JSON.stringify(contracts.firstBondJr.toLowerCase())}]: 7081000000n
             };
             return "0x" + word(balances[token] ?? 100000000n);
           }
@@ -264,18 +278,47 @@ try {
     horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
   }))()`);
   assert.equal(portfolioObservation.horizontalOverflow, false);
-  assert.equal(portfolioObservation.evidence, "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER");
-  assert(portfolioObservation.text.includes("$13,615,119.77"));
-  assert(portfolioObservation.text.includes("166.03805 BTC"));
+  assert.equal(portfolioObservation.evidence, "TARGET-OBSERVED/LOCAL-CLEANROOM-INVENTORY");
+  assert(portfolioObservation.text.includes("$13,615,186.19"));
+  assert(portfolioObservation.text.includes("166.03886 BTC"));
   assert(portfolioObservation.text.includes("cbBTC-Jr"));
   assert(portfolioObservation.text.includes("cbBTC-Sr"));
-  assert(portfolioObservation.text.includes("No fixed-term tranches"));
+  assert(portfolioObservation.text.includes("cbBTC-Jrt"));
+  assert(portfolioObservation.text.includes("70.81"));
+  assert(portfolioObservation.text.includes("REDEEM FIXED TRANCHES"));
   const portfolioDesktopImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
   await client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false, screenWidth: 390, screenHeight: 844 });
   const portfolioNarrowOverflow = await client.evaluate(`document.documentElement.scrollWidth > innerWidth + 1`);
   assert.equal(portfolioNarrowOverflow, false);
   const portfolioNarrowImage = Buffer.from((await client.send("Page.captureScreenshot", { format: "png", fromSurface: true })).data, "base64");
   await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1440, screenHeight: 1000 });
+  const sendCountBeforeFixedTerm = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
+  await client.evaluate(`document.querySelector('[data-action="fixed-term-open"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="fixed-term-modal"]')?.innerText.includes("0.00081 cbBTC")`);
+  await client.evaluate(`document.querySelector('[data-action="fixed-term-review"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="fixed-term-modal"]')?.innerText.includes("0x43027cbf")`);
+  const fixedTermPreSignature = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
+  assert.equal(fixedTermPreSignature, sendCountBeforeFixedTerm, "fixed-term review must not submit a transaction");
+  await client.evaluate(`document.querySelector('[data-action="fixed-term-confirm"]').click()`);
+  await waitFor(client, `document.querySelector('[data-testid="fixed-term-modal"]')?.innerText.includes("CONFIRMED")`);
+  const fixedTermObservation = await client.evaluate(`(() => {
+    const sends = window.__walletCalls.filter((item) => item.method === "eth_sendTransaction");
+    const last = sends.at(-1)?.params?.[0];
+    return {
+      text: document.querySelector('[data-testid="fixed-term-modal"]').innerText,
+      sendCount: sends.length,
+      target: last?.to,
+      selector: last?.data?.slice(0, 10),
+      arrayLength: last?.data ? BigInt("0x" + last.data.slice(74, 138)).toString() : null,
+      horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1
+    };
+  })()`);
+  assert.equal(fixedTermObservation.sendCount, sendCountBeforeFixedTerm + 1);
+  assert.equal(fixedTermObservation.target, contracts.manager);
+  assert.equal(fixedTermObservation.selector, "0x43027cbf");
+  assert.equal(fixedTermObservation.arrayLength, "1");
+  assert.equal(fixedTermObservation.horizontalOverflow, false);
+  await client.evaluate(`document.querySelector('[data-action="fixed-term-close"]').click()`);
   await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/keepers/advanced` });
   await waitFor(client, `document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]') && !document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]').disabled`);
   const sendCountBeforeKeeper = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
@@ -363,6 +406,7 @@ try {
     narrowOverflow,
     portfolioObservation,
     portfolioNarrowOverflow,
+    fixedTermObservation,
     juniorKeeperObservation,
     seniorKeeperObservation,
     perpRedeemObservation,

@@ -237,6 +237,9 @@ def build_deployment_manifest(
                 "issuer": addresses["issuer"],
                 "firstBondSr": addresses["firstBondSr"],
                 "firstBondJr": addresses["firstBondJr"],
+                "fixedTermBonds": [
+                    {"senior": addresses["firstBondSr"], "junior": addresses["firstBondJr"]}
+                ],
             },
             "controller": {
                 "underlying": addresses["underlying"],

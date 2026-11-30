@@ -110,9 +110,11 @@ Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范�
 - 本地历史数据的 Junior/Senior 指标、1M/ALL 范围切换及图表点数；
 - 全部页面无横向溢出。
 
-另外，5 条自然持仓签名前流程的目标/本地差分为 **4/5 匹配**：Junior/Senior Keeper
-退出和 Junior/Senior Perp 赎回已覆盖；固定期限 tranche 赎回因为缺少完整本地 Bond 清单和
-目标 `0x43027cbf` 的兼容批量 ABI，继续明确标为 `GAP`，不会伪装成已实现。
+另外，5 条自然持仓签名前流程的目标/本地差分现为 **5/5 匹配**：Junior/Senior Keeper
+退出、Junior/Senior Perp 赎回和固定期限 tranche 批量赎回均已覆盖。固定期限入口使用
+目标已确认的 `redeemAll((bytes32,uint256,uint256)[])` / `0x43027cbf`，本地 manifest 提供
+明确的 Bond 清单，运行时逐对验证 SR/JR tranche 后才构造交易。目标签名后的实际状态变化
+仍标为 `UNKNOWN`，不把本地成功写成目标已验证。
 
 运行：
 

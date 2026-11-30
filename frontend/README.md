@@ -224,11 +224,12 @@ See `fixtures/target-natural-action-flows.json` and
 is claimed.
 
 `npm run natural-action-diff` compares those frozen target requests with the local production-wallet
-regression. Four of five flows match through the observable pre-signature boundary: both Keeper
-withdrawals use Vault `redeem` without approval, and both Perp redemptions first request the observed
-ERC20 approval. The fixed-term tranche flow remains an explicit gap because the local frontend has
-neither a complete Bond inventory nor a target-compatible implementation of the observed
-`0x43027cbf` batch request. See
+regression. All five flows now match through the observable pre-signature boundary: both Keeper
+withdrawals use Vault `redeem` without approval, both Perp redemptions first request the observed
+ERC20 approval, and fixed-term redemption uses the exact
+`redeemAll((bytes32,uint256,uint256)[])` selector `0x43027cbf`. The local deployment manifest provides
+the authoritative tranche inventory and the runtime validates every SR/JR pair before the wallet
+plan is built. Target post-signature behavior remains unknown. See
 `fixtures/target-local-natural-action-differential.json` and
 `../evidence/TARGET_LOCAL_NATURAL_ACTION_DIFFERENTIAL.md`.
 
@@ -314,5 +315,5 @@ allowed wallet methods to remain isolated behind explicit user actions.
    EIP-1193 wallets only.
 3. Add an independent transaction-simulation provider and human-readable decoded events.
 4. Complete external smart-contract and frontend security audits before enabling real funds.
-5. Implement fixed-term Portfolio redemption only after its Bond inventory and observed batch ABI
+5. Extend the fixed-term Bond inventory whenever later local issuance adds a new SR/JR pair
    are closed with public evidence; do not substitute the current local single-tranche method.

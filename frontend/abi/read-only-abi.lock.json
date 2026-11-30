@@ -14,6 +14,7 @@
   ],
   "selectors": {
     "balanceOf": "0x70a08231",
+    "bondMaturityDate": "0x065dad8f",
     "computeMintAmt": "0x33bce7f7",
     "computeRedemptionAmts": "0xef98f884",
     "controllerFlashMint": "0x00a9fae0",
@@ -29,6 +30,7 @@
     "systemReserveState": "0xf1238945",
     "systemOpsPaused": "0x282e21b1",
     "totalSupply": "0x18160ddd",
+    "trancheData": "0x73d4a13a",
     "userOpsPaused": "0x917b7b42"
   },
   "surface": {
@@ -89,6 +91,7 @@
         "state",
         "reserves",
         "vaults",
+        "fixedTermBonds",
         "keeperTasks"
       ],
       "disconnectedFields": ["connected", "classification", "reason"]

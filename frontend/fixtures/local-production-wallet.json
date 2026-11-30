@@ -20,11 +20,19 @@
   },
   "narrowOverflow": false,
   "portfolioObservation": {
-    "text": "Portfolio\n$13,615,119.77\nTOTAL USD VALUE\n166.03805 BTC\nTOTAL BTC CLAIMS\nCLASS\tBALANCE\tBTC CLAIM\tUSD VALUE\n\ncbBTC-Jr\n\t85.241\t85.24106\t$6,989,767.00\n\ncbBTC-Sr\n\t80.7969\t80.79699\t$6,625,352.77\n▱\nFixed-term Tranches\n\nThe table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.\n\nCLASS\tMATURITY\tID\tBALANCE\tBTC CLAIM\tUSD VALUE\nNo fixed-term tranches",
-    "evidence": "TARGET-OBSERVED/SYNTHETIC-READ-ONLY-PROVIDER",
+    "text": "Portfolio\n$13,615,186.19\nTOTAL USD VALUE\n166.03886 BTC\nTOTAL BTC CLAIMS\nCLASS\tBALANCE\tBTC CLAIM\tUSD VALUE\n\ncbBTC-Jr\n\t85.241\t85.24106\t$6,989,767.00\n\ncbBTC-Sr\n\t80.7969\t80.79699\t$6,625,352.77\n▱\nFixed-term Tranches\nREDEEM FIXED TRANCHES\n\nThe table below displays maturing fixed-term tranches. They automatically mature into the underlying collateral over time. Fixed-term tranches typically only appear when you have used the advanced interface to redeem.\n\nCLASS\tMATURITY\tID\tBALANCE\tBTC CLAIM\tUSD VALUE\n\ncbBTC-Jrt\n\tNow\t0x0000…000c\t70.81\t0.00081\t$66.42",
+    "evidence": "TARGET-OBSERVED/LOCAL-CLEANROOM-INVENTORY",
     "horizontalOverflow": false
   },
   "portfolioNarrowOverflow": false,
+  "fixedTermObservation": {
+    "text": "Redeem Tranches\n×\n\n1 bonds eligible (1 mature, 0 ready to mature)\n\nBond 0x1234 · Mature\n0.00081 cbBTC\nTOTAL REDEMPTION\n0.00081 cbBTC\nEvidence\nTARGET REQUEST / LOCAL EXECUTION\nSelector\n0x43027cbf\nProtection\nFINAL_SIMULATION_NO_ONCHAIN_MIN_OUT\nCANCEL\nCONFIRMED",
+    "sendCount": 3,
+    "target": "0x000000000000000000000000000000000000000a",
+    "selector": "0x43027cbf",
+    "arrayLength": "1",
+    "horizontalOverflow": false
+  },
   "juniorKeeperObservation": {
     "text": "Withdraw from cbBTC-Jr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nRedeem\n0.000474271839185754 keeper notes\nReceive\n0 cbBTC + 39.928789 cbBTC-Jr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
     "noteBalance": "0.000474",
@@ -65,11 +73,11 @@
     },
     "portfolioDesktop": {
       "file": "production-wallet-portfolio-desktop.png",
-      "sha256": "9d3d78b3361fd9dde7a8b925c5a6492178bc678447c6ca3a572af7a5e787ebab"
+      "sha256": "60b52b4cff37b198c9867c80c9aa1b74624a9c5c43dfa1de884d659b588c4b80"
     },
     "portfolioNarrow": {
       "file": "production-wallet-portfolio-narrow.png",
-      "sha256": "078717c2c989451e4d3d8564ccce2ec14f58016499401ff2e7e962ca68453052"
+      "sha256": "45d1fb21774b5d6ac89390cf94dfea5ed6b743bbd2299f3308d3505b7be576c7"
     }
   }
 }

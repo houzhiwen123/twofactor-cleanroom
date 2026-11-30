@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TX_SELECTORS, buildExecutionPlan } from "../src/wallet.js";
+import { TX_SELECTORS, buildExecutionPlan, buildFixedTermRedemptionPlan, encodeUintWord } from "../src/wallet.js";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const target = JSON.parse(await readFile(resolve(root, "fixtures/target-natural-action-flows.json"), "utf8"));
@@ -9,7 +9,7 @@ const localBrowser = JSON.parse(await readFile(resolve(root, "fixtures/local-pro
 const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
 const contracts = {
   controller: address(1), underlying: address(2), perpSr: address(3), perpJr: address(4),
-  srVault: address(5), jrVault: address(6), underlyingRouter: address(7), usd: address(8), usdVault: address(9)
+  srVault: address(5), jrVault: address(6), underlyingRouter: address(7), usd: address(8), usdVault: address(9), manager: address(10)
 };
 const config = {
   transactionMode: "enabled",
@@ -47,13 +47,18 @@ const juniorKeeper = plan({ product: "junior", amount: "474271839185754", fields
 const seniorKeeper = plan({ product: "usd", amount: "10672408000000000000", fields: { underlyingOut: "4376288", perpOut: "630632100" } });
 const juniorPerp = plan({ product: "junior", path: "direct", amount: "8524106100", fields: { underlyingOut: "137000" } });
 const seniorPerp = plan({ product: "senior", path: "direct", amount: "8079698500", fields: { underlyingOut: "137000" } });
+const fixedTerm = buildFixedTermRedemptionPlan({
+  config,
+  redeemOps: [{ bondID: `0x${encodeUintWord(0x1234n)}`, srAmtAvail: "0", jrAmtAvail: "7081000000" }],
+  expectedUnderlying: "81000"
+});
 
 const rows = [
   {
     id: "fixed-term-redeem",
     targetRequest: targetCalls["fixed-term-redeem"],
-    local: { status: "NOT_IMPLEMENTED", reason: "The local Portfolio has no complete bond inventory or target-compatible batch-redeem ABI." },
-    comparison: "GAP",
+    local: { status: "IMPLEMENTED", selector: fixedTerm.transaction.data.slice(0, 10), approvals: fixedTerm.approvals.length, target: fixedTerm.transaction.to, browserText: localBrowser.fixedTermObservation.text },
+    comparison: targetCalls["fixed-term-redeem"]?.selector === fixedTerm.transaction.data.slice(0, 10) ? "PRE_SIGNATURE_MATCH" : "MISMATCH",
     postSignature: "TARGET_UNKNOWN"
   },
   {

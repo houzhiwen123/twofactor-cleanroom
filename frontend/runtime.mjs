@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 export const READ_SELECTORS = Object.freeze({
   balanceOf: "0x70a08231",
+  bondMaturityDate: "0x065dad8f",
   computeMintAmt: "0x33bce7f7",
   computeRedemptionAmts: "0xef98f884",
   controllerFlashMint: "0x00a9fae0",
@@ -17,6 +18,7 @@ export const READ_SELECTORS = Object.freeze({
   systemDeviations: "0xf44cd123",
   systemReserveState: "0xf1238945",
   totalSupply: "0x18160ddd",
+  trancheData: "0x73d4a13a",
   userOpsPaused: "0x917b7b42"
 });
 
@@ -78,6 +80,7 @@ export const READ_ONLY_ABI = Object.freeze({
       "state",
       "reserves",
       "vaults",
+      "fixedTermBonds",
       "keeperTasks"
     ]),
     disconnectedFields: Object.freeze(["connected", "classification", "reason"])
@@ -269,6 +272,18 @@ function requireAddress(contracts, key) {
   return value;
 }
 
+function fixedTermBondPairs(manifest) {
+  const configured = manifest.wiring?.bondSystem?.fixedTermBonds;
+  const pairs = Array.isArray(configured) && configured.length > 0
+    ? configured
+    : [{ senior: manifest.contracts?.firstBondSr, junior: manifest.contracts?.firstBondJr }];
+  return pairs.map((pair, inventoryIndex) => ({
+    senior: requireAddress(pair, "senior"),
+    junior: requireAddress(pair, "junior"),
+    inventoryIndex
+  }));
+}
+
 export async function readFrontendConfig({ manifestPath, transactionMode = "preview" } = {}) {
   if (!manifestPath) {
     return { connected: false, transactionMode: "preview", reason: "NO_DEPLOYMENT_MANIFEST" };
@@ -297,8 +312,12 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
     jrVault: requireAddress(manifest.contracts, "jrVault"),
     srVault: requireAddress(manifest.contracts, "srVault"),
     usdVault: requireAddress(manifest.contracts, "usdVault"),
-    underlyingRouter: requireAddress(manifest.contracts, "underlyingRouter")
+    underlyingRouter: requireAddress(manifest.contracts, "underlyingRouter"),
+    manager: requireAddress(manifest.contracts, "manager"),
+    firstBondSr: requireAddress(manifest.contracts, "firstBondSr"),
+    firstBondJr: requireAddress(manifest.contracts, "firstBondJr")
   };
+  const fixedTermBonds = fixedTermBondPairs(manifest);
   const enabled = transactionMode === "enabled";
   return {
     connected: true,
@@ -314,6 +333,7 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
       senior: { vault: contracts.srVault, perp: contracts.perpSr },
       usd: { vault: contracts.usdVault, perp: contracts.perpSr }
     },
+    fixedTermBonds,
     decimals: { underlying: 8, usd: 6, perp: 8, notes: 18 },
     deployment: {
       blockNumber: manifest.blockNumber ?? null,
@@ -331,6 +351,68 @@ async function loadLocalDeployment({ manifestPath, rpcUrl }) {
   if (manifest.schemaVersion !== 2) throw new Error("DEPLOYMENT_MANIFEST_INCOMPATIBLE");
   const safeRpcUrl = requireLoopbackRpc(rpcUrl || manifest.rpcUrl || "");
   return { manifest, safeRpcUrl };
+}
+
+function decodeTrancheData(value) {
+  const words = decodeWords(value);
+  if (words.length !== 14) throw new Error("unexpected clean-room tranche data shape");
+  return {
+    totalSupply: words[0].toString(),
+    trancheClaim: words[1].toString(),
+    totalClaim: words[2].toString(),
+    volatilityMultiplier: words[3].toString(),
+    underlyingOpenPrice: words[4].toString(),
+    isMature: words[5] !== 0n,
+    secondsToMaturity: words[6].toString(),
+    trancheRatio: words[7].toString(),
+    valueRatio: words[8].toString(),
+    bondID: `0x${words[9].toString(16).padStart(64, "0")}`,
+    isSenior: words[10] !== 0n,
+    token: wordAddress(words[11]),
+    counterpart: wordAddress(words[12]),
+    manager: wordAddress(words[13])
+  };
+}
+
+async function readFixedTermBonds(safeRpcUrl, manifest, fetchImpl) {
+  const manager = requireAddress(manifest.contracts, "manager");
+  return Promise.all(fixedTermBondPairs(manifest).map(async ({ senior, junior, inventoryIndex }) => {
+    const [seniorHex, juniorHex] = await Promise.all([
+      ethCall(safeRpcUrl, senior, READ_SELECTORS.trancheData, fetchImpl),
+      ethCall(safeRpcUrl, junior, READ_SELECTORS.trancheData, fetchImpl)
+    ]);
+    const seniorData = decodeTrancheData(seniorHex);
+    const juniorData = decodeTrancheData(juniorHex);
+    if (
+      seniorData.bondID !== juniorData.bondID ||
+      !seniorData.isSenior || juniorData.isSenior ||
+      seniorData.token.toLowerCase() !== senior.toLowerCase() ||
+      juniorData.token.toLowerCase() !== junior.toLowerCase() ||
+      seniorData.counterpart.toLowerCase() !== junior.toLowerCase() ||
+      juniorData.counterpart.toLowerCase() !== senior.toLowerCase() ||
+      seniorData.manager.toLowerCase() !== manager.toLowerCase() ||
+      juniorData.manager.toLowerCase() !== manager.toLowerCase()
+    ) {
+      throw new Error(`fixed-term bond inventory mismatch at index ${inventoryIndex}`);
+    }
+    const maturityHex = await ethCall(
+      safeRpcUrl,
+      manager,
+      calldata(READ_SELECTORS.bondMaturityDate, [seniorData.bondID.slice(2)]),
+      fetchImpl
+    );
+    const maturityWords = decodeWords(maturityHex);
+    if (maturityWords.length !== 1) throw new Error("unexpected bond maturity result shape");
+    return {
+      inventoryIndex,
+      bondID: seniorData.bondID,
+      maturityDate: maturityWords[0].toString(),
+      isMature: seniorData.isMature && juniorData.isMature,
+      secondsToMaturity: seniorData.secondsToMaturity,
+      senior: seniorData,
+      junior: juniorData
+    };
+  }));
 }
 
 function quoteProduct(manifest, product) {
@@ -597,7 +679,6 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     senior: requireAddress(manifest.contracts, "srVault"),
     usd: requireAddress(manifest.contracts, "usdVault")
   };
-
   const [
     chainIdHex,
     blockHex,
@@ -609,7 +690,8 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     systemStateHex,
     underlyingPriceHex,
     srReservesHex,
-    jrReservesHex
+    jrReservesHex,
+    fixedTermBonds
   ] = await Promise.all([
     rpcRequest(safeRpcUrl, "eth_chainId", [], fetchImpl),
     rpcRequest(safeRpcUrl, "eth_blockNumber", [], fetchImpl),
@@ -621,7 +703,8 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
     ethCall(safeRpcUrl, controller, READ_SELECTORS.systemReserveState, fetchImpl),
     ethCall(safeRpcUrl, underlyingOracle, READ_SELECTORS.getValidPrice, fetchImpl),
     ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl),
-    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl)
+    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl),
+    readFixedTermBonds(safeRpcUrl, manifest, fetchImpl)
   ]);
 
   const chainId = Number(BigInt(chainIdHex));
@@ -667,7 +750,6 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
       keeper: keeperHex === null ? null : wordAddress(decodeWords(keeperHex)[0])
     }];
   })));
-
   const taskFrom = manifest.roles?.keeper || manifest.roles?.admin;
   if (typeof taskFrom !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(taskFrom)) {
     throw new Error("deployment manifest is missing a keeper simulation address");
@@ -707,6 +789,7 @@ export async function readRuntimeSnapshot({ manifestPath, rpcUrl, fetchImpl = fe
       junior: decodeReserveTokens(jrReservesHex)
     },
     vaults,
+    fixedTermBonds,
     keeperTasks
   };
 }

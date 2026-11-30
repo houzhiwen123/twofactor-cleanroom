@@ -4,7 +4,7 @@
   "evidenceClass": "SYNTHETIC-LOCAL",
   "purpose": "Repeatable real-browser read-only Vault quote and responsive-layout regression",
   "browser": "Chrome/158.0.8127.88",
-  "abiLockSha256": "4c0534a285cb40794e70ad87679085de13dd8c8d780b8574f9624c5eb1ce0ceb",
+  "abiLockSha256": "cabe970ebadf6f299580d59d67280d7924e1991b1605469bae1a82d3725bf3ea",
   "quoteFixtureSha256": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
   "viewports": [
     {

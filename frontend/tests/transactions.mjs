@@ -3,6 +3,7 @@ import {
   TX_SELECTORS,
   applySlippageBps,
   buildExecutionPlan,
+  buildFixedTermRedemptionPlan,
   createWalletClient,
   encodeAddressWord,
   encodeCall,
@@ -19,7 +20,8 @@ const contracts = {
   srVault: address(5),
   jrVault: address(6),
   underlyingRouter: address(7),
-  usdVault: address(9)
+  usdVault: address(9),
+  manager: address(10)
 };
 const config = {
   transactionMode: "enabled",
@@ -155,6 +157,26 @@ const routerRedeem = buildExecutionPlan({
 });
 assert.equal(routerRedeem.transaction.data.slice(0, 10), TX_SELECTORS.routerRedeemUnderlying);
 assert.equal(routerRedeem.approvals[0].token, contracts.srVault);
+
+const fixedTermRedeem = buildFixedTermRedemptionPlan({
+  config,
+  redeemOps: [
+    { bondID: `0x${encodeUintWord(0x1234n)}`, srAmtAvail: "100", jrAmtAvail: "200" },
+    { bondID: `0x${encodeUintWord(0x5678n)}`, srAmtAvail: "0", jrAmtAvail: "300" }
+  ],
+  expectedUnderlying: "450"
+});
+assert.equal(fixedTermRedeem.transaction.to, contracts.manager);
+assert.equal(fixedTermRedeem.transaction.data.slice(0, 10), TX_SELECTORS.bondsManagerRedeemAll);
+assert.equal(fixedTermRedeem.approvals.length, 0);
+assert.equal(fixedTermRedeem.expectedOut, "450");
+assert.equal(fixedTermRedeem.protection, "FINAL_SIMULATION_NO_ONCHAIN_MIN_OUT");
+assert.equal(BigInt(`0x${fixedTermRedeem.transaction.data.slice(10, 74)}`), 32n);
+assert.equal(BigInt(`0x${fixedTermRedeem.transaction.data.slice(74, 138)}`), 2n);
+assert.equal(BigInt(`0x${fixedTermRedeem.transaction.data.slice(138, 202)}`), 0x1234n);
+assert.equal(BigInt(`0x${fixedTermRedeem.transaction.data.slice(202, 266)}`), 100n);
+assert.equal(BigInt(`0x${fixedTermRedeem.transaction.data.slice(266, 330)}`), 200n);
+assert.throws(() => buildFixedTermRedemptionPlan({ config, redeemOps: [] }), /at least one/);
 
 const account = address(99);
 const calls = [];

@@ -96,6 +96,10 @@ class LocalAnvilUnitTests(unittest.TestCase):
         self.assertEqual(
             manifest["wiring"]["controller"]["canonicalBalancer"], addresses["canonicalBalancer"]
         )
+        self.assertEqual(
+            manifest["wiring"]["bondSystem"]["fixedTermBonds"],
+            [{"senior": addresses["firstBondSr"], "junior": addresses["firstBondJr"]}],
+        )
         self.assertEqual(manifest["wiring"]["routing"]["pairRouter"], addresses["pairRouter"])
 
 
