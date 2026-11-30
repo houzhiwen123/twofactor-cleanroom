@@ -4,6 +4,9 @@ import {
   applySlippageBps,
   buildExecutionPlan,
   buildFixedTermRedemptionPlan,
+  buildPairRouterDepositPlan,
+  buildPairRouterRedeemPlan,
+  buildSingleAssetUsdPlan,
   createWalletClient,
   encodeAddressWord,
   encodeCall,
@@ -22,7 +25,10 @@ const contracts = {
   jrVault: address(6),
   underlyingRouter: address(7),
   usdVault: address(9),
-  manager: address(10)
+  manager: address(10),
+  usdRouter: address(11),
+  pairRouter: address(12),
+  dexStrategy: address(13)
 };
 const config = {
   transactionMode: "enabled",
@@ -158,6 +164,73 @@ const routerRedeem = buildExecutionPlan({
 });
 assert.equal(routerRedeem.transaction.data.slice(0, 10), TX_SELECTORS.routerRedeemUnderlying);
 assert.equal(routerRedeem.approvals[0].token, contracts.srVault);
+
+const usdRouterDeposit = buildSingleAssetUsdPlan({
+  config,
+  operation: "deposit",
+  amount: "100000000",
+  expectedOut: "100000000000000000000",
+  minOut: "99999999999999999999",
+  maxIters: 2,
+  healthCheck: true
+});
+assert.equal(usdRouterDeposit.transaction.to, contracts.usdRouter);
+assert.equal(usdRouterDeposit.transaction.data.slice(0, 10), TX_SELECTORS.singleAssetDepositUsd);
+assert.equal(usdRouterDeposit.approvals[0].token, contracts.usd);
+assert.equal(BigInt(`0x${usdRouterDeposit.transaction.data.slice(10 + 4 * 64, 10 + 5 * 64)}`), 2n);
+assert.equal(BigInt(`0x${usdRouterDeposit.transaction.data.slice(10 + 5 * 64, 10 + 6 * 64)}`), 1n);
+
+const usdRouterRedeem = buildSingleAssetUsdPlan({
+  config,
+  operation: "redeem",
+  amount: "1000000000000000000",
+  expectedOut: "999999",
+  minOut: "999999",
+  runUpkeep: false,
+  healthCheck: true
+});
+assert.equal(usdRouterRedeem.transaction.data.slice(0, 10), TX_SELECTORS.singleAssetRedeemUsd);
+assert.equal(usdRouterRedeem.approvals[0].token, contracts.usdVault);
+assert.equal(BigInt(`0x${usdRouterRedeem.transaction.data.slice(10 + 4 * 64, 10 + 5 * 64)}`), 0n);
+assert.equal(BigInt(`0x${usdRouterRedeem.transaction.data.slice(10 + 5 * 64, 10 + 6 * 64)}`), 1n);
+
+const pairDeposit = buildPairRouterDepositPlan({
+  config,
+  recipient: address(99),
+  underlyingIn: "60000",
+  underlyingToTrade: "10000",
+  jrUnderlyingIn: "50000",
+  minUsdNotes: "1",
+  minUnderlyingNotes: "2",
+  healthCheck: false
+});
+assert.equal(pairDeposit.transaction.to, contracts.pairRouter);
+assert.equal(pairDeposit.transaction.data.slice(0, 10), TX_SELECTORS.pairRouterDeposit);
+assert.equal(pairDeposit.approvals[0].token, contracts.underlying);
+assert.equal(BigInt(`0x${pairDeposit.transaction.data.slice(10 + 4 * 64, 10 + 5 * 64)}`), 60000n);
+assert.equal(BigInt(`0x${pairDeposit.transaction.data.slice(10 + 15 * 64, 10 + 16 * 64)}`), 0n);
+
+const pairRedeem = buildPairRouterRedeemPlan({
+  config,
+  usdNotes: "100",
+  underlyingNotes: "200",
+  minUsdOut: "3",
+  minUnderlyingOut: "4",
+  runUpkeep: false,
+  healthCheck: true
+});
+assert.equal(pairRedeem.transaction.data.slice(0, 10), TX_SELECTORS.pairRouterRedeem);
+assert.equal(pairRedeem.approvals.length, 2);
+assert.equal(BigInt(`0x${pairRedeem.transaction.data.slice(10 + 8 * 64, 10 + 9 * 64)}`), 3n);
+assert.equal(BigInt(`0x${pairRedeem.transaction.data.slice(10 + 9 * 64, 10 + 10 * 64)}`), 4n);
+assert.equal(BigInt(`0x${pairRedeem.transaction.data.slice(10 + 14 * 64, 10 + 15 * 64)}`), 1n);
+assert.throws(() => buildPairRouterDepositPlan({
+  config,
+  recipient: address(99),
+  underlyingIn: "10",
+  underlyingToTrade: "6",
+  jrUnderlyingIn: "5"
+}), /allocations exceed input/);
 
 const fixedTermRedeem = buildFixedTermRedemptionPlan({
   config,

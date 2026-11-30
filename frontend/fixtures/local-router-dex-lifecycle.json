@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/BNB-DESIGN/REAL-ANVIL-EXECUTION",
+  "chainId": 8453,
+  "account": "0x00000000000000000000000000000000000A11cE",
+  "contracts": {
+    "usdVault": "0x28Be439dAad5EC89eD8bD759168D443a9EC733F4",
+    "juniorVault": "0x6335066390B13fF33463010d95651F091FA6f6eE",
+    "singleAssetRouter": "0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019",
+    "pairRouter": "0xf757C3061436CBf27C391376C40A1e55e6614890",
+    "dexStrategy": "0xCBCF3F98B8Db46A307031a985B5541f9E08a5C5a",
+    "dexPool": "0x2a30B4E402a9F4Ea430a2BdF7f822635dfCc335b",
+    "controller": "0x00490D1AE862AAa4a202AB920d709905738eA519"
+  },
+  "singleAsset": {
+    "deposit": {
+      "hash": "0x84fb7e0572cfba91a52cc30fa9420c655409b20e7df9aba2fe41c08399c4fe4d",
+      "amountIn": "100000000",
+      "notesOut": "100000000000000000000"
+    },
+    "redeem": {
+      "hash": "0x8577212bfc02e7e42cffc5c3db36720e9a85c4e53d5c368dc49b153d8e34a00c",
+      "notesIn": "100000000000000000000",
+      "usdDelta": "100000000",
+      "notesRoundTrip": true
+    },
+    "balances": {
+      "initial": {
+        "usd": "100000000000",
+        "underlying": "1000000999",
+        "perpSr": "3999899000000",
+        "perpJr": "11999899080000",
+        "usdNotes": "1000000000000",
+        "jrNotes": "9999990000000000"
+      },
+      "afterDeposit": {
+        "usd": "99900000000",
+        "underlying": "1000000999",
+        "perpSr": "3999899000000",
+        "perpJr": "11999899080000",
+        "usdNotes": "100000001000000000000",
+        "jrNotes": "9999990000000000"
+      },
+      "afterRedeem": {
+        "usd": "100000000000",
+        "underlying": "1000000999",
+        "perpSr": "3999899000000",
+        "perpJr": "11999899080000",
+        "usdNotes": "1000000000000",
+        "jrNotes": "9999990000000000"
+      }
+    },
+    "supplies": {
+      "initial": {
+        "usd": "20600000010001",
+        "underlying": "11202001000",
+        "perpSr": "4000000000000",
+        "perpJr": "12000000080000",
+        "usdNotes": "10001000000000000",
+        "jrNotes": "10000000000000000"
+      },
+      "afterRedeem": {
+        "usd": "20600000010001",
+        "underlying": "11202001000",
+        "perpSr": "4000000000000",
+        "perpJr": "12000000080000",
+        "usdNotes": "10001000000000000",
+        "jrNotes": "10000000000000000"
+      }
+    }
+  },
+  "pairRouter": {
+    "fixture": {
+      "juniorTargetHash": "0xd46554c87eee985008297a373074dc2099481aad77e49f8bb736038c95648177",
+      "juniorRebalanceHash": "0xc3e5d749004175194b1f39ba9cc123624a98b22f7db410d52449219177e61e15",
+      "juniorTargetDr": "2107130001128905426",
+      "juniorRebalanceAmount": "1000000",
+      "partialFillHash": "0x7e5c8336e4ee429ad08f66f8ad9ace16b686e294887e37e76c42b775b9359073",
+      "maxInputPerSwap": "5000",
+      "requestedTrade": "10000"
+    },
+    "deposit": {
+      "hash": "0x066510d67bc6d38e12f446e428e81991354eb17d88999b162c46b4d63adca126",
+      "underlyingIn": "60000",
+      "actualUnderlyingSpent": "55000",
+      "underlyingRefund": "5000",
+      "usdNotesOut": "4000671000000000000",
+      "juniorNotesOut": "499123392092539"
+    },
+    "minOutBoundary": {
+      "expectedUsdOut": "4000671",
+      "expectedUnderlyingOut": "49830",
+      "attemptedMinUsdOut": "4000672",
+      "selector": "0x850c6f76",
+      "protocolBroadcastDelta": 0,
+      "balancesUnchanged": true
+    },
+    "redeem": {
+      "hash": "0x67c27e161e4e514b1d3f54776be2e0db3fe8478094b0f545a9417de911a024c8",
+      "usdOut": "4000671",
+      "underlyingOut": "49830"
+    },
+    "balances": {
+      "beforeDeposit": {
+        "usd": "100000000000",
+        "underlying": "1000000999",
+        "perpSr": "3999899000000",
+        "perpJr": "11999899080000",
+        "usdNotes": "1000000000000",
+        "jrNotes": "9999990000000000"
+      },
+      "afterDeposit": {
+        "usd": "100000000000",
+        "underlying": "999945999",
+        "perpSr": "3999899000000",
+        "perpJr": "11999899080000",
+        "usdNotes": "4000672000000000000",
+        "jrNotes": "10499113392092539"
+      },
+      "afterRedeem": {
+        "usd": "100004000671",
+        "underlying": "999995829",
+        "perpSr": "3999899000000",
+        "perpJr": "11999899080000",
+        "usdNotes": "1000000000000",
+        "jrNotes": "9999990000000000"
+      }
+    },
+    "supplies": {
+      "beforeDeposit": {
+        "usd": "20600000010001",
+        "underlying": "11202001000",
+        "perpSr": "4000000000000",
+        "perpJr": "12080000080000",
+        "usdNotes": "10001000000000000",
+        "jrNotes": "10000000000000000"
+      },
+      "afterDeposit": {
+        "usd": "20600000010001",
+        "underlying": "11202001000",
+        "perpSr": "4000000000000",
+        "perpJr": "12084000080000",
+        "usdNotes": "4010672000000000000",
+        "jrNotes": "10499123392092539"
+      },
+      "afterRedeem": {
+        "usd": "20600000010001",
+        "underlying": "11202001000",
+        "perpSr": "4000000000000",
+        "perpJr": "12080013653869",
+        "usdNotes": "10001000000000000",
+        "jrNotes": "10000000000000000"
+      }
+    },
+    "controllerBalances": {
+      "before": {
+        "underlying": "0",
+        "perpSr": "0",
+        "perpJr": "132450556"
+      },
+      "after": {
+        "underlying": "0",
+        "perpSr": "0",
+        "perpJr": "146024424"
+      }
+    },
+    "perpJrHolderBalances": {
+      "before": {
+        "account": "11999899080000",
+        "controller": "132450556",
+        "usdVault": "0",
+        "juniorVault": "79868549444",
+        "pairRouter": "0",
+        "dexStrategy": "0",
+        "dexPool": "0",
+        "perpToken": "0"
+      },
+      "after": {
+        "account": "11999899080000",
+        "controller": "146024424",
+        "usdVault": "0",
+        "juniorVault": "79868549445",
+        "pairRouter": "0",
+        "dexStrategy": "0",
+        "dexPool": "0",
+        "perpToken": "0"
+      }
+    },
+    "retainedJuniorFee": "13573869",
+    "session": {
+      "before": {
+        "active": false,
+        "mintingPerp": false,
+        "budgetUsd": "3300330000000000",
+        "openedAt": "1799992800"
+      },
+      "afterDeposit": {
+        "active": false,
+        "mintingPerp": false,
+        "budgetUsd": "1323521760000000000",
+        "openedAt": "1799992800"
+      },
+      "afterRedeem": {
+        "active": false,
+        "mintingPerp": false,
+        "budgetUsd": "3300330000000000",
+        "openedAt": "1799992800"
+      }
+    }
+  },
+  "dexFailure": {
+    "disableHash": "0xcc34ed667aa77014ec9fceee1c29e049b70bef2fac239c31b74a478bd632fbca",
+    "selector": "0x7d75c073",
+    "protocolBroadcastDelta": 0,
+    "balancesUnchanged": true,
+    "sessionUnchanged": true
+  },
+  "browser": {
+    "browser": "Chrome/158.0.8127.88",
+    "sentTransactions": [
+      {
+        "hash": "0x12357e4cd71c1dfcaf17e4ad49dca1d46d079604ecc768ca7956bf5b4529cc41",
+        "to": "0x8839162925f57841cC9720586eF3245D36d32d0D",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "hash": "0x84fb7e0572cfba91a52cc30fa9420c655409b20e7df9aba2fe41c08399c4fe4d",
+        "to": "0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019",
+        "selector": "0xce999bb0"
+      },
+      {
+        "hash": "0xeb55999794fc8a0d4fba021915e72d1f81823d9bdd7ee92c0258cbf3209e0c75",
+        "to": "0x28Be439dAad5EC89eD8bD759168D443a9EC733F4",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "hash": "0x8577212bfc02e7e42cffc5c3db36720e9a85c4e53d5c368dc49b153d8e34a00c",
+        "to": "0x858Ae8CbFD7058732a2a4B36B29d2D5680f32019",
+        "selector": "0xbc944eae"
+      },
+      {
+        "hash": "0x3b6f746dafb438a24ab88b4adfd1a01bd11bbe10fc1f50f09e2bb18a464cfc53",
+        "to": "0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "hash": "0x066510d67bc6d38e12f446e428e81991354eb17d88999b162c46b4d63adca126",
+        "to": "0xf757C3061436CBf27C391376C40A1e55e6614890",
+        "selector": "0x04d4c70c"
+      },
+      {
+        "hash": "0x6494c99e3be77428198445b6f07c7efca95befbb7a77db28441969e3f7178507",
+        "to": "0x28Be439dAad5EC89eD8bD759168D443a9EC733F4",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "hash": "0x3b41335b14d42e7443346645c5ae9672f1cde4d89dd63fdbbdea5144efdd3d69",
+        "to": "0x6335066390B13fF33463010d95651F091FA6f6eE",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "hash": "0x67c27e161e4e514b1d3f54776be2e0db3fe8478094b0f545a9417de911a024c8",
+        "to": "0xf757C3061436CBf27C391376C40A1e55e6614890",
+        "selector": "0x1666f5e8"
+      },
+      {
+        "hash": "0xa771ac5d71e39875d6c40c096130e30f7eb02056bde89d5b9b768108a21fd6cb",
+        "to": "0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042",
+        "selector": "0x095ea7b3"
+      }
+    ],
+    "rpcMethods": [
+      "eth_accounts",
+      "eth_chainId",
+      "eth_call",
+      "eth_estimateGas",
+      "eth_sendTransaction",
+      "eth_blockNumber",
+      "eth_getTransactionReceipt",
+      "eth_getTransactionByHash",
+      "eth_getBlockByHash"
+    ]
+  },
+  "initialSession": {
+    "active": false,
+    "mintingPerp": false,
+    "budgetUsd": "3300330000000000",
+    "openedAt": "1799992800"
+  }
+}

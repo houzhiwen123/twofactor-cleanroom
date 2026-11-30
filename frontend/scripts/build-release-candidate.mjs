@@ -19,6 +19,7 @@ const sourceFiles = [
   "fixtures/local-production-wallet.json",
   "fixtures/local-protocol-wallet-lifecycle.json",
   "fixtures/local-protocol-wallet-lifecycle.png",
+  "fixtures/local-router-dex-lifecycle.json",
   "fixtures/local-transaction-journal-regression.json",
   "fixtures/local-vault-pair-quotes.json",
   "fixtures/target-live-visual-baseline.json",
@@ -47,6 +48,7 @@ const sourceFiles = [
   "inventory-checkpoint.mjs",
   "scripts/production-wallet-regression.mjs",
   "scripts/local-protocol-wallet-lifecycle.mjs",
+  "scripts/local-router-dex-lifecycle.mjs",
   "scripts/transaction-journal-regression.mjs",
   "scripts/fixed-term-inventory-regression.mjs",
   "scripts/capture-target-visual-baseline.mjs",
@@ -64,6 +66,7 @@ const sourceFiles = [
   "tests/inventory-checkpoint.mjs",
   "tests/production-wallet-report.mjs",
   "tests/local-protocol-wallet-lifecycle-report.mjs",
+  "tests/local-router-dex-lifecycle-report.mjs",
   "tests/target-connected-data-evidence.mjs",
   "tests/chart-data.mjs",
   "tests/target-metric-portfolio-evidence.mjs",
@@ -77,6 +80,7 @@ const sourceFiles = [
   "../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md",
   "../evidence/LOCAL_TRANSACTION_CONFIRMATION_STATE_MACHINE.md",
   "../evidence/LOCAL_BROWSER_PROTOCOL_LIFECYCLE.md",
+  "../evidence/LOCAL_BROWSER_ROUTER_DEX_LIFECYCLE.md",
   "../keeper/local_anvil.py",
   "../keeper_tests/test_local_anvil.py",
   "runtime.mjs",
@@ -106,7 +110,8 @@ const [
   localFixedTermInventory,
   localTransactionJournal,
   localProductionWallet,
-  localProtocolWalletLifecycle
+  localProtocolWalletLifecycle,
+  localRouterDexLifecycle
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
   readJson("fixtures/local-browser-layout.json"),
@@ -125,7 +130,8 @@ const [
   readJson("fixtures/local-fixed-term-inventory-regression.json"),
   readJson("fixtures/local-transaction-journal-regression.json"),
   readJson("fixtures/local-production-wallet.json"),
-  readJson("fixtures/local-protocol-wallet-lifecycle.json")
+  readJson("fixtures/local-protocol-wallet-lifecycle.json"),
+  readJson("fixtures/local-router-dex-lifecycle.json")
 ]);
 const sourceEntries = await Promise.all(["runtime.mjs", "server.mjs", "src/app.js", "src/wallet.js"].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
 const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
@@ -219,7 +225,13 @@ const report = {
       - localProtocolWalletLifecycle.finalSimulationFailure.broadcastCountBefore,
     localProtocolWalletRoundTripRestored:
       JSON.stringify(localProtocolWalletLifecycle.balances.initial)
-      === JSON.stringify(localProtocolWalletLifecycle.balances.afterRedeem)
+      === JSON.stringify(localProtocolWalletLifecycle.balances.afterRedeem),
+    localRouterDexTransactions: localRouterDexLifecycle.browser.sentTransactions.length,
+    localRouterDexPartialFillRefund: Number(localRouterDexLifecycle.pairRouter.deposit.underlyingRefund),
+    localRouterDexBoundarySelector: localRouterDexLifecycle.pairRouter.minOutBoundary.selector,
+    localRouterDexFailureSelector: localRouterDexLifecycle.dexFailure.selector,
+    localRouterDexFailureBroadcastDelta: localRouterDexLifecycle.dexFailure.protocolBroadcastDelta,
+    localRouterDexRetainedJuniorFee: localRouterDexLifecycle.pairRouter.retainedJuniorFee
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes

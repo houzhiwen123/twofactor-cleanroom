@@ -19,7 +19,11 @@ export const TX_SELECTORS = Object.freeze({
   vaultDeposit: "0xe2bbb158",
   vaultRedeem: "0xdb006a75",
   routerDepositUnderlying: "0x13297e55",
-  routerRedeemUnderlying: "0x62c73c62"
+  routerRedeemUnderlying: "0x62c73c62",
+  singleAssetDepositUsd: "0xce999bb0",
+  singleAssetRedeemUsd: "0xbc944eae",
+  pairRouterDeposit: "0x04d4c70c",
+  pairRouterRedeem: "0x1666f5e8"
 });
 
 const MAX_UINT256 = (1n << 256n) - 1n;
@@ -146,6 +150,19 @@ function approval(token, spender, amount, symbol) {
   };
 }
 
+function requireBoolean(value, label) {
+  if (typeof value !== "boolean") throw new Error(`${label} must be boolean`);
+  return value;
+}
+
+function requireIterations(value) {
+  const iterations = Number(value);
+  if (!Number.isInteger(iterations) || iterations < 0 || iterations > 32) {
+    throw new Error("max iterations must be between 0 and 32");
+  }
+  return iterations;
+}
+
 export function buildExecutionPlan({
   config,
   product,
@@ -238,6 +255,205 @@ export function buildExecutionPlan({
     protection,
     approvals: approvals.filter(Boolean),
     transaction: { to: target, data, value: "0x0" }
+  };
+}
+
+export function buildSingleAssetUsdPlan({
+  config,
+  operation,
+  amount,
+  expectedOut,
+  minOut,
+  slippageBps = 50,
+  maxIters = 0,
+  runUpkeep = false,
+  healthCheck = true
+}) {
+  if (config?.transactionMode !== "enabled") throw new Error("transaction mode is disabled");
+  if (!["deposit", "redeem"].includes(operation)) throw new Error("unsupported USD Router operation");
+
+  const contracts = config.contracts || {};
+  const router = requireAddress(contracts.usdRouter, "USD Router");
+  const vault = requireAddress(contracts.usdVault, "USD Vault");
+  const strategy = requireAddress(contracts.dexStrategy, "DEX Strategy");
+  const usd = requireAddress(contracts.usd, "USD token");
+  const input = requireUint(amount, "trade amount");
+  if (input === 0n) throw new Error("trade amount must be positive");
+  const expected = requireUint(expectedOut, "quoted output");
+  const minimum = minOut === undefined || minOut === null
+    ? applySlippageBps(expected, slippageBps)
+    : requireUint(minOut, "minimum output");
+  const healthy = requireBoolean(healthCheck, "health check");
+
+  let data;
+  let approvals;
+  if (operation === "deposit") {
+    const iterations = requireIterations(maxIters);
+    approvals = [approval(usd, router, input, "USDC")].filter(Boolean);
+    data = encodeCall(TX_SELECTORS.singleAssetDepositUsd, [
+      encodeAddressWord(vault),
+      encodeAddressWord(strategy),
+      encodeUintWord(input),
+      encodeUintWord(minimum),
+      encodeUintWord(iterations),
+      encodeUintWord(healthy ? 1 : 0)
+    ]);
+  } else {
+    const upkeep = requireBoolean(runUpkeep, "run upkeep");
+    approvals = [approval(vault, router, input, "USD Vault notes")].filter(Boolean);
+    data = encodeCall(TX_SELECTORS.singleAssetRedeemUsd, [
+      encodeAddressWord(vault),
+      encodeAddressWord(strategy),
+      encodeUintWord(input),
+      encodeUintWord(minimum),
+      encodeUintWord(upkeep ? 1 : 0),
+      encodeUintWord(healthy ? 1 : 0)
+    ]);
+  }
+
+  return {
+    chainId: Number(config.chainId),
+    product: "usd",
+    path: "single-asset-router",
+    operation,
+    amount: input.toString(),
+    expectedOut: expected.toString(),
+    minOut: minimum.toString(),
+    slippageBps: Number(slippageBps),
+    protection: "ONCHAIN_MIN_OUT_AND_FINAL_SIMULATION",
+    approvals,
+    transaction: { to: router, data, value: "0x0" }
+  };
+}
+
+export function buildPairRouterDepositPlan({
+  config,
+  recipient,
+  underlyingIn,
+  underlyingToTrade,
+  srUnderlyingIn = 0,
+  jrUnderlyingIn,
+  minUsdFromTrade = 0,
+  minUsdNotes = 0,
+  minUnderlyingNotes = 0,
+  minSubDr = 0,
+  maxSubDr = MAX_UINT256,
+  minVmDr = 0,
+  maxVmDr = MAX_UINT256,
+  healthCheck = true
+}) {
+  if (config?.transactionMode !== "enabled") throw new Error("transaction mode is disabled");
+  const contracts = config.contracts || {};
+  const router = requireAddress(contracts.pairRouter, "Pair Router");
+  const usdVault = requireAddress(contracts.usdVault, "USD Vault");
+  const underlyingVault = requireAddress(contracts.jrVault, "Junior Vault");
+  const strategy = requireAddress(contracts.dexStrategy, "DEX Strategy");
+  const underlying = requireAddress(contracts.underlying, "underlying");
+  const receiver = requireAddress(recipient, "recipient");
+  const input = requireUint(underlyingIn, "underlying input");
+  if (input === 0n) throw new Error("underlying input must be positive");
+  const trade = requireUint(underlyingToTrade, "underlying to trade");
+  const seniorInput = requireUint(srUnderlyingIn, "senior underlying input");
+  const juniorInput = requireUint(jrUnderlyingIn, "junior underlying input");
+  if (trade + seniorInput + juniorInput > input) throw new Error("Pair Router allocations exceed input");
+  const healthy = requireBoolean(healthCheck, "health check");
+
+  const data = encodeCall(TX_SELECTORS.pairRouterDeposit, [
+    encodeAddressWord(usdVault),
+    encodeAddressWord(underlyingVault),
+    encodeAddressWord(strategy),
+    encodeAddressWord(receiver),
+    encodeUintWord(input),
+    encodeUintWord(minUsdFromTrade),
+    encodeUintWord(trade),
+    encodeUintWord(seniorInput),
+    encodeUintWord(juniorInput),
+    encodeUintWord(minUsdNotes),
+    encodeUintWord(minUnderlyingNotes),
+    encodeUintWord(minSubDr),
+    encodeUintWord(maxSubDr),
+    encodeUintWord(minVmDr),
+    encodeUintWord(maxVmDr),
+    encodeUintWord(healthy ? 1 : 0)
+  ]);
+
+  return {
+    chainId: Number(config.chainId),
+    product: "junior-pair",
+    path: "pair-router",
+    operation: "deposit",
+    amount: input.toString(),
+    minOut: {
+      usdNotes: requireUint(minUsdNotes, "minimum USD notes").toString(),
+      underlyingNotes: requireUint(minUnderlyingNotes, "minimum Junior notes").toString()
+    },
+    protection: "ONCHAIN_MULTI_MIN_OUT_POST_STATE_AND_FINAL_SIMULATION",
+    approvals: [approval(underlying, router, input, "cbBTC")].filter(Boolean),
+    transaction: { to: router, data, value: "0x0" }
+  };
+}
+
+export function buildPairRouterRedeemPlan({
+  config,
+  usdNotes,
+  underlyingNotes,
+  maxUsdRetained = MAX_UINT256,
+  underlyingToTrade = 0,
+  runUpkeep = false,
+  minUsdOut = 0,
+  minUnderlyingOut = 0,
+  minSubDr = 0,
+  maxSubDr = MAX_UINT256,
+  minVmDr = 0,
+  maxVmDr = MAX_UINT256,
+  healthCheck = true
+}) {
+  if (config?.transactionMode !== "enabled") throw new Error("transaction mode is disabled");
+  const contracts = config.contracts || {};
+  const router = requireAddress(contracts.pairRouter, "Pair Router");
+  const usdVault = requireAddress(contracts.usdVault, "USD Vault");
+  const underlyingVault = requireAddress(contracts.jrVault, "Junior Vault");
+  const strategy = requireAddress(contracts.dexStrategy, "DEX Strategy");
+  const usdNoteAmount = requireUint(usdNotes, "USD notes");
+  const underlyingNoteAmount = requireUint(underlyingNotes, "Junior notes");
+  if (usdNoteAmount === 0n && underlyingNoteAmount === 0n) throw new Error("at least one note amount is required");
+  const upkeep = requireBoolean(runUpkeep, "run upkeep");
+  const healthy = requireBoolean(healthCheck, "health check");
+
+  const data = encodeCall(TX_SELECTORS.pairRouterRedeem, [
+    encodeAddressWord(usdVault),
+    encodeAddressWord(underlyingVault),
+    encodeAddressWord(strategy),
+    encodeUintWord(usdNoteAmount),
+    encodeUintWord(underlyingNoteAmount),
+    encodeUintWord(maxUsdRetained),
+    encodeUintWord(underlyingToTrade),
+    encodeUintWord(upkeep ? 1 : 0),
+    encodeUintWord(minUsdOut),
+    encodeUintWord(minUnderlyingOut),
+    encodeUintWord(minSubDr),
+    encodeUintWord(maxSubDr),
+    encodeUintWord(minVmDr),
+    encodeUintWord(maxVmDr),
+    encodeUintWord(healthy ? 1 : 0)
+  ]);
+
+  return {
+    chainId: Number(config.chainId),
+    product: "junior-pair",
+    path: "pair-router",
+    operation: "redeem",
+    amount: (usdNoteAmount + underlyingNoteAmount).toString(),
+    minOut: {
+      usd: requireUint(minUsdOut, "minimum USD output").toString(),
+      underlying: requireUint(minUnderlyingOut, "minimum underlying output").toString()
+    },
+    protection: "ONCHAIN_MULTI_MIN_OUT_POST_STATE_AND_FINAL_SIMULATION",
+    approvals: [
+      approval(usdVault, router, usdNoteAmount, "USD Vault notes"),
+      approval(underlyingVault, router, underlyingNoteAmount, "Junior Vault notes")
+    ].filter(Boolean),
+    transaction: { to: router, data, value: "0x0" }
   };
 }
 
