@@ -23,6 +23,9 @@ KEY_FILES = (
     "evidence/PRE_AUDIT_SECURITY_CLOSURE_20261201.md",
     "evidence/GOVERNANCE_MONITORING_REHEARSAL_20261201.md",
     "evidence/governance-monitoring-rehearsal-20261201.json",
+    "evidence/USD_VAULT_UPKEEP_MIN_SIZE_CLOSURE_ZH.md",
+    "evidence/usd-vault-upkeep-min-size-closure.json",
+    "evidence/probe-tests/UsdVaultPhase4RebalanceCapacityProbe.t.sol",
     "evidence/target-divergence-decisions.json",
     "evidence/target-final-function-coverage.json",
     "evidence/audit-drill-20261201/keeper-soak-result.json",
@@ -31,6 +34,10 @@ KEY_FILES = (
     "evidence/audit-drill-20261201/keeper-health.json",
     "evidence/audit-drill-20261201/keeper-metrics.prom",
     "evidence/audit-drill-20261201/keeper-alerts.jsonl",
+    "evidence/audit-drill-20261201-upkeep-fix/anvil-result.json",
+    "evidence/audit-drill-20261201-upkeep-fix/keeper-events.jsonl",
+    "evidence/audit-drill-20261201-upkeep-fix/keeper-health.json",
+    "evidence/audit-drill-20261201-upkeep-fix/keeper-metrics.prom",
 )
 FORBIDDEN_PARTS = {".env", ".keeper", ".git", "cache", "out", "__pycache__", "docs/diagrams"}
 

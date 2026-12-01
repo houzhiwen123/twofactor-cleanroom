@@ -84,6 +84,19 @@ Therefore this rehearsal does **not** add `0xf0b62b3b` to the USD upkeep allowli
 
 Silencing the alert without evidence is not acceptable.
 
+### Follow-up resolution
+
+The first option was completed later on 2026-12-01. A fixed-block public Base fork probe proved
+that target USD Vault `upkeep()` returns exact `NoOp()` at block `53,526,143`, while target
+`rebalance()` in the same state returns `OpUnavailable("min size")`. The local Vault was corrected
+at the error-priority boundary; Keeper's selector allowlist was deliberately not widened.
+
+The repeated full local Anvil lifecycle then ended `healthy`, with zero hard errors, zero alerts,
+no pending submission and the same four confirmed maintenance transactions. The replacement
+evidence and exact hashes are recorded in `USD_VAULT_UPKEEP_MIN_SIZE_CLOSURE_ZH.md` and
+`audit-drill-20261201-upkeep-fix/`. The original degraded artifacts below remain preserved as the
+before-fix observation.
+
 ## Preserved artifacts
 
 | Artifact | SHA-256 |
@@ -101,4 +114,6 @@ The deployment addresses are ephemeral local addresses and must never be reused 
 
 The local governance delay, authority separation, Keeper single-flight rules, RPC failover, receipt reconciliation, deployment attestation and observability behave as designed. The rehearsal is suitable audit evidence.
 
-Production activation remains blocked by real Safe/signer/RPC/alert-channel provisioning, independent signer review, deployment-specific attestation, an incident tabletop exercise and resolution of the USD upkeep degraded-health item above.
+Production activation remains blocked by real Safe/signer/RPC/alert-channel provisioning,
+independent signer review, deployment-specific attestation and an incident tabletop exercise. The
+USD upkeep degraded-health item above is resolved by the separately recorded follow-up closure.

@@ -4,6 +4,7 @@
 
 - 生产 Solidity 冻结提交：`20a776dc877ee21c234d6e2e8246a63a9e5d2c65`
 - 当前审计证据父提交：`1369ab0a8f89a8eeed35dd9de51d5326c752f8a3`
+- USD Vault 兼容性修复提交：`1957d2b9eb90ec576e27929698c212d347598139`
 - 分支：`codex/target-admin-abi-closure`
 - Solidity：`0.8.24`，optimizer + `via_ir`
 - Forge：`1.6.0-v1.7.0`，commit `f83bad912a9dba7bf0371def1e70bb1896048356`
@@ -14,7 +15,10 @@
 - `openzeppelin-contracts`: `c64a1edb67b6e3f4a15cca8909c9482ad33a02b0`
 - `openzeppelin-contracts-upgradeable`: `e725abddf1e01cf05ace496e950fc8e243cc7cab`（tag `v5.4.0`）
 
-从生产基线到当前证据父提交，`src/` 没有变化。审计人员应以生产基线审查合约，以当前分支读取后续测试、前端、Keeper 和证据材料。任何新的 `src/` 修改必须单独提交，并重新执行本包全部门禁。
+原生产基线之后只有一项已验收的生产源码变化：提交 `1957d2b` 调整 USD Vault
+`upkeep()` 的 mint-direction/minimum-size 错误优先级，不改变外部 ABI、存储布局、权限或
+Keeper 白名单。审计人员应以该修复提交审查最新合约，并以当前分支读取后续报告和机器
+证据。任何新的 `src/` 修改必须单独提交，并重新执行本包全部门禁。
 
 ## 2. 审计范围
 
@@ -113,7 +117,7 @@ FOUNDRY_INVARIANT_RUNS=256 FOUNDRY_INVARIANT_DEPTH=64 forge test --offline \
 - 18 项安全差异仍待项目负责人书面确认；
 - 3 项 UNKNOWN 仍阻止严格 100% 1:1 宣传；
 - 生产 Safe、Timelock、ProxyAdmin、Keeper signer、RPC 和监控地址尚未填写和双人复核；
-- 本地监控演练中 USD Vault `upkeep()` 的 `OpUnavailable("min size")` 仍按未知错误处理，健康状态正确保持 `degraded`；
+- USD Vault `upkeep()` 的 `min size` 错误优先级已由固定区块目标探针闭环并修复；重复本地监控演练为 `healthy`、0 硬错误、0 告警，详见 `evidence/USD_VAULT_UPKEEP_MIN_SIZE_CLOSURE_ZH.md`；
 - 未执行限额公开测试部署、真实告警通道和事故桌面演练。
 
 本包的结论是“可以交给独立审计”，不是“可以接入真实资金”。

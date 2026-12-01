@@ -5,10 +5,17 @@
 - 生产源码基线：`20a776dc877ee21c234d6e2e8246a63a9e5d2c65`
 - 回归验收提交：`88f764b00c53678d11e508ad2a3825bed49b5612`
 - 审计前安全闭环父提交：`1369ab0a8f89a8eeed35dd9de51d5326c752f8a3`
+- USD Vault `upkeep()` 兼容性修复：`1957d2b9eb90ec576e27929698c212d347598139`
 - 验收结果：483 项通过、0 失败、0 未解决跳过
 - 编译器：Solidity 0.8.24，optimizer + `via_ir`
 
 审计开始后，生产源码修改必须另开提交并重新执行全部门禁。证据和文档修正不得与生产逻辑修改混在同一个提交中。
+
+审计包整理后新增一项 USD Vault 兼容性修复：目标固定区块证明 mint-direction 且低于
+最小金额时，`upkeep()` 返回 `NoOp()`，而直接 `rebalance()` 返回
+`OpUnavailable("min size")`。最新审计应以包含
+`evidence/USD_VAULT_UPKEEP_MIN_SIZE_CLOSURE_ZH.md` 的分支 HEAD 为准，并单独复核提交
+`1957d2b` 的错误优先级修改；旧 `c000f38` ZIP 仅是修复前审计包。
 
 ## 智能合约审计范围
 
@@ -60,6 +67,7 @@
 - `audit-package/README_ZH.md`：审计包总索引和复现顺序；
 - `evidence/PRE_AUDIT_SECURITY_CLOSURE_20261201.md`：高强度不变量与安全专项；
 - `evidence/GOVERNANCE_MONITORING_REHEARSAL_20261201.md`：治理、Keeper 和监控演练。
+- `evidence/USD_VAULT_UPKEEP_MIN_SIZE_CLOSURE_ZH.md`：修复前后目标差分、最小生产修改和健康监控复演。
 
 必须执行的静态门禁：
 

@@ -73,6 +73,11 @@ A fresh proxy using the public target implementation was configured with `lower 
 | `53,526,143` | executable value is below `50e18` and reverts `OpUnavailable("min size")` |
 | fresh boundary proxy | a session budget that converts to zero underlying reverts `OpUnavailable("no capacity")` |
 
+Follow-up target evidence closes the corresponding `upkeep()` priority at block `53,526,143`:
+the same Vault state returns `NoOp()`, not `OpUnavailable("min size")`, and leaves session fields,
+USDC and cbBTC balances unchanged. This distinction is fixed in
+`USD_VAULT_UPKEEP_MIN_SIZE_CLOSURE_ZH.md` and its target/local regressions.
+
 The clean-room planner follows that observed ordering. `OpUnavailable("capacity")` in the internal commit hook is a clean-room impossible-state assertion for `consumed > planned budget`; it is not claimed as an externally observed target branch.
 
 ## Session-budget boundary
@@ -114,6 +119,9 @@ Phase 4 also corrects a Phase 3 interpretation: inactive `sessionCapacity()` pre
 - Appends configuration storage in slots `6` and `7`; frozen slots `0`–`5` are unchanged.
 - Uses exact target floor/ceiling behavior and the four public-state golden vectors.
 - Caps the plan by the session budget before applying the minimum-size guard.
+- For `upkeep()` only, returns mint-direction `NoOp()` before the session/minimum-size guards,
+  after the dependency-health and Oracle checks; direct `rebalance()` keeps the target-observed
+  `min size` result.
 - Exposes no external state-changing rebalance function.
 
 Evidence classes are intentionally separate:
