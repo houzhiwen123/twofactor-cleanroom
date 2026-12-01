@@ -38,9 +38,10 @@ class LocalAnvilUnitTests(unittest.TestCase):
                 addresses=addresses,
                 state_file=Path(directory) / "state.json",
                 live=False,
+                chain_id=8453,
             )
             config = json.loads(path.read_text())
-            self.assertEqual(config["chainId"], 31_337)
+            self.assertEqual(config["chainId"], 8453)
             self.assertEqual(config["contracts"]["juniorVault"], JUNIOR)
             self.assertEqual(config["contracts"]["seniorVault"], SENIOR)
             self.assertEqual(config["contracts"]["usdVault"], USD)
@@ -87,9 +88,10 @@ class LocalAnvilUnitTests(unittest.TestCase):
             }
         }
         manifest = build_deployment_manifest(
-            ManifestRpc(), "http://127.0.0.1:8545", addresses, attestations
+            ManifestRpc(), "http://127.0.0.1:8545", addresses, attestations, chain_id=8453
         )
         self.assertEqual(manifest["schemaVersion"], 2)
+        self.assertEqual(manifest["chainId"], 8453)
         self.assertEqual(set(manifest["contracts"]), set(FULL_ADDRESS_KEYS))
         self.assertEqual(set(manifest["identities"]), set(FULL_ADDRESS_KEYS))
         self.assertTrue(all(manifest["identities"][key]["kind"] == "proxy" for key in PROXY_KEYS))

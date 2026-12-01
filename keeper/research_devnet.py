@@ -99,8 +99,9 @@ def run(args: argparse.Namespace) -> int:
             rpc.request("anvil_setBalance", [LOCAL_ADMIN, hex(10_000 * 10**18)])
             deployment, _ = runner._deploy(rpc_url)
             attestations = collect_attestations(rpc, deployment)
-            manifest = build_deployment_manifest(rpc, rpc_url, deployment, attestations)
-            manifest["chainId"] = args.chain_id
+            manifest = build_deployment_manifest(
+                rpc, rpc_url, deployment, attestations, chain_id=args.chain_id
+            )
             manifest["preview"] = {
                 "classification": "SYNTHETIC-LOCAL",
                 "quoteActor": manifest["roles"]["admin"],

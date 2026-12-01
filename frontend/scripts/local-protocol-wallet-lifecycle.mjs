@@ -13,8 +13,10 @@ const manifestPath = resolve(
   process.env.FRONTEND_DEPLOYMENT_MANIFEST || resolve(repositoryRoot, ".keeper/research-devnet/deployment.json")
 );
 const rpcUrl = process.env.FRONTEND_RPC_URL || "http://127.0.0.1:8545";
+const expectedChainId = Number(process.env.FRONTEND_EXPECTED_CHAIN_ID || 8453);
 const chromePath = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const reportPath = resolve(frontendRoot, "fixtures/local-protocol-wallet-lifecycle.json");
+const evidenceDir = resolve(process.env.FRONTEND_EVIDENCE_DIR || resolve(frontendRoot, "fixtures"));
+const reportPath = resolve(evidenceDir, "local-protocol-wallet-lifecycle.json");
 const temporary = await mkdtemp(resolve(tmpdir(), "factor-protocol-wallet-"));
 const delay = (milliseconds) => new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
@@ -26,7 +28,7 @@ const balanceOfData = (account) => `0x70a08231${addressWord(account)}`;
 if (!existsSync(manifestPath)) throw new Error(`deployment manifest not found: ${manifestPath}`);
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 assert(String(manifest.classification || "").includes("LOCAL-CLEANROOM"));
-assert.equal(manifest.chainId, 8453);
+assert.equal(manifest.chainId, expectedChainId);
 const account = manifest.roles.admin;
 const contracts = manifest.contracts;
 

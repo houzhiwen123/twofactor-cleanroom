@@ -17,7 +17,9 @@ const manifestPath = resolve(
   process.env.FRONTEND_DEPLOYMENT_MANIFEST || resolve(repositoryRoot, ".keeper/research-devnet/deployment.json")
 );
 const rpcUrl = process.env.FRONTEND_RPC_URL || "http://127.0.0.1:8545";
-const reportPath = resolve(frontendRoot, "fixtures/local-direct-vault-wallet-matrix.json");
+const expectedChainId = Number(process.env.FRONTEND_EXPECTED_CHAIN_ID || 8453);
+const evidenceDir = resolve(process.env.FRONTEND_EVIDENCE_DIR || resolve(frontendRoot, "fixtures"));
+const reportPath = resolve(evidenceDir, "local-direct-vault-wallet-matrix.json");
 const normalizeAddress = (value) => String(value).toLowerCase();
 const addressWord = (value) => normalizeAddress(value).slice(2).padStart(64, "0");
 const balanceOfData = (account) => `${TX_SELECTORS.balanceOf}${addressWord(account)}`;
@@ -26,7 +28,7 @@ const allowanceData = (owner, spender) => `${TX_SELECTORS.allowance}${addressWor
 if (!existsSync(manifestPath)) throw new Error(`deployment manifest not found: ${manifestPath}`);
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 assert(String(manifest.classification || "").includes("LOCAL-CLEANROOM"));
-assert.equal(manifest.chainId, 8453);
+assert.equal(manifest.chainId, expectedChainId);
 const account = manifest.roles.admin;
 const contracts = manifest.contracts;
 const config = {

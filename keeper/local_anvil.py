@@ -11,7 +11,7 @@ import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlsplit
 
 from .config import load_config
@@ -110,6 +110,7 @@ def write_keeper_config(
     deployment_id: str = "local-anvil-e2e",
     submission_mode: str | None = None,
     attestations: dict[str, dict[str, str]] | None = None,
+    chain_id: int = CHAIN_ID,
 ) -> None:
     for url in rpc_urls:
         require_loopback_rpc(url)
@@ -125,7 +126,7 @@ def write_keeper_config(
         path,
         {
             "schemaVersion": 1,
-            "chainId": CHAIN_ID,
+            "chainId": chain_id,
             "readRpcUrls": rpc_urls,
             "submitRpcUrl": submit_rpc_url,
             "submissionMode": submission_mode or ("local-unlocked" if submit_rpc_url else "disabled"),
@@ -213,6 +214,7 @@ def build_deployment_manifest(
     rpc_url: str,
     addresses: dict[str, str],
     attestations: dict[str, dict[str, str]],
+    chain_id: int = CHAIN_ID,
 ) -> dict[str, Any]:
     block_tag = rpc.request("eth_blockNumber", [])
     block = rpc.request("eth_getBlockByNumber", [block_tag, False])
@@ -221,7 +223,7 @@ def build_deployment_manifest(
     return {
         "schemaVersion": 2,
         "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
-        "chainId": CHAIN_ID,
+        "chainId": chain_id,
         "rpcUrl": rpc_url,
         "blockNumber": int(block_tag, 16),
         "blockHash": str(block.get("hash", "")).lower(),
@@ -283,16 +285,19 @@ class LocalAnvilResult:
     submitted: list[dict[str, str]]
     idle_after_rebalance: bool
     rpc_failovers: int
+    chain_id: int = CHAIN_ID
+    product_checks: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
-            "chainId": CHAIN_ID,
+            "chainId": self.chain_id,
             "deployment": self.deployment,
             "dryRunTask": self.dry_run_task,
             "submitted": self.submitted,
             "idleAfterRebalance": self.idle_after_rebalance,
             "rpcFailovers": self.rpc_failovers,
+            "productChecks": self.product_checks,
         }
 
 
@@ -305,12 +310,16 @@ class LocalAnvilE2E:
         anvil_path: Path = Path("/Users/mac/.foundry/bin/anvil"),
         forge_path: Path = Path("/Users/mac/.foundry/bin/forge"),
         deployment_timeout_sec: int = 1_800,
+        chain_id: int = CHAIN_ID,
+        post_deploy_hook: Callable[[str, Path], dict[str, Any]] | None = None,
     ):
         self.repo_root = repo_root.resolve()
         self.output_dir = output_dir.resolve()
         self.anvil_path = anvil_path
         self.forge_path = forge_path
         self.deployment_timeout_sec = deployment_timeout_sec
+        self.chain_id = chain_id
+        self.post_deploy_hook = post_deploy_hook
 
     def _wait_for_rpc(self, rpc: HttpJsonRpcClient, process: subprocess.Popen[Any]) -> None:
         deadline = time.monotonic() + 15
@@ -318,7 +327,7 @@ class LocalAnvilE2E:
             if process.poll() is not None:
                 raise RuntimeError("Anvil exited before its RPC became ready")
             try:
-                if int(rpc.request("eth_chainId", []), 16) == CHAIN_ID:
+                if int(rpc.request("eth_chainId", []), 16) == self.chain_id:
                     return
             except Exception:
                 time.sleep(0.05)
@@ -420,7 +429,7 @@ class LocalAnvilE2E:
                     "--port",
                     str(rpc_port),
                     "--chain-id",
-                    str(CHAIN_ID),
+                    str(self.chain_id),
                     "--timestamp",
                     str(GENESIS_TIMESTAMP),
                     "--auto-impersonate",
@@ -442,8 +451,15 @@ class LocalAnvilE2E:
                 rpc.request("anvil_setBalance", [LOCAL_ADMIN, hex(10_000 * 10**18)])
                 deployment, _ = self._deploy(rpc_url)
                 attestations = collect_attestations(rpc, deployment)
-                manifest = build_deployment_manifest(rpc, rpc_url, deployment, attestations)
-                _atomic_json(self.output_dir / "deployment.json", manifest)
+                manifest_path = self.output_dir / "deployment.json"
+                manifest = build_deployment_manifest(
+                    rpc, rpc_url, deployment, attestations, chain_id=self.chain_id
+                )
+                _atomic_json(manifest_path, manifest)
+                product_checks = None
+                if self.post_deploy_hook is not None:
+                    product_checks = self.post_deploy_hook(rpc_url, manifest_path)
+                    _atomic_json(self.output_dir / "product-checks.json", product_checks)
 
                 dry_config_path = self.output_dir / "keeper.dry.json"
                 live_config_path = self.output_dir / "keeper.live.json"
@@ -463,6 +479,7 @@ class LocalAnvilE2E:
                     state_file=dry_state_path,
                     live=False,
                     attestations=attestations,
+                    chain_id=self.chain_id,
                 )
                 write_keeper_config(
                     live_config_path,
@@ -472,6 +489,7 @@ class LocalAnvilE2E:
                     state_file=live_state_path,
                     live=True,
                     attestations=attestations,
+                    chain_id=self.chain_id,
                 )
 
                 events: list[dict[str, Any]] = []
@@ -498,6 +516,7 @@ class LocalAnvilE2E:
                     state_file=controller_state_path,
                     live=False,
                     attestations={"controller": attestations["controller"]},
+                    chain_id=self.chain_id,
                 )
                 controller_idle = self._engine(controller_only_path, events, allow_broadcast=False).run_cycle()
                 idle_after_rebalance = controller_idle["event"].get("executableTask") is None
@@ -517,6 +536,8 @@ class LocalAnvilE2E:
                     submitted=submitted,
                     idle_after_rebalance=idle_after_rebalance,
                     rpc_failovers=sum(1 for event in events if event.get("event") == "rpc_failover"),
+                    chain_id=self.chain_id,
+                    product_checks=product_checks,
                 )
                 _atomic_json(self.output_dir / "result.json", result.to_dict())
                 with (self.output_dir / "keeper-events.jsonl").open("w", encoding="utf-8") as handle:
