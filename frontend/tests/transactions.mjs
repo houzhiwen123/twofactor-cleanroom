@@ -309,6 +309,33 @@ assert.deepEqual(updates, [
 assert.equal(calls.filter((call) => call.method === "eth_sendTransaction").length, 2);
 assert.equal(calls.find((call) => call.method === "eth_sendTransaction").params[0].data.slice(0, 10), TX_SELECTORS.approve);
 
+const simulationFailureClient = createWalletClient({
+  request: async ({ method }) => {
+    if (method === "eth_accounts") return [account];
+    if (method === "eth_chainId") return "0x2105";
+    if (method === "eth_call") throw new Error("simulation denied");
+    throw new Error(`unexpected simulation-failure method ${method}`);
+  }
+});
+await assert.rejects(
+  simulationFailureClient.executePlan(fixedTermRedeem, account),
+  /transaction simulation failed: simulation denied/
+);
+
+const gasFailureClient = createWalletClient({
+  request: async ({ method }) => {
+    if (method === "eth_accounts") return [account];
+    if (method === "eth_chainId") return "0x2105";
+    if (method === "eth_call") return "0x";
+    if (method === "eth_estimateGas") throw new Error("gas denied");
+    throw new Error(`unexpected gas-failure method ${method}`);
+  }
+});
+await assert.rejects(
+  gasFailureClient.executePlan(fixedTermRedeem, account),
+  /transaction gas estimation failed: gas denied/
+);
+
 const localChain = {
   id: 31337,
   hexId: "0x7a69",

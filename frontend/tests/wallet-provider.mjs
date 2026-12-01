@@ -85,6 +85,17 @@ const browser = resolveInjectedWalletProvider({ ethereum: browserSource });
 assert.equal(browser.metadata.kind, "injected");
 assert.equal(browserSource.requests.length, 0);
 
+const alternateSource = trackingProvider();
+const metamaskSource = trackingProvider();
+metamaskSource.isMetaMask = true;
+const multiWalletSource = trackingProvider();
+multiWalletSource.providers = [alternateSource, metamaskSource];
+const selectedMetaMask = resolveInjectedWalletProvider({ ethereum: multiWalletSource });
+assert.equal(await selectedMetaMask.request({ method: "eth_chainId" }), "0x2105");
+assert.equal(metamaskSource.requests.length, 1, "MetaMask must be selected from a multi-wallet provider list");
+assert.equal(alternateSource.requests.length, 0);
+assert.equal(multiWalletSource.requests.length, 0);
+
 assert.deepEqual(normalizeWalletConnectConfig(), {
   enabled: false,
   configured: false,

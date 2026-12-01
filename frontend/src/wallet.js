@@ -526,8 +526,16 @@ export function createWalletClient(provider = globalThis?.ethereum, chain = BASE
 
   async function prepareTransaction(account, transaction) {
     const tx = { from: requireAddress(account, "transaction account"), ...transaction };
-    await request("eth_call", [tx, "latest"]);
-    tx.gas = bumpGas(await request("eth_estimateGas", [tx]));
+    try {
+      await request("eth_call", [tx, "latest"]);
+    } catch (error) {
+      throw new Error(`transaction simulation failed: ${providerErrorMessage(error)}`);
+    }
+    try {
+      tx.gas = bumpGas(await request("eth_estimateGas", [tx]));
+    } catch (error) {
+      throw new Error(`transaction gas estimation failed: ${providerErrorMessage(error)}`);
+    }
     return tx;
   }
 

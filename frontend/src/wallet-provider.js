@@ -78,7 +78,9 @@ export function createEip1193ProviderAdapter(provider, metadata) {
 export function resolveInjectedWalletProvider(scope = globalThis) {
   if (!scope?.ethereum) return null;
   try {
-    return createEip1193ProviderAdapter(scope.ethereum, {
+    const providers = Array.isArray(scope.ethereum.providers) ? scope.ethereum.providers : [];
+    const provider = providers.find((candidate) => candidate?.isMetaMask === true) || scope.ethereum;
+    return createEip1193ProviderAdapter(provider, {
       id: "browser-injected",
       kind: "injected",
       label: "Browser wallet"
