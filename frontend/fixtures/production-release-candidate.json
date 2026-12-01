@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "97e10fa5774d9e7c7074ea04f485a30d176a26b4",
+  "repositoryHead": "e27b5e08b0aea207410fda15e5e6d38e1c328e7d",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -248,14 +248,14 @@
     "fixtures/visual-parity-report.json": "6b1e2450ab75f47ccba5189fef91c3ff19a6bc0a4611811551de1e8d43103f39",
     "fixtures/wallet-acceptance-status.json": "25add52aae307510d083e916a3bbf8b353606146cb69901eecf3b0d73dcd9003",
     "fixtures/walletconnect-npm-audit.json": "b8f7197a6af35f46249a65a8567bb52e7ffb0185057e31a308f834bf1e69609a",
-    "src/app.js": "5e87f93713bda4fe7df34d663cf8dc17e3ed80cf0c5d112ba22602407f7f1b65",
+    "src/app.js": "ffd894285840548170681165fe1534afd83d639bac95c2d67b78e4251ee72a6c",
     "src/chart-data.js": "c73c3cca7ea4636400ad506623791c791f5860c56f0c8798a9d50e899e1daa78",
     "src/model.js": "48260226e7ee9cea07bba5462b4eae117f48ebc68ab8664aa62d68ac51202373",
     "src/transaction-journal.js": "dc31f0b30755ee1f7b2472b4a8b6a162144302dd2fc717fee8b3cc5cf210234f",
     "src/wallet-acceptance.js": "08200a825f9d64d73e4a5f44b9080e66b4a51032a6ddaf84a5d0a8e7912487b5",
     "src/wallet-provider.js": "e378c4836a3916d00858e824dabfc6afdacdb84bc3250363c0f17b0654a988fc",
     "src/walletconnect-runtime.js": "2058426415d7d07c5e7a43f284011e3d428a79f2dc0ab9262b77d72a23c42723",
-    "src/wallet.js": "881d9a531cb75194a7044f2432baf047d59731d92a16a61726c3979c2901acf0",
+    "src/wallet.js": "65f3d12a54832860066ad8b90ea8a57bdb515d01b334bb7c511ee3364946f959",
     "inventory-checkpoint.mjs": "0c4e89c32ff6c51b793fd0ca774b4c1832aca083d50c8a150c46bb0b1803afe3",
     "scripts/production-wallet-regression.mjs": "a67c1e4271f7dd252f3b6e2f00aae976934f46092b83f75bc948b5e33f1487f4",
     "scripts/walletconnect-browser-regression.mjs": "6b7e03a7f5b40b93c15c6686a1ba642263c0c5a3570aaf884dc0b06b08382a59",
@@ -272,7 +272,7 @@
     "scripts/probe-target-natural-action-flows.mjs": "7264571880fc9d4b1c46f2183c917c7bc912e0aa9c71122a36b24f5ef26ab5db",
     "scripts/build-natural-action-local-differential.mjs": "75a6cf690a2e33fd50a6709cb33c617c7310ef9c56d55ef4798fad77f2a216ca",
     "scripts/visual-parity-regression.mjs": "8066f6069ecde67f5190f38d9a98d6e1d8921db7d45fcd9eac57b0dcf5a0e6ae",
-    "tests/transactions.mjs": "65b9703025f416b13a6d932a08ed32b8ed4f5cbdf62f803e28aa351062fd0d64",
+    "tests/transactions.mjs": "728be8e108498e2b538ce22718a962f6be0393e1bbdf3ef047844054533c5188",
     "tests/wallet-acceptance.mjs": "9540fa28ea6edb1eacad8ad73d9320e2ea7b0e496811d4b8c0e5c3360b13f96e",
     "tests/wallet-provider.mjs": "94aa5d88186f91caad157a78ad2d22ec9cc7d6b3b3fbc6c0a1502251ddfa3c3c",
     "tests/walletconnect-runtime.mjs": "e7dc948ee1ba02efda8d4fd1ff84f9de561b7930fab6a5405007a2e926f5d29f",
@@ -301,7 +301,7 @@
     "../evidence/LOCAL_BROWSER_ROUTER_DEX_LIFECYCLE.md": "f1f7e1c3b4755c12a287aca78227acdae5978d1f6b4085e3c5f64e3d84302f6b",
     "../keeper/local_anvil.py": "adc622e91b2b63b93129befc3188a4259a74ca78594e023db33e06e25f6f66fc",
     "../keeper_tests/test_local_anvil.py": "28ababcde1e82d938d0a17d28bd8143cb005711060a4459d0f69914c06c9fe28",
-    "runtime.mjs": "78ed53355f21aa93df1a1451167af51626a2149110851c7bee098cd0defa95fd",
+    "runtime.mjs": "0e6ea8f1ca48f7e547b211377a85008403d521341bf83bbab9b4b658e6e32d10",
     "server.mjs": "aeb8e219fd938b827a7810d6a64bdb456ee926ab913a107ccdb38a1f9401078b",
     "styles.css": "79d6af8e83734ce514876e2bda68992130ff343c143317bab67637e899720208",
     "package.json": "10c8ed182f045d2e8c6d830a5c7501bc09afb7f3fad63f7c950944f5f03d62e9",
@@ -309,6 +309,6 @@
     "vendor/walletconnect-runtime.js": "60674b13319066e3b8abcf8fc04af95f70bf2a394fe7a9619a4eca93d0b1c595",
     "vendor/walletconnect-runtime.js.LEGAL.txt": "c5eed8c05d2438551f72f38ced2378a66066ecc690a8e99573aa8f655d85ef57",
     "vendor/WALLETCONNECT_COMMUNITY_LICENSE.md": "1cb6f8cfe21f54ab1105105717eaa2ba08343037a2a9c41dfd5ab09e3ce270fc",
-    "README.md": "eb52aafe616987b2d9ca62023165c5eae8c6b50e16ccd4b7c0a9eab08591a47a"
+    "README.md": "a39f636c93243bdaf649c0457ef35ce5d3305b5946b57cc2eb6444ff2c954a89"
   }
 }

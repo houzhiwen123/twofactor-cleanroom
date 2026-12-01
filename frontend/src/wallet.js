@@ -463,7 +463,7 @@ export function providerErrorMessage(error) {
   const data = error?.data || error?.error?.data;
   const selector = typeof data === "string" && data.startsWith("0x") && data.length >= 10 ? data.slice(0, 10) : null;
   if (code === 4001) return "Wallet request rejected by user";
-  if (code === 4902) return "Base network is not configured in this wallet";
+  if (code === 4902) return "The configured network is not available in this wallet";
   return selector ? `${message} (${selector})` : message;
 }
 
@@ -472,8 +472,9 @@ function bumpGas(value) {
   return `0x${(gas * 12n / 10n).toString(16)}`;
 }
 
-export function createWalletClient(provider = globalThis?.ethereum) {
+export function createWalletClient(provider = globalThis?.ethereum, chain = BASE_CHAIN) {
   if (!provider || typeof provider.request !== "function") return null;
+  const targetChain = chain || BASE_CHAIN;
   const request = (method, params = []) => provider.request({ method, params });
 
   async function accountState({ requestAccounts = false } = {}) {
@@ -488,18 +489,21 @@ export function createWalletClient(provider = globalThis?.ethereum) {
     };
   }
 
-  async function switchToBase() {
+  async function switchToChain() {
     try {
-      await request("wallet_switchEthereumChain", [{ chainId: BASE_CHAIN.hexId }]);
+      await request("wallet_switchEthereumChain", [{ chainId: targetChain.hexId }]);
     } catch (error) {
       if (error?.code !== 4902) throw error;
-      await request("wallet_addEthereumChain", [{
-        chainId: BASE_CHAIN.hexId,
-        chainName: BASE_CHAIN.name,
-        nativeCurrency: BASE_CHAIN.nativeCurrency,
-        rpcUrls: [...BASE_CHAIN.rpcUrls],
-        blockExplorerUrls: [...BASE_CHAIN.blockExplorerUrls]
-      }]);
+      const network = {
+        chainId: targetChain.hexId,
+        chainName: targetChain.name,
+        nativeCurrency: targetChain.nativeCurrency,
+        rpcUrls: [...targetChain.rpcUrls]
+      };
+      if (targetChain.blockExplorerUrls?.length) {
+        network.blockExplorerUrls = [...targetChain.blockExplorerUrls];
+      }
+      await request("wallet_addEthereumChain", [network]);
     }
     return accountState();
   }
@@ -771,5 +775,15 @@ export function createWalletClient(provider = globalThis?.ethereum) {
     return () => provider.removeListener?.(event, listener);
   }
 
-  return { accountState, executePlan, inspectTransaction, on, readAllowance, readBalance, switchToBase, waitForReceipt };
+  return {
+    accountState,
+    executePlan,
+    inspectTransaction,
+    on,
+    readAllowance,
+    readBalance,
+    switchToBase: switchToChain,
+    switchToChain,
+    waitForReceipt
+  };
 }

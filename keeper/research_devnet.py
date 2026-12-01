@@ -28,13 +28,13 @@ from keeper.rpc import HttpJsonRpcClient
 RESEARCH_CHAIN_ID = 8_453
 
 
-def wait_for_rpc(rpc: HttpJsonRpcClient, process: subprocess.Popen[Any]) -> None:
+def wait_for_rpc(rpc: HttpJsonRpcClient, process: subprocess.Popen[Any], chain_id: int) -> None:
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError("Anvil exited before its RPC became ready")
         try:
-            if int(rpc.request("eth_chainId", []), 16) == RESEARCH_CHAIN_ID:
+            if int(rpc.request("eth_chainId", []), 16) == chain_id:
                 return
         except Exception:
             pass
@@ -42,11 +42,13 @@ def wait_for_rpc(rpc: HttpJsonRpcClient, process: subprocess.Popen[Any]) -> None
     raise TimeoutError("research Anvil RPC did not become ready")
 
 
-def devnet_status(*, rpc_url: str, pid: int, deployment: dict[str, str], running: bool) -> dict[str, Any]:
+def devnet_status(
+    *, rpc_url: str, pid: int, chain_id: int, deployment: dict[str, str], running: bool
+) -> dict[str, Any]:
     return {
         "schemaVersion": 1,
         "classification": "LOCAL-CLEANROOM/RESEARCH-DEVNET",
-        "chainId": RESEARCH_CHAIN_ID,
+        "chainId": chain_id,
         "rpcUrl": rpc_url,
         "pid": pid,
         "running": running,
@@ -70,7 +72,7 @@ def run(args: argparse.Namespace) -> int:
                 "--port",
                 str(args.port),
                 "--chain-id",
-                str(RESEARCH_CHAIN_ID),
+                str(args.chain_id),
                 "--timestamp",
                 str(GENESIS_TIMESTAMP),
                 "--auto-impersonate",
@@ -93,12 +95,12 @@ def run(args: argparse.Namespace) -> int:
                 anvil_path=Path(args.anvil),
                 forge_path=Path(args.forge),
             )
-            wait_for_rpc(rpc, process)
+            wait_for_rpc(rpc, process, args.chain_id)
             rpc.request("anvil_setBalance", [LOCAL_ADMIN, hex(10_000 * 10**18)])
             deployment, _ = runner._deploy(rpc_url)
             attestations = collect_attestations(rpc, deployment)
             manifest = build_deployment_manifest(rpc, rpc_url, deployment, attestations)
-            manifest["chainId"] = RESEARCH_CHAIN_ID
+            manifest["chainId"] = args.chain_id
             manifest["preview"] = {
                 "classification": "SYNTHETIC-LOCAL",
                 "quoteActor": manifest["roles"]["admin"],
@@ -113,7 +115,13 @@ def run(args: argparse.Namespace) -> int:
             _atomic_json(output_dir / "deployment.json", manifest)
             _atomic_json(
                 output_dir / "status.json",
-                devnet_status(rpc_url=rpc_url, pid=process.pid, deployment=deployment, running=True),
+                devnet_status(
+                    rpc_url=rpc_url,
+                    pid=process.pid,
+                    chain_id=args.chain_id,
+                    deployment=deployment,
+                    running=True,
+                ),
             )
             print(
                 json.dumps(
@@ -143,7 +151,13 @@ def run(args: argparse.Namespace) -> int:
             if deployment:
                 _atomic_json(
                     output_dir / "status.json",
-                    devnet_status(rpc_url=rpc_url, pid=process.pid, deployment=deployment, running=False),
+                    devnet_status(
+                        rpc_url=rpc_url,
+                        pid=process.pid,
+                        chain_id=args.chain_id,
+                        deployment=deployment,
+                        running=False,
+                    ),
                 )
 
 
@@ -152,6 +166,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--repo-root", default=".")
     result.add_argument("--output-dir", default=".keeper/research-devnet")
     result.add_argument("--port", type=int, default=8545)
+    result.add_argument("--chain-id", type=int, default=RESEARCH_CHAIN_ID)
     result.add_argument("--anvil", default="/Users/mac/.foundry/bin/anvil")
     result.add_argument("--forge", default="/Users/mac/.foundry/bin/forge")
     return result

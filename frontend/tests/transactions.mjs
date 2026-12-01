@@ -309,6 +309,43 @@ assert.deepEqual(updates, [
 assert.equal(calls.filter((call) => call.method === "eth_sendTransaction").length, 2);
 assert.equal(calls.find((call) => call.method === "eth_sendTransaction").params[0].data.slice(0, 10), TX_SELECTORS.approve);
 
+const localChain = {
+  id: 31337,
+  hexId: "0x7a69",
+  name: "Factor Cleanroom Local",
+  nativeCurrency: { name: "Local Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: ["http://127.0.0.1:8546/"],
+  blockExplorerUrls: []
+};
+const localSwitchCalls = [];
+const localProvider = {
+  request: async ({ method, params }) => {
+    localSwitchCalls.push({ method, params });
+    if (method === "wallet_switchEthereumChain") {
+      const error = new Error("unknown chain");
+      error.code = 4902;
+      throw error;
+    }
+    if (method === "wallet_addEthereumChain") return null;
+    if (method === "eth_accounts") return [account];
+    if (method === "eth_chainId") return "0x7a69";
+    throw new Error(`unexpected local wallet method ${method}`);
+  }
+};
+const localClient = createWalletClient(localProvider, localChain);
+const localState = await localClient.switchToChain();
+assert.equal(localState.chainId, 31337);
+assert.equal(localState.account, account);
+assert.deepEqual(localSwitchCalls[1], {
+  method: "wallet_addEthereumChain",
+  params: [{
+    chainId: "0x7a69",
+    chainName: "Factor Cleanroom Local",
+    nativeCurrency: localChain.nativeCurrency,
+    rpcUrls: localChain.rpcUrls
+  }]
+});
+
 const trackedHash = `0x${"cd".repeat(32)}`;
 const trackedBlockHash = `0x${"ef".repeat(32)}`;
 const trackedTransaction = {

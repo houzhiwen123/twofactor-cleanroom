@@ -8,6 +8,7 @@ const word = (value) => BigInt(value).toString(16).padStart(64, "0");
 const blockQuantity = (value) => `0x${BigInt(value).toString(16)}`;
 const temp = await mkdtemp(join(tmpdir(), "twofactor-frontend-runtime-"));
 const manifestPath = join(temp, "deployment.json");
+const localManifestPath = join(temp, "deployment-local.json");
 const historyPath = join(temp, "history.json");
 const contracts = {
   controller: "0x0000000000000000000000000000000000000001",
@@ -76,6 +77,16 @@ await writeFile(manifestPath, JSON.stringify({
   chainId: 8453,
   blockNumber: 100,
   rpcUrl: "http://127.0.0.1:8545",
+  roles: { admin: keeper, keeper },
+  preview: { classification: "SYNTHETIC-LOCAL", quoteActor: keeper, persistentTransactionsDisabled: true },
+  contracts
+}));
+await writeFile(localManifestPath, JSON.stringify({
+  schemaVersion: 2,
+  classification: "LOCAL-CLEANROOM/RESEARCH-DEVNET",
+  chainId: 31337,
+  blockNumber: 100,
+  rpcUrl: "http://127.0.0.1:8546",
   roles: { admin: keeper, keeper },
   preview: { classification: "SYNTHETIC-LOCAL", quoteActor: keeper, persistentTransactionsDisabled: true },
   contracts
@@ -206,6 +217,19 @@ try {
   const transactionConfig = await readFrontendConfig({ manifestPath, transactionMode: "enabled" });
   assert.equal(transactionConfig.transactionMode, "enabled");
   assert.equal(transactionConfig.chainId, 8453);
+  assert.equal(transactionConfig.walletChain.name, "Base");
+  const localConfig = await readFrontendConfig({
+    manifestPath: localManifestPath,
+    transactionMode: "enabled",
+    walletConnectMode: "enabled",
+    walletConnectProjectId: "project-id"
+  });
+  assert.equal(localConfig.chainId, 31337);
+  assert.equal(localConfig.chainHex, "0x7a69");
+  assert.equal(localConfig.walletChain.name, "Factor Cleanroom Local");
+  assert.deepEqual(localConfig.walletChain.rpcUrls, ["http://127.0.0.1:8546/"]);
+  assert.equal(localConfig.walletConnect.enabled, false);
+  assert.equal(localConfig.walletConnect.status, "UNSUPPORTED_LOCAL_CHAIN");
   const walletConnectConfig = await readFrontendConfig({
     manifestPath,
     transactionMode: "enabled",

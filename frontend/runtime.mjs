@@ -340,22 +340,46 @@ export async function readFrontendConfig({
     inventoryIndex
   }));
   const enabled = transactionMode === "enabled";
+  const chainId = Number(manifest.chainId);
+  if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error("deployment manifest chainId is invalid");
+  const isBase = chainId === 8453;
+  const localRpcUrl = isBase ? null : requireLoopbackRpc(manifest.rpcUrl || "");
+  const walletChain = isBase
+    ? {
+        id: 8453,
+        hexId: "0x2105",
+        name: "Base",
+        nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+        rpcUrls: ["https://mainnet.base.org"],
+        blockExplorerUrls: ["https://basescan.org"]
+      }
+    : {
+        id: chainId,
+        hexId: `0x${chainId.toString(16)}`,
+        name: "Factor Cleanroom Local",
+        nativeCurrency: { name: "Local Ether", symbol: "ETH", decimals: 18 },
+        rpcUrls: [localRpcUrl],
+        blockExplorerUrls: []
+      };
   const walletConnectRequested = walletConnectMode === "enabled";
   const projectId = typeof walletConnectProjectId === "string" ? walletConnectProjectId.trim() : "";
-  const walletConnectEnabled = walletConnectRequested && projectId !== "";
+  const walletConnectEnabled = isBase && walletConnectRequested && projectId !== "";
   return {
     connected: true,
     schemaVersion: 1,
     classification: `${manifest.classification} · FRONTEND-${enabled ? "TRANSACTION" : "PREVIEW"}`,
     transactionMode: enabled ? "enabled" : "preview",
-    chainId: 8453,
-    chainHex: "0x2105",
-    explorerUrl: "https://basescan.org",
+    chainId,
+    chainHex: walletChain.hexId,
+    explorerUrl: walletChain.blockExplorerUrls[0] || null,
+    walletChain,
     walletConnect: {
       enabled: walletConnectEnabled,
       configured: projectId !== "",
       projectId: walletConnectEnabled ? projectId : null,
-      status: walletConnectRequested ? (projectId ? "CONFIGURED" : "PROJECT_ID_MISSING") : "DISABLED",
+      status: walletConnectRequested
+        ? (!isBase ? "UNSUPPORTED_LOCAL_CHAIN" : projectId ? "CONFIGURED" : "PROJECT_ID_MISSING")
+        : "DISABLED",
       provider: "@walletconnect/universal-provider",
       version: "2.26.1",
       license: "WalletConnect Community License"
@@ -944,7 +968,7 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
   if (!data || !target || !["mint", "redeem"].includes(operation)) throw new Error("unsupported local quote request");
   return {
     classification: path === "vault" ? "LOCAL-CLEANROOM VIEW" : "SYNTHETIC-LOCAL ETH_CALL",
-    chainId: 8453,
+    chainId: Number(manifest.chainId),
     product: request.product,
     path,
     operation,
@@ -1003,7 +1027,7 @@ export async function readRuntimeSnapshot({
     rpcRequest(safeRpcUrl, "eth_blockNumber", [], fetchImpl)
   ]);
   const chainId = Number(BigInt(chainIdHex));
-  if (chainId !== 8453 || (manifest.chainId !== undefined && Number(manifest.chainId) !== chainId)) {
+  if (!Number.isSafeInteger(chainId) || chainId <= 0 || Number(manifest.chainId) !== chainId) {
     throw new Error(`unexpected local chain id ${chainId}`);
   }
   const headBlock = await readBlockIdentity(safeRpcUrl, blockHex, fetchImpl);

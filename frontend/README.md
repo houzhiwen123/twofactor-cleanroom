@@ -70,6 +70,31 @@ The environment flag only exposes the controls. Every approval and protocol tran
 requires an explicit browser-wallet confirmation. No private key, mnemonic, or signer is accepted
 by the frontend server.
 
+For browser-wallet acceptance, do not point a wallet's Base network at Anvil. Start a separate
+local chain ID instead:
+
+```sh
+python3 -m keeper.research_devnet \
+  --output-dir .keeper/wallet-acceptance \
+  --port 8546 \
+  --chain-id 31337
+```
+
+Then start a second frontend instance:
+
+```sh
+cd frontend
+PORT=4174 \
+FRONTEND_DEPLOYMENT_MANIFEST=../.keeper/wallet-acceptance/deployment.json \
+FRONTEND_RPC_URL=http://127.0.0.1:8546 \
+FRONTEND_TRANSACTION_MODE=enabled \
+FRONTEND_WALLETCONNECT_MODE=disabled \
+npm run dev
+```
+
+The injected wallet can add `Factor Cleanroom Local` (`31337`) without replacing its real Base
+RPC. WalletConnect remains Base-only and is intentionally disabled for this local-chain flow.
+
 The server-side adapter accepts loopback RPC only and uses the frozen read surface in
 `abi/read-only-abi.lock.json`. Transaction methods exist only in `src/wallet.js`, are reachable only after the
 environment gate and explicit user actions, and go through the injected wallet provider. Once
