@@ -22,11 +22,11 @@ contract UsdVaultRebalanceHarness is UsdVault {
     }
 
     function validatedPlan() external view returns (RebalancePlan memory) {
-        return _validatedRebalancePlan();
+        return _validatedRebalancePlan(false);
     }
 
     function validateAndCommit(uint256 consumedUsdVal) external {
-        RebalancePlan memory plan = _validatedRebalancePlan();
+        RebalancePlan memory plan = _validatedRebalancePlan(false);
         _commitRebalanceSession(plan, consumedUsdVal);
     }
 }

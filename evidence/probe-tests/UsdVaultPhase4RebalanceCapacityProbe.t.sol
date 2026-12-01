@@ -73,6 +73,7 @@ interface ITargetUsdVaultPhase4 {
     function sessionIsMintingPerp() external view returns (bool);
     function sessionOpenedAtSec() external view returns (uint64);
     function rebalance() external;
+    function upkeep() external;
     function initDeposit(uint256 usdAmt) external returns (uint256 notesMinted);
     function updateHealthCheckParams(address usdOracle, uint64 maxUsdDeviation, uint64 maxUnderlyingDeviation) external;
     function updateOpLimits(uint128 minOpUsdVal, uint64 maxFlashMintFeePerc, uint64 maxFlashRedeemFeePerc) external;
@@ -165,6 +166,25 @@ contract UsdVaultPhase4RebalanceCapacityProbe is Test {
         _select(53_492_000);
         vm.expectRevert(NO_OP);
         ITargetUsdVaultPhase4(VAULT).rebalance();
+    }
+
+    function testTargetUpkeepBelowMinimumReturnsNoOpAndRollsBack() public {
+        _select(53_526_143);
+        ITargetUsdVaultPhase4 target = ITargetUsdVaultPhase4(VAULT);
+        uint128 budgetBefore = target.sessionBudgetUsdVal();
+        uint64 openedAtBefore = target.sessionOpenedAtSec();
+        bool directionBefore = target.sessionIsMintingPerp();
+        uint256 usdBefore = MockERC20(USDC).balanceOf(VAULT);
+        uint256 underlyingBefore = MockERC20(CBBTC).balanceOf(VAULT);
+
+        vm.expectRevert(NO_OP);
+        target.upkeep();
+
+        assertEq(target.sessionBudgetUsdVal(), budgetBefore);
+        assertEq(target.sessionOpenedAtSec(), openedAtBefore);
+        assertEq(target.sessionIsMintingPerp(), directionBefore);
+        assertEq(MockERC20(USDC).balanceOf(VAULT), usdBefore);
+        assertEq(MockERC20(CBBTC).balanceOf(VAULT), underlyingBefore);
     }
 
     function testTargetSessionBudgetEqualityAndOneWeiClipping() public {

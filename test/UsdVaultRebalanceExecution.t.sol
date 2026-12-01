@@ -491,6 +491,35 @@ contract UsdVaultRebalanceExecutionTest is Test {
         env.vault.upkeep();
     }
 
+    function testUpkeepMintBelowMinimumReturnsNoOpBeforeMinSizeGuard() public {
+        Env memory env = _deployMintVector();
+        env.vault.updateOpLimits(type(uint128).max, env.vault.maxFlashMintFeePerc(), env.vault.maxFlashRedeemFeePerc());
+        bytes32 beforeFingerprint = _fingerprint(env);
+
+        vm.prank(RANDOM);
+        vm.expectRevert(UsdVault.NoOp.selector);
+        env.vault.upkeep();
+        assertEq(_fingerprint(env), beforeFingerprint);
+
+        vm.warp(MINT_OPENED_AT + 3_600);
+        vm.prank(RANDOM);
+        vm.expectRevert(abi.encodeWithSelector(UsdVault.OpUnavailable.selector, "min size"));
+        env.vault.rebalance();
+        assertEq(_fingerprint(env), beforeFingerprint);
+    }
+
+    function testUpkeepMintBelowMinimumStillChecksDexHealthFirst() public {
+        Env memory env = _deployMintVector();
+        env.vault.updateOpLimits(type(uint128).max, env.vault.maxFlashMintFeePerc(), env.vault.maxFlashRedeemFeePerc());
+        env.dex.setHealthy(false);
+        bytes32 beforeFingerprint = _fingerprint(env);
+
+        vm.prank(RANDOM);
+        vm.expectRevert(abi.encodeWithSelector(UsdVault.OpUnavailable.selector, "dex unhealthy"));
+        env.vault.upkeep();
+        assertEq(_fingerprint(env), beforeFingerprint);
+    }
+
     function testUpkeepRedeemSettlesIdleUnderlyingWithoutSessionCommit() public {
         Env memory env = _deployRedeemVector();
         uint256 maxSell = env.underlying.balanceOf(address(env.vault));
