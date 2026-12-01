@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "classification": "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   "release": "frontend-production-candidate-rc1",
-  "repositoryHead": "114c90a160b1d5746bf7f9b7fc4c93ccbf2f1a51",
+  "repositoryHead": "e30c6b495edb6b87676c82d04ef2ea102cdf160b",
   "worktreeState": "UNCOMMITTED-RESEARCH-CANDIDATE",
   "observedThrough": "2026-11-19T14:20:00+08:00",
   "implementedRoutes": [
@@ -207,7 +207,24 @@
     "localSeniorRouterPreSubmitBroadcastDelta": 0,
     "localSeniorRouterConfirmationBroadcastDelta": 1,
     "localSeniorRouterRecoveredFromRpcFailure": true,
-    "localSeniorRouterRoundTripRestored": true
+    "localSeniorRouterRoundTripRestored": true,
+    "localDirectWalletTransactions": 14,
+    "localDirectWalletProducts": 2,
+    "localDirectWalletBoundarySelectors": [
+      "0xbc3944e7",
+      "0xbc3944e7"
+    ],
+    "localDirectWalletBoundaryBroadcastDelta": 0,
+    "localDirectWalletAtomicBoundaries": true,
+    "localDirectWalletPerpRoundTrips": true,
+    "localPairVaultWalletProducts": 2,
+    "localPairVaultWalletBoundarySelectors": [
+      "0xe450d38c",
+      "0xe450d38c"
+    ],
+    "localPairVaultWalletBoundaryBroadcastDelta": 0,
+    "localPairVaultWalletAtomicBoundaries": true,
+    "localPairVaultWalletExactRoundTrips": true
   },
   "unknownStates": [
     "Connected Portfolio balances and position layout",
@@ -226,6 +243,7 @@
     "fixtures/local-protocol-wallet-lifecycle.json": "410346c469e6fefbe1bbaa90d44f3f504a4682b409a05443f9db8173524abb50",
     "fixtures/local-protocol-wallet-lifecycle.png": "413ebfa71eb9fa202fc3bad732ebb4a9678acdc6c29512fe15022322df61d810",
     "fixtures/local-router-dex-lifecycle.json": "f494e75a8af746f24ac864e82508f84b2fdec156df0e9545ace06d6dc9d76c78",
+    "fixtures/local-direct-vault-wallet-matrix.json": "698a413a9eb427afdc1f51f9eb622393547c721a17467cef54118b6374c15858",
     "fixtures/local-transaction-journal-regression.json": "220a3e7cd85e59a75e9e6311646d903fa332fd1af828ac4c3f7d07ca15a7616d",
     "fixtures/local-vault-pair-quotes.json": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
     "fixtures/target-live-visual-baseline.json": "6305c66b633c881c2db2547793c0f7fde93b8baf0d2849219ec5ea3bcc1cc42d",
@@ -262,6 +280,7 @@
     "scripts/run-release-candidate.mjs": "671c1b6ba447645850065538b5448758e802ada57db5b133b521dbcae9e267a0",
     "scripts/local-protocol-wallet-lifecycle.mjs": "4141d6ec35cfd04d927b4a963af49d72af612976a31118638f1a84783319152a",
     "scripts/local-router-dex-lifecycle.mjs": "067e0808100cafe57a336f6a0b349484b1a2ef3ec7e5abef152a863dd0211f24",
+    "scripts/local-direct-vault-wallet-matrix.mjs": "37ab899dab34817f6bd50ba9420e6ce71e540aea7524a02662620ef5d99b8ad4",
     "scripts/transaction-journal-regression.mjs": "a004df88f2b3a5d73ee22834fdb57e0c44d06891ee155100f210c5427bdf82ce",
     "scripts/fixed-term-inventory-regression.mjs": "57ede8808469fae15f580271af5b146ae84a56dddf58de105b105935e88caa6b",
     "scripts/capture-target-visual-baseline.mjs": "a0e4309774187652c82f1506bdfa2fd88d76036445c27d0867bdade0dc94f155",
@@ -283,6 +302,7 @@
     "tests/production-wallet-report.mjs": "26f4b72861ff9e062ef66b99043c81f614564e4320729bf5afe553e5c20a94f5",
     "tests/local-protocol-wallet-lifecycle-report.mjs": "947de6a31aee3fc3997bdaa98c1645b65ab47478565c37c6159793e1140a47c8",
     "tests/local-router-dex-lifecycle-report.mjs": "a6c54bcff0f9b610fdce7b5e03c85438faa001a0b8eaafc4e93838e2ec0491e0",
+    "tests/local-direct-vault-wallet-matrix-report.mjs": "8b8ad8177f3f1aab7d588f5ac258c832d6197f204676d211374b099318213acd",
     "tests/target-connected-data-evidence.mjs": "04abdaa7a2e992eba1c4e12cb00ef31aa8015a1deb1a46a34a7dbec054fa3374",
     "tests/chart-data.mjs": "77f1b65b80010e7bd4912c11dd5a48e0d1886802f58d4b6e32718aa96e07cd77",
     "tests/target-metric-portfolio-evidence.mjs": "0ce5d0a6cc6565b15a17c1d48378c869f118ae4aa983b4cb1cf27b44e07aa520",
@@ -299,12 +319,13 @@
     "../evidence/LOCAL_WALLETCONNECT_CONNECTOR.md": "e25751be4f85fcb0aa01b33d0434d649978cf54fea604ede26b8576ae90d2731",
     "../evidence/LOCAL_BROWSER_PROTOCOL_LIFECYCLE.md": "4c113680a61592e32a7d016b149fbaa6091eea7f2cc0e76e522d51203ca9bdc0",
     "../evidence/LOCAL_BROWSER_ROUTER_DEX_LIFECYCLE.md": "f1f7e1c3b4755c12a287aca78227acdae5978d1f6b4085e3c5f64e3d84302f6b",
+    "../evidence/LOCAL_PRODUCT_WALLET_MATRIX.md": "3258cb9ce5c99f08c95e09697cb330c13dbb5d026f2362996c590a2ea73d8f03",
     "../keeper/local_anvil.py": "adc622e91b2b63b93129befc3188a4259a74ca78594e023db33e06e25f6f66fc",
     "../keeper_tests/test_local_anvil.py": "28ababcde1e82d938d0a17d28bd8143cb005711060a4459d0f69914c06c9fe28",
     "runtime.mjs": "0e6ea8f1ca48f7e547b211377a85008403d521341bf83bbab9b4b658e6e32d10",
     "server.mjs": "aeb8e219fd938b827a7810d6a64bdb456ee926ab913a107ccdb38a1f9401078b",
     "styles.css": "79d6af8e83734ce514876e2bda68992130ff343c143317bab67637e899720208",
-    "package.json": "10c8ed182f045d2e8c6d830a5c7501bc09afb7f3fad63f7c950944f5f03d62e9",
+    "package.json": "604b5044aae72a1c23e643980abff85d01060bf740660431f3c0a5731c0dc35e",
     "package-lock.json": "33ea4033e5b8c2b7ecad906c1e29c978fd2ce012f009581d6113dfffa89f0898",
     "vendor/walletconnect-runtime.js": "60674b13319066e3b8abcf8fc04af95f70bf2a394fe7a9619a4eca93d0b1c595",
     "vendor/walletconnect-runtime.js.LEGAL.txt": "c5eed8c05d2438551f72f38ced2378a66066ecc690a8e99573aa8f655d85ef57",

@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/BNB-DESIGN/REAL-ANVIL-EXECUTION",
+  "chainId": 8453,
+  "account": "0x00000000000000000000000000000000000A11cE",
+  "deployment": {
+    "blockNumber": 6,
+    "blockHash": "0xd7d6199fac6abe12f560d1ef53da8363dbe5a81468b51f02b3f9ab6f8501b8bd"
+  },
+  "direct": [
+    {
+      "product": "junior",
+      "amount": "100000",
+      "perpOut": "7998667533",
+      "expectedUnderlying": "99983",
+      "roundTripCost": "17",
+      "mintHash": "0xcd7c60e3de75f22abe9875243ff25ad416f0c92bbe76d9a1d46c2581667e443d",
+      "approvalHash": "0x1d79664d3de7bfb1a6820eb70f8525b08409a3b6be7968dab132d7e864e7cae4",
+      "redeemHash": "0xe0717f95a121fdd4ab24c0bf5c4b9d3c5900229912068008d92bab70190ca58e",
+      "boundary": {
+        "attemptedMinOut": "99984",
+        "selector": "0xbc3944e7",
+        "broadcastDelta": 0,
+        "balancesUnchanged": true
+      },
+      "underlyingAllowance": {
+        "before": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "afterMint": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "perpAllowanceAfterRedeem": "7998667533",
+      "balances": {
+        "initial": {
+          "underlying": "1000000999",
+          "perp": "11999899080000",
+          "notes": "9999990000000000"
+        },
+        "afterMint": {
+          "underlying": "999900999",
+          "perp": "12007897747533",
+          "notes": "9999990000000000"
+        },
+        "final": {
+          "underlying": "1000000982",
+          "perp": "11999899080000",
+          "notes": "9999990000000000"
+        }
+      }
+    },
+    {
+      "product": "senior",
+      "amount": "100000",
+      "perpOut": "8000000000",
+      "expectedUnderlying": "100000",
+      "roundTripCost": "0",
+      "mintHash": "0x85d8ee1acfc988554f2ffb3da249c186b3a4888833ede04f1d81602a12bcb594",
+      "approvalHash": "0xc586937381db653ac15f4ab6a7fba677e0a9d0e61f806c22e892b19a96d2f6c8",
+      "redeemHash": "0xad09c0080d979f023fa68897ec7fd235b7b0f1cc24bbf7a023f95504277bc97d",
+      "boundary": {
+        "attemptedMinOut": "100001",
+        "selector": "0xbc3944e7",
+        "broadcastDelta": 0,
+        "balancesUnchanged": true
+      },
+      "underlyingAllowance": {
+        "before": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "afterMint": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "perpAllowanceAfterRedeem": "8000000000",
+      "balances": {
+        "initial": {
+          "underlying": "1000000999",
+          "perp": "3999899000000",
+          "notes": "9999990000000000"
+        },
+        "afterMint": {
+          "underlying": "999900999",
+          "perp": "4007899000000",
+          "notes": "9999990000000000"
+        },
+        "final": {
+          "underlying": "1000000999",
+          "perp": "3999899000000",
+          "notes": "9999990000000000"
+        }
+      }
+    }
+  ],
+  "vault": [
+    {
+      "product": "junior",
+      "inputs": {
+        "underlyingMax": "100000000",
+        "perpMax": "100000000"
+      },
+      "used": {
+        "underlying": "100000000",
+        "perp": "100000000"
+      },
+      "notesOut": "1000000000000000000",
+      "depositHash": "0xf370ad4a717b89fb00d9242f68a8b146c1936156f71a3678d35d65fb11c37c28",
+      "redeemHash": "0xa0b7d077b7dd7ac45d7916e89affa37defe2a8e4ddbd8398bde3b582c6000b34",
+      "remainingAllowance": {
+        "underlying": "0",
+        "perp": "0"
+      },
+      "boundary": {
+        "attemptedNotes": "1009999990000000001",
+        "selector": "0xe450d38c",
+        "broadcastDelta": 0,
+        "balancesUnchanged": true
+      },
+      "roundTripLoss": {
+        "underlying": "0",
+        "perp": "0"
+      },
+      "balances": {
+        "initial": {
+          "underlying": "1000000999",
+          "perp": "11999899080000",
+          "notes": "9999990000000000"
+        },
+        "afterDeposit": {
+          "underlying": "900000999",
+          "perp": "11999799080000",
+          "notes": "1009999990000000000"
+        },
+        "final": {
+          "underlying": "1000000999",
+          "perp": "11999899080000",
+          "notes": "9999990000000000"
+        }
+      }
+    },
+    {
+      "product": "senior",
+      "inputs": {
+        "underlyingMax": "100000000",
+        "perpMax": "100000000"
+      },
+      "used": {
+        "underlying": "100000000",
+        "perp": "100000000"
+      },
+      "notesOut": "1000000000000000000",
+      "depositHash": "0x3e71c19546f009575d177567e968a43da4b03c2d3a5c3eb5040114aff5c7171e",
+      "redeemHash": "0x8c213228a279ca9f42465984fbeb0f74b6dedf7c052faeaf40f71343ef5f8328",
+      "remainingAllowance": {
+        "underlying": "0",
+        "perp": "0"
+      },
+      "boundary": {
+        "attemptedNotes": "1009999990000000001",
+        "selector": "0xe450d38c",
+        "broadcastDelta": 0,
+        "balancesUnchanged": true
+      },
+      "roundTripLoss": {
+        "underlying": "0",
+        "perp": "0"
+      },
+      "balances": {
+        "initial": {
+          "underlying": "1000000999",
+          "perp": "3999899000000",
+          "notes": "9999990000000000"
+        },
+        "afterDeposit": {
+          "underlying": "900000999",
+          "perp": "3999799000000",
+          "notes": "1009999990000000000"
+        },
+        "final": {
+          "underlying": "1000000999",
+          "perp": "3999899000000",
+          "notes": "9999990000000000"
+        }
+      }
+    }
+  ],
+  "sentTransactions": [
+    {
+      "hash": "0xcd7c60e3de75f22abe9875243ff25ad416f0c92bbe76d9a1d46c2581667e443d",
+      "to": "0x00490D1AE862AAa4a202AB920d709905738eA519",
+      "selector": "0x00a9fae0"
+    },
+    {
+      "hash": "0x1d79664d3de7bfb1a6820eb70f8525b08409a3b6be7968dab132d7e864e7cae4",
+      "to": "0x76E3BE981B98A2de7e83622a2E696C778ba98429",
+      "selector": "0x095ea7b3"
+    },
+    {
+      "hash": "0xe0717f95a121fdd4ab24c0bf5c4b9d3c5900229912068008d92bab70190ca58e",
+      "to": "0x00490D1AE862AAa4a202AB920d709905738eA519",
+      "selector": "0x6366884c"
+    },
+    {
+      "hash": "0x85d8ee1acfc988554f2ffb3da249c186b3a4888833ede04f1d81602a12bcb594",
+      "to": "0x00490D1AE862AAa4a202AB920d709905738eA519",
+      "selector": "0x00a9fae0"
+    },
+    {
+      "hash": "0xc586937381db653ac15f4ab6a7fba677e0a9d0e61f806c22e892b19a96d2f6c8",
+      "to": "0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53",
+      "selector": "0x095ea7b3"
+    },
+    {
+      "hash": "0xad09c0080d979f023fa68897ec7fd235b7b0f1cc24bbf7a023f95504277bc97d",
+      "to": "0x00490D1AE862AAa4a202AB920d709905738eA519",
+      "selector": "0x6366884c"
+    },
+    {
+      "hash": "0x33ed34a7a3ee89779aa6a4b862ce9e5c889c89e5b04438f284809fe52986a945",
+      "to": "0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042",
+      "selector": "0x095ea7b3"
+    },
+    {
+      "hash": "0x04e48a6f4fe27b57ba492140e2095eab4826a793f9a15e522d0fafada98f8e7d",
+      "to": "0x76E3BE981B98A2de7e83622a2E696C778ba98429",
+      "selector": "0x095ea7b3"
+    },
+    {
+      "hash": "0xf370ad4a717b89fb00d9242f68a8b146c1936156f71a3678d35d65fb11c37c28",
+      "to": "0x6335066390B13fF33463010d95651F091FA6f6eE",
+      "selector": "0xe2bbb158"
+    },
+    {
+      "hash": "0xa0b7d077b7dd7ac45d7916e89affa37defe2a8e4ddbd8398bde3b582c6000b34",
+      "to": "0x6335066390B13fF33463010d95651F091FA6f6eE",
+      "selector": "0xdb006a75"
+    },
+    {
+      "hash": "0xadec2692a24e8a1e0c0dc50d15aecb16529d73dcfaf0860c720d4e48f99f9528",
+      "to": "0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042",
+      "selector": "0x095ea7b3"
+    },
+    {
+      "hash": "0xd779c2c3433f9a6c1cf0e078094ad25d8a2a0a81c7d1a56645f3ea9b582bef40",
+      "to": "0x22fe506a68E8965F6e3f4FD9ff0F39d093a27B53",
+      "selector": "0x095ea7b3"
+    },
+    {
+      "hash": "0x3e71c19546f009575d177567e968a43da4b03c2d3a5c3eb5040114aff5c7171e",
+      "to": "0x0A0a92aEFB45C1578A6f9639b81406272057cE52",
+      "selector": "0xe2bbb158"
+    },
+    {
+      "hash": "0x8c213228a279ca9f42465984fbeb0f74b6dedf7c052faeaf40f71343ef5f8328",
+      "to": "0x0A0a92aEFB45C1578A6f9639b81406272057cE52",
+      "selector": "0xdb006a75"
+    }
+  ]
+}

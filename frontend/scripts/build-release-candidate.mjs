@@ -22,6 +22,7 @@ const sourceFiles = [
   "fixtures/local-protocol-wallet-lifecycle.json",
   "fixtures/local-protocol-wallet-lifecycle.png",
   "fixtures/local-router-dex-lifecycle.json",
+  "fixtures/local-direct-vault-wallet-matrix.json",
   "fixtures/local-transaction-journal-regression.json",
   "fixtures/local-vault-pair-quotes.json",
   "fixtures/target-live-visual-baseline.json",
@@ -58,6 +59,7 @@ const sourceFiles = [
   "scripts/run-release-candidate.mjs",
   "scripts/local-protocol-wallet-lifecycle.mjs",
   "scripts/local-router-dex-lifecycle.mjs",
+  "scripts/local-direct-vault-wallet-matrix.mjs",
   "scripts/transaction-journal-regression.mjs",
   "scripts/fixed-term-inventory-regression.mjs",
   "scripts/capture-target-visual-baseline.mjs",
@@ -79,6 +81,7 @@ const sourceFiles = [
   "tests/production-wallet-report.mjs",
   "tests/local-protocol-wallet-lifecycle-report.mjs",
   "tests/local-router-dex-lifecycle-report.mjs",
+  "tests/local-direct-vault-wallet-matrix-report.mjs",
   "tests/target-connected-data-evidence.mjs",
   "tests/chart-data.mjs",
   "tests/target-metric-portfolio-evidence.mjs",
@@ -95,6 +98,7 @@ const sourceFiles = [
   "../evidence/LOCAL_WALLETCONNECT_CONNECTOR.md",
   "../evidence/LOCAL_BROWSER_PROTOCOL_LIFECYCLE.md",
   "../evidence/LOCAL_BROWSER_ROUTER_DEX_LIFECYCLE.md",
+  "../evidence/LOCAL_PRODUCT_WALLET_MATRIX.md",
   "../keeper/local_anvil.py",
   "../keeper_tests/test_local_anvil.py",
   "runtime.mjs",
@@ -130,6 +134,7 @@ const [
   localProductionWallet,
   localProtocolWalletLifecycle,
   localRouterDexLifecycle,
+  localDirectVaultWalletMatrix,
   localWalletConnectBrowser,
   walletConnectAudit,
   walletAcceptanceRecord
@@ -153,6 +158,7 @@ const [
   readJson("fixtures/local-production-wallet.json"),
   readJson("fixtures/local-protocol-wallet-lifecycle.json"),
   readJson("fixtures/local-router-dex-lifecycle.json"),
+  readJson("fixtures/local-direct-vault-wallet-matrix.json"),
   readJson("fixtures/local-walletconnect-browser.json"),
   readJson("fixtures/walletconnect-npm-audit.json"),
   readJson("fixtures/wallet-acceptance-status.json")
@@ -336,7 +342,28 @@ const report = {
       localRouterDexLifecycle.seniorRouter.balances.final.srNotes
       === localRouterDexLifecycle.seniorRouter.balances.initial.srNotes
       && localRouterDexLifecycle.seniorRouter.supplies.final.srNotes
-      === localRouterDexLifecycle.seniorRouter.supplies.initial.srNotes
+      === localRouterDexLifecycle.seniorRouter.supplies.initial.srNotes,
+    localDirectWalletTransactions: localDirectVaultWalletMatrix.sentTransactions.length,
+    localDirectWalletProducts: localDirectVaultWalletMatrix.direct.length,
+    localDirectWalletBoundarySelectors:
+      localDirectVaultWalletMatrix.direct.map((entry) => entry.boundary.selector),
+    localDirectWalletBoundaryBroadcastDelta:
+      localDirectVaultWalletMatrix.direct.reduce((total, entry) => total + entry.boundary.broadcastDelta, 0),
+    localDirectWalletAtomicBoundaries:
+      localDirectVaultWalletMatrix.direct.every((entry) => entry.boundary.balancesUnchanged),
+    localDirectWalletPerpRoundTrips:
+      localDirectVaultWalletMatrix.direct.every((entry) => entry.balances.initial.perp === entry.balances.final.perp),
+    localPairVaultWalletProducts: localDirectVaultWalletMatrix.vault.length,
+    localPairVaultWalletBoundarySelectors:
+      localDirectVaultWalletMatrix.vault.map((entry) => entry.boundary.selector),
+    localPairVaultWalletBoundaryBroadcastDelta:
+      localDirectVaultWalletMatrix.vault.reduce((total, entry) => total + entry.boundary.broadcastDelta, 0),
+    localPairVaultWalletAtomicBoundaries:
+      localDirectVaultWalletMatrix.vault.every((entry) => entry.boundary.balancesUnchanged),
+    localPairVaultWalletExactRoundTrips:
+      localDirectVaultWalletMatrix.vault.every((entry) =>
+        entry.roundTripLoss.underlying === "0" && entry.roundTripLoss.perp === "0"
+      )
   },
   unknownStates: targetRoutes.unknownStates,
   sourceHashes
