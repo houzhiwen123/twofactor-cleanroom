@@ -667,7 +667,8 @@ try {
   const walletHarnessState = async () => await client.evaluate(`(() => {
     const activeAccount = localStorage.getItem("factor-cleanroom:test-wallet-account") || ${JSON.stringify(account)};
     const activeChain = localStorage.getItem("factor-cleanroom:test-wallet-chain") || "0x2105";
-    const key = "factor-cleanroom:transaction-journal:v1:" + Number(BigInt(activeChain)) + ":" + activeAccount.toLowerCase();
+    const prefix = "factor-cleanroom:transaction-journal:v1:" + Number(BigInt(activeChain)) + ":";
+    const key = Object.keys(localStorage).find((item) => item.startsWith(prefix) && item.endsWith(":" + activeAccount.toLowerCase()));
     const journal = key ? JSON.parse(localStorage.getItem(key)) : { records: [] };
     const sendLog = JSON.parse(localStorage.getItem("factor-cleanroom:test-wallet-send-log") || "[]");
     return {
@@ -812,7 +813,7 @@ try {
   await prepareMarketTrade();
   await confirmMarketTrade();
   await client.evaluate(`(() => {
-    const key = "factor-cleanroom:transaction-journal:v1:8453:" + ${JSON.stringify(account)}.toLowerCase();
+    const key = Object.keys(localStorage).find((item) => item.startsWith("factor-cleanroom:transaction-journal:v1:8453:") && item.endsWith(":" + ${JSON.stringify(account)}.toLowerCase()));
     const journal = JSON.parse(localStorage.getItem(key));
     const protocol = journal.records.find((record) => record.kind === "protocol");
     Object.assign(protocol, {
@@ -971,7 +972,7 @@ try {
   await prepareMarketTrade();
   await confirmMarketTrade();
   await client.evaluate(`(() => {
-    const key = "factor-cleanroom:transaction-journal:v1:8453:" + ${JSON.stringify(account)}.toLowerCase();
+    const key = Object.keys(localStorage).find((item) => item.startsWith("factor-cleanroom:transaction-journal:v1:8453:") && item.endsWith(":" + ${JSON.stringify(account)}.toLowerCase()));
     const journal = JSON.parse(localStorage.getItem(key));
     const protocol = journal.records.find((record) => record.kind === "protocol");
     Object.assign(protocol, {

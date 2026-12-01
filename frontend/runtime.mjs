@@ -334,6 +334,9 @@ export async function readFrontendConfig({
     firstBondSr: requireAddress(manifest.contracts, "firstBondSr"),
     firstBondJr: requireAddress(manifest.contracts, "firstBondJr")
   };
+  const deploymentId = `${contracts.controller.toLowerCase()}-${String(
+    manifest.blockHash || `block-${manifest.blockNumber ?? "unknown"}`
+  ).toLowerCase()}`;
   const fixedTermBonds = fixedTermBondPairs(manifest).map(({ senior, junior, inventoryIndex }) => ({
     senior,
     junior,
@@ -372,6 +375,7 @@ export async function readFrontendConfig({
     chainId,
     chainHex: walletChain.hexId,
     explorerUrl: walletChain.blockExplorerUrls[0] || null,
+    deploymentId,
     walletChain,
     walletConnect: {
       enabled: walletConnectEnabled,

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "classification": "LOCAL-CLEANROOM/DESKTOP-WALLET-ACCEPTANCE",
+  "releaseStatus": "DESKTOP_PARTIAL_ACCEPTANCE",
+  "executedAt": "2026-12-01T04:30:49Z",
+  "environment": {
+    "browser": "Google Chrome 158.0.8127.88",
+    "os": "macOS 15.7.9 (24G830)",
+    "wallet": "MetaMask desktop extension (version not captured)",
+    "chainId": 31337,
+    "network": "Factor Cleanroom Local",
+    "rpc": "http://127.0.0.1:8546",
+    "frontend": "http://127.0.0.1:4174",
+    "account": "0x8acf…8646",
+    "manifestPath": ".keeper/wallet-acceptance/deployment.json",
+    "manifestSha256": "2e97d712c2c36f126e5c4bfa27fa2f201727a1741d489a54f735eda69e9498f4",
+    "baselineCommit": "e12cc523709e61ae01257fe709794d7e1513f5b4"
+  },
+  "safety": {
+    "publicChainTransactions": 0,
+    "newConfirmedTransactions": 0,
+    "privateKeysRead": false,
+    "signaturesCaptured": false,
+    "walletRequestRejectedByTester": true
+  },
+  "cases": [
+    { "id": "extension-provider-discovery", "status": "PASS", "evidence": "Chrome discovered the installed MetaMask provider." },
+    { "id": "local-chain-detection", "status": "PASS", "evidence": "MetaMask and the dapp both displayed Factor Cleanroom Local, chain ID 31337." },
+    { "id": "account-connect", "status": "PASS", "evidence": "The dapp displayed the connected account as 0x8acf…8646." },
+    { "id": "reload-connection-recovery", "status": "PASS", "evidence": "A browser reload retained the wallet connection." },
+    { "id": "disconnect-reconnect", "status": "PASS", "evidence": "Disconnect changed the control to CONNECT; reconnect restored the redacted account." },
+    { "id": "local-readonly-quote", "status": "PASS", "evidence": "Junior direct redeem quote simulation completed on the local deployment." },
+    { "id": "minout-plus-one-simulation", "status": "PASS", "evidence": "The quote reported the minOut + 1 boundary as REVERT." },
+    { "id": "wallet-request-rejection", "status": "PASS", "evidence": "Cancelling the MetaMask approval request produced FAILED / Wallet request rejected by user and no new confirmed transaction." },
+    { "id": "portfolio-refresh", "status": "PASS", "evidence": "Portfolio loaded for the active manifest after reconnect and showed its current zero-balance state." },
+    { "id": "new-transaction-confirmation", "status": "NOT_RUN", "reason": "No new transaction was approved; a recovered confirmed journal entry pre-dated this acceptance run." },
+    { "id": "account-switch", "status": "NOT_RUN", "reason": "No second desktop account was selected." },
+    { "id": "wrong-network", "status": "NOT_RUN", "reason": "The wallet remained on the intended local network." },
+    { "id": "locked-wallet", "status": "NOT_RUN", "reason": "The extension was already unlocked." },
+    { "id": "mobile-walletconnect", "status": "NOT_RUN", "reason": "Desktop injected-wallet scope only." },
+    { "id": "hardware-wallet", "status": "NOT_RUN", "reason": "No hardware wallet was connected." }
+  ],
+  "observations": [
+    "A confirmed journal entry with 7 confirmations was visible before this run; it is retained only as pre-existing evidence and is not counted as a newly confirmed transaction.",
+    "No public-chain transaction, private key, signature export, or mainnet asset movement occurred."
+  ],
+  "findings": [
+    { "id": "DESKTOP-WALLET-001", "severity": "LOW", "status": "FIXED_IN_WORKTREE", "summary": "A missing explorer URL rendered a /null/tx/... link." },
+    { "id": "DESKTOP-WALLET-002", "severity": "MEDIUM", "status": "FIXED_IN_WORKTREE", "summary": "Transaction journals were scoped only by chain and account, allowing stale records from another deployment to appear." }
+  ]
+}

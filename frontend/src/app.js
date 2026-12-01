@@ -10,6 +10,7 @@ import {
   readTransactionJournal,
   transactionBlocksSubmission,
   transactionNeedsPolling,
+  transactionExplorerHref,
   transactionStatusMessage,
   upsertTransactionRecord,
   writeTransactionJournal
@@ -164,7 +165,11 @@ function journalStorage() {
 
 function journalBinding() {
   if (!state.wallet.account || state.wallet.chainId !== targetWalletChainId()) return null;
-  return { chainId: state.wallet.chainId, account: state.wallet.account };
+  return {
+    chainId: state.wallet.chainId,
+    account: state.wallet.account,
+    deploymentId: state.config.deploymentId
+  };
 }
 
 function currentTransactionRecords() {
@@ -302,11 +307,18 @@ function transactionRecoveryBanner() {
   const tone = record.status === "CONFIRMED"
     ? "confirmed"
     : ["REVERTED", "REPLACED"].includes(record.status) ? "failed" : "attention";
-  const hash = `<a href="${esc(state.config.explorerUrl)}/tx/${esc(record.hash)}" target="_blank" rel="noreferrer">${shortAddress(record.hash)} ↗</a>`;
+  const hash = transactionHashMarkup(record.hash);
   return `<aside class="transaction-recovery transaction-recovery--${tone}" role="status" data-testid="transaction-recovery-banner" data-status="${esc(record.status)}" data-locked="${locked ? "true" : "false"}">
     <div><strong>${transactionPhaseLabel(transactionPhaseFromRecord(record))}</strong><span>${locked ? "SUBMISSION LOCKED" : "JOURNAL RECOVERED"}</span></div>
     <p>${esc(transactionStatusMessage(record))}</p>${hash}
   </aside>`;
+}
+
+function transactionHashMarkup(hash, className = "") {
+  const classes = className ? ` class="${esc(className)}"` : "";
+  const href = transactionExplorerHref(state.config.explorerUrl, hash);
+  if (!href) return `<span${classes} data-explorer-unavailable="true">${shortAddress(hash)}</span>`;
+  return `<a${classes} href="${esc(href)}" target="_blank" rel="noreferrer">${shortAddress(hash)} ↗</a>`;
 }
 
 function shell(content) {
@@ -473,9 +485,7 @@ function transactionReview(asset) {
   const approvalRows = plan?.approvals?.length
     ? plan.approvals.map((item) => `<li><span>${esc(item.symbol)}</span><b>${shortAddress(item.spender)}</b></li>`).join("")
     : `<li><span>Approvals</span><b>NONE</b></li>`;
-  const hash = state.transaction.hash
-    ? `<a class="transaction-hash" href="${esc(state.config.explorerUrl)}/tx/${esc(state.transaction.hash)}" target="_blank" rel="noreferrer">${shortAddress(state.transaction.hash)} ↗</a>`
-    : "";
+  const hash = state.transaction.hash ? transactionHashMarkup(state.transaction.hash, "transaction-hash") : "";
   return `<section class="transaction-review" data-testid="transaction-review">
     <div class="transaction-review-head"><span>${transactionPhaseLabel()}</span>${hash}</div>
     ${plan ? `<dl><div><dt>Expected</dt><dd>${state.tradePath === "vault" ? quotePrimary(asset) : `${formatUnits(plan.expectedOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18)} ${esc(tradeContext(asset).outputSymbol)}`}</dd></div><div><dt>Minimum cbBTC to receive</dt><dd>${plan.protection === "ONCHAIN_MIN_OUT" ? formatUnits(plan.minOut, state.tradeDirection === "redeem" || state.tradePath === "direct" ? 8 : 18) : "NOT IN VAULT ABI"}</dd></div>${directRedeemFeeRows(asset)}<div><dt>Protection</dt><dd>${esc(plan.protection)}</dd></div></dl><ul>${approvalRows}</ul>` : ""}

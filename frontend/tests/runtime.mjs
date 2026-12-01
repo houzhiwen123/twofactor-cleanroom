@@ -204,6 +204,7 @@ try {
   assert.equal(previewConfig.contracts.usd, contracts.usd);
   assert.equal(previewConfig.contracts.underlyingRouter, contracts.underlyingRouter);
   assert.equal(previewConfig.contracts.manager, contracts.manager);
+  assert.equal(previewConfig.deploymentId, `${contracts.controller.toLowerCase()}-block-100`);
   assert.deepEqual(previewConfig.walletConnect, {
     enabled: false,
     configured: false,

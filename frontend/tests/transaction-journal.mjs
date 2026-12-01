@@ -4,6 +4,7 @@ import {
   journalStorageKey,
   readTransactionJournal,
   transactionBlocksSubmission,
+  transactionExplorerHref,
   transactionNeedsPolling,
   transactionStatusMessage,
   upsertTransactionRecord,
@@ -14,6 +15,7 @@ const address = (value) => `0x${BigInt(value).toString(16).padStart(40, "0")}`;
 const hash = (value) => `0x${BigInt(value).toString(16).padStart(64, "0")}`;
 const account = address(1);
 const binding = { chainId: 8453, account };
+const deploymentBinding = { ...binding, deploymentId: `${address(99)}-${hash(99)}` };
 const values = new Map();
 const storage = {
   getItem: (key) => values.get(key) ?? null,
@@ -45,6 +47,14 @@ assert.equal(records.length, 1);
 assert.equal(records[0].status, "PENDING");
 writeTransactionJournal(storage, binding, records);
 assert.equal(readTransactionJournal(storage, binding).records[0].updatedAt, 200);
+
+assert.equal(writeTransactionJournal(storage, deploymentBinding, records), true);
+assert.equal(readTransactionJournal(storage, deploymentBinding).records[0].hash, hash(1));
+assert.notEqual(journalStorageKey(binding.chainId, binding.account), journalStorageKey(binding.chainId, binding.account, deploymentBinding.deploymentId));
+assert.equal(readTransactionJournal(storage, { ...deploymentBinding, deploymentId: `${address(98)}-${hash(98)}` }).status, "MISSING");
+assert.equal(transactionExplorerHref(null, hash(1)), null);
+assert.equal(transactionExplorerHref("not a url", hash(1)), null);
+assert.equal(transactionExplorerHref("https://basescan.org/", hash(1)), `https://basescan.org/tx/${hash(1)}`);
 
 const key = journalStorageKey(8453, account);
 values.set(key, "{broken");

@@ -37,6 +37,13 @@ function requireTimestamp(value, label) {
   return value;
 }
 
+function normalizeDeploymentId(value, { nullable = true } = {}) {
+  if (nullable && (value === null || value === undefined || value === "")) return null;
+  const normalized = String(value).toLowerCase();
+  if (!/^[a-z0-9-]{1,160}$/.test(normalized)) throw new Error("journal deployment id is invalid");
+  return normalized;
+}
+
 export function summarizeCalldata(data) {
   if (typeof data !== "string" || !/^0x(?:[0-9a-fA-F]{2})*$/.test(data)) throw new Error("transaction calldata is invalid");
   return {
@@ -137,13 +144,16 @@ export function createTransactionRecord({ chainId, account, hash, transaction, k
   });
 }
 
-export function journalStorageKey(chainId, account) {
-  return `factor-cleanroom:transaction-journal:v1:${Number(chainId)}:${requireAddress(account, "journal account")}`;
+export function journalStorageKey(chainId, account, deploymentId = null) {
+  const deployment = normalizeDeploymentId(deploymentId);
+  const scope = deployment === null ? "" : `${deployment}:`;
+  return `factor-cleanroom:transaction-journal:v1:${Number(chainId)}:${scope}${requireAddress(account, "journal account")}`;
 }
 
 export function readTransactionJournal(storage, binding) {
   if (!storage || typeof storage.getItem !== "function") return { status: "UNAVAILABLE", records: [] };
-  const key = journalStorageKey(binding.chainId, binding.account);
+  const deploymentId = normalizeDeploymentId(binding.deploymentId);
+  const key = journalStorageKey(binding.chainId, binding.account, deploymentId);
   let raw;
   try {
     raw = storage.getItem(key);
@@ -159,6 +169,7 @@ export function readTransactionJournal(storage, binding) {
       parsed.classification !== TRANSACTION_CLASSIFICATION ||
       Number(parsed.chainId) !== Number(binding.chainId) ||
       requireAddress(parsed.account, "stored journal account") !== requireAddress(binding.account, "journal account") ||
+      normalizeDeploymentId(parsed.deploymentId) !== deploymentId ||
       !Array.isArray(parsed.records)
     ) {
       throw new Error("transaction journal schema is invalid");
@@ -182,18 +193,32 @@ export function upsertTransactionRecord(records, record, binding = {}) {
 
 export function writeTransactionJournal(storage, binding, records) {
   if (!storage || typeof storage.setItem !== "function") return false;
+  const deploymentId = normalizeDeploymentId(binding.deploymentId);
   const normalized = records.slice(0, MAX_RECORDS).map((record) => normalizeTransactionRecord(record, binding));
   try {
-    storage.setItem(journalStorageKey(binding.chainId, binding.account), JSON.stringify({
+    storage.setItem(journalStorageKey(binding.chainId, binding.account, deploymentId), JSON.stringify({
       schemaVersion: 1,
       classification: TRANSACTION_CLASSIFICATION,
       chainId: Number(binding.chainId),
       account: requireAddress(binding.account, "journal account"),
+      deploymentId,
       records: normalized
     }));
     return true;
   } catch {
     return false;
+  }
+}
+
+export function transactionExplorerHref(explorerUrl, hash) {
+  const normalizedHash = requireHash(hash, "transaction hash");
+  if (typeof explorerUrl !== "string" || explorerUrl.trim() === "") return null;
+  try {
+    const url = new URL(explorerUrl);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return `${url.toString().replace(/\/$/, "")}/tx/${normalizedHash}`;
+  } catch {
+    return null;
   }
 }
 
