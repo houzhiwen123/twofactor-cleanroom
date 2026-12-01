@@ -4,6 +4,7 @@
 
 - 生产源码基线：`20a776dc877ee21c234d6e2e8246a63a9e5d2c65`
 - 回归验收提交：`88f764b00c53678d11e508ad2a3825bed49b5612`
+- 审计前安全闭环父提交：`1369ab0a8f89a8eeed35dd9de51d5326c752f8a3`
 - 验收结果：483 项通过、0 失败、0 未解决跳过
 - 编译器：Solidity 0.8.24，optimizer + `via_ir`
 
@@ -53,6 +54,12 @@
 ## 审计复现入口
 
 核心验收文档：`evidence/AUDIT_CANDIDATE_ACCEPTANCE_20261129.md`。
+
+补充审计入口：
+
+- `audit-package/README_ZH.md`：审计包总索引和复现顺序；
+- `evidence/PRE_AUDIT_SECURITY_CLOSURE_20261201.md`：高强度不变量与安全专项；
+- `evidence/GOVERNANCE_MONITORING_REHEARSAL_20261201.md`：治理、Keeper 和监控演练。
 
 必须执行的静态门禁：
 

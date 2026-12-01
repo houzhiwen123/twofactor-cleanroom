@@ -36,7 +36,9 @@ The durable results are indexed by `evidence/README.md`, including:
    `39` bytes. Functional fixes must not be added there without a measured split or external module.
 3. Real WalletConnect relay/mobile/hardware-wallet acceptance remains `NOT_ACCEPTED`; synthetic and injected
    EIP-1193 providers are not a substitute.
-4. No public Base deployment, production signer, Safe/Timelock operations, monitoring or incident drill is claimed.
+4. Local Safe/Timelock, Keeper, monitoring and fault-injection drills exist and are indexed in
+   `evidence/GOVERNANCE_MONITORING_REHEARSAL_20261201.md`. No public Base deployment, production Safe,
+   production signer, real alert channel or production incident drill is claimed.
 5. Intentional clean-room safety deviations and target `UNKNOWN` branches must stay visible in the target/local
    classification table; they must not be relabelled as exact compatibility.
 6. The untracked `docs/diagrams/` directory is user-owned and outside this audit handoff commit.

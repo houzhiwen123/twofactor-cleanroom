@@ -28,6 +28,34 @@ Perp SR/JR 的 9 个资金入口会被 Controller 的 rebalance、rollover、rec
 | direct `mint2` 自然历史 | 1 | 保留 UNKNOWN，不猜 | 有新交易哈希时追加重放；不再无限扫链 |
 | PairRouter 原始 ABI 名称 | 2 | 保留 UNKNOWN，不猜 | 对外明确 ABI 为按 selector/layout 重建 |
 
+## 19 项逐项签字表
+
+“待确认”表示 CTO 建议已经给出，但项目负责人尚未书面批准生产版本保留该差异。确认不是技术验证的替代品；审计方仍需评价保护是否引入新的 DoS、锁资或兼容性风险。
+
+| # | 合约 / 入口 | selector | 本地安全差异 | 删除保护的主要风险 | CTO 决策 | 负责人状态 |
+|---:|---|---|---|---|---|---|
+| 1 | BondIssuer `init` | `0xf09a4016` | 拒绝无效依赖，要求显式部署参数 | 错误 Manager/底层地址使发行系统永久不可用 | 保留 | 待确认 |
+| 2 | BondsManager `addAsset` | `0x298410e5` | 拒绝零地址资产 | 零地址进入资产注册表，后续估值/转账异常 | 保留 | 待确认 |
+| 3 | BondsManager `addIssuer` | `0x20694db0` | 拒绝零地址 issuer | 权限表污染和不可恢复的配置错误 | 保留 | 待确认 |
+| 4 | BondsManager `init` | `0x19ab453c` | 校验 tranche implementation | clone 到无效实现，Bond 永久失效 | 保留 | 待确认 |
+| 5 | BondsManager `removeAsset` | `0x4a5e42b1` | 同时清理旧 Oracle 状态 | 重新添加资产时继承陈旧/错误 Oracle | 保留 | 待确认 |
+| 6 | BondsManager `updateOracle` | `0x83d998ae` | 仅允许已注册资产 | 为未知资产写入价格依赖，掩盖部署错误 | 保留 | 待确认 |
+| 7 | PerpController `init` | `0x184b9559` | 校验核心依赖并使用 clean-room 部署配置 | 代理初始化后无法安全恢复依赖 | 保留 | 待确认 |
+| 8 | FeePolicy `init` | `0xe1c7392a` | 不采用目标出厂默认值，部署后写入固定区块正式参数 | 使用错误经济参数导致用户费率/Funding 偏离 | 采用 block `54,990,962` live profile | **已批准 2026-11-29** |
+| 9 | FeePolicy `updateFeeParams` | `0x9258a65e` | 拒绝端点外推可能下溢/回滚的曲线 | owner 误配置可使用户操作或 Funding 全面 DoS | 保留 | 待确认 |
+| 10 | Perp JR `bondDepositsForRollover` | `0xb57b3436` | Manager 固定且核验实际产出 | 伪造 Manager/返回量污染储备 | 保留 | 待确认 |
+| 11 | Perp JR `handleTransferReservesIn` | `0x4bb279fb` | 入账前校验 canonical tranche | 非法 token 进入储备数组并破坏估值 | 保留 | 待确认 |
+| 12 | Perp JR `recover` | `0xce746024` | 阻止 poisoned row 进入后再清理 | recover 被恶意/错误资产永久阻断 | 保留 | 待确认 |
+| 13 | Perp JR `registerTranche` | `0x4230cc0d` | 仅注册指定 Manager 的合法 tranche | 任意地址占满 50 期容量或污染账本 | 保留 | 待确认 |
+| 14 | Perp JR `transferReservesTo` | `0x29e81bd0` | 要求已注册合法资产并核验余额 | 未登记资产自动流入接收方造成漏记 | 保留 | 待确认 |
+| 15 | Perp SR `handleTransferReservesIn` | `0x4bb279fb` | 入账前校验 canonical tranche | 非法 token 进入储备数组并破坏估值 | 保留 | 待确认 |
+| 16 | Perp SR `recover` | `0xce746024` | 阻止 poisoned row 进入后再清理 | recover 被恶意/错误资产永久阻断 | 保留 | 待确认 |
+| 17 | Perp SR `registerTranche` | `0x4230cc0d` | 仅注册指定 Manager 的合法 tranche | 任意地址占满 50 期容量或污染账本 | 保留 | 待确认 |
+| 18 | Perp SR `transferReservesTo` | `0x29e81bd0` | 要求已注册合法资产并核验余额 | 未登记资产自动流入接收方造成漏记 | 保留 | 待确认 |
+| 19 | USD Vault `updateSwapper` | `0x064da6f5` | 拒绝零地址 swapper | 误操作可禁用结算角色且缺乏直接恢复路径 | 保留 | 待确认 |
+
+负责人批准时，应在独立决策提交中把对应 JSON 条目的 `approvalStatus` 写为带日期的明确状态，并同步更新 `pendingOwnerApproval`。不得仅修改本文而不更新机器可读账本。
+
 ## 资金入口明细
 
 | 合约 | 入口 | 目标与生产的差异 | 决策 |
