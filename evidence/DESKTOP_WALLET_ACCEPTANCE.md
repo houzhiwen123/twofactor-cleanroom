@@ -29,6 +29,8 @@ The following desktop injected-wallet paths passed:
 10. A newly submitted local protocol mint, redacted as `0xbf28…1463`, confirmed with 17 confirmations.
 11. Browser-refresh recovery of the confirmed protocol journal (`JOURNAL RECOVERED`).
 12. Portfolio refresh against the active deployment manifest.
+13. A real MetaMask account switch from Account 1 to an explicitly connected Account 2. The dapp changed to `0x4d59…5427`, showed the new account's zero balance, and removed Account 1's journal.
+14. Switching back to Account 1 restored `79.9866` cbBTC-Jr and the correct confirmed journal without mixing the two accounts.
 
 The accepted mint used `0.001` test cbBTC. The quote returned `79.9866` cbBTC-Jr at a displayed `0.0166%` fee, and its `minOut + 1` simulation reverted. After confirmation and reload, Portfolio showed `79.9866` cbBTC-Jr, a `0.00100 BTC` claim, and `$79.99` total value.
 
@@ -44,18 +46,18 @@ The transaction journal was keyed only by chain ID and account. A fresh deployme
 
 Unit coverage fixes both boundaries: no explorer produces no URL, and a different deployment fingerprint cannot load the prior journal.
 
-## Open desktop findings
+## Follow-up verification
 
-### DESKTOP-WALLET-003 — account switch leaves stale dapp identity
+### DESKTOP-WALLET-003 — closed as a false positive
 
-MetaMask was switched from the connected Account 1 to an existing, unconnected Account 2. MetaMask correctly displayed Account 2 as unconnected, but the dapp continued to display Account 1 and Account 1's recovered transaction journal, including after browser reload. This is a failed acceptance case and remains open.
+The first observation only selected an unconnected Account 2 inside MetaMask. That does not change the account exposed to the site, so the dapp correctly continued to show its still-connected Account 1. After Account 2 was explicitly connected to `127.0.0.1:4175`, the site immediately switched to the new redacted account, showed zero balances, and removed Account 1's journal. Switching back restored only Account 1's balances and journal. No production-code defect was present.
 
-### DESKTOP-WALLET-004 — wrong network is not surfaced
+### DESKTOP-WALLET-004 — initial test was not a provider-chain switch
 
-MetaMask was switched from `Factor Cleanroom Local` to `BNB Smart Chain Testnet`. The dapp continued to display `LOCAL DEVNET` and the prior connected account rather than an explicit wrong-network state or switch-network action. The wallet was restored to `Factor Cleanroom Local` after the test. This is a failed acceptance case and remains open.
+The MetaMask network dropdown used in the first observation changed the wallet's asset-display filter, not the chain exposed to the connected site. It therefore did not emit the provider `chainChanged` event and was not a valid wrong-network test. The browser regression already verifies real `chainChanged` handling, journal isolation, `SWITCH TO <network>`, rejection, RPC failure, and recovery. A real desktop MetaMask wrong-chain provider event remains a manual acceptance gap rather than a confirmed defect.
 
 ## Remaining acceptance gaps
 
-The desktop local approval, protocol transaction, confirmation, journal recovery, and portfolio update are accepted. Account switching and wrong-network handling failed and remain open. Locked-wallet behavior was not run because locking the extension would require a password-mediated manual unlock. Mobile WalletConnect and hardware-wallet acceptance also remain outside this run. The existing 20-case mobile/hardware record remains `NOT_ACCEPTED`; desktop MetaMask results must not be used to mark those cases as passed.
+The desktop local approval, protocol transaction, confirmation, journal recovery, portfolio update, and real connected-account switching are accepted. A real desktop wrong-chain provider event remains unrun; only the synthetic browser regression covers that state machine. Locked-wallet behavior was not run because locking the extension would require a password-mediated manual unlock. Mobile WalletConnect and hardware-wallet acceptance also remain outside this run. The existing 20-case mobile/hardware record remains `NOT_ACCEPTED`; desktop MetaMask results must not be used to mark those cases as passed.
 
 Machine-readable evidence: `frontend/fixtures/desktop-wallet-acceptance-status.json`.

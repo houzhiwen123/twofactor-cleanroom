@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "classification": "LOCAL-CLEANROOM/DESKTOP-WALLET-ACCEPTANCE",
-  "releaseStatus": "DESKTOP_LOCAL_TRANSACTION_ACCEPTED_WITH_OPEN_FINDINGS",
+  "releaseStatus": "DESKTOP_LOCAL_TRANSACTION_AND_ACCOUNT_SWITCH_ACCEPTED",
   "executedAt": "2026-12-01T04:56:09Z",
   "environment": {
     "browser": "Google Chrome 158.0.8127.88",
@@ -36,8 +36,8 @@
     { "id": "wallet-request-rejection", "status": "PASS", "evidence": "Cancelling the MetaMask approval request produced FAILED / Wallet request rejected by user and no new confirmed transaction." },
     { "id": "portfolio-refresh", "status": "PASS", "evidence": "After the protocol mint and browser reload, Portfolio showed 79.9866 cbBTC-Jr, a 0.00100 BTC claim, and $79.99 total value." },
     { "id": "new-transaction-confirmation", "status": "PASS", "evidence": "The local approval 0x1358…52b3 and protocol mint 0xbf28…1463 both reached CONFIRMED with 17 confirmations; the protocol journal recovered after reload." },
-    { "id": "account-switch", "status": "FAIL", "evidence": "MetaMask switched to an unconnected Account 2, but the dapp continued to display Account 1 and its recovered transaction journal even after reload." },
-    { "id": "wrong-network", "status": "FAIL", "evidence": "MetaMask switched to BNB Smart Chain Testnet, but the dapp continued to display LOCAL DEVNET and the prior connected account instead of an explicit wrong-network state." },
+    { "id": "account-switch", "status": "PASS", "evidence": "After Account 2 was actually connected to the site, the dapp switched to 0x4d59…5427, cleared Account 1 balances and journal, then restored Account 1's 79.9866 cbBTC-Jr balance and confirmed journal when switched back." },
+    { "id": "wrong-network", "status": "NOT_RUN", "reason": "MetaMask's visible network dropdown changed only its asset-display filter and did not emit a site-provider chainChanged event. Synthetic provider regression covers the actual chainChanged path, but a real desktop wrong-chain provider event was not produced." },
     { "id": "locked-wallet", "status": "NOT_RUN", "reason": "The extension was already unlocked." },
     { "id": "mobile-walletconnect", "status": "NOT_RUN", "reason": "Desktop injected-wallet scope only." },
     { "id": "hardware-wallet", "status": "NOT_RUN", "reason": "No hardware wallet was connected." }
@@ -46,12 +46,13 @@
     "Junior direct mint used 0.001 test cbBTC and quoted 79.9866 cbBTC-Jr at a 0.0166% fee; the minOut + 1 simulation reverted.",
     "The approval and protocol mint were both newly confirmed on the local chain and counted separately.",
     "The final portfolio showed 79.9866 cbBTC-Jr, a 0.00100 BTC claim, and $79.99 total value.",
+    "A real MetaMask Account 1 → Account 2 → Account 1 switch isolated balances and transaction journals by connected account.",
     "No public-chain transaction, private key, signature export, or mainnet asset movement occurred."
   ],
   "findings": [
     { "id": "DESKTOP-WALLET-001", "severity": "LOW", "status": "FIXED_IN_BASELINE", "summary": "A missing explorer URL rendered a /null/tx/... link." },
     { "id": "DESKTOP-WALLET-002", "severity": "MEDIUM", "status": "FIXED_IN_BASELINE", "summary": "Transaction journals were scoped only by chain and account, allowing stale records from another deployment to appear." },
-    { "id": "DESKTOP-WALLET-003", "severity": "MEDIUM", "status": "OPEN", "summary": "The connected-account display and recovered journal stay stale when MetaMask switches to an unconnected account." },
-    { "id": "DESKTOP-WALLET-004", "severity": "MEDIUM", "status": "OPEN", "summary": "The dapp does not surface an explicit wrong-network state when MetaMask switches away from the configured local chain." }
+    { "id": "DESKTOP-WALLET-003", "severity": "INFO", "status": "CLOSED_FALSE_POSITIVE", "summary": "Selecting an unconnected MetaMask account does not change the site provider; after explicitly connecting Account 2, the dapp switched accounts and isolated state correctly." },
+    { "id": "DESKTOP-WALLET-004", "severity": "INFO", "status": "TEST_INVALID", "summary": "The MetaMask network dropdown used in the first observation was an asset-display filter and did not change the site's provider chain." }
   ]
 }
