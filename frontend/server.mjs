@@ -21,7 +21,7 @@ const inventoryCheckpointPath = resolve(
 );
 let runtimeInventoryQueue = Promise.resolve();
 const securityHeaders = {
-  "content-security-policy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+  "content-security-policy": "default-src 'self'; connect-src 'self' wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://verify.walletconnect.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
   "permissions-policy": "camera=(), geolocation=(), microphone=()",
   "referrer-policy": "no-referrer",
   "x-content-type-options": "nosniff",
@@ -73,7 +73,9 @@ createServer(async (request, response) => {
     try {
       sendJson(response, 200, await readFrontendConfig({
         manifestPath: process.env.FRONTEND_DEPLOYMENT_MANIFEST || defaultManifest,
-        transactionMode: process.env.FRONTEND_TRANSACTION_MODE
+        transactionMode: process.env.FRONTEND_TRANSACTION_MODE,
+        walletConnectMode: process.env.FRONTEND_WALLETCONNECT_MODE,
+        walletConnectProjectId: process.env.FRONTEND_WALLETCONNECT_PROJECT_ID
       }));
     } catch (error) {
       sendJson(response, 503, {

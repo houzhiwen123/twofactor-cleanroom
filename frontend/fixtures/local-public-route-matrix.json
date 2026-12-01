@@ -6,7 +6,7 @@
   "browser": "Chrome/158.0.8127.88",
   "httpBoundary": {
     "bind": "127.0.0.1",
-    "contentSecurityPolicy": "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+    "contentSecurityPolicy": "default-src 'self'; connect-src 'self' wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://verify.walletconnect.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
     "permissionsPolicy": "camera=(), geolocation=(), microphone=()",
     "referrerPolicy": "no-referrer",
     "xContentTypeOptions": "nosniff",

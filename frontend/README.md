@@ -317,17 +317,31 @@ estimate, protocol submission, canonical receipt confirmation, page reload, jour
 balance refresh, and narrow-screen overflow.
 It never reaches a public RPC or a real wallet.
 
-The browser-injected provider now crosses a narrow capability-validated adapter in
-`src/wallet-provider.js`. It requires the EIP-1193 `request`, `on`, and `removeListener` surface,
-forwards events without issuing a request during construction, and exposes the same adapter entry
-for a future WalletConnect connector. No WalletConnect SDK, project ID, remote relay, hardware
-device, private key, signature or broadcast is included in this repository stage.
+The browser-injected provider and the optional WalletConnect provider cross the same narrow,
+capability-validated EIP-1193 adapter in `src/wallet-provider.js`. The WalletConnect runtime uses
+`@walletconnect/universal-provider` 2.26.1 and is bundled separately, loaded only after an explicit
+connector choice, and restricted to Base chain ID 8453. It is disabled when either configuration
+value is absent:
 
-Run `npm run wallet-readiness-check` to verify the adapter contract and the machine-readable manual
-acceptance gate. `fixtures/wallet-acceptance-status.json` currently contains 20 `NOT_RUN` cases, so
-the release manifest must remain `NOT_ACCEPTED`; changing a row to `PASS` without complete owner,
-date, version, manifest and redacted evidence fields is rejected. The human checklist is
-`../evidence/WALLETCONNECT_HARDWARE_WALLET_ACCEPTANCE.md`.
+```sh
+FRONTEND_WALLETCONNECT_MODE=enabled \
+FRONTEND_WALLETCONNECT_PROJECT_ID=your-public-project-id \
+FRONTEND_TRANSACTION_MODE=enabled \
+npm run dev
+```
+
+No project ID, private key, mnemonic, signature or broadcast is committed. The project owner
+accepted the WalletConnect Community License on 2026-11-30. The unmodified license copy is at
+`vendor/WALLETCONNECT_COMMUNITY_LICENSE.md`, and the required attribution is displayed in the
+connection dialog: “Portions © 2025 Reown, Inc. All Rights Reserved”.
+
+Run `npm run wallet-readiness-check` to rebuild the reviewed provider bundle, test the adapter and
+runtime, and exercise wallet selection, QR display, cancellation, immediate retry, account events
+and disconnect in headless Chrome. That browser test uses a synthetic in-process provider and does
+not contact the WalletConnect relay. `fixtures/wallet-acceptance-status.json` still contains 20
+`NOT_RUN` real-device cases, so the release manifest remains `NOT_ACCEPTED`; changing a row to
+`PASS` without complete owner, date, version, manifest and redacted evidence fields is rejected.
+The human checklist is `../evidence/WALLETCONNECT_HARDWARE_WALLET_ACCEPTANCE.md`.
 
 With a disposable chain-ID 8453 Anvil listening on loopback, `npm run transaction-journal-check`
 freezes the local `PENDING -> CONFIRMED -> REORGED` lifecycle using snapshot rollback. It uses only
@@ -341,17 +355,18 @@ production frontend sources and the wallet workflow regression. This is an audit
 claim that the protocol is ready for real funds.
 
 The server binds only to `127.0.0.1`, rejects non-GET requests to `/api/runtime`, rejects non-POST
-requests to `/api/quote`, limits quote request bodies, and supplies a self-only Content Security
-Policy plus `nosniff`, `DENY` framing, no-referrer, and disabled camera/geolocation/microphone
-headers. The release check rejects unscoped signing and broadcast capabilities and requires all
-allowed wallet methods to remain isolated behind explicit user actions.
+requests to `/api/quote`, limits quote request bodies, and supplies a restrictive Content Security
+Policy. Its `connect-src` permits only self plus the WalletConnect relay, RPC and verification
+origins required by the reviewed provider; framing, referrers, camera, geolocation and microphone
+remain disabled. The release check rejects unscoped signing and broadcast capabilities and requires
+all allowed wallet methods to remain isolated behind explicit user actions.
 
 ## Remaining production gates
 
 1. Replace the local deployment manifest with a separately audited production deployment manifest.
-2. Instantiate a reviewed WalletConnect connector through the frozen EIP-1193 adapter, then execute
-   and sign off all 20 manual WalletConnect/hardware-wallet cases. The current candidate still uses
-   injected EIP-1193 wallets only and remains `NOT_ACCEPTED` for WalletConnect/hardware devices.
+2. Provision a production WalletConnect project ID, then execute and sign off all 20 manual
+   WalletConnect/hardware-wallet cases. The connector and synthetic browser lifecycle are installed,
+   but real relay/device acceptance remains `NOT_ACCEPTED`.
 3. Add an independent transaction-simulation provider and human-readable decoded events.
 4. Complete external smart-contract and frontend security audits before enabling real funds.
 5. Keep target post-signature receipt, replacement and recovery UX marked `UNKNOWN` until public

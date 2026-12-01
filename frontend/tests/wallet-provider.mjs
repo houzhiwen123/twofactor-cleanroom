@@ -3,6 +3,8 @@ import {
   activateWalletConnector,
   createEip1193ProviderAdapter,
   createWalletConnector,
+  createWalletConnectConnector,
+  normalizeWalletConnectConfig,
   resolveInjectedWalletProvider
 } from "../src/wallet-provider.js";
 
@@ -82,6 +84,58 @@ const browserSource = trackingProvider();
 const browser = resolveInjectedWalletProvider({ ethereum: browserSource });
 assert.equal(browser.metadata.kind, "injected");
 assert.equal(browserSource.requests.length, 0);
+
+assert.deepEqual(normalizeWalletConnectConfig(), {
+  enabled: false,
+  configured: false,
+  projectId: null,
+  status: "DISABLED"
+});
+assert.deepEqual(normalizeWalletConnectConfig({ enabled: true }), {
+  enabled: false,
+  configured: false,
+  projectId: null,
+  status: "PROJECT_ID_MISSING"
+});
+assert.deepEqual(normalizeWalletConnectConfig({ enabled: true, projectId: " project-id " }), {
+  enabled: true,
+  configured: true,
+  projectId: "project-id",
+  status: "CONFIGURED"
+});
+
+let runtimeLoads = 0;
+let runtimeConnects = 0;
+const runtimeSource = trackingProvider();
+runtimeSource.disconnect = async () => { runtimeSource.disconnected = true; };
+const sdkConnector = createWalletConnectConnector({
+  config: { enabled: true, projectId: "project-id" },
+  metadata: { url: "https://example.invalid" },
+  loadRuntime: async () => {
+    runtimeLoads += 1;
+    return {
+      async createWalletConnectProvider(options) {
+        runtimeConnects += 1;
+        assert.equal(options.projectId, "project-id");
+        return runtimeSource;
+      }
+    };
+  }
+});
+assert.equal(runtimeLoads, 0, "WalletConnect runtime must remain lazy before explicit activation");
+await assert.rejects(activateWalletConnector(sdkConnector, { reason: "automatic-startup" }), /explicit user action/);
+assert.equal(runtimeLoads, 0);
+const sdkProvider = await activateWalletConnector(sdkConnector, { reason: "explicit-user-action" });
+assert.equal(runtimeLoads, 1);
+assert.equal(runtimeConnects, 1);
+assert.equal(sdkProvider.metadata.kind, "walletconnect");
+assert.equal(runtimeSource.requests.length, 0, "connector activation must not duplicate account or transaction requests");
+await sdkConnector.disconnect();
+assert.equal(runtimeSource.disconnected, true);
+assert.throws(
+  () => createWalletConnectConnector({ config: { enabled: false, projectId: "project-id" } }),
+  /WalletConnect is unavailable: DISABLED/
+);
 
 console.log("frontend wallet-provider readiness checks: ok");
 

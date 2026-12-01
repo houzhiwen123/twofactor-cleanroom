@@ -1,6 +1,11 @@
 import { KEEPER_PUBLIC_SURFACE, RESEARCH_STATES, ROUTES, TARGET_SNAPSHOT, assetForRoute, normalizeRoute } from "./model.js";
 import { BASE_CHAIN, buildExecutionPlan, buildFixedTermRedemptionPlan, createWalletClient, providerErrorMessage } from "./wallet.js";
-import { resolveInjectedWalletProvider } from "./wallet-provider.js";
+import {
+  activateWalletConnector,
+  createWalletConnectConnector,
+  createWalletConnector,
+  resolveInjectedWalletProvider
+} from "./wallet-provider.js";
 import {
   readTransactionJournal,
   transactionBlocksSubmission,
@@ -18,7 +23,20 @@ import {
 } from "./chart-data.js";
 
 const app = document.querySelector("#app");
-const walletClient = createWalletClient(resolveInjectedWalletProvider(globalThis));
+const injectedWalletConnector = globalThis.ethereum ? createWalletConnector({
+  id: "browser-injected",
+  kind: "injected",
+  label: "Browser wallet",
+  async connect() {
+    return globalThis.ethereum;
+  }
+}) : null;
+let activeWalletProvider = resolveInjectedWalletProvider(globalThis);
+let activeWalletConnector = activeWalletProvider ? injectedWalletConnector : null;
+let walletClient = createWalletClient(activeWalletProvider);
+let walletConnectors = injectedWalletConnector ? [injectedWalletConnector] : [];
+let walletEventSubscriptions = [];
+let walletConnectionAbort = null;
 let state = {
   route: normalizeRoute(location.pathname),
   chartRange: "ALL",
@@ -34,7 +52,15 @@ let state = {
   runtime: { connected: false, loading: true, reason: "LOADING" },
   history: { connected: false, loading: true, reason: "LOADING", events: [] },
   config: { connected: false, loading: true, transactionMode: "preview", reason: "LOADING" },
-  wallet: { status: walletClient ? "disconnected" : "unavailable", account: null, chainId: null, balances: null, error: null },
+  wallet: {
+    status: walletClient ? "disconnected" : "unavailable",
+    connectorId: activeWalletConnector?.id || null,
+    account: null,
+    chainId: null,
+    balances: null,
+    error: null
+  },
+  walletConnection: { pickerOpen: false, phase: "idle", connectorId: null, qrSvg: null },
   slippageBps: "50",
   maxIters: "1",
   transaction: { phase: "idle", plan: null, hash: null, message: null, error: null },
@@ -220,7 +246,7 @@ async function reconcileTransactionJournal() {
 function walletLabel() {
   if (!transactionModeEnabled()) return "CONNECT";
   if (state.wallet.status === "connecting") return "CONNECTING…";
-  if (!state.wallet.account) return walletClient ? "CONNECT" : "NO WALLET";
+  if (!state.wallet.account) return walletClient || walletConnectors.length > 0 ? "CONNECT" : "NO WALLET";
   if (state.wallet.chainId !== BASE_CHAIN.id) return "SWITCH TO BASE";
   return shortAddress(state.wallet.account);
 }
@@ -228,8 +254,24 @@ function walletLabel() {
 function walletControl() {
   if (!transactionModeEnabled()) return `<span class="connect-display" aria-disabled="true">CONNECT</span>`;
   const action = state.wallet.account && state.wallet.chainId !== BASE_CHAIN.id ? "switch-network" : "connect";
-  const disabled = !walletClient || state.wallet.status === "connecting";
+  const disabled = (!walletClient && walletConnectors.length === 0) || state.wallet.status === "connecting";
   return `<button class="connect-display connect-button" type="button" data-action="${action}" ${disabled ? "disabled" : ""} data-testid="wallet-button">${walletLabel()}</button>`;
+}
+
+function walletConnectionModal() {
+  const connection = state.walletConnection;
+  if (!connection.pickerOpen && !connection.qrSvg && !["initializing", "pairing"].includes(connection.phase)) return "";
+  const pairing = connection.qrSvg
+    ? `<div class="wallet-connect-qr" data-testid="walletconnect-qr">${connection.qrSvg}</div><p>Scan with a disposable WalletConnect-compatible wallet. No signature or transaction is requested by connection alone.</p>`
+    : connection.phase === "initializing"
+      ? `<div class="wallet-connect-loading" role="status">Initializing the reviewed WalletConnect provider…</div>`
+      : `<div class="wallet-connector-list">${walletConnectors.map((connector) => `<button type="button" data-action="wallet-select" data-value="${esc(connector.id)}"><b>${esc(connector.label)}</b><span>${connector.kind === "walletconnect" ? "QR / MOBILE" : "BROWSER EXTENSION"}</span></button>`).join("")}</div>`;
+  return `<div class="keeper-modal-backdrop wallet-connect-backdrop" data-testid="wallet-connect-modal">
+    <section class="keeper-modal wallet-connect-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-connect-title">
+      <header><h2 id="wallet-connect-title">Connect wallet</h2><button type="button" data-action="wallet-cancel" aria-label="Cancel wallet connection">×</button></header>
+      <div class="keeper-modal-body"><p class="eyebrow">BASE · EXPLICIT USER ACTION</p>${pairing}<small class="wallet-connect-notice">WalletConnect 2.26.1 · Portions © 2025 Reown, Inc. All Rights Reserved</small></div>
+    </section>
+  </div>`;
 }
 
 function walletErrorBanner() {
@@ -271,6 +313,7 @@ function shell(content) {
       <div class="topbar-actions"><span class="claude-link" aria-disabled="true"><b>✣</b> Ask Claude</span>${walletControl()}</div>
     </header>
     <main class="content">${walletErrorBanner()}${transactionRecoveryBanner()}${content}</main>
+    ${walletConnectionModal()}
   </div>`;
 }
 
@@ -980,6 +1023,40 @@ async function hydrateHistory() {
   render();
 }
 
+function configureWalletConnectors() {
+  walletConnectors = injectedWalletConnector ? [injectedWalletConnector] : [];
+  if (state.config.walletConnect?.enabled) {
+    walletConnectors.push(createWalletConnectConnector({
+      config: state.config.walletConnect,
+      metadata: {
+        name: "Factor Cleanroom",
+        description: "Factor clean-room protocol interface",
+        url: location.origin,
+        icons: []
+      },
+      onDisplayUri: ({ svg }) => {
+        if (typeof svg !== "string" || !svg.startsWith("<svg")) return;
+        state.walletConnection = {
+          ...state.walletConnection,
+          pickerOpen: false,
+          phase: "pairing",
+          connectorId: "walletconnect",
+          qrSvg: svg
+        };
+        render();
+      },
+      onStatus: ({ phase }) => {
+        if (!["initializing", "pairing"].includes(phase)) return;
+        state.walletConnection = { ...state.walletConnection, pickerOpen: false, phase };
+        render();
+      }
+    }));
+  }
+  if (!walletClient) {
+    state.wallet.status = walletConnectors.length > 0 ? "disconnected" : "unavailable";
+  }
+}
+
 async function hydrateConfig() {
   try {
     const response = await fetch("/api/config", { headers: { accept: "application/json" } });
@@ -988,6 +1065,7 @@ async function hydrateConfig() {
   } catch (error) {
     state.config = { connected: false, loading: false, transactionMode: "preview", reason: "CONFIG_ENDPOINT_UNAVAILABLE", error: String(error) };
   }
+  configureWalletConnectors();
   if (transactionModeEnabled()) await syncWallet(false);
   render();
 }
@@ -1039,6 +1117,167 @@ async function syncWallet(requestAccounts) {
     state.wallet.error = providerErrorMessage(error);
     render();
   }
+}
+
+function clearWalletConnection() {
+  state.walletConnection = { pickerOpen: false, phase: "idle", connectorId: null, qrSvg: null };
+}
+
+function unbindWalletEvents() {
+  if (!activeWalletProvider) return;
+  for (const { event, listener } of walletEventSubscriptions) {
+    activeWalletProvider.removeListener(event, listener);
+  }
+  walletEventSubscriptions = [];
+}
+
+function handleWalletAccountsChanged(accounts) {
+  const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
+  state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null, error: null };
+  state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
+  closeFixedTermRedemption();
+  if (account) {
+    refreshBalances();
+    reconcileTransactionJournal();
+  } else if (transactionJournalTimer !== null) {
+    clearTimeout(transactionJournalTimer);
+    transactionJournalTimer = null;
+  }
+  render();
+}
+
+function handleWalletChainChanged(chainHex) {
+  state.wallet.chainId = Number(BigInt(chainHex));
+  state.wallet.error = null;
+  state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
+  if (state.wallet.chainId === BASE_CHAIN.id && state.wallet.account) reconcileTransactionJournal();
+  render();
+}
+
+function handleWalletDisconnect(error) {
+  state.wallet = {
+    ...state.wallet,
+    account: null,
+    connected: false,
+    status: "disconnected",
+    balances: null,
+    error: providerErrorMessage(error)
+  };
+  state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
+  closeFixedTermRedemption();
+  if (transactionJournalTimer !== null) {
+    clearTimeout(transactionJournalTimer);
+    transactionJournalTimer = null;
+  }
+  render();
+}
+
+function handleWalletConnect() {
+  if (transactionModeEnabled()) syncWallet(false);
+}
+
+function bindWalletEvents() {
+  if (!walletClient || !activeWalletProvider) return;
+  walletEventSubscriptions = [
+    { event: "accountsChanged", listener: handleWalletAccountsChanged },
+    { event: "chainChanged", listener: handleWalletChainChanged },
+    { event: "disconnect", listener: handleWalletDisconnect },
+    { event: "connect", listener: handleWalletConnect }
+  ];
+  for (const { event, listener } of walletEventSubscriptions) walletClient.on(event, listener);
+}
+
+function replaceWalletProvider(provider, connector) {
+  unbindWalletEvents();
+  activeWalletProvider?.dispose?.();
+  activeWalletProvider = provider;
+  activeWalletConnector = connector;
+  walletClient = createWalletClient(provider);
+  state.wallet = {
+    status: "disconnected",
+    connectorId: connector.id,
+    account: null,
+    chainId: null,
+    balances: null,
+    error: null
+  };
+  state.transactionJournal = { status: "IDLE", records: [] };
+  resetTransaction();
+  bindWalletEvents();
+}
+
+async function activateWalletById(connectorId) {
+  const connector = walletConnectors.find((candidate) => candidate.id === connectorId);
+  if (!connector || state.wallet.status === "connecting") return;
+  if (activeWalletConnector?.id === connector.id && connector.kind !== "walletconnect" && walletClient) {
+    clearWalletConnection();
+    await syncWallet(true);
+    return;
+  }
+
+  walletConnectionAbort?.abort();
+  const abortController = new AbortController();
+  walletConnectionAbort = abortController;
+  state.wallet.status = "connecting";
+  state.wallet.error = null;
+  state.walletConnection = { pickerOpen: false, phase: "initializing", connectorId: connector.id, qrSvg: null };
+  render();
+  try {
+    if (activeWalletConnector?.id !== connector.id && typeof activeWalletConnector?.disconnect === "function") {
+      await activeWalletConnector.disconnect();
+    }
+    const provider = await activateWalletConnector(connector, {
+      reason: "explicit-user-action",
+      signal: abortController.signal
+    });
+    if (abortController.signal.aborted) {
+      provider.dispose();
+      return;
+    }
+    replaceWalletProvider(provider, connector);
+    clearWalletConnection();
+    await syncWallet(true);
+  } catch (error) {
+    if (walletConnectionAbort !== abortController) return;
+    const cancelled = abortController.signal.aborted;
+    clearWalletConnection();
+    state.wallet.status = walletClient ? "disconnected" : walletConnectors.length > 0 ? "disconnected" : "unavailable";
+    state.wallet.error = cancelled ? null : providerErrorMessage(error);
+    render();
+  } finally {
+    if (walletConnectionAbort === abortController) walletConnectionAbort = null;
+  }
+}
+
+function openWalletConnection() {
+  if (!transactionModeEnabled() || state.wallet.status === "connecting") return;
+  if (state.wallet.account && walletClient) {
+    syncWallet(false);
+    return;
+  }
+  if (walletConnectors.length === 0) {
+    state.wallet.error = "No reviewed wallet connector is available.";
+    render();
+    return;
+  }
+  if (walletConnectors.length === 1) {
+    activateWalletById(walletConnectors[0].id);
+    return;
+  }
+  state.walletConnection = { pickerOpen: true, phase: "selecting", connectorId: null, qrSvg: null };
+  render();
+}
+
+function cancelWalletConnection() {
+  const pending = walletConnectionAbort;
+  walletConnectionAbort = null;
+  pending?.abort();
+  clearWalletConnection();
+  state.wallet.status = walletClient ? "disconnected" : walletConnectors.length > 0 ? "disconnected" : "unavailable";
+  render();
 }
 
 async function switchNetwork() {
@@ -1256,7 +1495,9 @@ document.addEventListener("click", (event) => {
     render();
   }
   if (button.dataset.action === "keeper-confirm") confirmKeeperWithdrawal();
-  if (button.dataset.action === "connect") syncWallet(true);
+  if (button.dataset.action === "connect") openWalletConnection();
+  if (button.dataset.action === "wallet-select") activateWalletById(button.dataset.value);
+  if (button.dataset.action === "wallet-cancel") cancelWalletConnection();
   if (button.dataset.action === "switch-network") switchNetwork();
   if (button.dataset.action === "refresh-balances") refreshBalances();
   if (button.dataset.action === "review-transaction") reviewTransaction();
@@ -1307,50 +1548,7 @@ addEventListener("popstate", render);
 addEventListener("storage", (event) => {
   if (event.key?.startsWith("factor-cleanroom:transaction-journal:v1:")) reconcileTransactionJournal();
 });
-walletClient?.on("accountsChanged", (accounts) => {
-  const account = Array.isArray(accounts) && accounts[0] ? accounts[0] : null;
-  state.wallet = { ...state.wallet, account, connected: Boolean(account), status: account ? "connected" : "disconnected", balances: null, error: null };
-  state.transactionJournal = { status: "IDLE", records: [] };
-  resetTransaction();
-  closeFixedTermRedemption();
-  if (account) {
-    refreshBalances();
-    reconcileTransactionJournal();
-  } else if (transactionJournalTimer !== null) {
-    clearTimeout(transactionJournalTimer);
-    transactionJournalTimer = null;
-  }
-  render();
-});
-walletClient?.on("chainChanged", (chainHex) => {
-  state.wallet.chainId = Number(BigInt(chainHex));
-  state.wallet.error = null;
-  state.transactionJournal = { status: "IDLE", records: [] };
-  resetTransaction();
-  if (state.wallet.chainId === BASE_CHAIN.id && state.wallet.account) reconcileTransactionJournal();
-  render();
-});
-walletClient?.on("disconnect", (error) => {
-  state.wallet = {
-    ...state.wallet,
-    account: null,
-    connected: false,
-    status: "disconnected",
-    balances: null,
-    error: providerErrorMessage(error)
-  };
-  state.transactionJournal = { status: "IDLE", records: [] };
-  resetTransaction();
-  closeFixedTermRedemption();
-  if (transactionJournalTimer !== null) {
-    clearTimeout(transactionJournalTimer);
-    transactionJournalTimer = null;
-  }
-  render();
-});
-walletClient?.on("connect", () => {
-  if (transactionModeEnabled()) syncWallet(false);
-});
+bindWalletEvents();
 render();
 hydrateRuntime();
 hydrateHistory();

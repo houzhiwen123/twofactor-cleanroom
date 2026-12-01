@@ -18,6 +18,7 @@ const sourceFiles = [
   "fixtures/local-fixed-term-inventory-regression.json",
   "fixtures/local-public-route-matrix.json",
   "fixtures/local-production-wallet.json",
+  "fixtures/local-walletconnect-browser.json",
   "fixtures/local-protocol-wallet-lifecycle.json",
   "fixtures/local-protocol-wallet-lifecycle.png",
   "fixtures/local-router-dex-lifecycle.json",
@@ -42,15 +43,19 @@ const sourceFiles = [
   "fixtures/target-public-route-observations.json",
   "fixtures/visual-parity-report.json",
   "fixtures/wallet-acceptance-status.json",
+  "fixtures/walletconnect-npm-audit.json",
   "src/app.js",
   "src/chart-data.js",
   "src/model.js",
   "src/transaction-journal.js",
   "src/wallet-acceptance.js",
   "src/wallet-provider.js",
+  "src/walletconnect-runtime.js",
   "src/wallet.js",
   "inventory-checkpoint.mjs",
   "scripts/production-wallet-regression.mjs",
+  "scripts/walletconnect-browser-regression.mjs",
+  "scripts/run-release-candidate.mjs",
   "scripts/local-protocol-wallet-lifecycle.mjs",
   "scripts/local-router-dex-lifecycle.mjs",
   "scripts/transaction-journal-regression.mjs",
@@ -66,6 +71,7 @@ const sourceFiles = [
   "tests/transactions.mjs",
   "tests/wallet-acceptance.mjs",
   "tests/wallet-provider.mjs",
+  "tests/walletconnect-runtime.mjs",
   "tests/transaction-journal.mjs",
   "tests/transaction-journal-report.mjs",
   "tests/fixed-term-inventory-report.mjs",
@@ -86,6 +92,7 @@ const sourceFiles = [
   "../evidence/LOCAL_FIXED_TERM_CHECKPOINT.md",
   "../evidence/LOCAL_TRANSACTION_CONFIRMATION_STATE_MACHINE.md",
   "../evidence/WALLETCONNECT_HARDWARE_WALLET_ACCEPTANCE.md",
+  "../evidence/LOCAL_WALLETCONNECT_CONNECTOR.md",
   "../evidence/LOCAL_BROWSER_PROTOCOL_LIFECYCLE.md",
   "../evidence/LOCAL_BROWSER_ROUTER_DEX_LIFECYCLE.md",
   "../keeper/local_anvil.py",
@@ -94,6 +101,10 @@ const sourceFiles = [
   "server.mjs",
   "styles.css",
   "package.json",
+  "package-lock.json",
+  "vendor/walletconnect-runtime.js",
+  "vendor/walletconnect-runtime.js.LEGAL.txt",
+  "vendor/WALLETCONNECT_COMMUNITY_LICENSE.md",
   "README.md"
 ];
 const sourceHashes = {};
@@ -119,6 +130,8 @@ const [
   localProductionWallet,
   localProtocolWalletLifecycle,
   localRouterDexLifecycle,
+  localWalletConnectBrowser,
+  walletConnectAudit,
   walletAcceptanceRecord
 ] = await Promise.all([
   readJson("abi/read-only-abi.lock.json"),
@@ -140,6 +153,8 @@ const [
   readJson("fixtures/local-production-wallet.json"),
   readJson("fixtures/local-protocol-wallet-lifecycle.json"),
   readJson("fixtures/local-router-dex-lifecycle.json"),
+  readJson("fixtures/local-walletconnect-browser.json"),
+  readJson("fixtures/walletconnect-npm-audit.json"),
   readJson("fixtures/wallet-acceptance-status.json")
 ]);
 const walletAcceptance = validateWalletAcceptanceRecord(walletAcceptanceRecord);
@@ -148,10 +163,12 @@ const sourceEntries = await Promise.all([
   "server.mjs",
   "src/app.js",
   "src/wallet-provider.js",
+  "src/walletconnect-runtime.js",
   "src/wallet.js"
 ].map(async (relative) => [relative, await readFile(resolve(frontendRoot, relative), "utf8")]));
-const walletSource = sourceEntries.find(([relative]) => relative === "src/wallet.js")[1];
-const nonWalletSource = sourceEntries.filter(([relative]) => relative !== "src/wallet.js").map(([, source]) => source);
+const walletModuleNames = new Set(["src/wallet.js", "src/walletconnect-runtime.js"]);
+const walletSources = sourceEntries.filter(([relative]) => walletModuleNames.has(relative)).map(([, source]) => source);
+const nonWalletSource = sourceEntries.filter(([relative]) => !walletModuleNames.has(relative)).map(([, source]) => source);
 const gatedCapabilities = ["eth_sendTransaction", "wallet_switchEthereumChain", "wallet_addEthereumChain"];
 const forbiddenCapabilities = [
   "eth_sendRawTransaction",
@@ -166,7 +183,7 @@ const capabilityAudit = forbiddenCapabilities.map((capability) => ({
 }));
 const gatedAudit = gatedCapabilities.map((capability) => ({
   capability,
-  presentInWalletModule: walletSource.includes(capability),
+  presentInWalletModule: walletSources.some((source) => source.includes(capability)),
   presentOutsideWalletModule: nonWalletSource.some((source) => source.includes(capability)),
   allowed: "EXPLICIT_USER_ACTION_WHEN_FRONTEND_TRANSACTION_MODE_ENABLED"
 }));
@@ -188,7 +205,10 @@ const report = {
     chainId: 8453,
     walletProvider: "EIP-1193",
     providerAdapter: "CAPABILITY-VALIDATED",
-    walletConnectImplementation: "NOT_INSTALLED",
+    walletConnectImplementation: "INSTALLED_CONFIG_GATED",
+    walletConnectProvider: "@walletconnect/universal-provider",
+    walletConnectVersion: "2.26.1",
+    walletConnectRealDeviceAcceptance: walletAcceptance.releaseStatus,
     preflight: ["allowance", "eth_call", "eth_estimateGas"],
     receiptConfirmation: true,
     canonicalBlockVerification: true,
@@ -230,6 +250,11 @@ const report = {
     manualWalletAcceptanceCases: walletAcceptance.total,
     manualWalletAcceptancePassed: walletAcceptance.passed,
     manualWalletAcceptanceNotRun: walletAcceptance.notRun,
+    localWalletConnectBrowserAttempts: localWalletConnectBrowser.observation.mock.attempts,
+    localWalletConnectBrowserCancelled: localWalletConnectBrowser.observation.mock.aborted,
+    localWalletConnectBrowserRuntimeLoads: localWalletConnectBrowser.connected.mock.moduleLoads,
+    localWalletConnectBrowserRealRelay: localWalletConnectBrowser.realRelayOrDevice,
+    localWalletConnectProductionVulnerabilities: walletConnectAudit.metadata.vulnerabilities.total,
     localFixedTermInventoryBefore: localFixedTermInventory.before.bondCount,
     localFixedTermInventoryAfter: localFixedTermInventory.after.bondCount,
     localFixedTermEventCandidates: localFixedTermInventory.after.inventory.eventCandidates,

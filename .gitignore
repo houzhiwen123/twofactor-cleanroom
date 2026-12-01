@@ -2,5 +2,6 @@ out/
 cache/
 broadcast/
 .keeper/
+frontend/node_modules/
 keeper/config.local.json
 keeper/config.live.json

@@ -103,3 +103,55 @@ export async function activateWalletConnector(connector, context = {}) {
   return createEip1193ProviderAdapter(provider, connector);
 }
 
+export function normalizeWalletConnectConfig(config = {}) {
+  const enabled = config.enabled === true;
+  const projectId = typeof config.projectId === "string" ? config.projectId.trim() : "";
+  const configured = projectId !== "";
+  return Object.freeze({
+    enabled: enabled && configured,
+    configured,
+    projectId: enabled && configured ? projectId : null,
+    status: enabled ? (configured ? "CONFIGURED" : "PROJECT_ID_MISSING") : "DISABLED"
+  });
+}
+
+export function createWalletConnectConnector({
+  config,
+  metadata,
+  onDisplayUri,
+  onStatus,
+  loadRuntime = () => import("../vendor/walletconnect-runtime.js")
+} = {}) {
+  const walletConnect = normalizeWalletConnectConfig(config);
+  if (!walletConnect.enabled) throw new Error(`WalletConnect is unavailable: ${walletConnect.status}`);
+  if (typeof loadRuntime !== "function") throw new TypeError("WalletConnect runtime loader is required");
+  let activeProvider = null;
+
+  return createWalletConnector({
+    id: "walletconnect",
+    kind: "walletconnect",
+    label: "WalletConnect",
+    async connect(context = {}) {
+      if (context.reason !== "explicit-user-action") {
+        throw new Error("WalletConnect requires an explicit user action");
+      }
+      const runtime = await loadRuntime();
+      if (typeof runtime?.createWalletConnectProvider !== "function") {
+        throw new TypeError("WalletConnect runtime is invalid");
+      }
+      activeProvider = await runtime.createWalletConnectProvider({
+        projectId: walletConnect.projectId,
+        metadata,
+        onDisplayUri,
+        onStatus,
+        signal: context.signal
+      });
+      return activeProvider;
+    },
+    async disconnect() {
+      if (typeof activeProvider?.disconnect === "function") await activeProvider.disconnect();
+      activeProvider = null;
+    }
+  });
+}
+

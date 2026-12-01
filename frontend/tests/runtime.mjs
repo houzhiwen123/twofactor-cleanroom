@@ -193,10 +193,30 @@ try {
   assert.equal(previewConfig.contracts.usd, contracts.usd);
   assert.equal(previewConfig.contracts.underlyingRouter, contracts.underlyingRouter);
   assert.equal(previewConfig.contracts.manager, contracts.manager);
+  assert.deepEqual(previewConfig.walletConnect, {
+    enabled: false,
+    configured: false,
+    projectId: null,
+    status: "DISABLED",
+    provider: "@walletconnect/universal-provider",
+    version: "2.26.1",
+    license: "WalletConnect Community License"
+  });
   assert.deepEqual(previewConfig.fixedTermBonds, [{ senior: contracts.firstBondSr, junior: contracts.firstBondJr, inventoryIndex: 0 }]);
   const transactionConfig = await readFrontendConfig({ manifestPath, transactionMode: "enabled" });
   assert.equal(transactionConfig.transactionMode, "enabled");
   assert.equal(transactionConfig.chainId, 8453);
+  const walletConnectConfig = await readFrontendConfig({
+    manifestPath,
+    transactionMode: "enabled",
+    walletConnectMode: "enabled",
+    walletConnectProjectId: " project-id "
+  });
+  assert.equal(walletConnectConfig.walletConnect.enabled, true);
+  assert.equal(walletConnectConfig.walletConnect.projectId, "project-id");
+  const missingWalletConnectProject = await readFrontendConfig({ manifestPath, walletConnectMode: "enabled" });
+  assert.equal(missingWalletConnectProject.walletConnect.enabled, false);
+  assert.equal(missingWalletConnectProject.walletConnect.status, "PROJECT_ID_MISSING");
 
   const history = await readHistorySnapshot({ historyPath });
   assert.equal(history.connected, true);

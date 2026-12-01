@@ -296,7 +296,12 @@ function fixedTermBondPairs(manifest) {
   }));
 }
 
-export async function readFrontendConfig({ manifestPath, transactionMode = "preview" } = {}) {
+export async function readFrontendConfig({
+  manifestPath,
+  transactionMode = "preview",
+  walletConnectMode = "disabled",
+  walletConnectProjectId = ""
+} = {}) {
   if (!manifestPath) {
     return { connected: false, transactionMode: "preview", reason: "NO_DEPLOYMENT_MANIFEST" };
   }
@@ -335,6 +340,9 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
     inventoryIndex
   }));
   const enabled = transactionMode === "enabled";
+  const walletConnectRequested = walletConnectMode === "enabled";
+  const projectId = typeof walletConnectProjectId === "string" ? walletConnectProjectId.trim() : "";
+  const walletConnectEnabled = walletConnectRequested && projectId !== "";
   return {
     connected: true,
     schemaVersion: 1,
@@ -343,6 +351,15 @@ export async function readFrontendConfig({ manifestPath, transactionMode = "prev
     chainId: 8453,
     chainHex: "0x2105",
     explorerUrl: "https://basescan.org",
+    walletConnect: {
+      enabled: walletConnectEnabled,
+      configured: projectId !== "",
+      projectId: walletConnectEnabled ? projectId : null,
+      status: walletConnectRequested ? (projectId ? "CONFIGURED" : "PROJECT_ID_MISSING") : "DISABLED",
+      provider: "@walletconnect/universal-provider",
+      version: "2.26.1",
+      license: "WalletConnect Community License"
+    },
     contracts,
     products: {
       junior: { vault: contracts.jrVault, perp: contracts.perpJr },
