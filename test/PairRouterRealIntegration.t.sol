@@ -422,7 +422,7 @@ contract PairRouterRealIntegrationTest is Test {
     }
 
     function _advanceIssueAndBalancedMint(LocalSystem memory s, uint256 price) private {
-        vm.warp(block.timestamp + 604_800);
+        skip(7 days);
         s.oracle.setPrice(price);
         s.controller.upkeep();
         BondIssuer.BondInfo memory info = s.issuer.latestBondInfo();
@@ -544,10 +544,11 @@ contract PairRouterRealIntegrationTest is Test {
         _checkDeposit(s, alice);
         _checkDeposit(s, bob);
         _assertAssetAccounting(s);
-        _advanceIssueAndBalancedMint(s, 82_000e18);
-        s.controller.rebalance();
-        _advanceIssueAndBalancedMint(s, 79_000e18);
-        _advanceIssueAndBalancedMint(s, 84_000e18);
+        uint256[3] memory epochPrices = [uint256(82_000e18), 79_000e18, 84_000e18];
+        for (uint256 i; i < epochPrices.length; ++i) {
+            _advanceIssueAndBalancedMint(s, epochPrices[i]);
+            if (i == 0) s.controller.rebalance();
+        }
         s.controller.rollover();
         _assertAssetAccounting(s);
         bytes32 bobBefore = _checkWallet(s, bob);

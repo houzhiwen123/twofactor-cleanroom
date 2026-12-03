@@ -38,9 +38,11 @@ prose signature in the Phase 1a description.
 ## Run
 
 ```sh
-forge build
-forge test
+forge build src script --no-dynamic-test-linking --sizes
+python3 script/run_foundry_suites.py
 ```
+
+CI pins Foundry v1.10.1 and Solidity 0.8.24. It builds the deployable sources and scripts, then runs each test file with its own compiler input. The runner discovers every `test/**/*.t.sol` and fails if any selected file has no runnable suite. The source grouping keeps peak compiler memory bounded and identifies the failing file directly.
 
 The dependency-free off-chain Keeper is documented in [`keeper/README.md`](keeper/README.md). It
 simulates all public maintenance tasks at one fixed block, supports read-RPC failover, submits at
