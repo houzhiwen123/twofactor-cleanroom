@@ -4,8 +4,8 @@
   "chainId": 8453,
   "account": "0x00000000000000000000000000000000000A11cE",
   "deployment": {
-    "blockNumber": 7,
-    "blockHash": "0x50d9d5aa90b24a4d4d3fccfdd3cafc67fc099298637f321ebe58b800bac64faf"
+    "blockNumber": 82,
+    "blockHash": "0x2952c48247385102098055acb29acab3699f3ef994705b5bf5302d861b402de2"
   },
   "contracts": {
     "underlying": "0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042",
@@ -58,22 +58,22 @@
   "transactionCount": 4,
   "transactions": [
     {
-      "hash": "0xbc7c62830b643bbf700ef12a6b2f129caddc7c03e90e8a265efe6d9b9515914a",
+      "hash": "0x9cee15e34d7d4b1fbc1b52ca91f05510c35be0945c07cf81d08e32aae2d819c7",
       "to": "0x6b182f1488E8EfEb2Eb298155ed5Bd7FF8A14042",
       "selector": "0x095ea7b3"
     },
     {
-      "hash": "0x7cf35615911966a468b730e95429e2c598376e978a0ff228a78cd090cf7e0fe7",
+      "hash": "0x4177b88841419bdd97352b4afc24d9549a7bdcd2b98fc5af5d93eff134f00188",
       "to": "0x76E3BE981B98A2de7e83622a2E696C778ba98429",
       "selector": "0x095ea7b3"
     },
     {
-      "hash": "0xef429ede91186e56961713810b9975af47fe2d0914ce850fd810ac8d72beea8e",
+      "hash": "0x3c07fa79d19ac26e4caa0fc7fc77f7b65286d18628c70e3e29c382a713d3d0e9",
       "to": "0x6335066390B13fF33463010d95651F091FA6f6eE",
       "selector": "0xe2bbb158"
     },
     {
-      "hash": "0x580908db54829c75a78c32c569f2a6cdda23e57a1cefe35b1a575eab225e6647",
+      "hash": "0x1936f704af4c9621adb7a0375ccd51504a2213ea525f3a3edbec657d9e93bc18",
       "to": "0x6335066390B13fF33463010d95651F091FA6f6eE",
       "selector": "0xdb006a75"
     }
@@ -94,7 +94,7 @@
     ]
   },
   "finalSimulationFailure": {
-    "text": "FAILED\nExpected\n0.01 + 0.01\nMinimum cbBTC to receive\nNOT IN VAULT ABI\nProtection\nSIMULATION_ONLY_NO_ONCHAIN_MIN_OUT\nApprovals\nNONE\n\nVault direct calls have no contract-level minOut. The wallet will simulate immediately before submission.\n\nexecution reverted: custom error 0xe450d38c: 00000000000000000000000000000000000000000000000000000000000a11ce000000000000000000000000000000000000000000000000002386f01bb51c00000000000000000000000000000000000000000000000000002386f26fc10000 (0xe450d38c)",
+    "text": "FAILED\nExpected\n0.01 + 0.01\nMinimum cbBTC + PERP to receive\nNOT IN VAULT ABI\nProtection\nSIMULATION_ONLY_NO_ONCHAIN_MIN_OUT\nApprovals\nNONE\n\nFinal simulation is running before the wallet can broadcast.\n\ntransaction simulation failed: execution reverted: custom error 0xe450d38c: 00000000000000000000000000000000000000000000000000000000000a11ce000000000000000000000000000000000000000000000000002386f01bb51c00000000000000000000000000000000000000000000000000002386f26fc10000 (0xe450d38c)",
     "broadcastCountBefore": 4,
     "broadcastCountAfter": 4,
     "atomicBalances": {
@@ -103,7 +103,7 @@
       "notes": "9999990000000000"
     }
   },
-  "browser": "Chrome/158.0.8127.88",
+  "browser": "HeadlessChrome/158.0.8127.0",
   "rpcMethods": [
     "eth_accounts",
     "eth_chainId",
@@ -119,6 +119,6 @@
   "jrVaultNoteDisplay": "1.009999",
   "screenshot": {
     "file": "local-protocol-wallet-lifecycle.png",
-    "sha256": "413ebfa71eb9fa202fc3bad732ebb4a9678acdc6c29512fe15022322df61d810"
+    "sha256": "637ca65a74b7f2bbbbe6121c7a497e597b3c03542325063182e072c343054d74"
   }
 }

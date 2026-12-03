@@ -129,7 +129,9 @@ contract TargetInitializerMatrixProbe is Test {
     bytes4 private constant INVALID_INITIALIZATION = bytes4(keccak256("InvalidInitialization()"));
 
     function setUp() public {
-        vm.createSelectFork(vm.envString("BASE_RPC_URL"), PINNED_BLOCK);
+        string memory rpc = vm.envOr("BASE_RPC_URL", string(""));
+        if (bytes(rpc).length == 0) vm.skip(true, "BASE_RPC_URL unset");
+        vm.createSelectFork(rpc, PINNED_BLOCK);
     }
 
     function testTargetBondIssuerInitDefaultsReplayAndZeroMatrix() public {

@@ -107,7 +107,9 @@ contract TargetManagementFunctionsProbe is Test {
     address private constant NEW_KEEPER = address(0xCA11);
 
     function setUp() public {
-        vm.createSelectFork(vm.envString("BASE_RPC_URL"), FORK_BLOCK);
+        string memory rpc = vm.envOr("BASE_RPC_URL", string(""));
+        if (bytes(rpc).length == 0) vm.skip(true, "BASE_RPC_URL unset");
+        vm.createSelectFork(rpc, FORK_BLOCK);
     }
 
     function testProbePerpSrAndJrFreshRuntimeInit() public {

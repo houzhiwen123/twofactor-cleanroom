@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "classification": "SYNTHETIC-LOCAL/PRODUCTION-UI",
-  "browser": "Chrome/158.0.8127.88",
+  "browser": "HeadlessChrome/158.0.8127.0",
   "account": "0x0000000000000000000000000000000000000063",
   "observation": {
     "title": "junior · Factor Cleanroom",
     "wallet": "0x0000…0063",
-    "review": "CONFIRMED\n0x0000…0002 ↗\nExpected\n0.9 cbBTC-Jr\nMinimum cbBTC to receive\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1",
+    "review": "CONFIRMED\n0x0000…0002 ↗\nExpected\n0.9 cbBTC-Jr\nMinimum cbBTC-Jr to receive\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1",
     "sendCount": 2,
     "methods": [
       "eth_accounts",
@@ -334,7 +334,7 @@
       "locked": "false"
     },
     "rejectedUi": {
-      "text": "FAILED\nExpected\n0.9 cbBTC-Jr\nMinimum cbBTC to receive\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1\n\nWallet request rejected by user",
+      "text": "FAILED\nExpected\n0.9 cbBTC-Jr\nMinimum cbBTC-Jr to receive\n0.8955\nProtection\nONCHAIN_MIN_OUT\ncbBTC\n0x0000…0001\n\ncbBTC · step 1\n\nWallet request rejected by user",
       "submitDisabled": false,
       "locked": "false"
     },
@@ -404,7 +404,16 @@
         "eth_call",
         "eth_call",
         "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
         "eth_chainId",
+        "eth_call",
         "eth_call",
         "eth_call",
         "eth_call",
@@ -429,15 +438,6 @@
       "methods": [
         "eth_accounts",
         "eth_chainId",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
         "wallet_switchEthereumChain"
       ]
     },
@@ -451,15 +451,6 @@
       "methods": [
         "eth_accounts",
         "eth_chainId",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
         "wallet_switchEthereumChain",
         "wallet_switchEthereumChain"
       ]
@@ -474,21 +465,30 @@
       "methods": [
         "eth_accounts",
         "eth_chainId",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
-        "eth_call",
         "wallet_switchEthereumChain",
         "wallet_switchEthereumChain",
         "wallet_switchEthereumChain",
         "wallet_addEthereumChain",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
         "eth_accounts",
         "eth_chainId",
+        "eth_call",
+        "eth_call",
         "eth_call",
         "eth_call",
         "eth_call",
@@ -716,6 +716,17 @@
         "eth_chainId",
         "eth_accounts",
         "eth_chainId",
+        "eth_accounts",
+        "eth_chainId",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
+        "eth_call",
         "eth_call",
         "eth_call",
         "eth_call",
@@ -837,20 +848,20 @@
     "horizontalOverflow": false
   },
   "juniorKeeperObservation": {
-    "text": "Withdraw from cbBTC-Jr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nRedeem\n0.000474271839185754 keeper notes\nReceive\n0 cbBTC + 39.928789 cbBTC-Jr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
+    "text": "Withdraw from cbBTC-Jr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nWithdraw\n0.000474271839185754 keeper notes\nReceive\n0 cbBTC + 39.928789 cbBTC-Jr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
     "noteBalance": "0.000474",
     "sendCount": 0,
     "horizontalOverflow": false
   },
   "seniorKeeperObservation": {
-    "text": "Withdraw from cbBTC-Sr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nRedeem\n10.672408 keeper notes\nReceive\n4.376288 USDC + 6.306321 cbBTC-Sr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
+    "text": "Withdraw from cbBTC-Sr Keeper\n×\n\nREVIEW WITHDRAWAL\n\nWithdraw\n10.672408 keeper notes\nReceive\n4.376288 USDC + 6.306321 cbBTC-Sr\nExecution\nPROPORTIONAL · NO DEX\nSlippage\nNONE IN VAULT ABI\n\nThe wallet performs one final local simulation before asking you to submit.\n\nBACK\nWITHDRAW",
     "noteBalance": "10.672408",
     "sendCount": 0,
     "horizontalOverflow": false
   },
   "perpRedeemObservation": {
     "amount": "80.796985",
-    "text": "REVIEW REQUIRED\nExpected\n0.0013 cbBTC\nMinimum cbBTC to receive\n0.0013\nFees\n0.0000%\nProtocol\n0.0000%\nFlash\n0.0000%\nProtection\nONCHAIN_MIN_OUT\ncbBTC-Sr\n0x0000…0001\n\nMinimum output is enforced by the selected contract call.\n\nCANCEL\nCONFIRM IN WALLET",
+    "text": "REVIEW REQUIRED\nExpected\n0.00137 cbBTC\nMinimum cbBTC to receive\n0.00136315\nFees\n0.0000%\nProtocol\n0.0000%\nFlash\n0.0000%\nProtection\nONCHAIN_MIN_OUT\ncbBTC-Sr\n0x0000…0001\n\nMinimum output is enforced by the selected contract call.\n\nCANCEL\nCONFIRM IN WALLET · 0.0000% FEE",
     "sendCount": 0,
     "horizontalOverflow": false
   },
@@ -868,19 +879,19 @@
   "screenshots": {
     "desktop": {
       "file": "production-wallet-desktop.png",
-      "sha256": "4779b47ca04766e68b0351e5dbd85752e5b116c1f1f49cda26fc86722efd3701"
+      "sha256": "c5ea849734c6b1ee96ae77806bc309d95aa9ccd42f8b9f5a81b1b4b69bbbbb35"
     },
     "narrow": {
       "file": "production-wallet-narrow.png",
-      "sha256": "d67763af24e474e16424dacf85e16d82a136460b48a41210e8e6da9996b4915a"
+      "sha256": "abb4923069f362240e5a9a14d25a35b6c0f90400eaabe8b0d43122843944426d"
     },
     "portfolioDesktop": {
       "file": "production-wallet-portfolio-desktop.png",
-      "sha256": "301504f3866bf2f9ff79c8bb85b1effdc0e85d90a4da8615b6df305104917040"
+      "sha256": "0b001bce974d5e7679e6fdbb885f4dff4ed3af5e5a7c3ce178ec65eb3d5144c7"
     },
     "portfolioNarrow": {
       "file": "production-wallet-portfolio-narrow.png",
-      "sha256": "b1e51380c5b1d04933cf0448f4a872870723ce0a666340142fec8fa1b563bd59"
+      "sha256": "a890fa5fe15cf6f3582412dc995c2fa3fcf543524fa0e1f58e4d7911f1a8ccc7"
     }
   }
 }

@@ -45,7 +45,9 @@ contract TargetOwnershipMatrixProbe is Test {
     bytes32 private constant TRANSFERRED = keccak256("OwnershipTransferred(address,address)");
 
     function setUp() public {
-        vm.createSelectFork(vm.envString("BASE_RPC_URL"), PINNED_BLOCK);
+        string memory rpc = vm.envOr("BASE_RPC_URL", string(""));
+        if (bytes(rpc).length == 0) vm.skip(true, "BASE_RPC_URL unset");
+        vm.createSelectFork(rpc, PINNED_BLOCK);
     }
 
     function testTargetOwnable2StepMatrix() public {

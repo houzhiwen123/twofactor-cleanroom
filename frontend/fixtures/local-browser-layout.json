@@ -3,7 +3,7 @@
   "classification": "LOCAL-CLEANROOM/BNB-DESIGN",
   "evidenceClass": "SYNTHETIC-LOCAL",
   "purpose": "Repeatable real-browser read-only Vault quote and responsive-layout regression",
-  "browser": "Chrome/158.0.8127.88",
+  "browser": "HeadlessChrome/158.0.8127.0",
   "abiLockSha256": "9f9fd1e96ba240c51d0dd584e98782476cb986df89413e647ae29029907c266f",
   "quoteFixtureSha256": "6bf91853cf404e312b98f1790fd4ccad75b95d24643c8d83dfb76b71eb5cf25c",
   "viewports": [
@@ -12,7 +12,7 @@
       "width": 1440,
       "height": 1000,
       "screenshot": "browser-desktop.png",
-      "screenshotSha256": "19b43434e597d8a0f2c7d0d6ad325203aaefd1acc370c5ddc9fda0f30e0e1bfa",
+      "screenshotSha256": "22ed803d2373a93fb1bd92689765c6ecbe63b5813e7708a92ecdf4bede3cf3d9",
       "scenarios": [
         {
           "id": "junior-underlying-limited",
@@ -33,25 +33,25 @@
             "left": 893,
             "right": 1243,
             "top": 196,
-            "bottom": 782,
+            "bottom": 796,
             "width": 350,
-            "height": 586
+            "height": 600
           },
           "amountInput": {
             "left": 913,
-            "right": 1104.0625,
+            "right": 1107.359375,
             "top": 247,
-            "bottom": 294,
-            "width": 191.0625,
-            "height": 47
+            "bottom": 301,
+            "width": 194.359375,
+            "height": 54
           },
           "perpInput": {
             "left": 913,
-            "right": 1082.078125,
-            "top": 402,
-            "bottom": 449,
-            "width": 169.078125,
-            "height": 47
+            "right": 1090.765625,
+            "top": 409,
+            "bottom": 463,
+            "width": 177.765625,
+            "height": 54
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -76,25 +76,25 @@
             "left": 893,
             "right": 1243,
             "top": 196,
-            "bottom": 782,
+            "bottom": 796,
             "width": 350,
-            "height": 586
+            "height": 600
           },
           "amountInput": {
             "left": 913,
-            "right": 1104.0625,
+            "right": 1107.359375,
             "top": 247,
-            "bottom": 294,
-            "width": 191.0625,
-            "height": 47
+            "bottom": 301,
+            "width": 194.359375,
+            "height": 54
           },
           "perpInput": {
             "left": 913,
-            "right": 1080.84375,
-            "top": 402,
-            "bottom": 449,
-            "width": 167.84375,
-            "height": 47
+            "right": 1087.46875,
+            "top": 409,
+            "bottom": 463,
+            "width": 174.46875,
+            "height": 54
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -119,25 +119,25 @@
             "left": 893,
             "right": 1243,
             "top": 196,
-            "bottom": 782,
+            "bottom": 796,
             "width": 350,
-            "height": 586
+            "height": 600
           },
           "amountInput": {
             "left": 913,
-            "right": 1104.0625,
+            "right": 1107.359375,
             "top": 247,
-            "bottom": 294,
-            "width": 191.0625,
-            "height": 47
+            "bottom": 301,
+            "width": 194.359375,
+            "height": 54
           },
           "perpInput": {
             "left": 913,
-            "right": 1082.078125,
-            "top": 402,
-            "bottom": 449,
-            "width": 169.078125,
-            "height": 47
+            "right": 1090.765625,
+            "top": 409,
+            "bottom": 463,
+            "width": 177.765625,
+            "height": 54
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -150,7 +150,7 @@
       "width": 390,
       "height": 844,
       "screenshot": "browser-narrow.png",
-      "screenshotSha256": "3f881e831bbdbff25214b86c3367d5cfdbadacb4892057e3f9780b509f0b1b04",
+      "screenshotSha256": "ce7abe4cabeb64bfa9de751a84fd920f3c9ece4188d1a41539e009f647d60477",
       "scenarios": [
         {
           "id": "junior-underlying-limited",
@@ -171,25 +171,25 @@
             "left": 20,
             "right": 355,
             "top": 178,
-            "bottom": 724,
+            "bottom": 738,
             "width": 335,
-            "height": 546
+            "height": 560
           },
           "amountInput": {
             "left": 40,
-            "right": 216.0625,
+            "right": 219.359375,
             "top": 229,
-            "bottom": 276,
-            "width": 176.0625,
-            "height": 47
+            "bottom": 283,
+            "width": 179.359375,
+            "height": 54
           },
           "perpInput": {
             "left": 40,
-            "right": 194.078125,
-            "top": 384,
-            "bottom": 431,
-            "width": 154.078125,
-            "height": 47
+            "right": 202.765625,
+            "top": 391,
+            "bottom": 445,
+            "width": 162.765625,
+            "height": 54
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -214,25 +214,25 @@
             "left": 20,
             "right": 355,
             "top": 178,
-            "bottom": 724,
+            "bottom": 738,
             "width": 335,
-            "height": 546
+            "height": 560
           },
           "amountInput": {
             "left": 40,
-            "right": 216.0625,
+            "right": 219.359375,
             "top": 229,
-            "bottom": 276,
-            "width": 176.0625,
-            "height": 47
+            "bottom": 283,
+            "width": 179.359375,
+            "height": 54
           },
           "perpInput": {
             "left": 40,
-            "right": 192.84375,
-            "top": 384,
-            "bottom": 431,
-            "width": 152.84375,
-            "height": 47
+            "right": 199.46875,
+            "top": 391,
+            "bottom": 445,
+            "width": 159.46875,
+            "height": 54
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,
@@ -257,25 +257,25 @@
             "left": 20,
             "right": 355,
             "top": 178,
-            "bottom": 724,
+            "bottom": 738,
             "width": 335,
-            "height": 546
+            "height": 560
           },
           "amountInput": {
             "left": 40,
-            "right": 216.0625,
+            "right": 219.359375,
             "top": 229,
-            "bottom": 276,
-            "width": 176.0625,
-            "height": 47
+            "bottom": 283,
+            "width": 179.359375,
+            "height": 54
           },
           "perpInput": {
             "left": 40,
-            "right": 194.078125,
-            "top": 384,
-            "bottom": 431,
-            "width": 154.078125,
-            "height": 47
+            "right": 202.765625,
+            "top": 391,
+            "bottom": 445,
+            "width": 162.765625,
+            "height": 54
           },
           "controlsInsideViewport": true,
           "safetyLabels": true,

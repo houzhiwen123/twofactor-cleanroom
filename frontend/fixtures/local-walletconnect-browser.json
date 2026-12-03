@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "classification": "SYNTHETIC-LOCAL/WALLETCONNECT-BROWSER",
-  "browser": "Chrome/158.0.8127.88",
+  "browser": "HeadlessChrome/158.0.8127.0",
   "provider": "@walletconnect/universal-provider",
   "version": "2.26.1",
   "choices": [

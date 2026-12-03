@@ -86,7 +86,9 @@ contract UsdVaultManagementDifferentialTest is Test {
     }
 
     function _assertHistoricalTermsMatch(uint256 blockNumber) private {
-        vm.createSelectFork(vm.envString("BASE_RPC_URL"), blockNumber);
+        string memory rpc = vm.envOr("BASE_RPC_URL", string(""));
+        if (bytes(rpc).length == 0) vm.skip(true, "BASE_RPC_URL unset");
+        vm.createSelectFork(rpc, blockNumber);
         UsdVault target = UsdVault(TARGET_VAULT);
         (IUsdVault.SwapTerms memory targetUnderlyingIn, IUsdVault.SwapTerms memory targetUsdIn) =
             target.maxAcceptableTerms();

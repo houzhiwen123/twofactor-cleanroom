@@ -95,7 +95,7 @@ contract PerpTokenDoubleRecoverTargetProbe is Test {
     }
 
     function testTargetRecoverTwoMatureRowsUsesDeterministicSwapPopAndEventOrder() public {
-        if (address(oracle) == address(0)) return;
+        if (address(oracle) == address(0)) vm.skip(true, "BASE_RPC_URL unset");
         IDoubleRecoverPerp.ReserveTokens memory beforeRows = IDoubleRecoverPerp(PERP_SR).reserves();
         assertGe(beforeRows.trancheTokens.length, 3, "need at least three target rows");
 

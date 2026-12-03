@@ -21,7 +21,9 @@ contract SingleAssetRouterHealthTargetProbe is Test {
     UnhealthySingleAssetStrategy private strategy;
 
     function setUp() public {
-        vm.createSelectFork(vm.envOr("BASE_RPC_URL", string("https://mainnet.base.org")), 54_990_962);
+        string memory rpc = vm.envOr("BASE_RPC_URL", string(""));
+        if (bytes(rpc).length == 0) vm.skip(true, "BASE_RPC_URL unset");
+        vm.createSelectFork(rpc, 54_990_962);
         strategy = new UnhealthySingleAssetStrategy();
     }
 

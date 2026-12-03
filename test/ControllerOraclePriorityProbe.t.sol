@@ -43,7 +43,7 @@ contract ControllerOraclePriorityProbe is Test {
     }
 
     function testTargetRebalanceChecksPauseWindowAndCooldownBeforeOracle() public {
-        if (address(target) == address(0)) return;
+        if (address(target) == address(0)) vm.skip(true, "BASE_RPC_URL unset");
 
         assertEq(_rebalanceSelector(), LAST_REBALANCE_TOO_RECENT, "current cooldown priority");
 
