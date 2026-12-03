@@ -252,6 +252,7 @@ contract UnderlyingPerpVault is
     {
         if (notesAmt == 0) return (0, 0);
         (underlyingAmtOut, perpAmtOut) = computeRedemptionAmts(notesAmt);
+        if (underlyingAmtOut == 0 && perpAmtOut == 0) revert NoOp();
         _burn(msg.sender, notesAmt);
 
         if (underlyingAmtOut != 0) IERC20(underlying).safeTransfer(msg.sender, underlyingAmtOut);

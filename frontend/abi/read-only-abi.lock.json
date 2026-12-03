@@ -25,6 +25,7 @@
     "isValidTranche": "0x1e917fba",
     "keeper": "0xaced1661",
     "paused": "0x5c975abb",
+    "previewRedeemInKind": "0x4369b4a8",
     "reserves": "0x75172a8b",
     "routerDepositUnderlying": "0x13297e55",
     "routerRedeemUnderlying": "0x62c73c62",

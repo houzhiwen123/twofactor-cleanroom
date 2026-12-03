@@ -762,7 +762,10 @@ function keeperOrderOutput() {
   if (!action.quote?.fields) return "—";
   if (action.operation === "mint") return `${formatExactUnits(action.quote.fields.notesOut, 18)} keeper notes`;
   const meta = keeperMetadata(action.product);
-  return `${formatDisplayUnits(action.quote.fields.underlyingOut, meta.baseDecimals)} ${meta.baseSymbol} + ${formatDisplayUnits(action.quote.fields.perpOut, 8)} ${meta.perpSymbol}`;
+  const legs = [`${formatExactUnits(action.quote.fields.underlyingOut, meta.baseDecimals)} ${meta.baseSymbol}`,
+    `${formatExactUnits(action.quote.fields.perpOut, 8)} ${meta.perpSymbol}`];
+  if (action.quote.fields.btcOut !== undefined) legs.push(`${formatExactUnits(action.quote.fields.btcOut, 8)} cbBTC`);
+  return legs.join(" + ");
 }
 
 function keeperOrderModal() {
@@ -787,12 +790,12 @@ function keeperOrderModal() {
       <div class="keeper-percentages">${[[25,"25%"],[50,"50%"],[75,"75%"],[100,"Max"]].map(([value, label]) => `<button type="button" data-action="keeper-percent" data-value="${value}">${label}</button>`).join("")}</div>
       <p class="keeper-share">${share}% of your balance</p>
       <label class="keeper-amount"><span>${input.symbol.toUpperCase()}</span><input inputmode="decimal" placeholder="0.0" value="${esc(action.amount)}" data-keeper-amount /><small>${formatExactUnits(balance, input.decimals)} available</small></label>
-      <div class="keeper-receive"><span>RECEIVE</span><strong>${keeperOrderOutput()}</strong><small>${depositing ? "Vault notes" : meta.baseSymbol + " + " + meta.perpSymbol}</small></div>
+      <div class="keeper-receive"><span>RECEIVE</span><strong>${keeperOrderOutput()}</strong><small>${depositing ? "Vault notes" : meta.baseSymbol + " + " + meta.perpSymbol + (action.quote?.fields?.btcOut !== undefined ? " + cbBTC" : "")}</small></div>
       <p class="keeper-proportional">${depositing ? "Single-asset deposit via the router, with a 0.50% slippage tolerance for keeper notes." : "Proportional exit at the current vault ratio."}</p>
       ${action.quoteError ? `<p class="transaction-error">${esc(action.quoteError)}</p>` : ""}
       <div class="keeper-modal-actions"><button type="button" data-action="keeper-preview" ${action.amount ? "" : "disabled"}>${action.quoteLoading ? "SIMULATING…" : quoteReady ? "REFRESH QUOTE" : "PREVIEW"}</button><button type="button" data-action="keeper-review" ${quoteReady ? "" : "disabled"}>NEXT</button></div>
     </div>`;
-  const reviewStep = `<div class="keeper-modal-body"><p class="eyebrow">REVIEW ${depositing ? "DEPOSIT" : "WITHDRAWAL"}</p><dl class="keeper-review-list"><div><dt>${verb}</dt><dd>${esc(action.amount)} ${input.symbol}</dd></div><div><dt>Receive</dt><dd>${keeperOrderOutput()}</dd></div><div><dt>Execution</dt><dd>${depositing ? "SINGLE-ASSET ROUTER" : "PROPORTIONAL · NO DEX"}</dd></div><div><dt>${depositing ? "Minimum notes" : "Slippage"}</dt><dd>${depositing ? formatExactUnits(action.plan?.minOut || 0, 18) : "NONE IN VAULT ABI"}</dd></div></dl><p>The wallet performs one final local simulation before asking you to submit.</p><div class="keeper-modal-actions"><button type="button" data-action="keeper-back">BACK</button><button type="button" data-action="keeper-confirm">${verb.toUpperCase()}</button></div></div>`;
+  const reviewStep = `<div class="keeper-modal-body"><p class="eyebrow">REVIEW ${depositing ? "DEPOSIT" : "WITHDRAWAL"}</p><dl class="keeper-review-list"><div><dt>${verb}</dt><dd>${esc(action.amount)} ${input.symbol}</dd></div><div><dt>Receive</dt><dd>${keeperOrderOutput()}</dd></div><div><dt>Execution</dt><dd>${depositing ? "SINGLE-ASSET ROUTER" : "PROPORTIONAL · NO DEX"}</dd></div><div><dt>${depositing ? "Minimum notes" : "Slippage"}</dt><dd>${depositing ? formatExactUnits(action.plan?.minOut || 0, 18) : action.plan?.protection === "ONCHAIN_MIN_PER_ASSET" ? "0% · minimum on each asset" : "NONE IN VAULT ABI"}</dd></div></dl><p>The wallet performs one final local simulation before asking you to submit.</p><div class="keeper-modal-actions"><button type="button" data-action="keeper-back">BACK</button><button type="button" data-action="keeper-confirm">${verb.toUpperCase()}</button></div></div>`;
   const resultStep = `<div class="keeper-modal-body"><p class="eyebrow">${esc(action.txPhase.toUpperCase())}</p><p>${action.txPhase === "confirmed" ? verb + " confirmed on the connected local chain." : action.error ? esc(action.error) : "Waiting for the connected wallet…"}</p>${action.hash ? `<code>${esc(action.hash)}</code>` : ""}<div class="keeper-modal-actions"><button type="button" data-action="keeper-close">CLOSE</button></div></div>`;
   return `<div class="keeper-modal-backdrop" data-testid="keeper-${depositing ? "deposit" : "withdraw"}-modal"><section class="keeper-modal" role="dialog" aria-modal="true" aria-label="${verb} ${depositing ? "into" : "from"} ${esc(meta.title)}"><header><h2>${verb} ${depositing ? "into" : "from"} ${esc(meta.title)}</h2><button type="button" data-action="keeper-close" aria-label="Close">×</button></header>${action.phase === "amount" ? amountStep : action.phase === "review" ? reviewStep : resultStep}</section></div>`;
 }

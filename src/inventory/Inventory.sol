@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
@@ -69,6 +70,10 @@ contract Inventory {
                 || settlement_ == address(0) || lender_ == address(0) || hooksTrampoline_ == address(0)
                 || cowRelayer_ == address(0) || composableCow_ == address(0)
         ) revert InvalidParamDefn();
+
+        if (IERC20Metadata(usd_).decimals() != 6 || IERC20Metadata(underlying_).decimals() != 8) {
+            revert InvalidParamDefn();
+        }
 
         vault = vault_;
         usd = usd_;

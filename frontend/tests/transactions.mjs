@@ -136,6 +136,15 @@ assert.equal(usdKeeperRedeem.transaction.to, contracts.usdVault);
 assert.equal(usdKeeperRedeem.transaction.data.slice(0, 10), TX_SELECTORS.vaultRedeem);
 assert.equal(usdKeeperRedeem.approvals.length, 0);
 
+const inKindPlan = (amounts) => buildExecutionPlan({
+  config, product: "usd", path: "vault", operation: "redeem", amount: "100", slippageBps: 0,
+  quote: { product: "usd", path: "vault", operation: "redeem", fields: amounts }
+});
+const inKind = inKindPlan({ underlyingOut: "30", perpOut: "10", btcOut: "2" });
+assert.equal(inKind.protection, "ONCHAIN_MIN_PER_ASSET");
+assert.equal(inKind.transaction.data, TX_SELECTORS.vaultRedeemInKind + [100, 30, 10, 2].map((n) => BigInt(n).toString(16).padStart(64, "0")).join(""));
+assert.throws(() => inKindPlan({ underlyingOut: "0", perpOut: "0", btcOut: "0" }), /zero assets/);
+
 const routerMint = buildExecutionPlan({
   config,
   product: "junior",

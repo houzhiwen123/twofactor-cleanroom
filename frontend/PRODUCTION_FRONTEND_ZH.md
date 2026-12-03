@@ -71,6 +71,8 @@ Junior 7 天聚合已按分段常数 VM 的七天时间加权平均闭环；范�
 | Vault | cbBTC + Perp → Vault `deposit` | Notes → Vault `redeem` | ABI 无 `minOut`；发送前强制模拟并明确告警 |
 | Router | cbBTC → SingleAsset Router | Notes → SingleAsset Router → Controller | 合约 `minOut` + `maxIters` |
 
+USDC 做市金库新版提款使用 `previewRedeemInKind` 报价，并在 `redeemInKind` 中分别校验 USDC、SR、cbBTC 的最低到账量。用户按份额直接领取三种储备，无需 DEX 成交。旧金库只支持两种资产时仍显示两项，并沿用原有提款接口。
+
 交易步骤统一为：
 
 ```text

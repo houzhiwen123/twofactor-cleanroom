@@ -38,6 +38,7 @@ interface IUsdVault is IERC20 {
 
     event Deposit(uint256 usdAmtIn, uint256 perpSrAmtIn, uint256 notesMinted);
     event Redeem(uint256 notesAmt, uint256 usdAmtOut, uint256 perpSrAmtOut);
+    event IdleUnderlyingRedeemed(address indexed holder, uint256 amount);
     event Rebalance(uint256 drBefore, uint256 underlyingPrice, uint256 rebalanceUsdVal, bool isMintingPerp);
 
     function MINIMUM_LIQUIDITY() external view returns (uint256);
@@ -58,6 +59,12 @@ interface IUsdVault is IERC20 {
     function computeRedemptionAmts(uint256 notesAmt) external view returns (uint256 usdAmtOut, uint256 perpSrAmtOut);
 
     function redeem(uint256 notesAmt) external returns (uint256 usdAmtOut, uint256 perpSrAmtOut);
+
+    function previewRedeemInKind(uint256 notesAmt) external view returns (uint256 usdOut, uint256 srOut, uint256 btcOut);
+
+    function redeemInKind(uint256 notesAmt, uint256 minUsd, uint256 minSr, uint256 minBtc)
+        external
+        returns (uint256 usdOut, uint256 srOut, uint256 btcOut);
 
     function usdBalance() external view returns (uint256);
 

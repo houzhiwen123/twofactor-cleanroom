@@ -83,6 +83,7 @@ contract RouterTestController {
     uint256 public subDR = 11e17;
     uint256 public vmDR = 9e17;
     uint256 public upkeepCalls;
+    uint256 public observedAllowance;
     uint256 public srBasketUnderlying;
     uint256 public jrBasketUnderlying;
     uint256 public srBasketTranche;
@@ -149,6 +150,7 @@ contract RouterTestController {
         external
         returns (uint256 srOut, uint256 jrOut, FeePerc memory, FeePerc memory)
     {
+        observedAllowance = underlyingToken.allowance(msg.sender, address(this));
         underlyingToken.transferFrom(msg.sender, address(this), srIn + jrIn);
         srOut = srIn == 0 ? 0 : 700;
         jrOut = jrIn == 0 ? 0 : 900;
@@ -212,12 +214,12 @@ contract RouterTest is Test {
     RouterTestController private controller;
 
     function setUp() external {
-        router = new Router();
         underlying = new RouterTestToken("UND");
         perpSr = new RouterTestToken("pSR");
         perpJr = new RouterTestToken("pJR");
         manager = new RouterTestManager(underlying, keccak256("bond"));
         controller = new RouterTestController(underlying, perpSr, perpJr, manager);
+        router = new Router(address(controller));
     }
 
     function testFlashMintMatchesTargetFlowAndAtomicDrFailure() external {
@@ -232,6 +234,8 @@ contract RouterTest is Test {
         assertEq(perpSr.balanceOf(address(this)), 700);
         assertEq(perpJr.balanceOf(address(this)), 900);
         assertEq(underlying.balanceOf(address(controller)), 1_000);
+        assertEq(controller.observedAllowance(), 1_000);
+        assertEq(underlying.allowance(address(router), address(controller)), 0);
 
         controller.setDR(11e17, 9e17);
         DRSlippage memory invalid = DRSlippage(Range(11e17 + 1, type(uint256).max), Range(0, type(uint256).max));
@@ -349,6 +353,46 @@ contract RouterTest is Test {
         assertEq(returned[1].token, address(manager.jr()));
         assertEq(returned[1].amount, 47);
         _assertNoRouterDust();
+    }
+
+    function testTwoHoldersRedeemOnlyTheirOwnReceipts() public {
+        address alice = address(0xA1);
+        address bob = address(0xB2);
+        // A prior balance must survive both immediate Bond redemption and an unpaired refund.
+        underlying.mint(address(router), 101);
+        manager.sr().mint(address(router), 103);
+        manager.jr().mint(address(router), 107);
+        controller.setBasket(100, 200, 31, 47);
+        for (uint256 i; i < 2; ++i) {
+            address holder = i == 0 ? alice : bob;
+            manager.setKeepRemainders(i == 1);
+            perpSr.mint(holder, 300);
+            perpJr.mint(holder, 500);
+            vm.startPrank(holder);
+            perpSr.approve(address(router), 300);
+            perpJr.approve(address(router), 500);
+            (uint256 out,) = router.redeem3(address(controller), 300, 500, 0, _wide());
+            vm.stopPrank();
+            assertEq(out, i == 0 ? 800 : 300);
+            assertEq(underlying.balanceOf(holder), out);
+            assertEq(manager.sr().balanceOf(holder), i == 0 ? 0 : 31);
+            assertEq(manager.jr().balanceOf(holder), i == 0 ? 0 : 47);
+            assertEq(underlying.balanceOf(address(router)), 101);
+            assertEq(manager.sr().balanceOf(address(router)), 103);
+            assertEq(manager.jr().balanceOf(address(router)), 107);
+        }
+    }
+
+    function testRouterIsBoundToItsMarketAndClearsMintAllowances() public {
+        underlying.mint(address(this), 100);
+        underlying.approve(address(router), 100);
+        vm.expectRevert(Router.UnexpectedAsset.selector);
+        router.flashMint2(address(0), 50, 50, 0, 0, _wide());
+        assertEq(underlying.balanceOf(address(this)), 100);
+        router.trancheAndMint(address(controller), 100, 0, 0, true, true, false, _wide());
+        assertEq(underlying.allowance(address(router), address(manager)), 0);
+        assertEq(manager.sr().allowance(address(router), address(controller)), 0);
+        assertEq(manager.jr().allowance(address(router), address(controller)), 0);
     }
 
     function _wide() private pure returns (DRSlippage memory) {

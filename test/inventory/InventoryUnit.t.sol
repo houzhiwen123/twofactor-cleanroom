@@ -154,6 +154,34 @@ contract InventoryUnitTest is Test {
         underlying.mint(address(vault), 1_000);
     }
 
+    function testInventoryRejectsMismatchedDeploymentUnits() public {
+        MockERC20 wrong = new MockERC20("Other", "OTHER", 18);
+        vm.expectRevert(Inventory.InvalidParamDefn.selector);
+        new Inventory(
+            address(vault),
+            address(wrong),
+            address(underlying),
+            address(router),
+            address(settlement),
+            address(morpho),
+            address(hook),
+            RELAYER,
+            COMPOSABLE_COW
+        );
+        vm.expectRevert(Inventory.InvalidParamDefn.selector);
+        new Inventory(
+            address(vault),
+            address(usd),
+            address(wrong),
+            address(router),
+            address(settlement),
+            address(morpho),
+            address(hook),
+            RELAYER,
+            COMPOSABLE_COW
+        );
+    }
+
     function testConstructorApprovalsAndPermissionlessSurplusSweep() public {
         assertEq(usd.allowance(address(inventory), address(vault)), type(uint256).max);
         assertEq(underlying.allowance(address(inventory), address(vault)), type(uint256).max);

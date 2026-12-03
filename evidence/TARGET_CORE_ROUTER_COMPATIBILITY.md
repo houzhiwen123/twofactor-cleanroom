@@ -1,5 +1,9 @@
 # Target Core Router compatibility closure
 
+## Current local security differences
+
+The parity results below describe the baseline through `144c064`. The hardened Router keeps the six user entry points and binds each deployment to one Controller at construction. It grants a downstream spender only the current operation amount and clears the allowance after the call. In `redeem3`, only assets delivered by the current basket can be paired or paid out. Pre-existing balances stay in the Router. The approval and full-balance observations below remain historical evidence of the target.
+
 ## Classification and version lock
 
 - Target: Base `8453`, block `54,990,962`, Router `0xE0940da48d4E16469F348173af5089AFD83FfF79`.

@@ -6,6 +6,7 @@ export const READ_SELECTORS = Object.freeze({
   bondMaturityDate: "0x065dad8f",
   computeMintAmt: "0x33bce7f7",
   computeRedemptionAmts: "0xef98f884",
+  previewRedeemInKind: "0x4369b4a8",
   controllerFlashMint: "0x00a9fae0",
   controllerFlashRedeem: "0x6366884c",
   routerDepositUnderlying: "0x13297e55",
@@ -923,9 +924,22 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
         };
       }
     } else if (operation === "redeem") {
-      data = calldata(READ_SELECTORS.computeRedemptionAmts, [encodeUint(amount)]);
-      const output = await ethCall(safeRpcUrl, target, data, fetchImpl);
-      fields = Object.fromEntries(["underlyingOut", "perpOut"].map((key, index) => [key, decodeQuoteOutput(output, 2)[index]]));
+      if (request.product === "usd") {
+        data = calldata(READ_SELECTORS.previewRedeemInKind, [encodeUint(amount)]);
+        const view = await previewCall(safeRpcUrl, target, target, data, fetchImpl);
+        if (view.status === "SUCCESS" && view.output !== "0x") {
+          const [underlyingOut, perpOut, btcOut] = decodeQuoteOutput(view.output, 3);
+          fields = { underlyingOut, perpOut, btcOut };
+        } else if (view.selector && view.selector !== "0x") {
+          throw new Error(`USD vault quote reverted (${view.selector})`);
+        }
+      }
+      // Older deployments expose only the two-asset exit.
+      if (!fields) {
+        data = calldata(READ_SELECTORS.computeRedemptionAmts, [encodeUint(amount)]);
+        const [underlyingOut, perpOut] = decodeQuoteOutput(await ethCall(safeRpcUrl, target, data, fetchImpl), 2);
+        fields = { underlyingOut, perpOut };
+      }
     }
   } else if (path === "direct") {
     target = requireAddress(manifest.contracts, "controller");

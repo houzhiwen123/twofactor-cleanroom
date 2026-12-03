@@ -195,8 +195,6 @@ contract UsdVault is
         _initializeUpgradeableBase(name_, symbol_);
         address underlyingToken_ = IUsdVaultController(perpController_).underlying();
         address perpSrToken_ = IUsdVaultController(perpController_).perpSr();
-        IERC20Metadata(usdToken_).decimals();
-        IERC20Metadata(underlyingToken_).decimals();
         _setCoreDependencies(usdToken_, perpSrToken_, underlyingToken_, perpController_);
         _applyLocalDefaults();
         _applyTargetDefaults();
@@ -273,6 +271,9 @@ contract UsdVault is
         address underlyingToken_,
         address perpController_
     ) private {
+        if (IERC20Metadata(usdToken_).decimals() != 6 || IERC20Metadata(underlyingToken_).decimals() != 8) {
+            revert InvalidParamDefn();
+        }
         _usdToken = IERC20(usdToken_);
         _perpSrToken = IERC20(perpSrToken_);
         _underlyingToken = IERC20(underlyingToken_);
@@ -995,13 +996,22 @@ contract UsdVault is
     }
 
     function computeRedemptionAmts(uint256 notesAmt) public view returns (uint256 usdAmtOut, uint256 perpSrAmtOut) {
-        // BNB-DESIGN: the target two-asset redeem ABI cannot distribute idle
-        // underlying. Require permissionless upkeep to settle it first rather
-        // than silently transferring its value to the remaining note holders.
-        if (underlyingBalance() != 0) revert OpUnavailable("idle underlying");
-        uint256 notesSupply = totalSupply();
-        usdAmtOut = Math.mulDiv(notesAmt, usdBalance(), notesSupply);
-        perpSrAmtOut = Math.mulDiv(notesAmt, perpSrBalance(), notesSupply);
+        // Two-leg integrations cannot account for a third output. Holders can always
+        // select redeemInKind to claim their share of all three reserves while unpaused.
+        _requireNoIdleUnderlying();
+        (usdAmtOut, perpSrAmtOut,) = previewRedeemInKind(notesAmt);
+    }
+
+    function previewRedeemInKind(uint256 notesAmt)
+        public
+        view
+        returns (uint256 usdAmtOut, uint256 perpSrAmtOut, uint256 btcAmtOut)
+    {
+        uint256 supply = totalSupply();
+        if (notesAmt == 0) return (0, 0, 0);
+        usdAmtOut = Math.mulDiv(notesAmt, usdBalance(), supply);
+        perpSrAmtOut = Math.mulDiv(notesAmt, perpSrBalance(), supply);
+        btcAmtOut = Math.mulDiv(notesAmt, underlyingBalance(), supply);
     }
 
     function redeem(uint256 notesAmt)
@@ -1010,13 +1020,36 @@ contract UsdVault is
         whenNotPaused
         returns (uint256 usdAmtOut, uint256 perpSrAmtOut)
     {
-        (usdAmtOut, perpSrAmtOut) = computeRedemptionAmts(notesAmt);
+        _requireNoIdleUnderlying();
+        (usdAmtOut, perpSrAmtOut,) = _redeemReserves(notesAmt);
+    }
+
+    /// @notice Claim proportional reserves without relying on a DEX, upkeep or an oracle.
+    function redeemInKind(uint256 notesAmt, uint256 minUsd, uint256 minSr, uint256 minBtc)
+        external
+        nonReentrant
+        whenNotPaused
+        returns (uint256 usdOut, uint256 srOut, uint256 btcOut)
+    {
+        (usdOut, srOut, btcOut) = _redeemReserves(notesAmt);
+        if (usdOut < minUsd || srOut < minSr || btcOut < minBtc) revert SlippageTooHigh();
+    }
+
+    function _requireNoIdleUnderlying() private view {
+        if (underlyingBalance() != 0) revert OpUnavailable("idle underlying");
+    }
+
+    function _redeemReserves(uint256 notesAmt) private returns (uint256 usdOut, uint256 srOut, uint256 btcOut) {
+        (usdOut, srOut, btcOut) = previewRedeemInKind(notesAmt);
+        if (notesAmt != 0 && usdOut == 0 && srOut == 0 && btcOut == 0) revert NoOp();
         _burn(msg.sender, notesAmt);
-
-        if (usdAmtOut != 0) _usdToken.safeTransfer(msg.sender, usdAmtOut);
-        if (perpSrAmtOut != 0) _perpSrToken.safeTransfer(msg.sender, perpSrAmtOut);
-
-        emit Redeem(notesAmt, usdAmtOut, perpSrAmtOut);
+        if (usdOut != 0) _usdToken.safeTransfer(msg.sender, usdOut);
+        if (srOut != 0) _perpSrToken.safeTransfer(msg.sender, srOut);
+        if (btcOut != 0) {
+            _underlyingToken.safeTransfer(msg.sender, btcOut);
+            emit IdleUnderlyingRedeemed(msg.sender, btcOut);
+        }
+        emit Redeem(notesAmt, usdOut, srOut);
     }
 
     /// @dev Reserved for a future evidence-backed note issuance path. This is

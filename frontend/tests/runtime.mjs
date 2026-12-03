@@ -169,6 +169,7 @@ const fetchImpl = async (_url, options) => {
     if ([contracts.jrVault, contracts.srVault, contracts.usdVault].includes(to) && data.startsWith("0xef98f884")) {
       result = `0x${word(300n)}${word(400n)}`;
     }
+    if (to === contracts.usdVault && data.startsWith("0x4369b4a8")) result = `0x${word(300n)}${word(400n)}${word(17n)}`;
     if (to === contracts.controller && data.startsWith("0x00a9fae0")) {
       const senior = calldataWord(data, 0) > 0n;
       const selectedOutput = senior ? 500n : 600n;
@@ -510,7 +511,8 @@ try {
   assert.equal(usdKeeperRedeem.target, contracts.usdVault);
   assert.equal(usdKeeperRedeem.fields.underlyingOut, "300");
   assert.equal(usdKeeperRedeem.fields.perpOut, "400");
-  assert.equal(usdKeeperRedeem.calldata.slice(0, 10), "0xef98f884");
+  assert.equal(usdKeeperRedeem.fields.btcOut, "17");
+  assert.equal(usdKeeperRedeem.calldata.slice(0, 10), "0x4369b4a8");
 
   const seniorVaultExactMint = await previewLocalQuote({
     manifestPath,

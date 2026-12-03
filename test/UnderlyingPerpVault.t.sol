@@ -296,6 +296,14 @@ contract UnderlyingPerpVaultTest is Test {
         vault.init("x", "x", address(underlying), address(controller), false, false);
     }
 
+    function testPositiveDustKeepsHolderNotes() public {
+        UnderlyingPerpVaultHarness vault = _rawVault(false, 1e18, 1e8, 9e8);
+        vm.prank(USER);
+        vm.expectRevert(UnderlyingPerpVault.NoOp.selector);
+        vault.redeem(1);
+        assertEq(vault.balanceOf(USER), 1e18);
+    }
+
     function testFuzzRedemptionUsesIndependentFloorRounding(uint96 notesRaw) public {
         uint256 supply = 51_572_640_000_000_000;
         uint256 notes = bound(uint256(notesRaw), 0, supply);

@@ -18,6 +18,7 @@ export const TX_SELECTORS = Object.freeze({
   bondsManagerRedeemAll: "0x43027cbf",
   vaultDeposit: "0xe2bbb158",
   vaultRedeem: "0xdb006a75",
+  vaultRedeemInKind: "0x439de382",
   routerDepositUnderlying: "0x13297e55",
   routerRedeemUnderlying: "0x62c73c62",
   singleAssetDepositUsd: "0xce999bb0",
@@ -223,7 +224,19 @@ export function buildExecutionPlan({
       approvals.push(approval(selected.perp, selected.vault, perpIn, selected.side === "senior" ? "cbBTC-Sr" : "cbBTC-Jr"));
       data = encodeCall(TX_SELECTORS.vaultDeposit, [encodeUintWord(underlyingIn), encodeUintWord(perpIn)]);
     } else {
-      data = encodeCall(TX_SELECTORS.vaultRedeem, [encodeUintWord(input)]);
+      const srOut = requireUint(quote.fields.perpOut, "quoted perp output");
+      const inKind = product === "usd" && quote.fields.btcOut !== undefined;
+      const btcOut = inKind ? requireUint(quote.fields.btcOut, "quoted cbBTC output") : 0n;
+      if (expectedOut + srOut + btcOut === 0n) throw new Error("redemption would return zero assets");
+      if (inKind) {
+        protection = "ONCHAIN_MIN_PER_ASSET";
+        data = encodeCall(TX_SELECTORS.vaultRedeemInKind, [
+          encodeUintWord(input), encodeUintWord(minOut),
+          encodeUintWord(applySlippageBps(srOut, slippageBps)), encodeUintWord(applySlippageBps(btcOut, slippageBps))
+        ]);
+      } else {
+        data = encodeCall(TX_SELECTORS.vaultRedeem, [encodeUintWord(input)]);
+      }
     }
   } else {
     target = router;

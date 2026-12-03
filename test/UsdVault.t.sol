@@ -26,6 +26,10 @@ contract RevertingTransferToken is ERC20 {
 
     constructor() ERC20("Reverting USD", "rUSD") {}
 
+    function decimals() public pure override returns (uint8) {
+        return 6;
+    }
+
     function mint(address to, uint256 amount) external {
         _mint(to, amount);
     }
@@ -78,6 +82,61 @@ contract UsdVaultTest is Test {
         vault.mintNotes(SEED, SEED_NOTES);
         usd.mint(address(vault), USD_BEFORE);
         perpSr.mint(address(vault), PERP_SR_BEFORE);
+    }
+
+    function testInKindExitSettlesAllThreeAssetsWithoutExternalExecution() public {
+        address other = address(0xBB);
+        uint256 half = HOLDER_NOTES_BEFORE / 2;
+        vm.prank(HOLDER);
+        vault.transfer(other, half);
+        MockERC20 btc = MockERC20(vault.underlying());
+        btc.mint(address(vault), 91_337);
+        for (uint256 i; i < 2; ++i) {
+            address holder = i == 0 ? HOLDER : other;
+            uint256 supply = vault.totalSupply();
+            uint256 usdDue = Math.mulDiv(vault.usdBalance(), half, supply);
+            uint256 srDue = Math.mulDiv(vault.perpSrBalance(), half, supply);
+            uint256 btcDue = Math.mulDiv(vault.underlyingBalance(), half, supply);
+            (uint256 u, uint256 s, uint256 b) = vault.previewRedeemInKind(half);
+            assertEq(u, usdDue);
+            assertEq(s, srDue);
+            assertEq(b, btcDue);
+            vm.startPrank(holder);
+            vm.expectRevert(UsdVault.SlippageTooHigh.selector);
+            vault.redeemInKind(half, usdDue, srDue, btcDue + 1);
+            assertEq(vault.totalSupply(), supply);
+            vault.redeemInKind(half, usdDue, srDue, btcDue);
+            vm.stopPrank();
+            assertEq(usd.balanceOf(holder), usdDue);
+            assertEq(perpSr.balanceOf(holder), srDue);
+            assertEq(btc.balanceOf(holder), btcDue);
+            assertEq(vault.totalSupply(), supply - half);
+        }
+        assertEq(usd.balanceOf(HOLDER) + usd.balanceOf(other) + vault.usdBalance(), USD_BEFORE);
+        assertEq(perpSr.balanceOf(HOLDER) + perpSr.balanceOf(other) + vault.perpSrBalance(), PERP_SR_BEFORE);
+        assertEq(btc.balanceOf(HOLDER) + btc.balanceOf(other) + vault.underlyingBalance(), 91_337);
+    }
+
+    function testPositiveDustCannotBurnUsdVaultNotes() public {
+        vm.startPrank(HOLDER);
+        vm.expectRevert(UsdVault.NoOp.selector);
+        vault.redeem(1);
+        vm.expectRevert(UsdVault.NoOp.selector);
+        vault.redeemInKind(1, 0, 0, 0);
+        vm.stopPrank();
+        assertEq(vault.balanceOf(HOLDER), HOLDER_NOTES_BEFORE);
+    }
+
+    function testUsdVaultRejectsMismatchedTokenUnits() public {
+        MockERC20 wrong = new MockERC20("Other", "OTHER", 18);
+        UsdVaultHarness implementation = new UsdVaultHarness();
+        UsdVault uninitialized = UsdVault(address(new ERC1967Proxy(address(implementation), "")));
+        address btc = vault.underlying();
+        address controller = vault.perpController();
+        vm.expectRevert(UsdVault.InvalidParamDefn.selector);
+        uninitialized.initLocal("test", "t", address(wrong), address(perpSr), btc, controller);
+        vm.expectRevert(UsdVault.InvalidParamDefn.selector);
+        uninitialized.initLocal("test", "t", address(usd), address(perpSr), address(wrong), controller);
     }
 
     function testTargetMetadataReserveViewsAndHistoricalQuote() public view {
@@ -173,7 +232,7 @@ contract UsdVaultTest is Test {
         MockERC20 localPerp = new MockERC20("Senior", "SR", 8);
         UsdVaultHarness localVault = _deployVault(address(revertingUsd), address(localPerp));
         localVault.mintNotes(HOLDER, 100e18);
-        revertingUsd.mint(address(localVault), 1_000e18);
+        revertingUsd.mint(address(localVault), 1_000e6);
         localPerp.mint(address(localVault), 2_000e8);
         revertingUsd.setTransfersFail(true);
 

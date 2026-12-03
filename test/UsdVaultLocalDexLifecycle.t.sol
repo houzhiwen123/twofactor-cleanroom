@@ -337,6 +337,28 @@ contract UsdVaultLocalDexLifecycleTest is Test {
         assertEq(_fingerprint(env), beforeFingerprint);
     }
 
+    function testInKindWithdrawalWhileIdleBtcCannotBeSold() external {
+        Env memory env = _deployActivatedEnvironment();
+        env.underlying.mint(address(env.vault), 300_000);
+        env.pool.setLiquidity(0);
+        assertFalse(env.strategy.isHealthy());
+        vm.expectRevert(abi.encodeWithSelector(UsdVault.OpUnavailable.selector, "dex unhealthy"));
+        env.vault.upkeep();
+
+        uint256 notes = env.userNotes / 2;
+        (uint256 usdDue, uint256 srDue, uint256 btcDue) = env.vault.previewRedeemInKind(notes);
+        assertGt(usdDue, 0);
+        assertGt(btcDue, 0);
+        uint256 usdBefore = env.usd.balanceOf(USER);
+        uint256 btcBefore = env.underlying.balanceOf(USER);
+        vm.prank(USER);
+        env.vault.redeemInKind(notes, usdDue, srDue, btcDue);
+        assertEq(env.usd.balanceOf(USER) - usdBefore, usdDue);
+        assertEq(env.underlying.balanceOf(USER) - btcBefore, btcDue);
+        assertEq(env.vault.underlyingBalance(), 300_000 - btcDue);
+        assertEq(env.vault.balanceOf(USER), env.userNotes - notes);
+    }
+
     function _deployActivatedEnvironment() private returns (Env memory env) {
         vm.warp(1_800_000_000);
         env.usd = new MockERC20("USD Coin", "USDC", 6);
