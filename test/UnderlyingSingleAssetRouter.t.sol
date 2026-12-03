@@ -132,6 +132,9 @@ contract UnderlyingSingleAssetRouterTest is Test {
         assertEq(underlying.balanceOf(USER), 1);
         assertEq(underlying.balanceOf(address(router)), 7);
         assertEq(perpJr.balanceOf(address(router)), 3);
+        assertEq(underlying.allowance(address(router), address(vault)), 0);
+        assertEq(perpJr.allowance(address(router), address(vault)), 0);
+        assertEq(underlying.allowance(address(router), vault.perpController()), 0);
     }
 
     function testJuniorRedeemMatchesBasketPlusFlashAndMinOutIsAtomic() public {

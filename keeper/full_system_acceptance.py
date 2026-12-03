@@ -105,7 +105,15 @@ def run_frontend_checks(
         "routerDex": len(reports["router-dex"]["browser"]["sentTransactions"]),
         "directVault": len(reports["direct-vault"]["sentTransactions"]),
     }
-    expected = {"protocolWallet": 4, "routerDex": 15, "directVault": 14}
+    swaps = reports["router-dex"]["browser"]["sentTransactions"]
+    operations = [tx["selector"] for tx in swaps if tx["selector"] != "0x095ea7b3"]
+    expected_operations = [
+        "0xce999bb0", "0xbc944eae", "0x04d4c70c", "0x1666f5e8",
+        "0x13297e55", "0x62c73c62", "0x13297e55", "0x62c73c62",
+    ]
+    if operations != expected_operations:
+        raise AssertionError(f"unexpected router operations: {operations}")
+    expected = {"protocolWallet": 4, "routerDex": 14, "directVault": 14}
     if transaction_counts != expected:
         raise AssertionError(f"unexpected frontend transaction matrix: {transaction_counts}")
 

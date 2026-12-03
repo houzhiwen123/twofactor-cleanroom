@@ -127,7 +127,7 @@ const server = createHttpServer(async (request, response) => {
       },
       reserves: { senior: { underlyingBal: "0", tranches: [] }, junior: { underlyingBal: "0", tranches: [] } },
       vaults: {
-        junior: { tvl: "0", paused: false }, senior: { tvl: "0", paused: false }, usd: { tvl: "0", paused: null }
+        junior: { tvl: "0", paused: false }, senior: { tvl: "0", paused: false }, usd: { tvl: "1000000000000000000", totalSupply: "1000000000000000000", paused: null }
       },
       fixedTermBonds: [{
         inventoryIndex: 0,
@@ -573,6 +573,7 @@ try {
   await client.evaluate(`document.querySelector('[data-action="fixed-term-close"]').click()`);
   await client.send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/keepers/advanced` });
   await waitFor(client, `document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]') && !document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]').disabled`);
+  await waitFor(client, `document.querySelector('[data-keeper="senior"] dd') && [...document.querySelectorAll('[data-keeper="senior"] dd')].some(node => node.textContent === "1 USD")`);
   const sendCountBeforeKeeper = await client.evaluate(`window.__walletCalls.filter((item) => item.method === "eth_sendTransaction").length`);
   await client.evaluate(`document.querySelector('[data-keeper="junior"] [data-action="keeper-open"]').click()`);
   await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("Max")`);
@@ -708,6 +709,7 @@ try {
     await resetWalletHarness(path);
     await prepareMarketTrade();
     await confirmMarketTrade();
+    await waitFor(client, `document.querySelector('.app-shell')?.dataset.transactionLocked === "false"`);
     const result = await walletHarnessState();
     assert.equal(result.sendLog.filter((entry) => entry.kind === "approval").length, 1);
     assert.equal(result.sendLog.filter((entry) => entry.kind === "protocol").length, 1);
@@ -728,6 +730,7 @@ try {
   await waitFor(client, `document.querySelector('[data-action="keeper-confirm"]')`);
   await client.evaluate(`document.querySelector('[data-action="keeper-confirm"]').click()`);
   await waitFor(client, `document.querySelector('[data-testid="keeper-withdraw-modal"]')?.innerText.includes("CONFIRMED")`);
+  await waitFor(client, `document.querySelector('.app-shell')?.dataset.transactionLocked === "false"`);
   const usdPathState = await walletHarnessState();
   assert.equal(usdPathState.sendLog.filter((entry) => entry.kind === "approval").length, 0);
   assert.equal(usdPathState.sendLog.filter((entry) => entry.kind === "protocol").length, 1);
@@ -1066,7 +1069,8 @@ try {
   client.close();
   console.log("production wallet regression: quote, review, approval, submission and confirmation passed");
 } finally {
-  await new Promise((resolveClose) => server.close(resolveClose));
+  const serverClosed = new Promise((resolveClose) => server.close(resolveClose));
+  server.closeAllConnections();
   if (chrome.exitCode === null) {
     const exited = new Promise((resolveExit) => chrome.once("exit", resolveExit));
     chrome.kill("SIGTERM");
@@ -1076,6 +1080,7 @@ try {
       await new Promise((resolveExit) => chrome.once("exit", resolveExit));
     }
   }
+  await serverClosed;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       await rm(temporary, { recursive: true, force: true });

@@ -117,6 +117,19 @@ focused public-fork probe passed `1/1`; the local implementation has the same no
 - Single-empty-reserve branches and the target-observed both-empty positive-input division panic are
   fixed by tests.
 
+### SR-only deposits into an existing vault with no USDC
+
+**Local behavior; target parity unverified for this boundary.** When the existing vault holds SR
+and zero USDC, the single-asset router converts the deposit into SR and offers zero USDC to the
+vault. The local vault now accepts this SR at the usual note valuation. If the SR-only deposit
+rounds to zero notes, it accepts no assets. The five historical quotes above all used nonzero
+USDC reserves and do not establish the target result for this case. The existing both-empty
+reserve behavior is tested separately.
+
+`FullProtocolThreeVaultLifecycleTest.testUsdRouterDepositsWhenVaultHasSrAndNoCash` checks
+the single-asset route through the local Controller, DEX and Vault with a constructed cash balance.
+It checks the depositor's notes, the vault reserves and the router's final balances.
+
 Run local tests:
 
 ```sh

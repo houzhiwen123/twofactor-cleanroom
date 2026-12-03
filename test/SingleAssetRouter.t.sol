@@ -326,6 +326,9 @@ contract SingleAssetRouterTest is Test {
         assertEq(usd.balanceOf(address(router)), usdDust);
         assertEq(underlying.balanceOf(address(router)), underlyingDust);
         assertEq(perp.balanceOf(address(router)), perpDust);
+        assertEq(usd.allowance(address(router), address(strategy)), 0);
+        assertEq(usd.allowance(address(router), address(vault)), 0);
+        assertEq(perp.allowance(address(router), address(vault)), 0);
         assertEq(underlying.balanceOf(USER), userUnderlyingBefore);
         assertEq(perp.balanceOf(USER), userPerpBefore);
     }

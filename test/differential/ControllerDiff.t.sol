@@ -637,9 +637,13 @@ contract ControllerDiffTest is DiffBase {
             address localKey = keys[i] == targetSr ? address(localSr) : keys[i] == targetJr ? address(localJr) : keys[i];
             uint256 tokenBalance = IERC20(keys[i]).balanceOf(address(target));
             deal(localKey, address(local), tokenBalance, false);
-            _slots.target(address(local)).sig("collectedFeeBal(address)").with_key(localKey)
+            _slots.target(address(local))
+                .sig("collectedFeeBal(address)")
+                .with_key(localKey)
                 .checked_write(target.collectedFeeBal(keys[i]));
-            _slots.target(address(local)).sig("protocolFeeBals(address)").with_key(localKey)
+            _slots.target(address(local))
+                .sig("protocolFeeBals(address)")
+                .with_key(localKey)
                 .checked_write(target.protocolFeeBals(keys[i]));
         }
     }

@@ -204,7 +204,9 @@ const report = {
   classification: "LOCAL-CLEANROOM/PRODUCTION-CANDIDATE",
   release: "frontend-production-candidate-rc1",
   repositoryHead: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repositoryRoot, encoding: "utf8" }).trim(),
-  worktreeState: "UNCOMMITTED-RESEARCH-CANDIDATE",
+  worktreeState: execFileSync("git", ["diff", "--name-only", "HEAD", "--", "frontend/src", "frontend/runtime.mjs",
+    "frontend/server.mjs", "frontend/scripts", "frontend/tests", "src", "keeper"], { cwd: repositoryRoot, encoding: "utf8" }).trim()
+    ? "SOURCE_CHANGES_PRESENT" : "MATCHES_RECORDED_SOURCE_COMMIT",
   observedThrough: targetRoutes.observedAt,
   implementedRoutes: ["/", "/junior", "/senior", "/portfolio", "/dash", "/keepers", "/keepers/advanced", "/keepers/activity"],
   transport: abi.surface.transport,

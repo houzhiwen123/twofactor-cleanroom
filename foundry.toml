@@ -1,4 +1,6 @@
 [profile.default]
+# The 64-step Genesis survey runs many independent quote simulations in one test.
+gas_limit = 2_000_000_000
 src = "src"
 test = "test"
 libs = ["lib"]

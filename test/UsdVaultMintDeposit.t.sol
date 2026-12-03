@@ -277,6 +277,27 @@ contract UsdVaultMintDepositTest is Test {
         bothEmpty.vault.computeMintAmt(1_000, 2_000);
     }
 
+    function testSrOnlyDepositQuotesAtNavAndDoesNotCollectDust() public {
+        Vector memory vector = _vector(4);
+        vector.usdBalance = 0;
+        Env memory env = _deploy(vector);
+
+        (uint256 notes, uint256 cashIn, uint256 srIn) = env.vault.computeMintAmt(0, 2_000_000);
+        // 25 underlying units after the first floor, valued at the fixture oracle price.
+        assertEq(notes, 19_937_318_054_549_777);
+        assertEq(cashIn, 0);
+        assertEq(srIn, 2_000_000);
+
+        (uint256 dustNotes, uint256 dustCash, uint256 dustSr) = env.vault.computeMintAmt(0, 1);
+        assertEq(dustNotes | dustCash | dustSr, 0);
+        env.perp.mint(USER, 1);
+        vm.startPrank(USER);
+        env.perp.approve(address(env.vault), 1);
+        assertEq(env.vault.deposit(0, 1), 0);
+        vm.stopPrank();
+        assertEq(env.perp.balanceOf(USER), 1);
+    }
+
     function _deploy(Vector memory vector) private returns (Env memory env) {
         env.usd = new MockERC20("USD Coin", "USDC", 6);
         env.perp = new MockERC20("cbBTC Senior", "cbBTC-SR", 8);

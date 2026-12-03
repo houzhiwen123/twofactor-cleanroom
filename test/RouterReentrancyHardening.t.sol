@@ -194,6 +194,10 @@ contract ReentrantUnderlyingVault {
         _router = router_;
     }
 
+    function balanceOf(address) external pure returns (uint256) {
+        return 0;
+    }
+
     function underlying() external view returns (address) {
         return address(_underlying);
     }

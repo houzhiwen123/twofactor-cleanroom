@@ -83,19 +83,20 @@ contract UnderlyingSingleAssetRouter is IUnderlyingSingleAssetRouter, Reentrancy
         uint256 perpBefore = perpToken.balanceOf(address(this));
 
         if (notesAmtIn != 0) IERC20(vault).safeTransferFrom(msg.sender, address(this), notesAmtIn);
-        (uint256 directUnderlying, uint256 perpOut) = vault_.redeem(notesAmtIn);
+        vault_.redeem(notesAmtIn);
+        uint256 perpOut = perpToken.balanceOf(address(this)) - perpBefore;
 
-        uint256 flashUnderlying;
         if (perpOut != 0) {
-            _approveIfNeeded(perpToken, controller, perpOut);
+            perpToken.forceApprove(controller, perpOut);
             if (vault_.isPerpSrVault()) {
-                (flashUnderlying,,) = IUnderlyingSingleAssetController(controller).flashRedeem2(perpOut, 0, 0);
+                IUnderlyingSingleAssetController(controller).flashRedeem2(perpOut, 0, 0);
             } else {
-                (flashUnderlying,,) = IUnderlyingSingleAssetController(controller).flashRedeem2(0, perpOut, 0);
+                IUnderlyingSingleAssetController(controller).flashRedeem2(0, perpOut, 0);
             }
+            perpToken.forceApprove(controller, 0);
         }
 
-        underlyingAmtOut = directUnderlying + flashUnderlying;
+        underlyingAmtOut = underlyingToken.balanceOf(address(this)) - underlyingBefore;
         if (underlyingAmtOut < minUnderlyingOut) revert SlippageTooHigh();
         if (underlyingAmtOut != 0) underlyingToken.safeTransfer(msg.sender, underlyingAmtOut);
         _refundDelta(underlyingToken, underlyingBefore, msg.sender);
@@ -129,27 +130,28 @@ contract UnderlyingSingleAssetRouter is IUnderlyingSingleAssetRouter, Reentrancy
         uint256 flashUnderlying = underlyingAvailable - directUnderlying;
         uint256 perpMinted;
         if (flashUnderlying != 0) {
-            _approveIfNeeded(underlyingToken, controller, flashUnderlying);
+            uint256 perpStart = perpToken.balanceOf(address(this));
+            underlyingToken.forceApprove(controller, flashUnderlying);
             if (vault.isPerpSrVault()) {
-                (perpMinted,,,) = IUnderlyingSingleAssetController(controller).flashMint2(flashUnderlying, 0, 0, 0);
+                IUnderlyingSingleAssetController(controller).flashMint2(flashUnderlying, 0, 0, 0);
             } else {
-                (, perpMinted,,) = IUnderlyingSingleAssetController(controller).flashMint2(0, flashUnderlying, 0, 0);
+                IUnderlyingSingleAssetController(controller).flashMint2(0, flashUnderlying, 0, 0);
             }
+            underlyingToken.forceApprove(controller, 0);
+            perpMinted = perpToken.balanceOf(address(this)) - perpStart;
         }
 
-        _approveIfNeeded(underlyingToken, address(vault), directUnderlying);
-        _approveIfNeeded(perpToken, address(vault), perpMinted);
-        notesMinted = vault.deposit(directUnderlying, perpMinted);
-    }
-
-    function _approveIfNeeded(IERC20 token, address spender, uint256 amount) private {
-        if (amount != 0 && token.allowance(address(this), spender) < amount) {
-            token.forceApprove(spender, type(uint256).max);
-        }
+        underlyingToken.forceApprove(address(vault), directUnderlying);
+        perpToken.forceApprove(address(vault), perpMinted);
+        uint256 notesStart = IERC20(address(vault)).balanceOf(address(this));
+        vault.deposit(directUnderlying, perpMinted);
+        underlyingToken.forceApprove(address(vault), 0);
+        perpToken.forceApprove(address(vault), 0);
+        notesMinted = IERC20(address(vault)).balanceOf(address(this)) - notesStart;
     }
 
     function _refundDelta(IERC20 token, uint256 beforeBalance, address recipient) private {
-        uint256 balance = token.balanceOf(address(this));
-        if (balance > beforeBalance) token.safeTransfer(recipient, balance - beforeBalance);
+        uint256 delta = token.balanceOf(address(this)) - beforeBalance;
+        if (delta != 0) token.safeTransfer(recipient, delta);
     }
 }

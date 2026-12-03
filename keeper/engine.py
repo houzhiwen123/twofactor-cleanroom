@@ -201,6 +201,10 @@ class KeeperEngine:
         return self._event("submitted", task=task.name, target=task.target, txHash=tx_hash, gas=gas)
 
     def run_cycle(self) -> dict[str, Any]:
+        with self.state.transaction():
+            return self._run_locked_cycle()
+
+    def _run_locked_cycle(self) -> dict[str, Any]:
         pending = self._reconcile_pending()
         if pending is not None:
             return {"status": pending["event"], "event": pending}

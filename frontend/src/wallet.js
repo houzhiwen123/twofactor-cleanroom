@@ -187,8 +187,14 @@ export function buildExecutionPlan({
   const router = requireAddress(contracts.underlyingRouter, "underlying router");
   const input = requireUint(amount, "trade amount");
   if (input === 0n) throw new Error("trade amount must be positive");
+  if (quote.amount !== undefined && requireUint(quote.amount, "quoted input") !== input) {
+    throw new Error("quote input differs from the selected amount");
+  }
   const expectedOut = outputFromQuote(selected, path, operation, quote);
   const minOut = applySlippageBps(expectedOut, slippageBps);
+  if (path === "direct" && operation === "redeem" && minOut === 0n) {
+    throw new Error("direct redemption needs a positive minimum cbBTC output");
+  }
   const approvals = [];
   let target;
   let data;
@@ -243,12 +249,18 @@ export function buildExecutionPlan({
     }
   }
 
+  const feePrefix = selected.side === "senior" ? "sr" : "jr";
+  const hasRedeemFees = quote.fields[feePrefix + "TotalFee"] != null && quote.fields[feePrefix + "ProtocolFee"] != null;
   return {
     chainId: Number(config.chainId),
     product,
     path,
     operation,
     amount: input.toString(),
+    ...(path === "direct" && operation === "redeem" && hasRedeemFees ? {
+      quotedFeeWad: requireUint(quote.fields[selected.side === "senior" ? "srTotalFee" : "jrTotalFee"], "quoted redeem fee").toString(),
+      quotedProtocolFeeWad: requireUint(quote.fields[selected.side === "senior" ? "srProtocolFee" : "jrProtocolFee"], "quoted protocol fee").toString()
+    } : {}),
     expectedOut: expectedOut.toString(),
     minOut: minOut.toString(),
     slippageBps: Number(slippageBps),
@@ -724,6 +736,9 @@ export function createWalletClient(provider = globalThis?.ethereum, chain = BASE
   }
 
   async function executePlan(plan, account, onUpdate = () => {}) {
+    if (plan.path === "direct" && plan.operation === "redeem" && plan.quotedFeeWad == null) {
+      throw new Error("direct redemption needs a quote with fees before wallet approval");
+    }
     const active = await accountState();
     if (!active.connected || active.account.toLowerCase() !== account.toLowerCase()) throw new Error("wallet account changed");
     if (active.chainId !== plan.chainId) throw new Error(`wallet must be on chain ${plan.chainId}`);

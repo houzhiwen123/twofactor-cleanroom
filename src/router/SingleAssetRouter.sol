@@ -73,7 +73,6 @@ contract SingleAssetRouter is ISingleAssetRouter, ReentrancyGuard {
         uint256 perpBefore = perpToken.balanceOf(address(this));
 
         usdToken.safeTransferFrom(msg.sender, address(this), usdMax);
-        _approveIfNeeded(usdToken, strategy, usdMax);
 
         for (uint256 i;; ++i) {
             notesOut += _depositPass(vault_, IDexStrategy(strategy), usdToken, underlyingToken, perpToken, usdBefore);
@@ -108,21 +107,23 @@ contract SingleAssetRouter is ISingleAssetRouter, ReentrancyGuard {
         uint256 perpBefore = perpToken.balanceOf(address(this));
 
         IERC20(vault).safeTransferFrom(msg.sender, address(this), notesIn);
-        (uint256 directUsd, uint256 perpOut) = vault_.redeem(notesIn);
+        vault_.redeem(notesIn);
+        uint256 perpOut = perpToken.balanceOf(address(this)) - perpBefore;
 
-        uint256 underlyingOut;
         if (perpOut != 0) {
-            _approveIfNeeded(perpToken, controller, perpOut);
-            (underlyingOut,,) = ISingleAssetController(controller).flashRedeem2(perpOut, 0, 0);
+            perpToken.forceApprove(controller, perpOut);
+            ISingleAssetController(controller).flashRedeem2(perpOut, 0, 0);
+            perpToken.forceApprove(controller, 0);
         }
 
-        uint256 swappedUsd;
+        uint256 underlyingOut = underlyingToken.balanceOf(address(this)) - underlyingBefore;
         if (underlyingOut != 0) {
-            _approveIfNeeded(underlyingToken, strategy, underlyingOut);
-            swappedUsd = IDexStrategy(strategy).trade(address(underlyingToken), address(usdToken), underlyingOut);
+            underlyingToken.forceApprove(strategy, underlyingOut);
+            IDexStrategy(strategy).trade(address(underlyingToken), address(usdToken), underlyingOut);
+            underlyingToken.forceApprove(strategy, 0);
         }
 
-        usdOut = directUsd + swappedUsd;
+        usdOut = usdToken.balanceOf(address(this)) - usdBefore;
         if (usdOut < minUsdOut) revert SlippageTooHigh();
         if (usdOut != 0) usdToken.safeTransfer(msg.sender, usdOut);
         _refundDelta(usdToken, usdBefore, msg.sender);
@@ -163,29 +164,34 @@ contract SingleAssetRouter is ISingleAssetRouter, ReentrancyGuard {
         uint256 usdToSell = usdAvailable - usdForVault;
         uint256 perpMinted;
         if (usdToSell != 0) {
-            uint256 underlyingBought = strategy.trade(address(usdToken), address(underlyingToken), usdToSell);
+            uint256 baseStart = underlyingToken.balanceOf(address(this));
+            usdToken.forceApprove(address(strategy), usdToSell);
+            strategy.trade(address(usdToken), address(underlyingToken), usdToSell);
+            usdToken.forceApprove(address(strategy), 0);
+            uint256 underlyingBought = underlyingToken.balanceOf(address(this)) - baseStart;
+            uint256 perpStart = perpToken.balanceOf(address(this));
             address controller = vault.perpController();
-            _approveIfNeeded(underlyingToken, controller, underlyingBought);
-            (perpMinted,,,) = ISingleAssetController(controller).flashMint2(underlyingBought, 0, 0, 0);
+            underlyingToken.forceApprove(controller, underlyingBought);
+            ISingleAssetController(controller).flashMint2(underlyingBought, 0, 0, 0);
+            underlyingToken.forceApprove(controller, 0);
+            perpMinted = perpToken.balanceOf(address(this)) - perpStart;
         }
 
-        _approveIfNeeded(usdToken, address(vault), usdForVault);
-        _approveIfNeeded(perpToken, address(vault), perpMinted);
-        notesOut = vault.deposit(usdForVault, perpMinted);
+        usdToken.forceApprove(address(vault), usdForVault);
+        perpToken.forceApprove(address(vault), perpMinted);
+        uint256 notesStart = IERC20(address(vault)).balanceOf(address(this));
+        vault.deposit(usdForVault, perpMinted);
+        usdToken.forceApprove(address(vault), 0);
+        perpToken.forceApprove(address(vault), 0);
+        notesOut = IERC20(address(vault)).balanceOf(address(this)) - notesStart;
     }
 
     function _checkHealth(address strategy, bool healthCheck) private view {
         if (healthCheck && !IDexStrategy(strategy).isHealthy()) revert SwapUnavailable();
     }
 
-    function _approveIfNeeded(IERC20 token, address spender, uint256 amount) private {
-        if (amount != 0 && token.allowance(address(this), spender) < amount) {
-            token.forceApprove(spender, type(uint256).max);
-        }
-    }
-
     function _refundDelta(IERC20 token, uint256 beforeBalance, address recipient) private {
-        uint256 balance = token.balanceOf(address(this));
-        if (balance > beforeBalance) token.safeTransfer(recipient, balance - beforeBalance);
+        uint256 delta = token.balanceOf(address(this)) - beforeBalance;
+        if (delta != 0) token.safeTransfer(recipient, delta);
     }
 }

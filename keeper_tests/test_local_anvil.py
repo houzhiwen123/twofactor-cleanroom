@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -111,7 +112,11 @@ class LocalAnvilIntegrationTest(unittest.TestCase):
         repo = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
-            result = LocalAnvilE2E(repo, output).run()
+            result = LocalAnvilE2E(
+                repo, output,
+                anvil_path=Path(shutil.which("anvil") or "/Users/mac/.foundry/bin/anvil"),
+                forge_path=Path(shutil.which("forge") or "/Users/mac/.foundry/bin/forge"),
+            ).run()
             deployment = json.loads((output / "deployment.json").read_text())
             self.assertEqual(set(deployment["attestations"]), {"controller", "juniorVault", "seniorVault", "usdVault"})
             self.assertEqual(set(deployment["identities"]), set(FULL_ADDRESS_KEYS))

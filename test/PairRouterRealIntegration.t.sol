@@ -454,21 +454,27 @@ contract PairRouterRealIntegrationTest is Test {
     }
 
     function _trackedToken(IERC20 token, LocalSystem memory s) private view returns (uint256 total) {
-        total += token.balanceOf(address(this));
-        total += token.balanceOf(USER);
-        total += token.balanceOf(RECEIVER);
-        total += token.balanceOf(LOCKED_LIQUIDITY);
-        total += token.balanceOf(address(s.manager));
-        total += token.balanceOf(address(s.issuer));
-        total += token.balanceOf(address(s.perpSr));
-        total += token.balanceOf(address(s.perpJr));
-        total += token.balanceOf(address(s.controller));
-        total += token.balanceOf(address(s.seeder));
-        total += token.balanceOf(address(s.pool));
-        total += token.balanceOf(address(s.strategy));
-        total += token.balanceOf(address(s.usdVault));
-        total += token.balanceOf(address(s.jrVault));
-        total += token.balanceOf(address(s.router));
+        address[17] memory holders;
+        holders[0] = address(this);
+        holders[1] = USER;
+        holders[2] = address(0xA11CE);
+        holders[3] = address(0xB0B);
+        holders[4] = RECEIVER;
+        holders[5] = LOCKED_LIQUIDITY;
+        holders[6] = address(s.manager);
+        holders[7] = address(s.issuer);
+        holders[8] = address(s.perpSr);
+        holders[9] = address(s.perpJr);
+        holders[10] = address(s.controller);
+        holders[11] = address(s.seeder);
+        holders[12] = address(s.pool);
+        holders[13] = address(s.strategy);
+        holders[14] = address(s.usdVault);
+        holders[15] = address(s.jrVault);
+        holders[16] = address(s.router);
+        for (uint256 i; i < holders.length; ++i) {
+            total += token.balanceOf(holders[i]);
+        }
     }
 
     function _fingerprint(LocalSystem memory s) private view returns (bytes32) {
@@ -529,6 +535,50 @@ contract PairRouterRealIntegrationTest is Test {
         _checkSequence(address(0xB0B), address(0xA11CE));
     }
 
+    function testTwoDepositorsExitIndependentlyAfterRebalanceAndRollover() public {
+        LocalSystem memory s = _deploySystem();
+        _deployPeriphery(s);
+        _convertJrVaultToPerpOnly(s);
+        address alice = address(0xA11CE);
+        address bob = address(0xB0B);
+        _checkDeposit(s, alice);
+        _checkDeposit(s, bob);
+        _assertAssetAccounting(s);
+        _advanceIssueAndBalancedMint(s, 82_000e18);
+        s.controller.rebalance();
+        _advanceIssueAndBalancedMint(s, 79_000e18);
+        _advanceIssueAndBalancedMint(s, 84_000e18);
+        s.controller.rollover();
+        _assertAssetAccounting(s);
+        bytes32 bobBefore = _checkWallet(s, bob);
+        _checkExit(s, alice);
+        assertEq(_checkWallet(s, bob), bobBefore);
+        bytes32 aliceAfter = _checkWallet(s, alice);
+        _checkExit(s, bob);
+        assertEq(_checkWallet(s, alice), aliceAfter);
+    }
+
+    function _checkExit(LocalSystem memory s, address user) private {
+        uint256 usdNotes = s.usdVault.balanceOf(user);
+        uint256 jrNotes = s.jrVault.balanceOf(user);
+        uint256 usdBefore = s.usd.balanceOf(user);
+        uint256 btcBefore = s.underlying.balanceOf(user);
+        IPairRouter.RedeemParams memory params = _redeemParams(s, usdNotes, jrNotes);
+        params.minUsdOut = 1;
+        params.minUnderlyingOut = 1;
+        vm.startPrank(user);
+        s.usdVault.approve(address(s.router), usdNotes);
+        s.jrVault.approve(address(s.router), jrNotes);
+        (uint256 usdOut, uint256 btcOut) = s.router.redeem(params);
+        vm.stopPrank();
+        assertEq(s.usd.balanceOf(user) - usdBefore, usdOut);
+        assertEq(s.underlying.balanceOf(user) - btcBefore, btcOut);
+        assertEq(s.usdVault.balanceOf(user), 0);
+        assertEq(s.jrVault.balanceOf(user), 0);
+        _assertRouterDustFree(s);
+        _assertAssetAccounting(s);
+    }
+
     function _checkSequence(address first, address second) private {
         LocalSystem memory s = _deploySystem();
         _deployPeriphery(s);
@@ -553,21 +603,41 @@ contract PairRouterRealIntegrationTest is Test {
         );
     }
 
+    struct DepositExpectation {
+        uint256 usdReserveBefore;
+        uint256 usdSupplyBefore;
+        uint256 jrSupplyBefore;
+        uint256 expectedUsdNotes;
+        uint256 expectedUsd;
+        uint256 budget;
+        uint256 remainder;
+    }
+
+    struct DepositReceipt {
+        uint256 usdNotes;
+        uint256 jrNotes;
+        uint256 btcRefund;
+        uint256 usdRefund;
+        uint256 srRefund;
+        uint256 jrRefund;
+    }
+
     function _checkDeposit(LocalSystem memory s, address user) private {
+        DepositExpectation memory want;
         uint256 size = user == address(0xA11CE) ? 1 : 2;
-        uint256 budget = size * 60_000;
-        uint256 remainder = size == 1 ? 17 : 29;
-        uint256 expectedUsd = s.strategy.quote(address(s.underlying), address(s.usd), 10_000 * size);
-        uint256 usdReserveBefore = s.usd.balanceOf(address(s.usdVault));
-        uint256 usdSupplyBefore = s.usdVault.totalSupply();
-        uint256 jrSupplyBefore = s.jrVault.totalSupply();
-        uint256 expectedUsdNotes = expectedUsd * usdSupplyBefore / usdReserveBefore;
-        s.underlying.mint(user, budget + remainder);
+        want.budget = size * 60_000;
+        want.remainder = size == 1 ? 17 : 29;
+        want.expectedUsd = s.strategy.quote(address(s.underlying), address(s.usd), 10_000 * size);
+        want.usdReserveBefore = s.usd.balanceOf(address(s.usdVault));
+        want.usdSupplyBefore = s.usdVault.totalSupply();
+        want.jrSupplyBefore = s.jrVault.totalSupply();
+        want.expectedUsdNotes = want.expectedUsd * want.usdSupplyBefore / want.usdReserveBefore;
+        s.underlying.mint(user, want.budget + want.remainder);
         PairRouter.TargetDepositParams memory p;
         p.usdVault = address(s.usdVault);
         p.underlyingVault = address(s.jrVault);
         p.strategy = address(s.strategy);
-        p.underlyingIn = budget + remainder;
+        p.underlyingIn = want.budget + want.remainder;
         p.underlyingToTrade = 10_000 * size;
         p.jrUnderlyingIn = 50_000 * size;
         p.minUsdNotes = 1;
@@ -579,27 +649,26 @@ contract PairRouterRealIntegrationTest is Test {
         (bool success, bytes memory out) = address(s.router).call(abi.encodeWithSelector(bytes4(0x0176cb45), p));
         vm.stopPrank();
         assertTrue(success, "normal two-vault deposit");
-        (uint256 usdNotes, uint256 jrNotes, uint256 btcRefund, uint256 usdRefund, uint256 srRefund, uint256 jrRefund) =
-            abi.decode(out, (uint256, uint256, uint256, uint256, uint256, uint256));
-        assertEq(btcRefund, remainder, "expected input remainder");
-        assertEq(s.underlying.balanceOf(user), remainder, "wallet BTC refund");
-        assertEq(usdRefund, 0);
-        assertEq(srRefund, 0);
-        assertEq(jrRefund, 0);
+        DepositReceipt memory result = abi.decode(out, (DepositReceipt));
+        assertEq(result.btcRefund, want.remainder, "expected input want.remainder");
+        assertEq(s.underlying.balanceOf(user), want.remainder, "wallet BTC refund");
+        assertEq(result.usdRefund, 0);
+        assertEq(result.srRefund, 0);
+        assertEq(result.jrRefund, 0);
         assertEq(s.usd.balanceOf(user), 0);
         assertEq(s.perpSr.balanceOf(user), 0);
         assertEq(s.perpJr.balanceOf(user), 0);
-        assertEq(usdNotes, expectedUsdNotes, "independently priced USD notes");
-        assertEq(s.usd.balanceOf(address(s.usdVault)) - usdReserveBefore, expectedUsd, "vault USD inflow");
-        assertGt(jrNotes, 0);
-        assertEq(s.usdVault.balanceOf(user), usdNotes);
-        assertEq(s.jrVault.balanceOf(user), jrNotes);
-        assertEq(s.usdVault.totalSupply() - usdSupplyBefore, usdNotes);
-        assertEq(s.jrVault.totalSupply() - jrSupplyBefore, jrNotes);
+        assertEq(result.usdNotes, want.expectedUsdNotes, "independently priced USD notes");
+        assertEq(s.usd.balanceOf(address(s.usdVault)) - want.usdReserveBefore, want.expectedUsd, "vault USD inflow");
+        assertGt(result.jrNotes, 0);
+        assertEq(s.usdVault.balanceOf(user), result.usdNotes);
+        assertEq(s.jrVault.balanceOf(user), result.jrNotes);
+        assertEq(s.usdVault.totalSupply() - want.usdSupplyBefore, result.usdNotes);
+        assertEq(s.jrVault.totalSupply() - want.jrSupplyBefore, result.jrNotes);
         _assertRouterDustFree(s);
-        emit log_named_uint("deposit cbBTC base units", budget + remainder);
-        emit log_named_uint("returned cbBTC base units", btcRefund);
-        emit log_named_uint("USD notes credited base units", usdNotes);
-        emit log_named_uint("JR vault notes credited base units", jrNotes);
+        emit log_named_uint("deposit cbBTC base units", want.budget + want.remainder);
+        emit log_named_uint("returned cbBTC base units", result.btcRefund);
+        emit log_named_uint("USD notes credited base units", result.usdNotes);
+        emit log_named_uint("JR vault notes credited base units", result.jrNotes);
     }
 }

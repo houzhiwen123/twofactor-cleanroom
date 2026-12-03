@@ -944,7 +944,10 @@ contract UsdVault is
         uint256 usdBal = usdBalance();
         uint256 perpBal = perpSrBalance();
 
-        if (usdMax * perpBal <= perpSrMax * usdBal) {
+        if (usdBal == 0 && perpBal != 0) {
+            // A fully deployed Senior vault accepts only SR, including a zero-cash router quote.
+            perpSrAmtIn = perpSrMax;
+        } else if (usdMax * perpBal <= perpSrMax * usdBal) {
             usdAmtIn = usdMax;
             perpSrAmtIn = usdMax * perpBal / usdBal;
         } else {
@@ -960,6 +963,8 @@ contract UsdVault is
             Math.mulDiv(usdAmtIn, WAD, USD_UNIT) + Math.mulDiv(perpUnderlying, underlyingPrice, UNDERLYING_UNIT);
 
         notesMinted = Math.mulDiv(depositValue, totalSupply(), getTVL());
+        // On the SR-only route, leave dust with the caller if it cannot buy one note.
+        if (notesMinted == 0 && usdBal == 0 && usdMax == 0) return (0, 0, 0);
     }
 
     function deposit(uint256 usdMax, uint256 perpSrMax)

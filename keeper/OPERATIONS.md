@@ -151,3 +151,5 @@ It uses only ephemeral loopback Anvil, validates proxy/implementation attestatio
 maintenance transactions one at a time, confirms each receipt, exercises RPC failover and checks
 health/metrics/alerts. It must not be repointed at a public network.
 
+
+Co-located active and standby processes for the same sender must share the same state file on a POSIX filesystem supporting flock. The engine locks a persistent sibling .lock file for the full reconciliation and submission cycle. Keep both paths on persistent storage. Separate hosts with independent disks need an externally fenced single sender.

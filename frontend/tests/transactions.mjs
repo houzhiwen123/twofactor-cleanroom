@@ -75,9 +75,14 @@ const directRedeem = buildExecutionPlan({
     product: "senior",
     path: "direct",
     operation: "redeem",
-    fields: { underlyingOut: "150" }
+    fields: { underlyingOut: "150", srTotalFee: "738800000000000000", srProtocolFee: "0" }
   }
 });
+assert.throws(() => buildExecutionPlan({
+  config, product: "senior", path: "direct", operation: "redeem", amount: "200",
+  quote: { product: "senior", path: "direct", operation: "redeem", fields: { underlyingOut: "0", srTotalFee: "0" } }
+}), /positive minimum/);
+assert.equal(directRedeem.quotedFeeWad, "738800000000000000");
 assert.equal(directRedeem.transaction.data.slice(0, 10), TX_SELECTORS.controllerFlashRedeem);
 assert.equal(directRedeem.approvals[0].token, contracts.perpSr);
 

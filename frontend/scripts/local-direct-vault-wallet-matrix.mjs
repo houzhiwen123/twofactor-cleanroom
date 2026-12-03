@@ -161,14 +161,14 @@ async function rawRevertSelector(transaction) {
   }
 }
 
-function directQuote(product, operation, output) {
+function directQuote(product, operation, output, fees) {
   return {
     product,
     path: "direct",
     operation,
     fields: operation === "mint"
       ? { srOut: product === "senior" ? String(output) : "0", jrOut: product === "junior" ? String(output) : "0" }
-      : { underlyingOut: String(output) }
+      : { underlyingOut: String(output), ...fees }
   };
 }
 
@@ -210,19 +210,15 @@ async function runDirect(product, amount) {
     );
 
     const approvalHash = await approveExact(selected.perp, contracts.controller, perpOut);
-    const previewPlan = buildExecutionPlan({
-      config,
-      product,
-      path: "direct",
-      operation: "redeem",
-      amount: perpOut,
-      quote: directQuote(product, "redeem", 0n),
-      slippageBps: 0
-    });
-    const [expectedUnderlying] = decodeWords(await rpc(
-      "eth_call",
-      [{ from: account, ...previewPlan.transaction }, "latest"]
+    const previewData = encodeCall(TX_SELECTORS.controllerFlashRedeem, [
+      encodeUintWord(product === "senior" ? perpOut : 0n),
+      encodeUintWord(product === "junior" ? perpOut : 0n),
+      encodeUintWord(0n)
+    ]);
+    const [expectedUnderlying, srTotalFee, srProtocolFee, jrTotalFee, jrProtocolFee] = decodeWords(await rpc(
+      "eth_call", [{ from: account, to: contracts.controller, data: previewData }, "latest"]
     ));
+    const fees = { srTotalFee, srProtocolFee, jrTotalFee, jrProtocolFee };
     assert(expectedUnderlying > 0n, `${product} direct redeem preview produced no underlying`);
 
     const boundaryPlan = buildExecutionPlan({
@@ -231,7 +227,7 @@ async function runDirect(product, amount) {
       path: "direct",
       operation: "redeem",
       amount: perpOut,
-      quote: directQuote(product, "redeem", expectedUnderlying + 1n),
+      quote: directQuote(product, "redeem", expectedUnderlying + 1n, fees),
       slippageBps: 0
     });
     const boundaryBefore = await balances(product);
@@ -254,7 +250,7 @@ async function runDirect(product, amount) {
       path: "direct",
       operation: "redeem",
       amount: perpOut,
-      quote: directQuote(product, "redeem", expectedUnderlying),
+      quote: directQuote(product, "redeem", expectedUnderlying, fees),
       slippageBps: 0
     });
     const redeem = await execute(redeemPlan);

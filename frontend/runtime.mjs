@@ -229,8 +229,8 @@ async function rpcRequest(rpcUrl, method, params, fetchImpl) {
   return payload.result;
 }
 
-async function ethCall(rpcUrl, to, data, fetchImpl) {
-  return rpcRequest(rpcUrl, "eth_call", [{ to, data }, "latest"], fetchImpl);
+async function ethCall(rpcUrl, to, data, fetchImpl, blockTag = "latest") {
+  return rpcRequest(rpcUrl, "eth_call", [{ to, data }, blockTag], fetchImpl);
 }
 
 function revertData(error) {
@@ -241,11 +241,11 @@ function revertData(error) {
   return "0x";
 }
 
-async function simulateCall(rpcUrl, from, to, data, benignSelectors, fetchImpl) {
+async function simulateCall(rpcUrl, from, to, data, benignSelectors, fetchImpl, blockTag = "latest") {
   const response = await fetchImpl(rpcUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ from, to, data }, "latest"] })
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ from, to, data }, blockTag] })
   });
   if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
   const payload = await response.json();
@@ -614,6 +614,7 @@ async function readFixedTermBonds(
   inventoryCheckpoint,
   inventoryCheckpointLoadStatus
 ) {
+  const blockTag = blockQuantity(headBlock.blockNumber);
   const manager = requireAddress(manifest.contracts, "manager");
   const underlying = requireAddress(manifest.contracts, "underlying");
   const deploymentBlock = requireSafeBlockNumber(manifest.blockNumber, "deployment manifest inventory start block");
@@ -657,8 +658,8 @@ async function readFixedTermBonds(
   const validated = await Promise.all(candidates.map(async (candidate) => {
     const { senior, junior } = candidate;
     const [seniorHex, juniorHex] = await Promise.all([
-      ethCall(safeRpcUrl, senior, READ_SELECTORS.trancheData, fetchImpl),
-      ethCall(safeRpcUrl, junior, READ_SELECTORS.trancheData, fetchImpl)
+      ethCall(safeRpcUrl, senior, READ_SELECTORS.trancheData, fetchImpl, blockTag),
+      ethCall(safeRpcUrl, junior, READ_SELECTORS.trancheData, fetchImpl, blockTag)
     ]);
     const seniorData = decodeTrancheData(seniorHex);
     const juniorData = decodeTrancheData(juniorHex);
@@ -676,10 +677,10 @@ async function readFixedTermBonds(
       throw new Error("fixed-term bond inventory metadata mismatch");
     }
     const [maturityHex, validBondHex, validSeniorHex, validJuniorHex] = await Promise.all([
-      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.bondMaturityDate, [seniorData.bondID.slice(2)]), fetchImpl),
-      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidBond, [seniorData.bondID.slice(2)]), fetchImpl),
-      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidTranche, [encodeAddress(senior)]), fetchImpl),
-      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidTranche, [encodeAddress(junior)]), fetchImpl)
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.bondMaturityDate, [seniorData.bondID.slice(2)]), fetchImpl, blockTag),
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidBond, [seniorData.bondID.slice(2)]), fetchImpl, blockTag),
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidTranche, [encodeAddress(senior)]), fetchImpl, blockTag),
+      ethCall(safeRpcUrl, manager, calldata(READ_SELECTORS.isValidTranche, [encodeAddress(junior)]), fetchImpl, blockTag)
     ]);
     const maturityWords = decodeWords(maturityHex);
     const validBondWords = decodeWords(validBondHex);
@@ -1061,15 +1062,15 @@ export async function readRuntimeSnapshot({
     jrReservesHex,
     fixedTermResult
   ] = await Promise.all([
-    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemDeviations, fetchImpl),
-    ethCall(safeRpcUrl, controller, READ_SELECTORS.userOpsPaused, fetchImpl),
-    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemOpsPaused, fetchImpl),
-    ethCall(safeRpcUrl, perpSr, READ_SELECTORS.totalSupply, fetchImpl),
-    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.totalSupply, fetchImpl),
-    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemReserveState, fetchImpl),
-    ethCall(safeRpcUrl, underlyingOracle, READ_SELECTORS.getValidPrice, fetchImpl),
-    ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl),
-    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemDeviations, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.userOpsPaused, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemOpsPaused, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, perpSr, READ_SELECTORS.totalSupply, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.totalSupply, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, controller, READ_SELECTORS.systemReserveState, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, underlyingOracle, READ_SELECTORS.getValidPrice, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, perpSr, READ_SELECTORS.reserves, fetchImpl, blockHex),
+    ethCall(safeRpcUrl, perpJr, READ_SELECTORS.reserves, fetchImpl, blockHex),
     readFixedTermBonds(
       safeRpcUrl,
       manifest,
@@ -1102,14 +1103,14 @@ export async function readRuntimeSnapshot({
 
   const vaults = Object.fromEntries(await Promise.all(Object.entries(vaultAddresses).map(async ([name, address]) => {
     const [tvlHex, supplyHex] = await Promise.all([
-      ethCall(safeRpcUrl, address, READ_SELECTORS.getTvl, fetchImpl),
-      ethCall(safeRpcUrl, address, READ_SELECTORS.totalSupply, fetchImpl)
+      ethCall(safeRpcUrl, address, READ_SELECTORS.getTvl, fetchImpl, blockHex),
+      ethCall(safeRpcUrl, address, READ_SELECTORS.totalSupply, fetchImpl, blockHex)
     ]);
     const [pausedHex, keeperHex] = name === "usd"
       ? [null, null]
       : await Promise.all([
-        ethCall(safeRpcUrl, address, READ_SELECTORS.paused, fetchImpl),
-        ethCall(safeRpcUrl, address, READ_SELECTORS.keeper, fetchImpl)
+        ethCall(safeRpcUrl, address, READ_SELECTORS.paused, fetchImpl, blockHex),
+        ethCall(safeRpcUrl, address, READ_SELECTORS.keeper, fetchImpl, blockHex)
       ]);
     return [name, {
       address,
@@ -1127,8 +1128,10 @@ export async function readRuntimeSnapshot({
     name,
     priority,
     target: requireAddress(manifest.contracts, targetKey),
-    ...(await simulateCall(safeRpcUrl, taskFrom, requireAddress(manifest.contracts, targetKey), calldata, benign, fetchImpl))
+    ...(await simulateCall(safeRpcUrl, taskFrom, requireAddress(manifest.contracts, targetKey), calldata, benign, fetchImpl, blockHex))
   })));
+  const verifiedHead = await readBlockIdentity(safeRpcUrl, blockHex, fetchImpl);
+  if (verifiedHead?.blockHash !== headBlock.blockHash) throw new Error("snapshot block changed during runtime reads");
   if (persistInventoryCheckpoint !== null) {
     if (typeof persistInventoryCheckpoint !== "function") throw new Error("invalid inventory checkpoint writer");
     await persistInventoryCheckpoint(fixedTermResult.checkpoint);

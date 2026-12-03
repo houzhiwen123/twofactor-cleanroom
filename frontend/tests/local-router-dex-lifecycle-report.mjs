@@ -82,7 +82,13 @@ assert.deepEqual(report.browser.injectedFailures, [
   { method: "eth_sendTransaction", phase: "BEFORE_FORWARD" },
   { method: "eth_getTransactionReceipt", phase: "AFTER_FORWARD" }
 ]);
-assert.equal(report.browser.sentTransactions.length, 15);
+const operations = report.browser.sentTransactions.filter(tx => tx.selector !== "0x095ea7b3");
+assert.deepEqual(operations.map(tx => tx.selector), [
+  "0xce999bb0", "0xbc944eae", "0x04d4c70c", "0x1666f5e8",
+  "0x13297e55", "0x62c73c62", "0x13297e55", "0x62c73c62"
+]);
+// The account can enter with an existing USDC allowance from an earlier scenario.
+assert([6, 7].includes(report.browser.sentTransactions.length - operations.length));
 for (const method of [
   "eth_call", "eth_estimateGas", "eth_sendTransaction", "eth_getTransactionReceipt",
   "eth_getTransactionByHash", "eth_getBlockByHash", "eth_blockNumber"

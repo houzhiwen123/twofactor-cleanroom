@@ -51,6 +51,30 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(len(submit.calls), 1)
             self.assertEqual(state.pending[CONTROLLER.lower()]["status"], "pending")
 
+    def test_two_live_instances_share_one_pending_transaction(self) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        with tempfile.TemporaryDirectory() as directory:
+            cfg = config(Path(directory), live=True)
+            tx_hash = "0x" + "12" * 32
+            submit = FakeRpc({"eth_sendTransaction": tx_hash})
+            ready = Barrier(2)
+            def cycle(engine):
+                ready.wait(timeout=5)
+                return engine.run_cycle()["status"]
+
+            engines = []
+            for _ in range(2):
+                responses = snapshot_responses(calls=["0x", "0x", "0x"])
+                responses["eth_getTransactionReceipt"] = None
+                engines.append(KeeperEngine(cfg, FakeRpc(responses), KeeperState(cfg.state_file),
+                                            submit_rpc=submit, allow_broadcast=True))
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertCountEqual(pool.map(cycle, engines), ["submitted", "receipt_pending"])
+            self.assertEqual(len(submit.calls), 1)
+            self.assertEqual(KeeperState(cfg.state_file).pending[CONTROLLER.lower()]["txHash"], tx_hash)
+
     def test_ambiguous_send_is_never_retried(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             cfg = config(Path(directory), live=True)

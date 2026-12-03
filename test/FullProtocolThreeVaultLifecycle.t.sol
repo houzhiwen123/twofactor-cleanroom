@@ -39,6 +39,38 @@ contract FullProtocolThreeVaultLifecycleTest is Test {
         _assertAllTrackedSupplies(deploymentScript, core, periphery);
     }
 
+    function testUsdRouterDepositsWhenVaultHasSrAndNoCash() public {
+        (DeployGenesisLocal.CoreDeployment memory core, DeployGenesisLocal.PeripheryDeployment memory periphery) =
+            new DeployGenesisLocal().run();
+        address vault = address(periphery.usdVault);
+        address router = address(periphery.usdRouter);
+
+        // Model an existing SR position with all cash deployed, independent of keeper timing.
+        uint256 cashSeed = periphery.usd.balanceOf(vault);
+        vm.prank(vault);
+        periphery.usd.transfer(LOCAL_ADMIN, cashSeed);
+        vm.prank(LOCAL_ADMIN);
+        core.perpSr.transfer(vault, 1e8);
+        uint256 srBefore = core.perpSr.balanceOf(vault);
+        uint256 supplyBefore = periphery.usdVault.totalSupply();
+        uint256 input = 100e6;
+        periphery.usd.mint(USER, input);
+        vm.startPrank(USER);
+        periphery.usd.approve(router, input);
+        uint256 notes = periphery.usdRouter.depositUsd(vault, address(periphery.dexStrategy), input, 1, 0, true);
+        vm.stopPrank();
+
+        assertGt(notes, 0);
+        assertEq(periphery.usdVault.balanceOf(USER), notes);
+        assertEq(periphery.usdVault.totalSupply() - supplyBefore, notes);
+        assertGt(core.perpSr.balanceOf(vault), srBefore);
+        assertEq(periphery.usd.balanceOf(vault), 0);
+        assertEq(periphery.usd.balanceOf(USER), 0);
+        assertEq(periphery.usd.balanceOf(router), 0);
+        assertEq(core.underlying.balanceOf(router), 0);
+        assertEq(core.perpSr.balanceOf(router), 0);
+    }
+
     function _openPositions(
         DeployGenesisLocal.CoreDeployment memory core,
         DeployGenesisLocal.PeripheryDeployment memory periphery

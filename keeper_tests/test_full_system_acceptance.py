@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,8 +23,8 @@ class FullSystemAcceptanceIntegrationTest(unittest.TestCase):
                 argparse.Namespace(
                     repo_root=str(repo),
                     output_dir=directory,
-                    anvil="/Users/mac/.foundry/bin/anvil",
-                    forge="/Users/mac/.foundry/bin/forge",
+                    anvil=shutil.which("anvil") or "/Users/mac/.foundry/bin/anvil",
+                    forge=shutil.which("forge") or "/Users/mac/.foundry/bin/forge",
                     npm="npm",
                 )
             )
@@ -34,7 +35,7 @@ class FullSystemAcceptanceIntegrationTest(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(report["chainId"], ACCEPTANCE_CHAIN_ID)
         self.assertEqual(report["deploymentComponents"], 24)
-        self.assertEqual(report["frontend"]["totalTransactions"], 33)
+        self.assertEqual(report["frontend"]["totalTransactions"], 32)
         self.assertEqual(
             [entry["task"] for entry in report["keeper"]["submitted"]],
             ["controller_rebalance", "controller_upkeep", "controller_upkeep", "controller_rollover"],

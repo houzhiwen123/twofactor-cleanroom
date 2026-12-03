@@ -44,7 +44,7 @@ const routes = [
     id: "dashboard",
     path: "/dash",
     testId: "dashboard-page",
-    expected: ["Dashboard", "PLATFORM AUM", "MULTIPLIER DR", "SYSTEM DR"]
+    expected: ["Dashboard", "PERP RESERVE AUM", "MULTIPLIER DR", "SYSTEM DR"]
   },
   {
     id: "keepers-get-started",
@@ -182,6 +182,7 @@ async function observeRoute(client, baseUrl, route) {
       viewport: { width: innerWidth, height: innerHeight },
       documentWidth: document.documentElement.scrollWidth,
       horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+      archivedDashboardMetric: ${JSON.stringify(route.id)} === "dashboard" && (bodyText.includes("$363,009.50") || bodyText.includes("+12.36%")),
       expectedText: ${JSON.stringify(route.expected)}.map((value) => ({ value, present: bodyText.includes(value) })),
       testIdCount: document.querySelectorAll('[data-testid=${JSON.stringify(route.testId)}]').length,
       publicKeeperCardCount: document.querySelectorAll('[data-testid="keeper-public-card"]').length,
@@ -203,6 +204,7 @@ async function observeRoute(client, baseUrl, route) {
   assert.equal(observation.forbiddenInteractiveLabels.length, 0, `${route.id}: transaction control unexpectedly interactive`);
   if (observation.viewport.width > 760) assert.equal(observation.localSafetyScope, true, `${route.id}: desktop safety scope missing`);
   assert(observation.testIdCount > 0, `${route.id}: route root missing`);
+  assert.equal(observation.archivedDashboardMetric, false, "target snapshot cannot supply local dashboard figures");
   for (const item of observation.expectedText) assert.equal(item.present, true, `${route.id}: missing ${item.value}`);
   if (route.path === "/keepers") assert.equal(observation.publicKeeperCardCount, 3);
   if (route.path === "/keepers/advanced") assert.equal(observation.advancedCardCount, 2);

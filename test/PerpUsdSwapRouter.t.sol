@@ -137,7 +137,7 @@ contract PerpUsdSwapRouterTest is Test {
         perpJr.approve(address(router), type(uint256).max);
     }
 
-    function testSeniorSwapBothDirectionsAndMaxApprovals() external {
+    function testSeniorSwapBothDirectionsAndApprovalsCleared() external {
         usd.mint(address(this), 1_000);
         dex.configure(400, type(uint256).max);
         controller.configureMint(777, 0);
@@ -158,8 +158,8 @@ contract PerpUsdSwapRouterTest is Test {
         );
         assertEq(controller.lastSrMintIn(), 400);
         assertEq(controller.lastJrMintIn(), 0);
-        assertEq(usd.allowance(address(router), address(dex)), type(uint256).max);
-        assertEq(underlying.allowance(address(router), address(controller)), type(uint256).max);
+        assertEq(usd.allowance(address(router), address(dex)), 0);
+        assertEq(underlying.allowance(address(router), address(controller)), 0);
 
         controller.configureRedeem(300);
         dex.configure(650, type(uint256).max);
@@ -309,7 +309,10 @@ contract PerpUsdSwapRouterTest is Test {
         assertEq(controller.redeemCalls(), 1);
     }
 
-    function testTargetCompatiblePartialFillResidualsRemainOnRouter() external {
+    function testPartialFillsRefundOnlyCurrentCallAndClearAllowances() external {
+        usd.mint(address(router), 13);
+        underlying.mint(address(router), 19);
+        perpSr.mint(address(router), 17);
         usd.mint(address(this), 1_000);
         dex.configure(400, 600);
         controller.configureMint(777, 0);
@@ -324,7 +327,9 @@ contract PerpUsdSwapRouterTest is Test {
             true,
             false
         );
-        assertEq(usd.balanceOf(address(router)), 400);
+        assertEq(usd.balanceOf(address(this)), 400);
+        assertEq(usd.balanceOf(address(router)), 13);
+        assertEq(usd.allowance(address(router), address(dex)), 0);
 
         perpSr.mint(address(this), 900);
         controller.configureRedeem(300);
@@ -332,6 +337,10 @@ contract PerpUsdSwapRouterTest is Test {
         router.swapPerpToUsd(
             address(perpSr), address(usd), address(underlying), address(controller), address(dex), 900, 650, true, false
         );
-        assertEq(underlying.balanceOf(address(router)), 100);
+        assertEq(underlying.balanceOf(address(this)), 100);
+        assertEq(underlying.balanceOf(address(router)), 19);
+        assertEq(perpSr.balanceOf(address(router)), 17);
+        assertEq(underlying.allowance(address(router), address(dex)), 0);
+        assertEq(perpSr.allowance(address(router), address(controller)), 0);
     }
 }

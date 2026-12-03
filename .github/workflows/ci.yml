@@ -23,6 +23,19 @@ jobs:
         run: python3 script/check_runtime_sizes.py
       - name: Enforce Controller storage layout
         run: python3 script/check_controller_storage_layout.py
+      - name: Check vault storage layouts and vault ABI
+        run: |
+          python3 script/check_usd_vault_storage_layout.py
+          python3 script/check_underlying_perp_vault_storage_layout.py
+          python3 script/check_underlying_perp_vault_abi.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check runtime snapshot and wallet calculations
+        working-directory: frontend
+        run: |
+          node tests/runtime.mjs
+          node tests/transactions.mjs
       - name: Check Solidity formatting
         run: forge fmt --check
       - name: Run tests offline

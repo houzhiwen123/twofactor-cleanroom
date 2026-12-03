@@ -269,7 +269,11 @@ try {
   let storedCheckpoint;
   const snapshot = await readRuntimeSnapshot({
     manifestPath,
-    fetchImpl,
+    fetchImpl: (url, options) => {
+      const request = JSON.parse(options.body);
+      if (request.method === "eth_call") assert.equal(request.params[1], "0x7b", "all reads use the advertised block");
+      return fetchImpl(url, options);
+    },
     persistInventoryCheckpoint: async (checkpoint) => { storedCheckpoint = checkpoint; }
   });
   assert.equal(snapshot.connected, true);
