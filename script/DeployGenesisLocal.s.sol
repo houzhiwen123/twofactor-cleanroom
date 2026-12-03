@@ -253,6 +253,7 @@ contract DeployGenesisLocal is Script {
         // production contract depends on them and no private key is used.
         core.underlying.mint(LOCAL_ADMIN, LOCAL_QUOTE_UNDERLYING);
         d.usd.mint(LOCAL_ADMIN, LOCAL_QUOTE_USD);
+        IERC20(address(d.usd)).forceApprove(address(d.usdRouter), LOCAL_QUOTE_USD);
         IERC20(address(core.underlying)).forceApprove(address(core.controller), type(uint256).max);
         IERC20(address(core.underlying)).forceApprove(address(d.underlyingRouter), type(uint256).max);
         IERC20(address(core.perpSr)).forceApprove(address(core.controller), type(uint256).max);

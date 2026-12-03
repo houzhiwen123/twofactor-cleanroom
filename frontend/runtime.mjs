@@ -1,3 +1,4 @@
+import { buildSingleAssetUsdPlan } from "./src/wallet.js";
 import { readFile } from "node:fs/promises";
 
 export const READ_SELECTORS = Object.freeze({
@@ -334,6 +335,9 @@ export async function readFrontendConfig({
     firstBondSr: requireAddress(manifest.contracts, "firstBondSr"),
     firstBondJr: requireAddress(manifest.contracts, "firstBondJr")
   };
+  for (const key of ["usdRouter", "dexStrategy"]) {
+    if (manifest.contracts[key]) contracts[key] = requireAddress(manifest.contracts, key);
+  }
   const deploymentId = `${contracts.controller.toLowerCase()}-${String(
     manifest.blockHash || `block-${manifest.blockNumber ?? "unknown"}`
   ).toLowerCase()}`;
@@ -861,7 +865,8 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
   const operation = request?.operation;
   const path = request?.path;
   const amount = BigInt(request?.amount ?? "0");
-  if (request?.product === "usd" && path !== "vault") throw new Error("usd quotes only support the vault path");
+  const usdRouterMint = request?.product === "usd" && path === "router" && operation === "mint";
+  if (request?.product === "usd" && path !== "vault" && !usdRouterMint) throw new Error("unsupported USD quote path");
   if (amount < 0n) throw new Error("quote amount must be non-negative");
   if (amount === 0n && !(path === "vault" && operation === "mint")) {
     throw new Error("quote amount must be positive");
@@ -947,8 +952,14 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
       }
     }
   } else if (path === "router") {
-    target = requireAddress(manifest.contracts, "underlyingRouter");
-    data = routerCalldata(product, operation, amount, 0n);
+    target = requireAddress(manifest.contracts, usdRouterMint ? "usdRouter" : "underlyingRouter");
+    const buildRouterData = (minOut) => usdRouterMint
+      ? buildSingleAssetUsdPlan({
+          config: { transactionMode: "enabled", chainId: manifest.chainId, contracts: manifest.contracts },
+          operation: "deposit", amount, expectedOut: minOut, minOut, maxIters: 1, healthCheck: true
+        }).transaction.data
+      : routerCalldata(product, operation, amount, minOut);
+    data = buildRouterData(0n);
     if (data) {
       const from = manifest.preview?.quoteActor;
       if (typeof from !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(from)) throw new Error("missing local quote caller");
@@ -961,7 +972,7 @@ export async function previewLocalQuote({ manifestPath, rpcUrl, request, fetchIm
           safeRpcUrl,
           from,
           target,
-          (minOut) => routerCalldata(product, operation, amount, minOut),
+          buildRouterData,
           selectedOutput,
           fetchImpl
         );

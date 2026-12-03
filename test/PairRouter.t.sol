@@ -429,6 +429,35 @@ contract PairRouterTest is Test {
         assertEq(usd.balanceOf(address(router)), 0);
     }
 
+    function testCompatibilitySettlementPreservesOpeningBalancesAndClearsAllowances() public {
+        underlying.mint(address(router), 123);
+        usd.mint(address(router), 456);
+        sr.mint(address(router), 7);
+        jr.mint(address(router), 8);
+        usdVault.mintNotes(address(router), 9);
+        jrVault.mintNotes(address(router), 10);
+        IPairRouter.DepositParams memory depositParams = _params();
+        vm.prank(USER);
+        (bool ok, bytes memory result) =
+            address(router).call(abi.encodePacked(TARGET_SELECTOR, abi.encode(depositParams)));
+        assertTrue(ok);
+        (,, uint256 btcRefund, uint256 usdRefund,,) =
+            abi.decode(result, (uint256, uint256, uint256, uint256, uint256, uint256));
+        assertEq(btcRefund, 1);
+        assertEq(usdRefund, 388);
+        assertEq(usd.allowance(address(router), address(usdVault)), 0);
+        assertEq(underlying.allowance(address(router), address(jrVault)), 0);
+        IPairRouter.RedeemParams memory redeemParams = _redeemParams();
+        vm.prank(USER);
+        router.redeem(redeemParams);
+        assertEq(underlying.balanceOf(address(router)), 123);
+        assertEq(usd.balanceOf(address(router)), 456);
+        assertEq(sr.balanceOf(address(router)), 7);
+        assertEq(jr.balanceOf(address(router)), 8);
+        assertEq(usdVault.balanceOf(address(router)), 9);
+        assertEq(jrVault.balanceOf(address(router)), 10);
+    }
+
     function testInclusiveOutputAndDeviationBounds() public {
         IPairRouter.DepositParams memory params = _params();
         params.minSubDr = 1_040_088_606_506_973_317;

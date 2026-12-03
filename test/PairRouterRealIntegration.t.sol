@@ -520,4 +520,86 @@ contract PairRouterRealIntegrationTest is Test {
         assertEq(s.usdVault.balanceOf(address(s.router)), 0);
         assertEq(s.jrVault.balanceOf(address(s.router)), 0);
     }
+
+    function testTwoAccountsAliceThenBob() public {
+        _checkSequence(address(0xA11CE), address(0xB0B));
+    }
+
+    function testTwoAccountsBobThenAlice() public {
+        _checkSequence(address(0xB0B), address(0xA11CE));
+    }
+
+    function _checkSequence(address first, address second) private {
+        LocalSystem memory s = _deploySystem();
+        _deployPeriphery(s);
+        _convertJrVaultToPerpOnly(s);
+        _assertRouterDustFree(s);
+        _checkDeposit(s, first);
+        bytes32 firstHoldings = _checkWallet(s, first);
+        _checkDeposit(s, second);
+        assertEq(firstHoldings, _checkWallet(s, first), "first holder wallet stable through second deposit");
+    }
+
+    function _checkWallet(LocalSystem memory s, address user) private view returns (bytes32) {
+        return keccak256(
+            abi.encode(
+                s.underlying.balanceOf(user),
+                s.usd.balanceOf(user),
+                s.perpSr.balanceOf(user),
+                s.perpJr.balanceOf(user),
+                s.usdVault.balanceOf(user),
+                s.jrVault.balanceOf(user)
+            )
+        );
+    }
+
+    function _checkDeposit(LocalSystem memory s, address user) private {
+        uint256 size = user == address(0xA11CE) ? 1 : 2;
+        uint256 budget = size * 60_000;
+        uint256 remainder = size == 1 ? 17 : 29;
+        uint256 expectedUsd = s.strategy.quote(address(s.underlying), address(s.usd), 10_000 * size);
+        uint256 usdReserveBefore = s.usd.balanceOf(address(s.usdVault));
+        uint256 usdSupplyBefore = s.usdVault.totalSupply();
+        uint256 jrSupplyBefore = s.jrVault.totalSupply();
+        uint256 expectedUsdNotes = expectedUsd * usdSupplyBefore / usdReserveBefore;
+        s.underlying.mint(user, budget + remainder);
+        PairRouter.TargetDepositParams memory p;
+        p.usdVault = address(s.usdVault);
+        p.underlyingVault = address(s.jrVault);
+        p.strategy = address(s.strategy);
+        p.underlyingIn = budget + remainder;
+        p.underlyingToTrade = 10_000 * size;
+        p.jrUnderlyingIn = 50_000 * size;
+        p.minUsdNotes = 1;
+        p.minUnderlyingNotes = 1;
+        p.maxSubDr = type(uint256).max;
+        p.maxVmDr = type(uint256).max;
+        vm.startPrank(user);
+        s.underlying.approve(address(s.router), p.underlyingIn);
+        (bool success, bytes memory out) = address(s.router).call(abi.encodeWithSelector(bytes4(0x0176cb45), p));
+        vm.stopPrank();
+        assertTrue(success, "normal two-vault deposit");
+        (uint256 usdNotes, uint256 jrNotes, uint256 btcRefund, uint256 usdRefund, uint256 srRefund, uint256 jrRefund) =
+            abi.decode(out, (uint256, uint256, uint256, uint256, uint256, uint256));
+        assertEq(btcRefund, remainder, "expected input remainder");
+        assertEq(s.underlying.balanceOf(user), remainder, "wallet BTC refund");
+        assertEq(usdRefund, 0);
+        assertEq(srRefund, 0);
+        assertEq(jrRefund, 0);
+        assertEq(s.usd.balanceOf(user), 0);
+        assertEq(s.perpSr.balanceOf(user), 0);
+        assertEq(s.perpJr.balanceOf(user), 0);
+        assertEq(usdNotes, expectedUsdNotes, "independently priced USD notes");
+        assertEq(s.usd.balanceOf(address(s.usdVault)) - usdReserveBefore, expectedUsd, "vault USD inflow");
+        assertGt(jrNotes, 0);
+        assertEq(s.usdVault.balanceOf(user), usdNotes);
+        assertEq(s.jrVault.balanceOf(user), jrNotes);
+        assertEq(s.usdVault.totalSupply() - usdSupplyBefore, usdNotes);
+        assertEq(s.jrVault.totalSupply() - jrSupplyBefore, jrNotes);
+        _assertRouterDustFree(s);
+        emit log_named_uint("deposit cbBTC base units", budget + remainder);
+        emit log_named_uint("returned cbBTC base units", btcRefund);
+        emit log_named_uint("USD notes credited base units", usdNotes);
+        emit log_named_uint("JR vault notes credited base units", jrNotes);
+    }
 }

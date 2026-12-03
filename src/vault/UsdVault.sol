@@ -589,14 +589,13 @@ contract UsdVault is
 
     /// @dev Builds and validates the bounded plan used by both inventory and direct execution.
     ///      The returned plan is committed only after all asset movement succeeds.
-    function _validatedRebalancePlan(bool mintIsNoOp) internal view returns (RebalancePlan memory plan) {
+    function _validatedRebalancePlan() internal view returns (RebalancePlan memory plan) {
         IUsdVault.SystemState memory state;
         (plan.maxRebalanceUnderlying, plan.underlyingPrice, plan.isMintingPerp, plan.currentDR, state) =
             rebalanceCapacity();
         plan.perpSrTotalSupply = state.perpSr.totalSupply;
         plan.perpSrReserveValue = state.perpSr.reserveValue;
         if (plan.maxRebalanceUnderlying == 0) revert NoOp();
-        if (mintIsNoOp && plan.isMintingPerp) revert NoOp();
 
         bool sessionDirection;
         (plan.sessionActive, sessionDirection, plan.sessionBudgetUsdVal, plan.sessionOpenedAtSec) = _sessionCapacity();
@@ -625,10 +624,10 @@ contract UsdVault is
     }
 
     /// @notice Permissionless maintenance entry used by external automation.
-    /// @dev In the target-implementation-observed redeem branch this settles idle underlying through the DEX without
-    ///      consuming session capacity or emitting the direct-rebalance event.
+    /// @dev Settling already-owned BTC does not change the Perp position or consume a rebalance budget.
+    ///      Preserve the DEX and independent oracle checks even when new Perp trades are unavailable.
     function upkeep() external nonReentrant whenNotPaused {
-        ExecutionContext memory context = _loadExecutionContext(true, true);
+        ExecutionContext memory context = _loadPriceContext(true);
 
         uint256 maxUnderlyingSell = _underlyingToken.balanceOf(address(this));
         if (maxUnderlyingSell == 0) revert NoOp();
@@ -658,7 +657,7 @@ contract UsdVault is
         bool isRedeemingPerp = tokenIn == address(_usdToken) && tokenOut == address(_underlyingToken);
         if (!isMintingPerp && !isRedeemingPerp) revert InvalidParamDefn();
 
-        ExecutionContext memory context = _loadExecutionContext(false, false);
+        ExecutionContext memory context = _loadExecutionContext(false);
         if (context.plan.isMintingPerp != isMintingPerp) revert OpUnavailable("direction");
         if (isMintingPerp) {
             _executeInventoryMint(context, tokenInAmt, tokenOutAmt);
@@ -772,7 +771,7 @@ contract UsdVault is
     }
 
     function _executeDirectRebalance(bool enforceDelay) private {
-        ExecutionContext memory context = _loadExecutionContext(true, false);
+        ExecutionContext memory context = _loadExecutionContext(true);
         if (enforceDelay && block.timestamp < context.plan.sessionOpenedAtSec + uint256(_activeRebalanceDelaySec)) {
             revert OpUnavailable("active delayed");
         }
@@ -838,10 +837,12 @@ contract UsdVault is
         return Math.mulDiv(fullMinBuy, actualSell, maxSell, Math.Rounding.Ceil);
     }
 
-    function _loadExecutionContext(bool requireHealthy, bool mintIsNoOp)
-        private
-        returns (ExecutionContext memory context)
-    {
+    function _loadExecutionContext(bool requireHealthy) private returns (ExecutionContext memory context) {
+        context = _loadPriceContext(requireHealthy);
+        context.plan = _validatedRebalancePlan();
+    }
+
+    function _loadPriceContext(bool requireHealthy) private returns (ExecutionContext memory context) {
         if (_dexStrategy == address(0) || _usdOracle == address(0)) {
             revert OpUnavailable("execution unavailable");
         }
@@ -871,7 +872,6 @@ contract UsdVault is
         // BNB-DESIGN / CLEANROOM SAFETY: DEX spot is only a health signal. Settlement floors use the independent
         // oracle so an in-band spot move cannot weaken the Vault's minimum output protection.
         context.referencePrice = underlyingPrice;
-        context.plan = _validatedRebalancePlan(mintIsNoOp);
     }
 
     function _validateFlashFee(IUsdVaultController.FeePerc memory fee, uint64 maxFeePerc) private pure {

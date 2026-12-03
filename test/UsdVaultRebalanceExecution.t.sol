@@ -481,25 +481,35 @@ contract UsdVaultRebalanceExecutionTest is Test {
         assertEq(env.controller.lastRedeemPerp(), 0);
     }
 
-    function testUpkeepIsPermissionlessAndBalancedStateReturnsNoOp() public {
+    function testPermissionlessUpkeepSettlesIdleBalanceAtEquilibrium() public {
         Env memory env = _deployMintVector();
-        env.controller.setPerpSrState(9_574_802_087_802, 124_198_109, 0);
-        env.controller.setPerpJrState(0, 376_005_808, 0);
-        env.controller.setSystemDeviations(1_027_500_000_000_000_000, 1e18);
+        env.controller.setSystemDeviations(env.vault.targetDR(), 1e18);
+        (uint256 capacity,,,,) = env.vault.rebalanceCapacity();
+        assertEq(capacity, 0);
+        uint256 idle = env.underlying.balanceOf(address(env.vault));
+        uint256 usdBuy = Math.mulDiv(idle, MINT_PRICE, 1e20, Math.Rounding.Ceil);
+        env.dex.configureFill(idle, usdBuy, usdBuy);
+        env.usd.mint(address(env.dex), usdBuy);
         vm.prank(RANDOM);
+        env.vault.upkeep();
+        assertEq(env.underlying.balanceOf(address(env.vault)), 0);
         vm.expectRevert(UsdVault.NoOp.selector);
         env.vault.upkeep();
     }
 
-    function testUpkeepMintBelowMinimumReturnsNoOpBeforeMinSizeGuard() public {
+    function testIdleSettlementInMintDirectionPreservesRebalanceMinimum() public {
         Env memory env = _deployMintVector();
         env.vault.updateOpLimits(type(uint128).max, env.vault.maxFlashMintFeePerc(), env.vault.maxFlashRedeemFeePerc());
-        bytes32 beforeFingerprint = _fingerprint(env);
-
+        uint256 idle = env.underlying.balanceOf(address(env.vault));
+        uint256 usdBuy = Math.mulDiv(idle, MINT_PRICE, 1e20, Math.Rounding.Ceil);
+        env.dex.configureFill(idle, usdBuy, usdBuy);
+        env.usd.mint(address(env.dex), usdBuy);
+        uint256 budget = env.vault.sessionBudgetUsdVal();
         vm.prank(RANDOM);
-        vm.expectRevert(UsdVault.NoOp.selector);
         env.vault.upkeep();
-        assertEq(_fingerprint(env), beforeFingerprint);
+        assertEq(env.underlying.balanceOf(address(env.vault)), 0);
+        assertEq(env.vault.sessionBudgetUsdVal(), budget);
+        bytes32 beforeFingerprint = _fingerprint(env);
 
         vm.warp(MINT_OPENED_AT + 3_600);
         vm.prank(RANDOM);

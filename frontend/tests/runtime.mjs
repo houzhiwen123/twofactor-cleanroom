@@ -11,6 +11,8 @@ const manifestPath = join(temp, "deployment.json");
 const localManifestPath = join(temp, "deployment-local.json");
 const historyPath = join(temp, "history.json");
 const contracts = {
+  usdRouter: "0x0000000000000000000000000000000000000010",
+  dexStrategy: "0x0000000000000000000000000000000000000011",
   controller: "0x0000000000000000000000000000000000000001",
   perpSr: "0x0000000000000000000000000000000000000002",
   perpJr: "0x0000000000000000000000000000000000000003",
@@ -177,6 +179,15 @@ const fetchImpl = async (_url, options) => {
     if (to === contracts.controller && data.startsWith("0x6366884c")) {
       if (calldataWord(data, 2) > 700n) error = revert("0xbc3944e7");
       else result = `0x${word(700n)}${word(1n)}${word(2n)}${word(3n)}${word(4n)}`;
+    }
+    if (to === contracts.usdRouter && data.startsWith("0xce999bb0")) {
+      const args = data.slice(10).match(/.{64}/g);
+      assert.equal(BigInt("0x" + args[0]), BigInt(contracts.usdVault));
+      assert.equal(BigInt("0x" + args[1]), BigInt(contracts.dexStrategy));
+      assert.equal(BigInt("0x" + args[4]), 1n);
+      assert.equal(BigInt("0x" + args[5]), 1n);
+      if (BigInt("0x" + args[3]) > 800n) error = { code: 3, data: "0x850c6f76" };
+      else result = "0x" + word(800n);
     }
     if (to === contracts.underlyingRouter && (data.startsWith("0x13297e55") || data.startsWith("0x62c73c62"))) {
       if (calldataWord(data, 2) > 800n) error = revert("0x850c6f76");
@@ -583,6 +594,14 @@ try {
   assert.equal(routerMint.calldata.slice(0, 10), "0x13297e55");
   assert.equal(routerMint.boundary.minOut, "800");
   assert.equal(routerMint.boundary.plusOne.status, "REVERT");
+
+  const usdKeeperDeposit = await previewLocalQuote({
+    manifestPath, fetchImpl, request: { product: "usd", path: "router", operation: "mint", amount: "1000000" }
+  });
+  assert.equal(usdKeeperDeposit.target, contracts.usdRouter);
+  assert.equal(usdKeeperDeposit.fields.notesOut, "800");
+  assert.equal(usdKeeperDeposit.boundary.exact.status, "SUCCESS");
+  assert.equal(usdKeeperDeposit.boundary.plusOne.status, "REVERT");
 
   const seniorRouterMint = await previewLocalQuote({
     manifestPath,

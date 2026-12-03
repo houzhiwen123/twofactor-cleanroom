@@ -104,7 +104,7 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         return _redeem(params);
     }
 
-    fallback() external nonReentrant {
+    fallback(bytes calldata) external nonReentrant returns (bytes memory) {
         bytes memory result;
         if (msg.sig == TARGET_DEPOSIT_SELECTOR) {
             TargetDepositParams memory params = abi.decode(msg.data[4:], (TargetDepositParams));
@@ -124,9 +124,7 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         } else {
             revert InvalidSelector();
         }
-        assembly ("memory-safe") {
-            return(add(result, 0x20), mload(result))
-        }
+        return result;
     }
 
     function _targetDeposit(TargetDepositParams memory params)
@@ -159,56 +157,58 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
 
         IERC20 underlyingToken = IERC20(IPairController(controller).underlying());
         IERC20 usdToken = IERC20(usdVault.usd());
+        uint256 underlyingBefore = underlyingToken.balanceOf(address(this));
+        uint256 usdBefore = usdToken.balanceOf(address(this));
+        uint256 srBefore = srToken.balanceOf(address(this));
+        uint256 jrBefore = jrToken.balanceOf(address(this));
         if (params.usdIn != 0) usdToken.safeTransferFrom(msg.sender, address(this), params.usdIn);
         if (params.underlyingIn != 0) underlyingToken.safeTransferFrom(msg.sender, address(this), params.underlyingIn);
 
         if (params.usdToTrade != 0) {
-            _approveIfNeeded(usdToken, params.strategy, params.usdToTrade);
-            strategy.trade(address(usdToken), address(underlyingToken), params.usdToTrade);
+            _trade(strategy, usdToken, underlyingToken, params.usdToTrade);
         }
         if (params.underlyingToTrade != 0) {
-            _approveIfNeeded(underlyingToken, params.strategy, params.underlyingToTrade);
-            strategy.trade(address(underlyingToken), address(usdToken), params.underlyingToTrade);
+            if (params.underlyingToTrade > underlyingToken.balanceOf(address(this)) - underlyingBefore) {
+                revert InvalidInput();
+            }
+            _trade(strategy, underlyingToken, usdToken, params.underlyingToTrade);
         }
 
         uint256 controllerInput = params.srUnderlyingIn + params.jrUnderlyingIn;
-        if (controllerInput > underlyingToken.balanceOf(address(this))) revert InvalidInput();
+        if (controllerInput > underlyingToken.balanceOf(address(this)) - underlyingBefore) revert InvalidInput();
         uint256 srOut;
         uint256 jrOut;
         if (controllerInput != 0) {
-            _approveIfNeeded(underlyingToken, controller, controllerInput);
+            _approveExact(underlyingToken, controller, controllerInput);
             (srOut, jrOut,,) =
                 IPairController(controller).flashMint2(params.srUnderlyingIn, params.jrUnderlyingIn, 0, 0);
+            _clearApproval(underlyingToken, controller);
         }
 
-        uint256 usdMax = usdToken.balanceOf(address(this));
-        if (usdMax != 0 || srOut != 0) {
-            _approveIfNeeded(usdToken, address(usdVault), usdMax);
-            _approveIfNeeded(srToken, address(usdVault), srOut);
-            usdVault.deposit(usdMax, srOut);
+        if (srOut > srToken.balanceOf(address(this)) - srBefore || jrOut > jrToken.balanceOf(address(this)) - jrBefore)
+        {
+            revert InvalidInput();
         }
-
-        uint256 underlyingMax = underlyingToken.balanceOf(address(this));
-        if (underlyingMax != 0 || jrOut != 0) {
-            _approveIfNeeded(underlyingToken, address(underlyingVault), underlyingMax);
-            _approveIfNeeded(jrToken, address(underlyingVault), jrOut);
-            underlyingVault.deposit(underlyingMax, jrOut);
-        }
-
-        // Target settlement uses the Router's actual balances, including any
-        // partial-fill or vault-max refund, and has no recipient argument.
-        usdNotes = IERC20(address(usdVault)).balanceOf(address(this));
-        underlyingNotes = IERC20(address(underlyingVault)).balanceOf(address(this));
+        usdNotes = _depositIntoVault(
+            address(usdVault), usdToken, srToken, usdToken.balanceOf(address(this)) - usdBefore, srOut
+        );
+        underlyingNotes = _depositIntoVault(
+            address(underlyingVault),
+            underlyingToken,
+            jrToken,
+            underlyingToken.balanceOf(address(this)) - underlyingBefore,
+            jrOut
+        );
         if (usdNotes < params.minUsdNotes || underlyingNotes < params.minUnderlyingNotes) {
             revert SlippageTooHigh();
         }
         if (usdNotes != 0) IERC20(address(usdVault)).safeTransfer(msg.sender, usdNotes);
         if (underlyingNotes != 0) IERC20(address(underlyingVault)).safeTransfer(msg.sender, underlyingNotes);
 
-        underlyingRefund = _refundBalance(underlyingToken, msg.sender);
-        usdRefund = _refundBalance(usdToken, msg.sender);
-        srRefund = _refundBalance(srToken, msg.sender);
-        jrRefund = _refundBalance(jrToken, msg.sender);
+        underlyingRefund = _refundDelta(underlyingToken, underlyingBefore, msg.sender);
+        usdRefund = _refundDelta(usdToken, usdBefore, msg.sender);
+        srRefund = _refundDelta(srToken, srBefore, msg.sender);
+        jrRefund = _refundDelta(jrToken, jrBefore, msg.sender);
 
         // The target trace performs this final post-state check after
         // settlement; any failure still atomically reverts the transaction.
@@ -263,28 +263,21 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
 
         uint256 usdOut;
         if (params.underlyingToTrade != 0) {
-            _approveIfNeeded(underlyingToken, params.strategy, params.underlyingToTrade);
-            usdOut = strategy.trade(address(underlyingToken), address(usdToken), params.underlyingToTrade);
+            usdOut = _trade(strategy, underlyingToken, usdToken, params.underlyingToTrade);
         }
 
         uint256 srOut;
         uint256 jrOut;
         if (params.srUnderlyingIn != 0 || params.jrUnderlyingIn != 0) {
             uint256 controllerInput = params.srUnderlyingIn + params.jrUnderlyingIn;
-            _approveIfNeeded(underlyingToken, controller, controllerInput);
+            _approveExact(underlyingToken, controller, controllerInput);
             (srOut, jrOut,,) =
                 IPairController(controller).flashMint2(params.srUnderlyingIn, params.jrUnderlyingIn, 0, 0);
+            _clearApproval(underlyingToken, controller);
         }
 
-        if (usdOut != 0 || srOut != 0) {
-            _approveIfNeeded(usdToken, address(usdVault), usdOut);
-            _approveIfNeeded(srToken, address(usdVault), srOut);
-            usdNotes = usdVault.deposit(usdOut, srOut);
-        }
-        if (jrOut != 0) {
-            _approveIfNeeded(jrToken, address(underlyingVault), jrOut);
-            underlyingNotes = underlyingVault.deposit(0, jrOut);
-        }
+        usdNotes = _depositIntoVault(address(usdVault), usdToken, srToken, usdOut, srOut);
+        underlyingNotes = _depositIntoVault(address(underlyingVault), underlyingToken, jrToken, 0, jrOut);
 
         if (usdNotes < params.minUsdNotes || underlyingNotes < params.minUnderlyingNotes) {
             revert SlippageTooHigh();
@@ -318,6 +311,11 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         IERC20 underlyingToken = IERC20(IPairController(controller).underlying());
         IERC20 usdToken = IERC20(usdVault.usd());
 
+        uint256 underlyingBefore = underlyingToken.balanceOf(address(this));
+        uint256 usdBefore = usdToken.balanceOf(address(this));
+        uint256 srBefore = srToken.balanceOf(address(this));
+        uint256 jrBefore = jrToken.balanceOf(address(this));
+
         if (params.healthCheck && !strategy.isHealthy()) _revertSelector(UNHEALTHY_SELECTOR);
         if (params.runUpkeep) usdVault.upkeep();
 
@@ -333,31 +331,32 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         }
 
         if (srOut != 0 || jrOut != 0) {
-            _approveIfNeeded(srToken, controller, srOut);
-            _approveIfNeeded(jrToken, controller, jrOut);
+            _approveExact(srToken, controller, srOut);
+            _approveExact(jrToken, controller, jrOut);
             (uint256 redeemedUnderlying,,) = IPairController(controller).flashRedeem2(srOut, jrOut, 0);
+            _clearApproval(srToken, controller);
+            _clearApproval(jrToken, controller);
             underlyingOut += redeemedUnderlying;
         }
 
         if (params.underlyingToTrade != 0) {
             if (params.underlyingToTrade > underlyingOut) revert InvalidParamDefn();
-            _approveIfNeeded(underlyingToken, params.strategy, params.underlyingToTrade);
-            uint256 tradedUsd = strategy.trade(address(underlyingToken), address(usdToken), params.underlyingToTrade);
+            uint256 tradedUsd = _trade(strategy, underlyingToken, usdToken, params.underlyingToTrade);
             underlyingOut -= params.underlyingToTrade;
             usdOut += tradedUsd;
         } else if (usdOut > params.maxUsdRetained) {
             uint256 usdToTrade = usdOut - params.maxUsdRetained;
-            _approveIfNeeded(usdToken, params.strategy, usdToTrade);
-            uint256 tradedUnderlying = strategy.trade(address(usdToken), address(underlyingToken), usdToTrade);
+            uint256 tradedUnderlying = _trade(strategy, usdToken, underlyingToken, usdToTrade);
             usdOut = params.maxUsdRetained;
             underlyingOut += tradedUnderlying;
         }
 
-        // The target settles the caller from the Router's actual post-trade balances. This is
-        // material when a Strategy spends less than the requested amount and returns the unused
-        // sell token: requested-amount bookkeeping would strand that refund on the Router.
-        usdOut = usdToken.balanceOf(address(this));
-        underlyingOut = underlyingToken.balanceOf(address(this));
+        // Include partial fills and refunds from this call alone.
+        usdOut = usdToken.balanceOf(address(this)) - usdBefore;
+        underlyingOut = underlyingToken.balanceOf(address(this)) - underlyingBefore;
+        if (srToken.balanceOf(address(this)) < srBefore || jrToken.balanceOf(address(this)) < jrBefore) {
+            revert InvalidInput();
+        }
 
         if (usdOut < params.minUsdOut || underlyingOut < params.minUnderlyingOut) revert SlippageTooHigh();
         (uint256 subDR, uint256 vmDR) = IPairController(controller).systemDeviations();
@@ -369,22 +368,41 @@ contract PairRouter is IPairRouter, ReentrancyGuard {
         if (underlyingOut != 0) underlyingToken.safeTransfer(msg.sender, underlyingOut);
     }
 
-    function _approveIfNeeded(IERC20 token, address spender, uint256 amount) private {
-        if (amount != 0 && token.allowance(address(this), spender) < amount) {
-            token.forceApprove(spender, type(uint256).max);
-        }
+    function _depositIntoVault(address vault, IERC20 base, IERC20 perp, uint256 baseMax, uint256 perpMax)
+        private
+        returns (uint256)
+    {
+        if (baseMax == 0 && perpMax == 0) return 0;
+        uint256 beforeNotes = IERC20(vault).balanceOf(address(this));
+        _approveExact(base, vault, baseMax);
+        _approveExact(perp, vault, perpMax);
+        IPairUsdVault(vault).deposit(baseMax, perpMax);
+        _clearApproval(base, vault);
+        _clearApproval(perp, vault);
+        return IERC20(vault).balanceOf(address(this)) - beforeNotes;
+    }
+
+    function _trade(IDexStrategy strategy, IERC20 sellToken, IERC20 buyToken, uint256 amount)
+        private
+        returns (uint256)
+    {
+        _approveExact(sellToken, address(strategy), amount);
+        uint256 beforeBuy = buyToken.balanceOf(address(this));
+        strategy.trade(address(sellToken), address(buyToken), amount);
+        _clearApproval(sellToken, address(strategy));
+        return buyToken.balanceOf(address(this)) - beforeBuy;
+    }
+
+    function _approveExact(IERC20 token, address spender, uint256 amount) private {
+        if (amount != 0) token.forceApprove(spender, amount);
+    }
+
+    function _clearApproval(IERC20 token, address spender) private {
+        if (token.allowance(address(this), spender) != 0) token.forceApprove(spender, 0);
     }
 
     function _refundDelta(IERC20 token, uint256 beforeBalance, address recipient) private returns (uint256 amount) {
-        uint256 balance = token.balanceOf(address(this));
-        if (balance > beforeBalance) {
-            amount = balance - beforeBalance;
-            token.safeTransfer(recipient, amount);
-        }
-    }
-
-    function _refundBalance(IERC20 token, address recipient) private returns (uint256 amount) {
-        amount = token.balanceOf(address(this));
+        amount = token.balanceOf(address(this)) - beforeBalance;
         if (amount != 0) token.safeTransfer(recipient, amount);
     }
 

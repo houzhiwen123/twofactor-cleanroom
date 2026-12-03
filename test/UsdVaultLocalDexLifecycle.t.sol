@@ -409,4 +409,53 @@ contract UsdVaultLocalDexLifecycleTest is Test {
             )
         );
     }
+
+    function testIdleSettlementAndFullRedemptionInEquilibrium() external {
+        Env memory env = _deployActivatedEnvironment();
+        (uint256 bought,) = env.inventory.executeMint(MINT_USD_SPEND, MINT_USD_SPEND);
+        assertEq(env.underlying.balanceOf(address(env.vault)), 0, "no initial idle BTC");
+        env.controller.setSystemDeviations(1e18, 1e18);
+        uint256 reserve = env.underlying.balanceOf(address(env.controller));
+        uint256 jrReserve = (reserve - bought / 2) * env.controller.targetSystemRatio() * env.vault.targetDR() / 1e36;
+        env.controller.setJrState(1_000_000_000, jrReserve);
+        vm.warp(block.timestamp + env.vault.rebalanceFreqSec());
+        (uint256 capacity,, bool minting,,) = env.vault.rebalanceCapacity();
+        assertFalse(minting);
+        assertLt(capacity, bought);
+        assertGt(capacity, 2000);
+        uint256 delivery = capacity - 2000;
+        uint256 usdPrice = env.strategy.quote(address(env.underlying), address(env.usd), delivery);
+        env.inventory.executeRedeem(usdPrice, delivery);
+        uint256 idle = env.underlying.balanceOf(address(env.vault));
+        assertEq(idle, 2000, "normal inventory fill produces a settlement remainder");
+        emit log_named_uint("inventory residual cbBTC base units", idle);
+
+        env.controller.setSystemDeviations(env.vault.targetDR(), 1e18);
+        (uint256 nextCapacity,,,,) = env.vault.rebalanceCapacity();
+        assertEq(nextCapacity, 0, "balanced system has no new Perp capacity");
+        uint256 budgetBefore = env.vault.sessionBudgetUsdVal();
+        uint256 usdBeforeSettlement = env.usd.balanceOf(address(env.vault));
+        env.vault.upkeep();
+        assertEq(env.underlying.balanceOf(address(env.vault)), 0, "idle BTC fully converted");
+        assertGt(env.usd.balanceOf(address(env.vault)), usdBeforeSettlement);
+        emit log_named_uint("idle sale USDC base units", env.usd.balanceOf(address(env.vault)) - usdBeforeSettlement);
+
+        assertEq(env.vault.sessionBudgetUsdVal(), budgetBefore);
+        uint256 supply = env.vault.totalSupply();
+        uint256 expectUsd = env.usd.balanceOf(address(env.vault)) * env.userNotes / supply;
+        uint256 expectSr = env.perp.balanceOf(address(env.vault)) * env.userNotes / supply;
+        uint256 walletUsd = env.usd.balanceOf(USER);
+        uint256 walletSr = env.perp.balanceOf(USER);
+        vm.prank(USER);
+        (uint256 receivedUsd, uint256 receivedSr) = env.vault.redeem(env.userNotes);
+        assertGt(expectUsd, 0);
+        assertGt(expectSr, 0);
+        assertEq(receivedUsd, expectUsd);
+        assertEq(receivedSr, expectSr);
+        assertEq(env.usd.balanceOf(USER) - walletUsd, expectUsd);
+        assertEq(env.perp.balanceOf(USER) - walletSr, expectSr);
+        assertEq(env.vault.balanceOf(USER), 0);
+        emit log_named_uint("withdrawn USDC base units", receivedUsd);
+        emit log_named_uint("withdrawn SR base units (8 decimals in fixture)", receivedSr);
+    }
 }
