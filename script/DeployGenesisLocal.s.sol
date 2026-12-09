@@ -9,7 +9,7 @@ import {BondIssuer} from "../src/bond/BondIssuer.sol";
 import {BondsManager} from "../src/bond/BondsManager.sol";
 import {Tranche} from "../src/bond/Tranche.sol";
 import {PerpController} from "../src/controller/PerpController.sol";
-import {GenesisSeeder} from "../src/deploy/GenesisSeeder.sol";
+import {GenesisSeeder, BscGenesisSeeder} from "../src/deploy/GenesisSeeder.sol";
 import {IBondsManager} from "../src/interfaces/IBondsManager.sol";
 import {IUnderlyingPerpVault} from "../src/interfaces/IUnderlyingPerpVault.sol";
 import {PerpJuniorToken} from "../src/perp/PerpJuniorToken.sol";
@@ -20,12 +20,13 @@ import {RolloverPlanGuard} from "../src/policy/RolloverPlanGuard.sol";
 import {SingleAssetRouter} from "../src/router/SingleAssetRouter.sol";
 import {UnderlyingSingleAssetRouter} from "../src/router/UnderlyingSingleAssetRouter.sol";
 import {PairRouter} from "../src/router/PairRouter.sol";
-import {UniswapV3DexStrategy} from "../src/strategy/UniswapV3DexStrategy.sol";
+import {UniswapV3DexStrategy, PancakeV3DexStrategy} from "../src/strategy/UniswapV3DexStrategy.sol";
 import {UnderlyingPerpVault} from "../src/vault/UnderlyingPerpVault.sol";
+import {BscUsdVault} from "../src/vault/BscUsdVault.sol";
 import {UsdVault} from "../src/vault/UsdVault.sol";
 import {MockERC20} from "../test/mocks/MockERC20.sol";
 import {MockPriceOracle} from "../test/mocks/MockPriceOracle.sol";
-import {MockUniswapV3Pool} from "../test/mocks/MockUniswapV3Pool.sol";
+import {MockUniswapV3Pool, MockBscV3Pool} from "../test/mocks/MockUniswapV3Pool.sol";
 import {MockUsdInventory} from "../test/mocks/MockUsdInventory.sol";
 
 /// @notice Secret-free local simulation of a complete clean-room Genesis deployment.
@@ -86,10 +87,32 @@ contract DeployGenesisLocal is Script {
     uint64 private constant MAX_FLASH_FEE_PERC = 5_000_000_000_000_000;
     address public constant LOCAL_ADMIN = address(0xA11CE);
 
-    function run() external returns (CoreDeployment memory core, PeripheryDeployment memory periphery) {
-        vm.warp(1_800_000_000);
-        vm.startBroadcast(LOCAL_ADMIN);
+    address internal deploymentAdmin;
 
+    function _bscProfile() internal pure virtual returns (bool) {
+        return false;
+    }
+
+    function _btc(uint256 legacyRaw) internal pure returns (uint256) {
+        return _bscProfile() ? legacyRaw * 1e10 : legacyRaw;
+    }
+
+    function _usd(uint256 legacyRaw) internal pure returns (uint256) {
+        return _bscProfile() ? legacyRaw * 1e12 : legacyRaw;
+    }
+
+    function run() external virtual returns (CoreDeployment memory, PeripheryDeployment memory) {
+        vm.warp(1_800_000_000);
+        return _runFixture(LOCAL_ADMIN);
+    }
+
+    function _runFixture(address admin)
+        internal
+        returns (CoreDeployment memory core, PeripheryDeployment memory periphery)
+    {
+        require(admin != address(0), "missing test deployer");
+        deploymentAdmin = admin;
+        vm.startBroadcast(admin);
         core = _deployCore();
         periphery = _deployPeriphery(core);
 
@@ -99,7 +122,7 @@ contract DeployGenesisLocal is Script {
     }
 
     function _deployCore() private returns (CoreDeployment memory d) {
-        d.underlying = new MockERC20("cbBTC", "cbBTC", 8);
+        d.underlying = _bscProfile() ? new MockERC20("Test BTCB", "tBTCB", 18) : new MockERC20("cbBTC", "cbBTC", 8);
         d.underlyingOracle = new MockPriceOracle(INITIAL_PRICE);
         Tranche trancheImplementation = new Tranche();
 
@@ -108,7 +131,7 @@ contract DeployGenesisLocal is Script {
             address(
                 new TransparentUpgradeableProxy(
                     address(managerImplementation),
-                    LOCAL_ADMIN,
+                    deploymentAdmin,
                     abi.encodeCall(BondsManager.init, (address(trancheImplementation)))
                 )
             )
@@ -121,7 +144,7 @@ contract DeployGenesisLocal is Script {
             address(
                 new TransparentUpgradeableProxy(
                     address(issuerImplementation),
-                    LOCAL_ADMIN,
+                    deploymentAdmin,
                     abi.encodeCall(BondIssuer.init, (address(d.manager), address(d.underlying)))
                 )
             )
@@ -135,10 +158,15 @@ contract DeployGenesisLocal is Script {
             address(d.manager),
             address(0),
             false,
-            LOCAL_ADMIN
+            deploymentAdmin
         );
         d.perpJr = new PerpJuniorToken(
-            "Clean-room cbBTC Junior", "cr-cbBTC-JR", address(d.underlying), address(d.manager), address(0), LOCAL_ADMIN
+            "Clean-room cbBTC Junior",
+            "cr-cbBTC-JR",
+            address(d.underlying),
+            address(d.manager),
+            address(0),
+            deploymentAdmin
         );
 
         PerpController controllerImplementation = new PerpController();
@@ -146,11 +174,16 @@ contract DeployGenesisLocal is Script {
             address(
                 new TransparentUpgradeableProxy(
                     address(controllerImplementation),
-                    LOCAL_ADMIN,
+                    deploymentAdmin,
                     abi.encodeCall(PerpController.init, (address(d.underlying), address(d.perpSr), address(d.perpJr)))
                 )
             )
         );
+        if (_bscProfile()) {
+            d.controller.updateValueCap(_btc(1_000_000_000));
+            d.controller.updateMinCleanupVal(_btc(1_000_000));
+            d.controller.updateLiquidityThresholds(_btc(1_000_000), d.controller.perpJrReservedUnderlyingPerc());
+        }
         d.perpSr.updateController(address(d.controller));
         d.perpJr.updateController(address(d.controller));
 
@@ -158,7 +191,7 @@ contract DeployGenesisLocal is Script {
         d.feePolicy = FeePolicy(
             address(
                 new TransparentUpgradeableProxy(
-                    address(feeImplementation), LOCAL_ADMIN, abi.encodeCall(FeePolicy.init, ())
+                    address(feeImplementation), deploymentAdmin, abi.encodeCall(FeePolicy.init, ())
                 )
             )
         );
@@ -174,13 +207,13 @@ contract DeployGenesisLocal is Script {
         d.firstBondSr = firstBond.srTranche;
         d.firstBondJr = firstBond.jrTranche;
 
-        d.underlying.mint(LOCAL_ADMIN, INITIAL_UNDERLYING);
-        d.underlying.approve(address(d.manager), INITIAL_UNDERLYING);
+        d.underlying.mint(deploymentAdmin, _btc(INITIAL_UNDERLYING));
+        d.underlying.approve(address(d.manager), _btc(INITIAL_UNDERLYING));
         (IBondsManager.TokenAmount memory srInput, IBondsManager.TokenAmount memory jrInput) =
-            d.manager.deposit(firstBond.bondID, INITIAL_UNDERLYING);
+            d.manager.deposit(firstBond.bondID, _btc(INITIAL_UNDERLYING));
 
-        d.seeder = new GenesisSeeder(LOCAL_ADMIN);
-        d.underlying.mint(address(d.seeder), MAX_JR_IDLE_TOP_UP);
+        d.seeder = _bscProfile() ? new BscGenesisSeeder(deploymentAdmin) : new GenesisSeeder(deploymentAdmin);
+        d.underlying.mint(address(d.seeder), _btc(MAX_JR_IDLE_TOP_UP));
         IERC20(srInput.token).safeTransfer(address(d.seeder), srInput.amount);
         IERC20(jrInput.token).safeTransfer(address(d.seeder), jrInput.amount);
         d.controller.updateKeeper(address(d.seeder));
@@ -191,30 +224,34 @@ contract DeployGenesisLocal is Script {
                 srInput.amount,
                 jrInput.token,
                 jrInput.amount,
-                MAX_JR_IDLE_TOP_UP,
-                LOCAL_ADMIN
+                _btc(MAX_JR_IDLE_TOP_UP),
+                deploymentAdmin
             );
-        d.controller.updateKeeper(LOCAL_ADMIN);
+        d.controller.updateKeeper(deploymentAdmin);
         d.controller.pauseUserOps(false);
     }
 
     function _deployPeriphery(CoreDeployment memory core) private returns (PeripheryDeployment memory d) {
-        d.usd = new MockERC20("USD Coin", "USDC", 6);
+        d.usd = _bscProfile() ? new MockERC20("Test USD", "tUSD", 18) : new MockERC20("USD Coin", "USDC", 6);
         d.usdOracle = new MockPriceOracle(1e18);
-        d.pool = new MockUniswapV3Pool(address(d.usd), address(core.underlying));
-        d.dexStrategy = new UniswapV3DexStrategy(address(d.usd), address(core.underlying), address(d.pool), 1);
+        d.pool = _bscProfile()
+            ? new MockBscV3Pool(address(d.usd), address(core.underlying))
+            : new MockUniswapV3Pool(address(d.usd), address(core.underlying));
+        d.dexStrategy = _bscProfile()
+            ? new PancakeV3DexStrategy(address(d.usd), address(core.underlying), address(d.pool), 1)
+            : new UniswapV3DexStrategy(address(d.usd), address(core.underlying), address(d.pool), 1);
         d.inventory = new MockUsdInventory(address(d.usd), address(core.underlying), address(d.dexStrategy));
 
         UnderlyingPerpVault vaultImplementation = new UnderlyingPerpVault();
         d.jrVault = _deployUnderlyingVault(vaultImplementation, core, false);
         d.srVault = _deployUnderlyingVault(vaultImplementation, core, true);
 
-        UsdVault usdVaultImplementation = new UsdVault();
+        UsdVault usdVaultImplementation = _bscProfile() ? new BscUsdVault() : new UsdVault();
         d.usdVault = UsdVault(
             address(
                 new TransparentUpgradeableProxy(
                     address(usdVaultImplementation),
-                    LOCAL_ADMIN,
+                    deploymentAdmin,
                     abi.encodeCall(
                         UsdVault.initExecution,
                         (
@@ -238,32 +275,34 @@ contract DeployGenesisLocal is Script {
         d.underlyingRouter = new UnderlyingSingleAssetRouter();
         d.pairRouter = new PairRouter();
 
-        d.usd.mint(LOCAL_ADMIN, USD_VAULT_SEED);
-        d.usd.approve(address(d.usdVault), USD_VAULT_SEED);
-        require(d.usdVault.initDeposit(USD_VAULT_SEED) == USD_VAULT_SEED * 1e12, "USD Vault seed failed");
+        d.usd.mint(deploymentAdmin, _usd(USD_VAULT_SEED));
+        d.usd.approve(address(d.usdVault), _usd(USD_VAULT_SEED));
+        require(d.usdVault.initDeposit(_usd(USD_VAULT_SEED)) == USD_VAULT_SEED * 1e12, "USD Vault seed failed");
 
-        d.usd.mint(address(d.pool), LOCAL_POOL_USD_LIQUIDITY);
-        core.underlying.mint(address(d.pool), LOCAL_POOL_UNDERLYING_LIQUIDITY);
-        d.usd.mint(address(d.inventory), LOCAL_INVENTORY_WORKING_USD);
+        d.usd.mint(address(d.pool), _usd(LOCAL_POOL_USD_LIQUIDITY));
+        core.underlying.mint(address(d.pool), _btc(LOCAL_POOL_UNDERLYING_LIQUIDITY));
+        d.usd.mint(address(d.inventory), _usd(LOCAL_INVENTORY_WORKING_USD));
         d.pool.setExecutionEnabled(true);
 
         // SYNTHETIC-LOCAL: fund and approve the deterministic local admin only so
         // frontend eth_call previews can exercise successful Controller/Router
         // paths. These balances and approvals are deployment-fixture state; no
         // production contract depends on them and no private key is used.
-        core.underlying.mint(LOCAL_ADMIN, LOCAL_QUOTE_UNDERLYING);
-        d.usd.mint(LOCAL_ADMIN, LOCAL_QUOTE_USD);
-        IERC20(address(d.usd)).forceApprove(address(d.usdRouter), LOCAL_QUOTE_USD);
-        IERC20(address(core.underlying)).forceApprove(address(core.controller), type(uint256).max);
-        IERC20(address(core.underlying)).forceApprove(address(d.underlyingRouter), type(uint256).max);
-        IERC20(address(core.perpSr)).forceApprove(address(core.controller), type(uint256).max);
-        IERC20(address(core.perpJr)).forceApprove(address(core.controller), type(uint256).max);
-        IERC20(address(d.srVault)).forceApprove(address(d.underlyingRouter), type(uint256).max);
-        IERC20(address(d.jrVault)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+        core.underlying.mint(deploymentAdmin, _btc(LOCAL_QUOTE_UNDERLYING));
+        d.usd.mint(deploymentAdmin, _usd(LOCAL_QUOTE_USD));
+        if (!_bscProfile()) {
+            IERC20(address(d.usd)).forceApprove(address(d.usdRouter), _usd(LOCAL_QUOTE_USD));
+            IERC20(address(core.underlying)).forceApprove(address(core.controller), type(uint256).max);
+            IERC20(address(core.underlying)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+            IERC20(address(core.perpSr)).forceApprove(address(core.controller), type(uint256).max);
+            IERC20(address(core.perpJr)).forceApprove(address(core.controller), type(uint256).max);
+            IERC20(address(d.srVault)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+            IERC20(address(d.jrVault)).forceApprove(address(d.underlyingRouter), type(uint256).max);
+        }
 
         require(d.jrVault.perp() == address(core.perpJr), "JR Vault Perp mismatch");
         require(d.srVault.perp() == address(core.perpSr), "SR Vault Perp mismatch");
-        require(d.jrVault.keeper() == LOCAL_ADMIN && d.srVault.keeper() == LOCAL_ADMIN, "keeper mismatch");
+        require(d.jrVault.keeper() == deploymentAdmin && d.srVault.keeper() == deploymentAdmin, "keeper mismatch");
         require(d.usdVault.dexStrategy() == address(d.dexStrategy), "DEX mismatch");
         require(d.usdVault.usdOracle() == address(d.usdOracle), "USD oracle mismatch");
         require(d.usdVault.isSwapper(address(d.inventory)), "inventory role mismatch");
@@ -280,7 +319,7 @@ contract DeployGenesisLocal is Script {
             address(
                 new TransparentUpgradeableProxy(
                     address(implementation),
-                    LOCAL_ADMIN,
+                    deploymentAdmin,
                     abi.encodeCall(
                         UnderlyingPerpVault.init,
                         (
@@ -301,18 +340,18 @@ contract DeployGenesisLocal is Script {
         });
         vault.updateTargetDR(TARGET_DR, range);
         vault.updateRebalanceTimingParams(REBALANCE_FREQ_SEC, senior ? SR_REBALANCE_OFFSET_SEC : 0);
-        vault.updateMinRebalanceAmt(MIN_REBALANCE_VAL);
+        vault.updateMinRebalanceAmt(uint128(_btc(MIN_REBALANCE_VAL)));
         vault.updateMaxFlashFeePerc(MAX_FLASH_FEE_PERC);
 
-        core.underlying.mint(LOCAL_ADMIN, UNDERLYING_VAULT_SEED);
-        core.underlying.approve(address(vault), UNDERLYING_VAULT_SEED);
-        uint256 notesMinted = vault.initDeposit(UNDERLYING_VAULT_SEED);
+        core.underlying.mint(deploymentAdmin, _btc(UNDERLYING_VAULT_SEED));
+        core.underlying.approve(address(vault), _btc(UNDERLYING_VAULT_SEED));
+        uint256 notesMinted = vault.initDeposit(_btc(UNDERLYING_VAULT_SEED));
         require(notesMinted != 0, "Vault seed failed");
 
         // Local research fixture only: give the Vault a deterministic second leg so
         // computeMintAmt can exercise both underlying-limited and Perp-limited quotes.
         IERC20(senior ? address(core.perpSr) : address(core.perpJr))
-            .safeTransfer(address(vault), LOCAL_VAULT_PERP_PAIR_SEED);
+            .safeTransfer(address(vault), _btc(LOCAL_VAULT_PERP_PAIR_SEED));
     }
 
     function _logDeployment(CoreDeployment memory core, PeripheryDeployment memory periphery) private view {
@@ -342,7 +381,7 @@ contract DeployGenesisLocal is Script {
         console2.log("dexPool", address(periphery.pool));
         console2.log("dexStrategy", address(periphery.dexStrategy));
         console2.log("inventory", address(periphery.inventory));
-        console2.log("syntheticQuoteActor", LOCAL_ADMIN);
+        console2.log("syntheticQuoteActor", deploymentAdmin);
         console2.log("localDexExecutionEnabled", periphery.pool.executionEnabled());
         console2.log("usdVaultActivationPending", false);
         console2.log("lockedSharesPerSide", core.seeder.MIN_LOCKED_SHARES());

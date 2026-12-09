@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BTC 双边金库 · BSC 测试版</title><link rel="stylesheet" href="/bsc-test.css"></head>
+<body><main><header><h1>BTC 双边金库</h1><p id="network">BSC 测试版 · 加载部署配置</p></header>
+<section><h2>测试钱包</h2><button id="connect">连接浏览器钱包</button><button id="mobile" hidden>连接手机钱包</button><div id="qr"></div><p id="account"></p><button id="faucet" disabled>领取 0.01 tBTCB 测试币</button></section>
+<section><h2>双边存入与退出</h2><label>操作 <select id="mode"><option value="deposit">存入两侧</option><option value="redeem">全部退出至 tBTCB</option></select></label>
+<label id="amountRow">存入数量（tBTCB） <input id="amount" value="0.001" inputmode="decimal"></label>
+<p id="allocation">测试分配为四分之一兑换 tUSD，四分之一铸造 JR，其余 tBTCB 提供给 JR 金库。未使用资产退回钱包。</p>
+<button id="approve" disabled>授权本次额度</button><button id="quote" disabled>获取链上报价</button>
+<pre id="preview" aria-live="polite"></pre><button id="send" disabled>按以上最低到账量签名</button></section>
+<section><h2>钱包余额</h2><pre id="balances">连接钱包后显示两侧份额与资产。</pre></section>
+<p role="status" id="status"></p></main><script type="module" src="/src/bsc-test-page.js"></script></body></html>

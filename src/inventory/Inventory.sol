@@ -32,8 +32,8 @@ contract Inventory {
     error UnexpectedLoanAmount();
 
     uint256 private constant WAD = 1e18;
-    uint256 private constant USD_UNIT = 1e6;
-    uint256 private constant UNDERLYING_UNIT = 1e8;
+    uint256 private immutable usdUnit;
+    uint256 private immutable underlyingUnit;
     uint256 private constant QUOTE_MARGIN_PERC = 1e16;
 
     uint32 public constant VALID_TO_BUFFER_SEC = 1_800;
@@ -71,9 +71,13 @@ contract Inventory {
                 || cowRelayer_ == address(0) || composableCow_ == address(0)
         ) revert InvalidParamDefn();
 
-        if (IERC20Metadata(usd_).decimals() != 6 || IERC20Metadata(underlying_).decimals() != 8) {
+        uint8 cashDecimals = IERC20Metadata(usd_).decimals();
+        uint8 btcDecimals = IERC20Metadata(underlying_).decimals();
+        if (!((cashDecimals == 6 && btcDecimals == 8) || (cashDecimals == 18 && btcDecimals == 18))) {
             revert InvalidParamDefn();
         }
+        usdUnit = 10 ** uint256(cashDecimals);
+        underlyingUnit = 10 ** uint256(btcDecimals);
 
         vault = vault_;
         usd = usd_;
@@ -170,11 +174,11 @@ contract Inventory {
 
         if (isMinting) {
             if (tokenIn != underlying) revert InvalidOrder("direction");
-            uint256 oracleUsdValue = Math.mulDiv(maxUnderlying, price, UNDERLYING_UNIT);
+            uint256 oracleUsdValue = Math.mulDiv(maxUnderlying, price, underlyingUnit);
             uint256 maxUsdValue = Math.mulDiv(oracleUsdValue, WAD + QUOTE_MARGIN_PERC, WAD);
             order.sellToken = usd;
             order.buyToken = underlying;
-            order.sellAmount = maxUsdValue / (WAD / USD_UNIT);
+            order.sellAmount = maxUsdValue / (WAD / usdUnit);
             order.buyAmount = maxUnderlying;
             order.kind = GPv2Order.KIND_BUY;
         } else {
@@ -182,9 +186,9 @@ contract Inventory {
             order.sellToken = underlying;
             order.buyToken = usd;
             order.sellAmount = Math.mulDiv(maxUnderlying, WAD - IUsdVault(vault).maxUsdDeviationPerc(), WAD);
-            uint256 oracleUsdValue = Math.mulDiv(order.sellAmount, price, UNDERLYING_UNIT);
+            uint256 oracleUsdValue = Math.mulDiv(order.sellAmount, price, underlyingUnit);
             uint256 minUsdValue = Math.mulDiv(oracleUsdValue, WAD - QUOTE_MARGIN_PERC, WAD);
-            order.buyAmount = minUsdValue / (WAD / USD_UNIT);
+            order.buyAmount = minUsdValue / (WAD / usdUnit);
             order.kind = GPv2Order.KIND_SELL;
         }
     }

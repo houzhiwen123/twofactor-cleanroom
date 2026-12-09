@@ -24006,6 +24006,7 @@ var OPTIONAL_METHODS = Object.freeze([
   "eth_call",
   "eth_estimateGas",
   "eth_getBalance",
+  "eth_getCode",
   "eth_getBlockByNumber",
   "eth_getTransactionByHash",
   "eth_getTransactionCount",
@@ -24035,17 +24036,17 @@ function normalizeMetadata(metadata = {}) {
 function namespaceEntries(session) {
   return Object.entries(session?.namespaces || {}).filter(([key]) => key === "eip155" || key.startsWith("eip155:"));
 }
-function baseAccounts(session) {
-  const prefix = `${WALLETCONNECT_BASE_CHAIN.caipId}:`;
+function chainAccounts(session, chain2) {
+  const prefix = `${chain2.caipId}:`;
   const accounts = namespaceEntries(session).flatMap(([, namespace]) => Array.isArray(namespace.accounts) ? namespace.accounts : []).filter((account) => typeof account === "string" && account.startsWith(prefix)).map((account) => account.slice(prefix.length));
   return [...new Set(accounts)];
 }
 function approvedMethods(session) {
   return new Set(namespaceEntries(session).flatMap(([, namespace]) => namespace.methods || []));
 }
-function validateSession(session) {
-  const accounts = baseAccounts(session);
-  if (accounts.length === 0) throw new Error("WalletConnect session did not approve a Base account");
+function validateSession(session, chain2) {
+  const accounts = chainAccounts(session, chain2);
+  if (accounts.length === 0) throw new Error(chain2.id === 8453 ? "WalletConnect session did not approve a Base account" : "WalletConnect session did not approve a BSC testnet account");
   const methods = approvedMethods(session);
   for (const method of REQUIRED_METHODS) {
     if (!methods.has(method)) throw new Error(`WalletConnect session did not approve ${method}`);
@@ -24061,12 +24062,15 @@ function renderWalletConnectQr(uri) {
 }
 async function createWalletConnectProvider({
   projectId,
+  chainId = 8453,
   metadata,
   onDisplayUri,
   onStatus,
   signal,
   providerFactory = (options) => Ce6.init(options)
 } = {}) {
+  if (chainId !== 8453 && chainId !== 97) throw new Error("unsupported WalletConnect chain");
+  const chain2 = chainId === 8453 ? WALLETCONNECT_BASE_CHAIN : { id: 97, caipId: "eip155:97", hexId: "0x61" };
   const normalizedProjectId = requireText(projectId, "WalletConnect projectId");
   const displayUri = requireCallback(onDisplayUri, "WalletConnect display URI callback");
   const status = requireCallback(onStatus, "WalletConnect status callback");
@@ -24099,7 +24103,7 @@ async function createWalletConnectProvider({
       const connectPromise = universal.connect({
         namespaces: {
           eip155: {
-            chains: [WALLETCONNECT_BASE_CHAIN.caipId],
+            chains: [chain2.caipId],
             methods: [...REQUIRED_METHODS],
             events: [...EVENTS],
             rpcMap: {}
@@ -24107,7 +24111,7 @@ async function createWalletConnectProvider({
         },
         optionalNamespaces: {
           eip155: {
-            chains: [WALLETCONNECT_BASE_CHAIN.caipId],
+            chains: [chain2.caipId],
             methods: [...OPTIONAL_METHODS],
             events: [...EVENTS],
             rpcMap: {}
@@ -24127,17 +24131,17 @@ async function createWalletConnectProvider({
         session = await connectPromise;
       }
     }
-    const accounts = validateSession(session || universal.session);
+    const accounts = validateSession(session || universal.session, chain2);
     status({ phase: "connected", account: accounts[0] });
     const provider = {
       metadata: Object.freeze({ kind: "walletconnect", version: WALLETCONNECT_RUNTIME_VERSION }),
       request(args) {
         if (!args || typeof args !== "object") throw new TypeError("EIP-1193 request arguments are required");
-        if (args.method === "eth_chainId") return Promise.resolve(WALLETCONNECT_BASE_CHAIN.hexId);
+        if (args.method === "eth_chainId") return Promise.resolve(chain2.hexId);
         if (args.method === "eth_accounts" || args.method === "eth_requestAccounts") {
-          return Promise.resolve(baseAccounts(universal.session));
+          return Promise.resolve(chainAccounts(universal.session, chain2));
         }
-        return universal.request(args, WALLETCONNECT_BASE_CHAIN.caipId);
+        return universal.request(args, chain2.caipId);
       },
       on(event, listener) {
         universal.on(event, listener);

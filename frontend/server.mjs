@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { readInventoryCheckpoint, writeInventoryCheckpoint } from "./inventory-checkpoint.mjs";
@@ -65,6 +65,24 @@ function readRuntimeWithCheckpoint() {
 
 createServer(async (request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
+  if (pathname === "/" && process.env.BSC_TEST_MANIFEST) {
+    response.writeHead(302, { ...securityHeaders, location: "/bsc-test.html" });
+    response.end();
+    return;
+  }
+  if (pathname === "/api/bsc-test") {
+    try {
+      if (!process.env.BSC_TEST_MANIFEST) throw new Error("Set BSC_TEST_MANIFEST to the generated test deployment.");
+      const manifest = JSON.parse(readFileSync(process.env.BSC_TEST_MANIFEST, "utf8"));
+      if (manifest.profile !== "BSC-TEST-FIXTURE" || ![97, 31337].includes(manifest.chainId)) {
+        throw new Error("Expected a test deployment on chain 97 or 31337.");
+      }
+      sendJson(response, 200, { manifest, walletConnectProjectId: process.env.FRONTEND_WALLETCONNECT_PROJECT_ID || "" });
+    } catch (error) {
+      sendJson(response, 503, { error: error.message });
+    }
+    return;
+  }
   if (pathname === "/api/config") {
     if (request.method !== "GET") {
       sendJson(response, 405, { error: "METHOD_NOT_ALLOWED" });

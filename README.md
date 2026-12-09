@@ -1,5 +1,7 @@
 # 2Factor Phase 1a clean-room implementation
 
+**BSC 迁移测试候选版** · 18 位 tBTCB/tUSD 的部署、网页和 Keeper 验收步骤见 [中文运行说明](docs/bsc/README.md)。
+
 This repository is a behavioral reimplementation of the 2Factor protocol's Phase 1a components
 (Bond layer, Oracle, FeePolicy, and Balancer) based on public ABIs, on-chain observations, and
 black-box test vectors. No target source was used. The work is research/experimental, unaudited, and

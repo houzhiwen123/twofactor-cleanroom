@@ -21,7 +21,7 @@ interface IUniswapV3PoolStrategy {
             uint16 observationIndex,
             uint16 observationCardinality,
             uint16 observationCardinalityNext,
-            uint8 feeProtocol,
+            uint32 feeProtocol,
             bool unlocked
         );
     function swap(
@@ -166,6 +166,10 @@ contract UniswapV3DexStrategy is IDexStrategy {
     }
 
     function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        _settleSwap(amount0Delta, amount1Delta);
+    }
+
+    function _settleSwap(int256 amount0Delta, int256 amount1Delta) internal {
         if (msg.sender != pool) revert UnauthorizedCall();
         if (amount0Delta > 0) {
             IERC20(IUniswapV3PoolStrategy(pool).token0()).safeTransfer(pool, uint256(amount0Delta));
@@ -188,5 +192,16 @@ contract UniswapV3DexStrategy is IDexStrategy {
             return (underlyingIsToken0, underlyingUnit, usdUnit);
         }
         revert UnsupportedPair();
+    }
+}
+
+/// @notice Pancake V3 pools use a distinct callback selector and a 32-bit feeProtocol field.
+contract PancakeV3DexStrategy is UniswapV3DexStrategy {
+    constructor(address usd_, address underlying_, address pool_, uint128 minLiquidity_)
+        UniswapV3DexStrategy(usd_, underlying_, pool_, minLiquidity_)
+    {}
+
+    function pancakeV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        _settleSwap(amount0Delta, amount1Delta);
     }
 }

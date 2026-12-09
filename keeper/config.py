@@ -170,6 +170,8 @@ def parse_config(raw: dict[str, Any], base_dir: Path = Path(".")) -> KeeperConfi
         assert submit_url is not None
         if not _literal_loopback(submit_url):
             raise ValueError("local-unlocked submitRpcUrl must use a literal loopback IP")
+        if chain_id in (56, 97):
+            raise ValueError("local-unlocked submission is forbidden on BSC chain IDs")
         if chain_id in (8453, 84532):
             raise ValueError("local-unlocked submission is forbidden on Base chain IDs")
 

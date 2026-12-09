@@ -22,8 +22,14 @@ contract GenesisSeeder {
     error UnauthorizedCall();
 
     address public constant LOCKED_LIQUIDITY = 0x000000000000000000000000000000000000dEaD;
-    uint256 public constant MIN_LOCKED_SHARES = 1e8;
-    uint256 public constant MIN_INITIAL_SHARES = 1_000e8;
+
+    function MIN_LOCKED_SHARES() public pure virtual returns (uint256) {
+        return 1e8;
+    }
+
+    function MIN_INITIAL_SHARES() public pure returns (uint256) {
+        return 1_000 * MIN_LOCKED_SHARES();
+    }
 
     address public immutable deployer;
     bool public used;
@@ -69,7 +75,7 @@ contract GenesisSeeder {
         }
         _requireEmptyReserve(perpSr, srTranche);
         _requireEmptyReserve(perpJr, jrTranche);
-        if (srAmount < MIN_INITIAL_SHARES || jrAmount < MIN_INITIAL_SHARES) revert InsufficientSeed();
+        if (srAmount < MIN_INITIAL_SHARES() || jrAmount < MIN_INITIAL_SHARES()) revert InsufficientSeed();
         if (
             IERC20(srTranche).balanceOf(address(this)) < srAmount
                 || IERC20(jrTranche).balanceOf(address(this)) < jrAmount
@@ -83,8 +89,8 @@ contract GenesisSeeder {
         (srShares, jrShares,,) = controller.mint2(
             PerpController.TokenAmount(srTranche, srAmount),
             PerpController.TokenAmount(jrTranche, jrAmount),
-            MIN_LOCKED_SHARES + 1,
-            MIN_LOCKED_SHARES + 1
+            MIN_LOCKED_SHARES() + 1,
+            MIN_LOCKED_SHARES() + 1
         );
 
         (PerpController.SystemState memory state,,) = controller.systemReserveState();
@@ -104,13 +110,13 @@ contract GenesisSeeder {
         if (refund != 0) IERC20(underlying).safeTransfer(deployer, refund);
         controller.pauseUserOps(true);
 
-        if (srShares <= MIN_LOCKED_SHARES || jrShares <= MIN_LOCKED_SHARES) revert InsufficientSeed();
-        IERC20(perpSr).safeTransfer(LOCKED_LIQUIDITY, MIN_LOCKED_SHARES);
-        IERC20(perpJr).safeTransfer(LOCKED_LIQUIDITY, MIN_LOCKED_SHARES);
-        IERC20(perpSr).safeTransfer(receiver, srShares - MIN_LOCKED_SHARES);
-        IERC20(perpJr).safeTransfer(receiver, jrShares - MIN_LOCKED_SHARES);
+        if (srShares <= MIN_LOCKED_SHARES() || jrShares <= MIN_LOCKED_SHARES()) revert InsufficientSeed();
+        IERC20(perpSr).safeTransfer(LOCKED_LIQUIDITY, MIN_LOCKED_SHARES());
+        IERC20(perpJr).safeTransfer(LOCKED_LIQUIDITY, MIN_LOCKED_SHARES());
+        IERC20(perpSr).safeTransfer(receiver, srShares - MIN_LOCKED_SHARES());
+        IERC20(perpJr).safeTransfer(receiver, jrShares - MIN_LOCKED_SHARES());
 
-        emit GenesisSeeded(address(controller), receiver, srShares, jrShares, MIN_LOCKED_SHARES, jrUnderlyingTopUp);
+        emit GenesisSeeded(address(controller), receiver, srShares, jrShares, MIN_LOCKED_SHARES(), jrUnderlyingTopUp);
     }
 
     /// @notice Returns the smallest idle-underlying top-up that reduces JR VM to the target.
@@ -131,5 +137,14 @@ contract GenesisSeeder {
         for (uint256 i; i < reserve.trancheTokens.length; ++i) {
             if (reserve.trancheTokens[i].amount != 0) revert NonEmptyReserve();
         }
+    }
+}
+
+/// @notice Seeder for the 18-decimal tranche/Perp shares of the BSC test profile.
+contract BscGenesisSeeder is GenesisSeeder {
+    constructor(address deployer_) GenesisSeeder(deployer_) {}
+
+    function MIN_LOCKED_SHARES() public pure override returns (uint256) {
+        return 1e18;
     }
 }

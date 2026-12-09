@@ -102,8 +102,26 @@ contract UsdVault is
 
     uint256 public constant override ONE = 1e18;
     uint256 private constant WAD = ONE;
-    uint256 private constant USD_UNIT = 1e6;
-    uint256 private constant UNDERLYING_UNIT = 1e8;
+
+    function _usdDecimals() internal pure virtual returns (uint8) {
+        return 6;
+    }
+
+    function _underlyingDecimals() internal pure virtual returns (uint8) {
+        return 8;
+    }
+
+    function _usdUnit() internal pure returns (uint256) {
+        return 10 ** uint256(_usdDecimals());
+    }
+
+    function _underlyingUnit() internal pure returns (uint256) {
+        return 10 ** uint256(_underlyingDecimals());
+    }
+
+    function _priceDivisor() internal pure returns (uint256) {
+        return _underlyingUnit() * (WAD / _usdUnit());
+    }
     uint256 private constant INVENTORY_QUOTE_MARGIN_PERC = 1e16;
     uint256 private constant MIN_BUY_BPS = 9_985;
     uint256 private constant BPS = 10_000;
@@ -271,7 +289,10 @@ contract UsdVault is
         address underlyingToken_,
         address perpController_
     ) private {
-        if (IERC20Metadata(usdToken_).decimals() != 6 || IERC20Metadata(underlyingToken_).decimals() != 8) {
+        if (
+            IERC20Metadata(usdToken_).decimals() != _usdDecimals()
+                || IERC20Metadata(underlyingToken_).decimals() != _underlyingDecimals()
+        ) {
             revert InvalidParamDefn();
         }
         _usdToken = IERC20(usdToken_);
@@ -334,11 +355,11 @@ contract UsdVault is
     }
 
     function usdUnitAmt() external view returns (uint96) {
-        return uint96(USD_UNIT);
+        return uint96(_usdUnit());
     }
 
     function underlyingUnitAmt() external view returns (uint96) {
-        return uint96(UNDERLYING_UNIT);
+        return uint96(_underlyingUnit());
     }
 
     function perpController() external view returns (address) {
@@ -574,8 +595,8 @@ contract UsdVault is
             targetSrReserve = Math.mulDiv(state.perpJr.reserveValue, WAD * WAD, denominator);
             uint256 systemCapacity =
                 targetSrReserve > state.perpSr.reserveValue ? targetSrReserve - state.perpSr.reserveValue : 0;
-            uint256 usdValue = Math.mulDiv(usdBalance(), WAD, USD_UNIT);
-            uint256 assetCapacity = underlyingPrice == 0 ? 0 : Math.mulDiv(usdValue, UNDERLYING_UNIT, underlyingPrice);
+            uint256 usdValue = Math.mulDiv(usdBalance(), WAD, _usdUnit());
+            uint256 assetCapacity = underlyingPrice == 0 ? 0 : Math.mulDiv(usdValue, _underlyingUnit(), underlyingPrice);
             maxRebalanceUnderlying = Math.min(systemCapacity, assetCapacity);
         } else {
             targetSrReserve = Math.mulDiv(state.perpJr.reserveValue, WAD * WAD, denominator, Math.Rounding.Ceil);
@@ -604,10 +625,10 @@ contract UsdVault is
 
         uint256 sessionCapacityUnderlying = plan.underlyingPrice == 0
             ? 0
-            : Math.mulDiv(plan.sessionBudgetUsdVal, UNDERLYING_UNIT, plan.underlyingPrice);
+            : Math.mulDiv(plan.sessionBudgetUsdVal, _underlyingUnit(), plan.underlyingPrice);
         plan.maxRebalanceUnderlying = Math.min(plan.maxRebalanceUnderlying, sessionCapacityUnderlying);
         if (plan.maxRebalanceUnderlying == 0) revert OpUnavailable("no capacity");
-        plan.rebalanceUsdVal = Math.mulDiv(plan.maxRebalanceUnderlying, plan.underlyingPrice, UNDERLYING_UNIT);
+        plan.rebalanceUsdVal = Math.mulDiv(plan.maxRebalanceUnderlying, plan.underlyingPrice, _underlyingUnit());
         if (plan.rebalanceUsdVal < _minOpUsdVal) revert OpUnavailable("min size");
     }
 
@@ -632,8 +653,9 @@ contract UsdVault is
 
         uint256 maxUnderlyingSell = _underlyingToken.balanceOf(address(this));
         if (maxUnderlyingSell == 0) revert NoOp();
-        uint256 minUsdBuy =
-            Math.mulDiv(maxUnderlyingSell, context.referencePrice * MIN_BUY_BPS, 1e20 * BPS, Math.Rounding.Ceil);
+        uint256 minUsdBuy = Math.mulDiv(
+            maxUnderlyingSell, context.referencePrice * MIN_BUY_BPS, _priceDivisor() * BPS, Math.Rounding.Ceil
+        );
         (uint256 underlyingSell,) = IUsdVaultDexStrategy(_dexStrategy)
             .maxFillable(address(_underlyingToken), address(_usdToken), maxUnderlyingSell, minUsdBuy);
         if (underlyingSell == 0) revert NoOp();
@@ -681,15 +703,15 @@ contract UsdVault is
         if (price == 0) return false;
 
         if (isMintingPerp) {
-            uint256 mintOracleUsdValue = Math.mulDiv(swapParams.tokenInAmt, price, UNDERLYING_UNIT);
-            uint256 rawUsdValue = mintOracleUsdValue / (WAD / USD_UNIT);
+            uint256 mintOracleUsdValue = Math.mulDiv(swapParams.tokenInAmt, price, _underlyingUnit());
+            uint256 rawUsdValue = mintOracleUsdValue / (WAD / _usdUnit());
             uint256 maxUsdOut = Math.mulDiv(rawUsdValue, WAD + INVENTORY_QUOTE_MARGIN_PERC, WAD);
             return swapParams.tokenOutAmt <= maxUsdOut;
         }
 
-        uint256 redeemOracleUsdValue = Math.mulDiv(swapParams.tokenOutAmt, price, UNDERLYING_UNIT);
+        uint256 redeemOracleUsdValue = Math.mulDiv(swapParams.tokenOutAmt, price, _underlyingUnit());
         uint256 minUsdValue = Math.mulDiv(redeemOracleUsdValue, WAD - INVENTORY_QUOTE_MARGIN_PERC, WAD);
-        uint256 minUsdIn = minUsdValue / (WAD / USD_UNIT);
+        uint256 minUsdIn = minUsdValue / (WAD / _usdUnit());
         return swapParams.tokenInAmt >= minUsdIn;
     }
 
@@ -711,24 +733,24 @@ contract UsdVault is
 
         (bool active, bool sessionDirection, uint256 previewSessionBudgetUsdVal,) = _sessionCapacity();
         if (active && sessionDirection != isMintingPerp) return (underlyingIn, usdIn);
-        uint256 sessionCapacityUnderlying = Math.mulDiv(previewSessionBudgetUsdVal, UNDERLYING_UNIT, underlyingPrice);
+        uint256 sessionCapacityUnderlying = Math.mulDiv(previewSessionBudgetUsdVal, _underlyingUnit(), underlyingPrice);
         maxRebalanceUnderlying = Math.min(maxRebalanceUnderlying, sessionCapacityUnderlying);
         if (maxRebalanceUnderlying == 0) return (underlyingIn, usdIn);
 
-        uint256 rebalanceUsdVal = Math.mulDiv(maxRebalanceUnderlying, underlyingPrice, UNDERLYING_UNIT);
+        uint256 rebalanceUsdVal = Math.mulDiv(maxRebalanceUnderlying, underlyingPrice, _underlyingUnit());
         if (rebalanceUsdVal < _minOpUsdVal) return (underlyingIn, usdIn);
         int256 deviation = int256(_oracleDeviationPerc);
 
         if (isMintingPerp) {
             uint256 upperFactor = uint256(int256(WAD) + deviation);
             underlyingIn.minTokenInAmt = maxRebalanceUnderlying;
-            underlyingIn.maxTokenOutAmt = Math.mulDiv(rebalanceUsdVal, upperFactor, WAD) / (WAD / USD_UNIT);
+            underlyingIn.maxTokenOutAmt = Math.mulDiv(rebalanceUsdVal, upperFactor, WAD) / (WAD / _usdUnit());
         } else {
             uint256 netUnderlying = Math.mulDiv(maxRebalanceUnderlying, WAD - _maxFlashRedeemFeePerc, WAD);
             uint256 lowerFactor = uint256(int256(WAD) - deviation);
-            uint256 minUsdVal = Math.mulDiv(netUnderlying, underlyingPrice, UNDERLYING_UNIT);
+            uint256 minUsdVal = Math.mulDiv(netUnderlying, underlyingPrice, _underlyingUnit());
             minUsdVal = Math.mulDiv(minUsdVal, lowerFactor, WAD);
-            usdIn.minTokenInAmt = minUsdVal / (WAD / USD_UNIT);
+            usdIn.minTokenInAmt = minUsdVal / (WAD / _usdUnit());
             usdIn.maxTokenOutAmt = netUnderlying;
         }
     }
@@ -738,7 +760,7 @@ contract UsdVault is
             revert OpUnavailable("capacity");
         }
         _validateInventoryPrice(context.plan.underlyingPrice, underlyingIn, usdOut, true);
-        uint256 consumedUsdVal = usdOut * (WAD / USD_UNIT);
+        uint256 consumedUsdVal = usdOut * (WAD / _usdUnit());
         _validateActualRebalance(context.plan, consumedUsdVal);
 
         _underlyingToken.safeTransferFrom(msg.sender, address(this), underlyingIn);
@@ -766,7 +788,7 @@ contract UsdVault is
         if (underlyingReceived < underlyingOut) revert SlippageTooHigh();
         _underlyingToken.safeTransfer(msg.sender, underlyingOut);
 
-        uint256 consumedUsdVal = Math.mulDiv(underlyingReceived, context.plan.underlyingPrice, UNDERLYING_UNIT);
+        uint256 consumedUsdVal = Math.mulDiv(underlyingReceived, context.plan.underlyingPrice, _underlyingUnit());
         _validateActualRebalance(context.plan, consumedUsdVal);
         _finalizeRebalance(context, consumedUsdVal);
     }
@@ -788,8 +810,8 @@ contract UsdVault is
     }
 
     function _directMint(ExecutionContext memory context) private returns (uint256 consumedUsdVal) {
-        uint256 maxUsdSell = Math.mulDiv(context.plan.maxRebalanceUnderlying, context.referencePrice, 1e20);
-        uint256 minUnderlyingBuy = Math.mulDiv(maxUsdSell, MIN_BUY_BPS * 1e20, context.referencePrice * BPS);
+        uint256 maxUsdSell = Math.mulDiv(context.plan.maxRebalanceUnderlying, context.referencePrice, _priceDivisor());
+        uint256 minUnderlyingBuy = Math.mulDiv(maxUsdSell, MIN_BUY_BPS * _priceDivisor(), context.referencePrice * BPS);
         (uint256 usdSell,) = IUsdVaultDexStrategy(_dexStrategy)
             .maxFillable(address(_usdToken), address(_underlyingToken), maxUsdSell, minUnderlyingBuy);
         if (usdSell == 0) revert NoOp();
@@ -805,12 +827,12 @@ contract UsdVault is
         (,, IUsdVaultController.FeePerc memory fee,) =
             IUsdVaultController(_perpController).flashMint2(underlyingBought, 0, 0, 0);
         _validateFlashFee(fee, _maxFlashMintFeePerc);
-        consumedUsdVal = usdSell * (WAD / USD_UNIT);
+        consumedUsdVal = usdSell * (WAD / _usdUnit());
     }
 
     function _directRedeem(ExecutionContext memory context) private returns (uint256 consumedUsdVal) {
         uint256 maxUnderlyingSell = context.plan.maxRebalanceUnderlying;
-        uint256 minUsdBuy = Math.mulDiv(maxUnderlyingSell, context.referencePrice * MIN_BUY_BPS, 1e20 * BPS);
+        uint256 minUsdBuy = Math.mulDiv(maxUnderlyingSell, context.referencePrice * MIN_BUY_BPS, _priceDivisor() * BPS);
         (uint256 quotedUnderlyingSell,) = IUsdVaultDexStrategy(_dexStrategy)
             .maxFillable(address(_underlyingToken), address(_usdToken), maxUnderlyingSell, minUsdBuy);
         if (quotedUnderlyingSell == 0) revert NoOp();
@@ -827,7 +849,7 @@ contract UsdVault is
         if (usdBought < _proportionalMinBuy(minUsdBuy, underlyingReceived, maxUnderlyingSell)) {
             revert SlippageTooHigh();
         }
-        consumedUsdVal = Math.mulDiv(underlyingReceived, context.plan.underlyingPrice, UNDERLYING_UNIT);
+        consumedUsdVal = Math.mulDiv(underlyingReceived, context.plan.underlyingPrice, _underlyingUnit());
     }
 
     function _proportionalMinBuy(uint256 fullMinBuy, uint256 actualSell, uint256 maxSell)
@@ -888,8 +910,8 @@ contract UsdVault is
         private
         view
     {
-        uint256 oracleUsdVal = Math.mulDiv(underlyingAmt, underlyingPrice, UNDERLYING_UNIT);
-        uint256 actualUsdVal = usdAmt * (WAD / USD_UNIT);
+        uint256 oracleUsdVal = Math.mulDiv(underlyingAmt, underlyingPrice, _underlyingUnit());
+        uint256 actualUsdVal = usdAmt * (WAD / _usdUnit());
         if (vaultBuys) {
             uint256 maxUsdVal = Math.mulDiv(oracleUsdVal, WAD + _maxUnderlyingDeviationPerc, WAD);
             if (actualUsdVal > maxUsdVal) revert SlippageTooHigh();
@@ -916,9 +938,9 @@ contract UsdVault is
             IUsdVaultPriceOracle(IUsdVaultController(_perpController).underlyingOracle()).getValidPrice();
 
         uint256 perpUnderlying = Math.mulDiv(perpSrBalance(), state.perpSr.reserveValue, state.perpSr.totalSupply);
-        uint256 usdValue = Math.mulDiv(usdBalance(), WAD, USD_UNIT);
-        uint256 idleUnderlyingValue = Math.mulDiv(underlyingBalance(), underlyingPrice, UNDERLYING_UNIT);
-        uint256 perpValue = Math.mulDiv(perpUnderlying, underlyingPrice, UNDERLYING_UNIT);
+        uint256 usdValue = Math.mulDiv(usdBalance(), WAD, _usdUnit());
+        uint256 idleUnderlyingValue = Math.mulDiv(underlyingBalance(), underlyingPrice, _underlyingUnit());
+        uint256 perpValue = Math.mulDiv(perpUnderlying, underlyingPrice, _underlyingUnit());
         return usdValue + idleUnderlyingValue + perpValue;
     }
 
@@ -926,7 +948,7 @@ contract UsdVault is
     /// @dev The one-dollar note price, locked minimum and no-op threshold are target-confirmed.
     function initDeposit(uint256 usdAmt) external override onlyOwner nonReentrant returns (uint256 notesMinted) {
         if (totalSupply() != 0) revert VaultInitialized();
-        notesMinted = Math.mulDiv(usdAmt, WAD, USD_UNIT);
+        notesMinted = Math.mulDiv(usdAmt, WAD, _usdUnit());
         if (notesMinted <= MINIMUM_LIQUIDITY) return 0;
 
         _usdToken.safeTransferFrom(msg.sender, address(this), usdAmt);
@@ -961,7 +983,7 @@ contract UsdVault is
             IUsdVaultPriceOracle(IUsdVaultController(_perpController).underlyingOracle()).getValidPrice();
         uint256 perpUnderlying = Math.mulDiv(perpSrAmtIn, state.perpSr.reserveValue, state.perpSr.totalSupply);
         uint256 depositValue =
-            Math.mulDiv(usdAmtIn, WAD, USD_UNIT) + Math.mulDiv(perpUnderlying, underlyingPrice, UNDERLYING_UNIT);
+            Math.mulDiv(usdAmtIn, WAD, _usdUnit()) + Math.mulDiv(perpUnderlying, underlyingPrice, _underlyingUnit());
 
         notesMinted = Math.mulDiv(depositValue, totalSupply(), getTVL());
         // On the SR-only route, leave dust with the caller if it cannot buy one note.

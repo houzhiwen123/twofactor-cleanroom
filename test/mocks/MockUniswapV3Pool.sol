@@ -40,6 +40,10 @@ contract MockUniswapV3Pool {
         return (sqrtPriceX96, -66_858, 0, 0, 0, 0, unlocked);
     }
 
+    function _pay(int256 amount0, int256 amount1, bytes calldata data) internal virtual {
+        IMockUniswapV3SwapCallback(msg.sender).uniswapV3SwapCallback(amount0, amount1, data);
+    }
+
     function setExecutionEnabled(bool enabled) external {
         executionEnabled = enabled;
     }
@@ -100,11 +104,27 @@ contract MockUniswapV3Pool {
 
         uint256 sellBalanceBefore = IERC20(sellToken).balanceOf(address(this));
         IERC20(buyToken).safeTransfer(recipient, buyAmt);
-        IMockUniswapV3SwapCallback(msg.sender).uniswapV3SwapCallback(amount0, amount1, data);
+        _pay(amount0, amount1, data);
         if (IERC20(sellToken).balanceOf(address(this)) < sellBalanceBefore + sellAmt) {
             revert InsufficientInput();
         }
 
         sqrtPriceX96 = nextSqrtPriceX96;
+    }
+}
+
+interface IMockPancakeSwapCallback {
+    function pancakeV3SwapCallback(int256 amount0, int256 amount1, bytes calldata data) external;
+}
+
+contract MockBscV3Pool is MockUniswapV3Pool {
+    constructor(address usd, address btc) MockUniswapV3Pool(usd, btc) {
+        // sqrt(1 / 80,000) * 2**96, token0 = test USD, token1 = test BTCB.
+        sqrtPriceX96 = 280113854873930699593659691;
+        liquidity = 1e23;
+    }
+
+    function _pay(int256 amount0, int256 amount1, bytes calldata data) internal override {
+        IMockPancakeSwapCallback(msg.sender).pancakeV3SwapCallback(amount0, amount1, data);
     }
 }
