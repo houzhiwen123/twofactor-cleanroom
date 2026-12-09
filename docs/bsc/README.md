@@ -2,6 +2,8 @@
 
 基线为 `b4167e5`。本分支供工程验收，在本地 Anvil（31337）或 BNB Smart Chain 测试网（97）部署一套新实例。部署脚本会拒绝链 56。启动资产 tBTCB、tUSD 都是可自由领取的 18 位测试代币，交易池、喂价和库存服务使用模拟实现。
 
+[已通过的测试、钱包实收和页面截图](TEST_RESULTS_ZH.md)
+
 ## 可测试的内容
 
 - 两种资产的 18 位数量与独立的 18 位金库份额。BSC 使用专用 USD 金库实现，原始 8/6 位实现仍可部署。BSC Genesis 锁定份额、最低调仓量及 Controller 上限按资产单位换算。
@@ -21,10 +23,10 @@ node frontend/tests/bsc-profile.mjs
 python -m unittest discover -s keeper_tests
 ```
 
-打开两个终端。第一个运行下面的本地链，第二个运行部署脚本。本地账户由 Anvil 解锁，整个流程只支付本地测试 gas。
+打开两个终端。第一个运行下面的本地链，第二个运行部署脚本。本地账户由 Anvil 解锁，整个流程只支付本地测试 gas。请保留每秒出块设置，网页会等两次区块确认。
 
 ```bash
-anvil --chain-id 31337
+anvil --chain-id 31337 --block-time 1
 ```
 
 ```bash
